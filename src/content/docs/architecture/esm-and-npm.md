@@ -42,7 +42,7 @@ Three capabilities are kept strictly separate so enabling one does not silently 
 
 ### Content-Addressed Store (`$XDG_CACHE_HOME/vaeljs/packages`)
 
-- On Linux, cached artifacts live under `$XDG_CACHE_HOME/vaeljs/packages` (defaulting to `$HOME/.cache/vaeljs/packages`); Windows uses `%LOCALAPPDATA%\vaeljs\packages`.
+- On Linux, cached artifacts live under `$XDG_CACHE_HOME/vaeljs/packages` (defaulting to `$HOME/.cache/vaeljs/packages`); Windows uses `%USERPROFILE%\.cache\vaeljs\packages`.
 - Tarballs are verified against `sha512` SRI digests before atomic extraction into a private temporary directory (rejecting traversal, unsafe links, device files, and native addons).
 - Extracted files are stored read-only (`0444` on Unix) keyed by SHA-256. Every read verifies `O_NOFOLLOW`, exact byte length, and in-memory SHA-256 so tampering with extracted cache files is caught before execution even in `--offline` mode.
 

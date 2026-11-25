@@ -31,7 +31,7 @@ description: Build-target OS constants and lexical POSIX/Win32 path manipulation
 | Export | Type / Value | Description | Since |
 | --- | --- | --- | --- |
 | `posix` | `PathDialect` | Frozen POSIX lexical path dialect (`sep = "/"`, `delimiter = ":"`). | `0.0.0-alpha.0` |
-| `win32` | `PathDialect` | Frozen Windows lexical path dialect (`sep = "\\"`, `delimiter = ";"`) . | `0.0.0-alpha.0` |
+| `win32` | `PathDialect` | Frozen Windows lexical path dialect (`sep = "\\"`, `delimiter = ";"`). | `0.0.0-alpha.0` |
 | `SEPARATOR` | `"/" \| "\\"` | Host path component separator. | `0.0.0-alpha.0` |
 | `DELIMITER` | `":" \| ";"` | Host path list delimiter. | `0.0.0-alpha.0` |
 | `SEPARATOR_PATTERN` | `RegExp` | Host separator matcher (`/\/+/` on POSIX, `/[\\/]+/` on Windows). | `0.0.0-alpha.0` |

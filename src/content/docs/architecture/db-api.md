@@ -9,7 +9,7 @@ The crate is asynchronous and does not create a Tokio runtime; callers execute i
 
 ## What Shipped (`v0.0.0-alpha.0`)
 
-- **Strict configuration parser:** Parses SQLite, PostgreSQL, MySQL, and Microsoft SQL Server configs (`SqliteDbConfig` and `NetworkDbConfig`). Unknown fields, wrong types, empty required values, and out-of-range numbers fail closed with static descriptions that never echo a field value.
+- **Strict configuration parser:** Parses SQLite, PostgreSQL, MySQL, and Microsoft SQL Server configs (Rust `SqliteConfig` / `NetworkConfig` in `vaeljs-dbapi`, corresponding to JS `SqliteDbConfig` / `NetworkDbConfig` in `vael:db`). Unknown fields, wrong types, empty required values, and out-of-range numbers fail closed with static descriptions that never echo a field value.
 - **Lexical binding compiler:** A hand-written UTF-8 byte lexer rewrites `@name` or `?` into the target dialect's placeholder syntax and builds the ordered parameter vector. Handles quoted strings/identifiers, comments, PostgreSQL dollar quoting, and operator sequences containing `@` or `?`.
 - **SQLite provider:** End-to-end execution via `neotales-dbapi-sqlite` (`0.0.0-alpha.0`), backing `vael:db` `openSqlite()` and `open({ driver: "sqlite", ... })`.
 - **Facade & JS binding:** `Db`, `Connection`, and `Transaction` with `execute`, bounded `query`, cardinality-one `query_one`, and explicit commit/rollback, wired to the Promise-based `vael:db` module in `vjs`.

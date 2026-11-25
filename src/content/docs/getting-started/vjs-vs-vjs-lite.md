@@ -42,7 +42,7 @@ Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile:
 | `vael:slices` | Yes | Yes | Live mutable/read-only `Slice` and `CharSlice` views |
 | `vael:ssh` | Yes | Yes | Sync SSH exec with mandatory `hostKey` or `knownHosts` verification |
 | `vael:stdio` | Yes | — | `Readable`, `Writable`, `stdout`, `stderr` |
-| `vael:strings` | Yes | Yes | ASCII case-folding search and trimming |
+| `vael:strings` | Yes | Yes | Unicode 16.0 case-folding search and trimming |
 | `vael:template` | Yes | Yes | Go `text/template` + Sprig helpers (`render`, `compile`, `createTemplateSet`, `escapeHtml`) |
 | `vael:test` | Yes | Yes | Registration test runner (`timeout` rejected in `vjs-lite`) |
 | `vael:uuid` | Yes | Yes | RFC 9562 `v4` and `v7` |

@@ -11,7 +11,7 @@ Import npm ESM packages directly with `npm:` specifiers or through the nearest `
 
 ```ts
 import { z } from "npm:zod@^3.23.0";
-import { helper } from "@my-org/internal-esm"; // via package.json dependencies or #imports
+import { helper } from "@my-org/internal-esm"; // via package.json dependencies
 ```
 
 Key architectural guarantees in `vjs` (`vaeljs-npm`):

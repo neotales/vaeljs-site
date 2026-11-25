@@ -33,7 +33,6 @@ import {
   badRequest,
   createRouter,
   html,
-  HttpError,
   json,
   logger,
   notFound,

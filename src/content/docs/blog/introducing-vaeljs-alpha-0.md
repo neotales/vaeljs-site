@@ -49,7 +49,7 @@ Our [Public Roadmap](/roadmap/) tracks what is next for `alpha.1` through `alpha
 
 - **Binary size optimization tiers** for both `vjs` and `vjs-lite`
 - **`vael:os/dirs`** (.NET Special Folders + first-class XDG), **`vael:fs/acl`** (Windows ACLs), and **`vael:archive`** (safe tar/zip)
-- **BLAKE2 / BLAKE3** in `vael:crypto` and **`vaeljs lsp`**
+- **BLAKE2 / BLAKE3** in `vael:crypto` and **`vjs lsp`**
 - **Multi-driver `vael:db`** (PostgreSQL, MySQL/MariaDB, Microsoft SQL Server)
 - **In-browser Wasm Playground** (`vaeljs.com/playground`) powered by `vaeljs-lite-core`
 

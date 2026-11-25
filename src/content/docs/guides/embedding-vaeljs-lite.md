@@ -114,7 +114,7 @@ With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`,
 | `vael-path` | Yes | `vael:path` lexical path helpers |
 | `vael-slices` | Yes | `vael:slices` (`Slice`, `CharSlice`; implies `vael-chars`) |
 | `vael-ssh` | Yes | `vael:ssh` synchronous SSH client (`vaeljs-ssh-core`) |
-| `vael-strings` | Yes | `vael:strings` ASCII case-folding & trimming |
+| `vael-strings` | Yes | `vael:strings` Unicode 16.0 case-folding & trimming |
 | `vael-template` | Yes | `vael:template` Go `text/template` + Sprig (`vaeljs-template-core`) |
 | `vael-test` | Yes | `vael:test` + `Runtime::run_tests()` |
 | `vael-uuid` | Yes | `vael:uuid`, `vael:uuid/v4`, `vael:uuid/v7` |

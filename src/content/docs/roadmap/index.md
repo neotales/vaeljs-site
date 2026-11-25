@@ -34,7 +34,7 @@ Release timing is quality-driven rather than calendar-locked. Planned milestones
 
 - **`vael:archive`:** Traversal-safe, bounded `tar` and `zip` reading/writing (rejecting symlinks/hardlinks escaping destination roots, path traversal, and decompression bombs).
 - **`vael:fs/acl`:** Explicit Windows ACL inspection and management alongside POSIX mode helpers.
-- **`vaeljs lsp`:** Built-in Language Server Protocol support powered by `vael.jsonc`, `vael.lock`, and embedded `vaeljs-dts` declarations.
+- **`vjs lsp`:** Built-in Language Server Protocol support powered by `vael.jsonc`, `vael.lock`, and embedded `vaeljs-dts` declarations.
 
 ### `v0.0.0-alpha.3` — Multi-Driver `vael:db`
 

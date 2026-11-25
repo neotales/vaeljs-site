@@ -58,7 +58,7 @@ Open ciphers are capped at **`64` objects / `64 MiB` buffered bytes** per runtim
 | `Cipher.getAuthTag` | `() => Uint8Array` | Return 16-byte GCM tag after `final()` on encryptors. | `0.0.0-alpha.0` |
 | `Cipher.setAutoPadding` | `(enabled: boolean) => Cipher` | Enable/disable PKCS#7 padding before `final()` (`aes-256-cbc` only). | `0.0.0-alpha.0` |
 | `Cipher.close` / `dispose` | `() => void` | Release native cipher slot and buffered bytes (idempotent). | `0.0.0-alpha.0` |
-| `Hash.update` | `(data: Uint8Array \| string, encoding?: InputEncoding) => Hash` | Accumulate up to `16 MiB` (`MAX_HASH_INPUT_BYTES`) cumulatively (`"utf8"` / `"utf-8"`). | `0.0.0-alpha.0` |
+| `Hash.update` | `(data: Uint8Array \| string, encoding?: InputEncoding) => Hash` | Accumulate up to a 16 MiB cumulative input limit (`"utf8"` / `"utf-8"`). | `0.0.0-alpha.0` |
 | `Hash.digest` | `(encoding?: DigestEncoding) => Uint8Array \| string` | Consume state and return bytes or `"hex"` / `"base64"` / `"base64url"` / `"latin1"` / `"binary"`. | `0.0.0-alpha.0` |
 | `Hash.close` / `dispose` | `() => void` | Release native digest slot if abandoning before `digest()` (idempotent). | `0.0.0-alpha.0` |
 
