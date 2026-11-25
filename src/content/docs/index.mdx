@@ -1,0 +1,78 @@
+---
+title: VaelJS
+description: One runtime, two engines — V8 (vjs) and QuickJS (vjs-lite) with built-in vael:* stdlib, zero-node_modules npm:, Go-style HTTP, and embeddable Rust support.
+template: splash
+hero:
+  title: "One runtime, two engines: V8 & QuickJS"
+  tagline: "Built-in vael:* stdlib, zero-node_modules npm: CAS cache, Go-style HTTP & SQLite, and embeddable Rust QuickJS."
+  actions:
+    - text: Quickstart
+      link: /getting-started/quickstart/
+      icon: right-arrow
+    - text: Module Reference
+      link: /modules/overview/
+      icon: open-book
+      variant: secondary
+    - text: GitHub
+      link: https://github.com/neotales/vaeljs
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<p><span class="vael-badge-gold">v0.0.0-alpha.0</span> &nbsp; MIT-licensed, open source, and built in Rust across 6 prebuilt binary targets.</p>
+
+## Why Two Engines?
+
+<CardGrid stagger>
+  <Card title="Built-in vael:* Standard Library" icon="rocket">
+    Canonical <code>vael:*</code> modules for filesystem ops, Go-style HTTP, SQLite, Go + Sprig templates, SSH-2, age v1 encryption, AES-256-GCM/SHA-2/bcrypt/Shamir crypto, Unicode text, and isolated testing — plus opt-outable <code>node:*</code> compatibility.
+  </Card>
+  <Card title="Zero-node_modules npm: & vael.lock" icon="approve-check">
+    Import strict ESM <code>npm:</code> packages without creating <code>node_modules</code> or running install scripts. Files are pinned in <code>vael.lock</code> v1 and verified in a read-only SHA-256/512 CAS cache.
+  </Card>
+  <Card title="Go-Style WebApps on vael:http" icon="setting">
+    Build server-rendered and JSON services with <code>ServeMux</code> routing, immutable <code>(req, ctx) =&gt; Response</code> handlers, zero-socket <code>mux.fetch()</code> tests, <code>vael:db</code> transactions, and XSS-safe <code>vael:template</code>.
+  </Card>
+  <Card title="Embeddable vaeljs-lite-core in Rust" icon="puzzle">
+    Link <code>vaeljs-lite-core</code> for a compact QuickJS-NG runtime with zero V8, Tokio, or Hyper dependencies and granular <code>--no-default-features</code> selection for every <code>vael:*</code> module.
+  </Card>
+</CardGrid>
+
+## The Neotales Vael Ecosystem
+
+VaelJS is the open-source runtime foundation of the Vael ecosystem:
+
+| Project | Domain | Role | Status (`2026-11`) |
+| --- | --- | --- | --- |
+| **VaelJS** | [vaeljs.com](https://vaeljs.com) | Dual-engine JS/TS runtimes (`vjs` + `vjs-lite`), stdlib, and Rust embedding | **`v0.0.0-alpha.0` shipped** |
+| **Vaelspire** | [vaelspire.com](https://vaelspire.com) | Identity & access foundation (OIDC, OAuth2, RBAC, workload identity) | In development |
+| **Vaelguard** | [vaelguard.com](https://vaelguard.com) | Secrets management, envelope encryption, and key custody | In development |
+| **Vaelhoard** | [vaelhoard.com](https://vaelhoard.com) | Private & self-hosted artifact registry (`vael:@`, `jsr:@`, `npm:`, OCI, binaries) | Planned (gated on Vaelspire + Vaelguard) |
+| **Vaelrun** | [vaelrun.dev](https://vaelrun.dev) | Managed execution & orchestration platform | Planned |
+
+## Explore More
+
+<CardGrid>
+  <LinkCard
+    title="VaelJS Blog"
+    description="Read the v0.0.0-alpha.0 announcement: why two engines, architecture choices, and what comes next."
+    href="/blog/introducing-vaeljs-alpha-0/"
+  />
+  <LinkCard
+    title="Public Roadmap"
+    description="See what shipped in alpha.0, upcoming alpha.1–alpha.3 milestones, Vaelhoard gating, and the planned Playground."
+    href="/roadmap/"
+  />
+  <LinkCard
+    title="vjs vs vjs-lite"
+    description="Compare the 31 V8 modules vs 25 QuickJS modules, async event loop support, and Rust footprint."
+    href="/getting-started/vjs-vs-vjs-lite/"
+  />
+  <LinkCard
+    title="Technical Architecture Specs"
+    description="Dive into vaeljs-dbapi, ESM/npm CAS resolution, the strict vael.jsonc spec, and Playground design."
+    href="/architecture/db-api/"
+  />
+</CardGrid>

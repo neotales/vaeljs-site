@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#090d0b"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" stroke="#064e3b" stroke-width="1.5"/>
+  <!-- Subtle dragon-scale facet behind the V monogram -->
+  <path d="M32 9L49 20L32 54L15 20L32 9Z" fill="#101714" stroke="#d97706" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M32 9V25M15 20L32 25L49 20" stroke="#064e3b" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Emerald + Burnished Gold V monogram -->
+  <path d="M18 19L32 48L46 19" stroke="#10b981" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24.5 19L32 35L39.5 19" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

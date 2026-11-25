@@ -1,0 +1,55 @@
+---
+title: Database API (vaeljs-dbapi)
+description: Architecture of vaeljs-dbapi — strict JSON config, lexical @name/? binding compiler, SQLite provider, security model, and cancellation semantics.
+---
+
+`vaeljs-dbapi` is the workspace database crate backing `vael:db` in `vjs` (`vaeljs-core`). It gives Rust callers and the `vael:db` JavaScript surface one SQL shape: strict JSON configuration, named `@name` or positional `?` parameters, bounded driver-neutral rows, and redacted errors.
+
+The crate is asynchronous and does not create a Tokio runtime; callers execute inside an existing Tokio runtime.
+
+## What Shipped (`v0.0.0-alpha.0`)
+
+- **Strict configuration parser:** Parses SQLite, PostgreSQL, MySQL, and Microsoft SQL Server configs (`SqliteDbConfig` and `NetworkDbConfig`). Unknown fields, wrong types, empty required values, and out-of-range numbers fail closed with static descriptions that never echo a field value.
+- **Lexical binding compiler:** A hand-written UTF-8 byte lexer rewrites `@name` or `?` into the target dialect's placeholder syntax and builds the ordered parameter vector. Handles quoted strings/identifiers, comments, PostgreSQL dollar quoting, and operator sequences containing `@` or `?`.
+- **SQLite provider:** End-to-end execution via `neotales-dbapi-sqlite` (`0.0.0-alpha.0`), backing `vael:db` `openSqlite()` and `open({ driver: "sqlite", ... })`.
+- **Facade & JS binding:** `Db`, `Connection`, and `Transaction` with `execute`, bounded `query`, cardinality-one `query_one`, and explicit commit/rollback, wired to the Promise-based `vael:db` module in `vjs`.
+
+## What Is Deferred to Future Milestones
+
+- **PostgreSQL, MySQL/MariaDB, and Microsoft SQL Server providers:** Their configuration schemas and placeholder rewriting rules are implemented and unit-tested in `vaeljs-dbapi`, but no network driver is linked in `v0.0.0-alpha.0`. Calling `open()` with `"postgres"`, `"mysql"`, or `"mssql"` returns `ErrorKind::DriverUnavailable` (`DbError` `code === "DRIVER_UNAVAILABLE"`) and opens no socket. Full network drivers are targeted for `alpha.3`.
+
+## Why `neotales-dbapi` Is Reused
+
+`neotales-dbapi` (`0.0.0-alpha.0`) and `neotales-dbapi-sqlite` (`0.0.0-alpha.0`) are published from `neotales/rs-db` under MIT. Reusing them provides sanitized errors, bounded row access (`RowLimit::default()`: 1,000 rows / 1 MiB), transaction lifecycle guards, and a pooled SQLite backend without duplicating row/value models. `vaeljs-dbapi` layers the portable binding compiler and strict configuration facade on top.
+
+## Security Model
+
+- **Values are never interpolated:** The compiler emits SQL text and a separate parameter vector so values cannot alter statement structure. (SQL text itself remains code; placeholders do not sanitize identifiers or SQL fragments.)
+- **No regular expressions:** The scanner is a deterministic byte lexer over UTF-8 with ASCII delimiters.
+- **Ambiguity fails closed:** `?NNN`, `:name`, `$name`, `??`, a bare `@`, mixed named and positional placeholders, multiple statements, and trigger bodies are rejected. A trailing `;` is accepted only when followed solely by whitespace, comments, and semicolons. MySQL `--` is treated as a comment only when followed by whitespace or a control character.
+- **Dialect-aware literals:** Handles single/double quotes, backticks (SQLite/MySQL), brackets (SQLite/SQL Server), line/block comments, nested block comments (PostgreSQL/SQL Server), PostgreSQL dollar quoting, and backslash escapes. MySQL (`/*! ... */`) and MariaDB (`/*M! ... */`) executable comments are rejected in both the primary scan and trailing terminator scan.
+- **Server-mode ambiguity checks:** Ordinary MySQL and PostgreSQL strings can change end boundaries depending on `NO_BACKSLASH_ESCAPES` or `standard_conforming_strings`. The scanner evaluates both interpretations and rejects strings whose end boundaries disagree (explicit `E'...'` and `U&'...'` forms in PostgreSQL are accepted).
+- **Redacted static errors & zero logging:** `DbError` carries a category and fixed detail string — never paths, hosts, usernames, passwords, SQL text, or driver messages. `Debug` on network configs redacts sensitive fields, and SQL statement logging is disabled.
+
+## Known Limits
+
+- The scanner is not a full SQL parser: it cannot distinguish T-SQL local variables (`DECLARE @x`) or MySQL user variables (`@var`) from named parameters. PostgreSQL's bare `?` jsonb operator conflicts with positional placeholders, so PostgreSQL queries in portable mode require `@name` parameters.
+- SQLite uses dynamic typing; JSON `null` binds as SQL NULL with declared `TEXT` type (Rust callers can use `Param::TypedNull`).
+- JSON parameters from JavaScript accept `Uint8Array` for `BLOB` bytes in `vael:db`, while `Param::Bytes` is used directly in Rust.
+- Parameter name matching is exact and case-sensitive; SQL Server rewrites named parameters to `@p1`, `@p2`, etc. to avoid case-insensitive collisions.
+- `query_one` materializes the bounded batch before checking cardinality; use explicit `LIMIT` / keyset paging for large datasets.
+
+## Cancellation & Dispatch Outcomes
+
+- Dropping an in-flight future signals cancellation via a SQLite progress handler and discards an interrupted dispatched connection. Validation failures before dispatch do not invalidate the session.
+- `WriteOutcomeUnknown` and `CommitOutcomeUnknown` identify post-dispatch failures where SQLite may have applied the write or committed the transaction (discarding the connection on `CommitOutcomeUnknown`). Callers must **not** blindly retry post-dispatch errors; acquire a fresh connection and verify state.
+
+## Verification Commands
+
+```sh
+cargo fmt --check
+cargo clippy -p vaeljs-dbapi --all-targets --all-features -- -D warnings
+cargo test -p vaeljs-dbapi
+cargo test -p vaeljs-dbapi --no-default-features
+cargo tree -p vaeljs-dbapi --no-default-features   # no Node/V8 dependency
+```

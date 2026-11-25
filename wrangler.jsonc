@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vaeljs-site",
+  "compatibility_date": "2026-11-25",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+  // Custom domain routing (uncomment when attaching vaeljs.com in Cloudflare):
+  // "routes": [
+  //   { "pattern": "vaeljs.com", "custom_domain": true },
+  //   { "pattern": "www.vaeljs.com", "custom_domain": true }
+  // ],
+  // Note: A Worker entrypoint ("main": "src/worker.ts") can be added later
+  // if dynamic server-side routes (such as an upgraded /playground backend) are needed.
+  // While purely static, Cloudflare Workers Static Assets serves unlimited requests on the $0/mo Free tier.
+}
