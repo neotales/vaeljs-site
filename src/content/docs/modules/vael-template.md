@@ -5,6 +5,11 @@ description: "Go `text/template` engine with Sprig helpers, template sets, and H
 
 Go `text/template` engine with Sprig helpers, template sets, and HTML escaping.
 
+Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`) runtimes.
+Supports one-shot rendering, pre-compiled `Template` objects, multi-template
+`TemplateSet` layouts (`define`/`block`/`template`), bounded execution
+limits, and optional automatic HTML escaping.
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "vael:template"</code></span>
@@ -19,15 +24,12 @@ Go `text/template` engine with Sprig helpers, template sets, and HTML escaping.
 ```ts
 import { createTemplateSet, render } from "vael:template";
 
-const html = render(
-  "<h1>{{ .title | upper }}</h1><p>{{ .msg }}</p>",
-  { title: "vaeljs", msg: "<safe>" },
-  { htmlEscape: true, hermetic: true },
-);
-console.log(html);
+console.log(render("Hello, {{ upper .name }}!", { name: "vael" }));
 
-const set = createTemplateSet({ htmlEscape: true }).add("greeting", "Hello, {{ .name }}!");
-console.log(set.render("greeting", { name: "Dragon" }));
+const set = createTemplateSet({ htmlEscape: true })
+  .add("layout", "<html><body>{{ block \"content\" . }}{{ end }}</body></html>")
+  .add("page", "{{ template \"layout\" . }}{{ define \"content\" }}<p>{{ .msg }}</p>{{ end }}");
+console.log(set.render("page", { msg: "<safe>" }));
 ```
 
 <div class="vael-api-toc">
@@ -55,7 +57,7 @@ console.log(set.render("greeting", { name: "Dragon" }));
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#default-export"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Default export mirroring the named <code>vael:template</code> exports.</div></a>
+<a class="vael-api-toc-item" href="#default-export"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Default export mirroring <code>render</code>, <code>compile</code>, <code>createTemplateSet</code>, and <code>escapeHtml</code>.</div></a>
 </div></div>
 </div>
 
@@ -73,11 +75,17 @@ console.log(set.render("greeting", { name: "Dragon" }));
 Compile and render a Go `text/template` once against optional JSON object
 `data`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>source</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>data</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#templateoptions">TemplateOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>source</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Go <code>text/template</code> source text.</td></tr><tr><td><code>data</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Optional JSON object context (defaults to <code>{}</code>).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#templateoptions">TemplateOptions</a></code></td><td>Optional Sprig, HTML-escaping, and resource limit options.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Rendered template output string.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code: TemplateErrorCode</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: TemplateErrorCode</code>.</li></ul></div>
+
+```ts
+import { render } from "vael:template";
+
+console.log(render("Items: {{ len .items }}", { items: [1, 2, 3] }));
+```
 
 ### compile
 
@@ -89,11 +97,11 @@ Compile and render a Go `text/template` once against optional JSON object
 
 Compile a Go `text/template` once for repeated rendering.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>source</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#templateoptions">TemplateOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>source</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Go <code>text/template</code> source text.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#templateoptions">TemplateOptions</a></code></td><td>Optional Sprig, HTML-escaping, and resource limit options.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#template">Template</a></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#template">Template</a></code> — Pre-compiled <code>Template</code> handle.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code: TemplateErrorCode</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: TemplateErrorCode</code>.</li></ul></div>
 
 ### createTemplateSet
 
@@ -102,9 +110,9 @@ Compile a Go `text/template` once for repeated rendering.
 
 Create an empty `TemplateSet` for composing layouts and partials.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#templateoptions">TemplateOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#templateoptions">TemplateOptions</a></code></td><td>Optional Sprig, HTML-escaping, and resource limit options.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#templateset">TemplateSet</a></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#templateset">TemplateSet</a></code> — Empty <code>TemplateSet</code> instance.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code</code> <code>&quot;INVALID_DATA&quot;</code> on invalid options.</li></ul></div>
 
@@ -115,11 +123,17 @@ Create an empty `TemplateSet` for composing layouts and partials.
 
 Escape HTML special characters (`&`, `<`, `>`, `"`, `'`) in `input`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>input</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>input</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Plain text string to HTML-escape.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — HTML-escaped string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code</code> <code>&quot;INVALID_DATA&quot;</code> if <code>input</code> is not a string.</li></ul></div>
+
+```ts
+import { escapeHtml } from "vael:template";
+
+console.log(escapeHtml("<script>")); // "&lt;script&gt;"
+```
 
 ## Interfaces
 
@@ -161,9 +175,16 @@ Render the compiled template against an optional JSON data object.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>data</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Optional JSON object context (defaults to <code>{}</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Rendered template output string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code: TemplateErrorCode</code>.</li></ul></div>
+
+```ts
+import { compile } from "vael:template";
+
+const tpl = compile("Hi {{ .user }}");
+console.log(tpl.render({ user: "Ada" }));
+```
 
 ### TemplateSet
 
@@ -187,9 +208,9 @@ A named collection of templates supporting `define`, `template`, and
 Validate and register a named template in the set, replacing any existing
 entry with the same name. Returns `this` for chaining.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>source</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Unique template name.</td></tr><tr><td><code>source</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Go <code>text/template</code> source text.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#templateset">TemplateSet</a></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#templateset">TemplateSet</a></code> — <code>this</code> for chaining.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code</code> <code>&quot;INVALID_NAME&quot;</code>, <code>&quot;INVALID_DATA&quot;</code>, <code>&quot;LIMIT_EXCEEDED&quot;</code>, or <code>&quot;PARSE&quot;</code>.</li></ul></div>
 
@@ -200,9 +221,9 @@ entry with the same name. Returns `this` for chaining.
 
 Render the registered template `name` against optional JSON object `data`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>data</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Registered template name to execute.</td></tr><tr><td><code>data</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Optional JSON object context (defaults to <code>{}</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Rendered template output string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code</code> <code>&quot;TEMPLATE_NOT_FOUND&quot;</code>, <code>&quot;INVALID_NAME&quot;</code>, <code>&quot;INVALID_DATA&quot;</code>, <code>&quot;LIMIT_EXCEEDED&quot;</code>, <code>&quot;PARSE&quot;</code>, or <code>&quot;RENDER&quot;</code>.</li></ul></div>
 
@@ -213,7 +234,7 @@ Render the registered template `name` against optional JSON object `data`.
 
 Return the registered template names in sorted order.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code> — Lexicographically sorted list of registered template names.</div></div>
 
 ## Type Aliases
 
@@ -236,11 +257,15 @@ Error codes reported on `Error.code` by `vael:template` operations.
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">const</span> _default: {
+  <span class="vael-tok-cmt">/** @since 0.0.0-alpha.0 */</span>
   <span class="vael-tok-kw">readonly</span> render: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#render">render</a>;
+  <span class="vael-tok-cmt">/** @since 0.0.0-alpha.0 */</span>
   <span class="vael-tok-kw">readonly</span> compile: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#compile">compile</a>;
+  <span class="vael-tok-cmt">/** @since 0.0.0-alpha.0 */</span>
   <span class="vael-tok-kw">readonly</span> createTemplateSet: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createtemplateset">createTemplateSet</a>;
+  <span class="vael-tok-cmt">/** @since 0.0.0-alpha.0 */</span>
   <span class="vael-tok-kw">readonly</span> escapeHtml: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#escapehtml">escapeHtml</a>;
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
 
-Default export mirroring the named `vael:template` exports.
+Default export mirroring `render`, `compile`, `createTemplateSet`, and `escapeHtml`.

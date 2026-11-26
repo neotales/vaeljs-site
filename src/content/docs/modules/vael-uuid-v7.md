@@ -5,6 +5,9 @@ description: "RFC 9562 version 7 (Unix-time-ordered + random) UUID generator."
 
 RFC 9562 version 7 (Unix-time-ordered + random) UUID generator.
 
+Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`) runtimes.
+Exports the same synchronous CSPRNG-backed `v7` function as `"vael:uuid"`.
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "vael:uuid/v7"</code></span>
@@ -48,9 +51,15 @@ random) UUID string (36 characters) using the OS CSPRNG.
 
 Identical function object to `v7` from `"vael:uuid"`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Canonical 36-character lowercase RFC 9562 UUIDv7 string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_UUID_CLOCK&quot;</code> or <code>&quot;VAEL_UUID_RANDOM&quot;</code>.</li></ul></div>
+
+```ts
+import { v7 } from "vael:uuid/v7";
+
+console.log(v7().length); // 36
+```
 
 ## Default Export
 

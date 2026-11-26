@@ -5,6 +5,10 @@ description: "Sequential registration-based test runner and reporting API."
 
 Sequential registration-based test runner and reporting API.
 
+Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`) runtimes.
+Note that `TestOptions.timeout` is only supported in `vjs` (`vaeljs`);
+specifying `timeout` in `vjs-lite` throws `VAEL_TEST_NO_TIMER`.
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "vael:test"</code></span>
@@ -20,11 +24,12 @@ Sequential registration-based test runner and reporting API.
 import assert from "vael:assert";
 import test, { run } from "vael:test";
 
-test("arithmetic", () => {
+test("addition works", () => {
   assert.strictEquals(2 + 2, 4);
 });
 
-await run();
+const report = await run({ throwOnFailure: false });
+console.log(report.passed, report.total);
 ```
 
 <div class="vael-api-toc">
@@ -84,6 +89,16 @@ Generator functions are rejected with `VAEL_TEST_UNSUPPORTED`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>name</code>.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_TEST_DURING_RUN&quot;</code> or <code>&quot;VAEL_TEST_LIMIT&quot;</code>.</li><li><code>TypeError</code> — on invalid arguments or unknown options.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_TEST_DURING_RUN&quot;</code>, <code>&quot;VAEL_TEST_LIMIT&quot;</code>, <code>&quot;VAEL_TEST_UNSUPPORTED&quot;</code>, or <code>&quot;VAEL_TEST_NO_TIMER&quot;</code>.</li></ul></div>
 
+```ts
+import assert from "vael:assert";
+import { test } from "vael:test";
+
+test("async work resolves", async () => {
+  const value = await Promise.resolve(123);
+  assert.strictEquals(value, 123);
+});
+```
+
 ### run
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -92,11 +107,18 @@ Generator functions are rejected with `VAEL_TEST_UNSUPPORTED`.
 Execute queued tests in registration order and return the cumulative
 `TestReport`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#runoptions">RunOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#runoptions">RunOptions</a></code></td><td>Optional <code>{ throwOnFailure, settle }</code> flags.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#testreport">TestReport</a>&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#testreport">TestReport</a>&gt;</code> — Promise resolving to the cumulative <code>TestReport</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid options.</li><li><code>Error</code> — with <code>code = &quot;VAEL_TEST_ALREADY_RUNNING&quot;</code> if re-entered.</li><li><code>TestFailureError</code> — (<code>code = &quot;VAEL_TEST_FAILURES&quot;</code>) when <code>throwOnFailure</code> is <code>true</code> and any failure, pending test, unhandled rejection, or unsettled work was recorded.</li></ul></div>
+
+```ts
+import { run } from "vael:test";
+
+const report = await run({ throwOnFailure: false });
+console.log(report.passed, report.failed);
+```
 
 ## Classes
 
@@ -117,7 +139,7 @@ failed, was pending, or left unhandled/unsettled work.
 
 Construct a `TestFailureError`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>failures</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Summary failure message.</td></tr><tr><td><code>failures</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td>Individual formatted failure strings.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;TestFailureError&quot;</span></code></td><td>Error name (<code>&quot;TestFailureError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>code</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;VAEL_TEST_FAILURES&quot;</span></code></td><td>Machine-readable error code (<code>&quot;VAEL_TEST_FAILURES&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>failures</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td>Formatted failure messages.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
@@ -132,7 +154,7 @@ Construct a `TestFailureError`.
 
 Options accepted by `test(name, fn, options)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>timeout</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Per-test timeout in milliseconds (<code>1..=2_147_483_647</code>, default <code>30_000</code> in <code>vaeljs</code> V8). Not supported in <code>vaeljs-lite</code> (throws <code>VAEL_TEST_NO_TIMER</code> because QuickJS has no host timers).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>timeout</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Per-test timeout in milliseconds (<code>1..=2_147_483_647</code>, default <code>30_000</code> in <code>vjs</code> V8). Not supported in <code>vjs-lite</code> (throws <code>VAEL_TEST_NO_TIMER</code> because QuickJS has no host timers).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 ### RunOptions
 
@@ -161,7 +183,7 @@ Options accepted by `run(options)`.
 
 Cumulative summary returned by `run(options)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>total</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>passed</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>failed</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>pending</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>unhandled</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>unsettled</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>failures</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>total</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Total number of registered tests executed.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>passed</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Count of passing tests.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>failed</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Count of failing tests.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>pending</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Count of pending tests (registered without a callback).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>unhandled</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Count of unhandled Promise rejections observed during the run.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>unsettled</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Count of unsettled async test promises.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>failures</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td>Formatted failure messages for all failing/pending/unhandled items.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 ## Type Aliases
 

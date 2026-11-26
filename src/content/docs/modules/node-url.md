@@ -5,6 +5,9 @@ description: "Node-compatible WHATWG `URL`, `URLSearchParams`, and `file://` pat
 
 Node-compatible WHATWG `URL`, `URLSearchParams`, and `file://` path conversion helpers.
 
+Available in both `vjs` and `vjs-lite` runtimes. Enabled by default unless
+`--no-node-compat` is passed.
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "node:url"</code></span>
@@ -17,11 +20,14 @@ Node-compatible WHATWG `URL`, `URLSearchParams`, and `file://` path conversion h
 ## Example
 
 ```ts
-import { URL, fileURLToPath, pathToFileURL } from "node:url";
+import { URL, URLSearchParams, fileURLToPath, pathToFileURL } from "node:url";
 
-const u = new URL("https://vaeljs.com/modules/overview/?engine=v8");
-console.log(u.pathname, u.searchParams.get("engine"));
-console.log(fileURLToPath(pathToFileURL("/tmp/app.ts")));
+const u = new URL("https://example.com/search?q=vaeljs");
+u.searchParams.append("mode", "fast");
+console.log(u.toString());
+
+const fileUrl = pathToFileURL("/tmp/example.txt");
+console.log(fileUrl.href, fileURLToPath(fileUrl));
 ```
 
 <div class="vael-api-toc">
@@ -41,7 +47,7 @@ console.log(fileURLToPath(pathToFileURL("/tmp/app.ts")));
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#default-export"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Default export mirroring <code>node:url</code> named exports.</div></a>
+<a class="vael-api-toc-item" href="#default-export"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Default export object providing <code>{ fileURLToPath, pathToFileURL, URL, URLSearchParams }</code>.</div></a>
 </div></div>
 </div>
 
@@ -54,9 +60,20 @@ console.log(fileURLToPath(pathToFileURL("/tmp/app.ts")));
 
 Convert a `file://` URL string or `URL` object to a platform filesystem path.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+Enforces strict `file:` scheme, host, NUL-byte, and percent-encoded
+separator (`%2f` / `%5c`) validation (max 64 KiB).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td><code>file://</code> URL string or <code>URL</code> instance.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Platform-native filesystem path string.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>url</code> is not a string or <code>URL</code>.</li><li><code>Error</code> — with <code>code = &quot;ERR_INVALID_URL&quot;</code> when <code>url</code> is malformed, uses a non-<code>file:</code> scheme, specifies an invalid host, or contains encoded path separators.</li><li><code>RangeError</code> — with <code>code = &quot;ERR_OUT_OF_RANGE&quot;</code> when <code>url</code> exceeds 64 KiB.</li></ul></div>
+
+```ts
+import { fileURLToPath } from "node:url";
+
+console.log(fileURLToPath("file:///tmp/demo.txt"));
+```
 
 ### pathToFileURL
 
@@ -65,9 +82,18 @@ Convert a `file://` URL string or `URL` object to a platform filesystem path.
 
 Convert a filesystem `path` to a `file://` `URL` object.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Filesystem path string (max 64 KiB).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#url">URL</a></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#url">URL</a></code> — <code>URL</code> instance representing the <code>file://</code> URL for <code>path</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li><li><code>Error</code> — with <code>code = &quot;EINVAL&quot;</code> when <code>path</code> is invalid or contains a NUL byte.</li><li><code>RangeError</code> — with <code>code = &quot;ERR_OUT_OF_RANGE&quot;</code> when <code>path</code> exceeds 64 KiB.</li></ul></div>
+
+```ts
+import { pathToFileURL } from "node:url";
+
+const u = pathToFileURL("/tmp/demo.txt");
+console.log(u.href);
+```
 
 ## Classes
 
@@ -93,12 +119,26 @@ Convert a filesystem `path` to a `file://` `URL` object.
 }</code></pre>
 
 Mutable URL query string parameter collection.
+
+Supports `application/x-www-form-urlencoded` parsing/serialization,
+iteration, and live synchronization when accessed via `URL.searchParams`.
+
+```ts
+import { URLSearchParams } from "node:url";
+
+const params = new URLSearchParams({ tag: "alpha", count: "2" });
+params.append("tag", "beta");
+console.log(params.getAll("tag")); // ["alpha", "beta"]
+console.log(params.toString());
+```
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(init?: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#urlsearchparams">URLSearchParams</a> | <span class="vael-tok-kw">readonly</span> [<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>][] | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;[<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>]&gt; | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;);</code></pre>
 
 Construct a `URLSearchParams` instance.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>init</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#urlsearchparams">URLSearchParams</a> | <span class="vael-tok-kw">readonly</span> [<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>][] | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;[<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>]&gt; | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>init</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#urlsearchparams">URLSearchParams</a> | <span class="vael-tok-kw">readonly</span> [<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>][] | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;[<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>]&gt; | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code></td><td>Query string, existing <code>URLSearchParams</code>, array/iterable of <code>[name, value]</code> tuples, or key/value record.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when a sequence or iterable element is not a <code>[name, value]</code> pair of length 2.</li></ul></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>size</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Total number of search parameter entries.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
@@ -111,7 +151,7 @@ Construct a `URLSearchParams` instance.
 
 Append a specified key/value pair as a new search parameter.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Parameter name.</td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Parameter value.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -122,7 +162,7 @@ Append a specified key/value pair as a new search parameter.
 
 Remove search parameters matching `name` (and optional `value`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Parameter name to remove.</td></tr><tr><td><code>value</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional value; when provided, only entries matching both <code>name</code> and <code>value</code> are removed.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -133,9 +173,9 @@ Remove search parameters matching `name` (and optional `value`).
 
 Return the first value associated with `name`, or `null`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Parameter name to look up.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code> — First matching value, or <code>null</code> if not present.</div></div>
 
 #### URLSearchParams.getAll
 
@@ -144,9 +184,9 @@ Return the first value associated with `name`, or `null`.
 
 Return all values associated with `name`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Parameter name to look up.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code> — Array of all matching values in insertion order.</div></div>
 
 #### URLSearchParams.has
 
@@ -155,9 +195,9 @@ Return all values associated with `name`.
 
 Return `true` if a parameter matching `name` (and optional `value`) exists.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Parameter name to test.</td></tr><tr><td><code>value</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional value to match alongside <code>name</code>.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if a matching parameter exists, otherwise <code>false</code>.</div></div>
 
 #### URLSearchParams.set
 
@@ -166,7 +206,7 @@ Return `true` if a parameter matching `name` (and optional `value`) exists.
 
 Set the value associated with `name` to `value`, removing duplicates.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Parameter name.</td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>New parameter value.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -186,7 +226,7 @@ Sort all key/value pairs in place by key code units.
 
 Serialize parameters as a URL query string without leading `?`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Form-urlencoded query string.</div></div>
 
 #### URLSearchParams.forEach
 
@@ -195,9 +235,11 @@ Serialize parameters as a URL query string without leading `?`.
 
 Invoke `callback` for each key/value pair in insertion order.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline">(value: <span class="vael-tok-kw">string</span>, name: <span class="vael-tok-kw">string</span>, parent: <a class="vael-type-link" href="#urlsearchparams">URLSearchParams</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>thisArg</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline">(value: <span class="vael-tok-kw">string</span>, name: <span class="vael-tok-kw">string</span>, parent: <a class="vael-type-link" href="#urlsearchparams">URLSearchParams</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Function called with <code>(value, name, parent)</code> for each entry.</td></tr><tr><td><code>thisArg</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Optional <code>this</code> binding passed to <code>callback</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>callback</code> is not a function.</li></ul></div>
 
 #### URLSearchParams.keys
 
@@ -206,7 +248,7 @@ Invoke `callback` for each key/value pair in insertion order.
 
 Iterate over all parameter names.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code> — Iterator yielding each parameter name in order.</div></div>
 
 #### URLSearchParams.values
 
@@ -215,7 +257,7 @@ Iterate over all parameter names.
 
 Iterate over all parameter values.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code> — Iterator yielding each parameter value in order.</div></div>
 
 #### URLSearchParams.entries
 
@@ -224,7 +266,7 @@ Iterate over all parameter values.
 
 Iterate over all `[name, value]` pairs.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;[<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>]&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;[<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>]&gt;</code> — Iterator yielding <code>[name, value]</code> pairs in order.</div></div>
 
 #### URLSearchParams.[Symbol.iterator]
 
@@ -233,7 +275,7 @@ Iterate over all `[name, value]` pairs.
 
 Default `[Symbol.iterator]` yielding `[name, value]` pairs.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;[<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>]&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;[<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>]&gt;</code> — Iterator yielding <code>[name, value]</code> pairs in order.</div></div>
 
 ### URL
 
@@ -259,14 +301,25 @@ Default `[Symbol.iterator]` yielding `[name, value]` pairs.
 }</code></pre>
 
 WHATWG URL parser and serializer.
+
+Supports inputs up to 64 KiB without embedded NUL bytes.
+
+```ts
+import { URL } from "node:url";
+
+const url = new URL("/docs/intro", "https://vaeljs.dev");
+console.log(url.origin, url.pathname); // "https://vaeljs.dev" "/docs/intro"
+```
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(url: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a>, base?: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a>);</code></pre>
 
 Construct a `URL` from `url` and optional `base`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>base</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td>Absolute or relative URL string or <code>URL</code> instance.</td></tr><tr><td><code>base</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td>Optional base URL used when <code>url</code> is relative.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>href</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>origin</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>protocol</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>username</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>password</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>host</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>hostname</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>port</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>pathname</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>search</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>searchParams</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#urlsearchparams">URLSearchParams</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>hash</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code = &quot;ERR_INVALID_URL&quot;</code> when <code>url</code> or <code>base</code> is invalid or contains NUL, or when called with no arguments.</li><li><code>RangeError</code> — with <code>code = &quot;ERR_OUT_OF_RANGE&quot;</code> when <code>url</code> or <code>base</code> exceeds 64 KiB.</li></ul></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>href</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Full serialized URL string; assigning a new URL re-parses the entire URL.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>origin</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Read-only ASCII serialization of the URL's origin (<code>scheme://host[:port]</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>protocol</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>URL scheme including trailing colon (for example <code>&quot;https:&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>username</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Percent-encoded username portion of the URL.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>password</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Percent-encoded password portion of the URL.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>host</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Hostname and optional port (for example <code>&quot;example.com:8080&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>hostname</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Hostname without port (for example <code>&quot;example.com&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>port</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Decimal port string, or <code>&quot;&quot;</code> when using the default port or none.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>pathname</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path component starting with <code>&quot;/&quot;</code> when hierarchical (for example <code>&quot;/a/b&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>search</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Query component including leading <code>&quot;?&quot;</code>, or <code>&quot;&quot;</code> when empty.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>searchParams</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#urlsearchparams">URLSearchParams</a></code></td><td>Live <code>URLSearchParams</code> view synchronized with <code>search</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>hash</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Fragment identifier including leading <code>&quot;#&quot;</code>, or <code>&quot;&quot;</code> when empty.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -277,7 +330,7 @@ Construct a `URL` from `url` and optional `base`.
 
 Return the serialized URL string (`href`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Serialized URL string.</div></div>
 
 #### URL.toJSON
 
@@ -286,7 +339,7 @@ Return the serialized URL string (`href`).
 
 Return the serialized URL string for JSON serialization.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Serialized URL string (<code>href</code>).</div></div>
 
 #### URL.canParse
 
@@ -295,9 +348,16 @@ Return the serialized URL string for JSON serialization.
 
 Return `true` if `url` (with optional `base`) parses as a valid URL.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>base</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td>Candidate URL string or <code>URL</code> instance.</td></tr><tr><td><code>base</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td>Optional base URL string or <code>URL</code> instance.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if parsing succeeds, otherwise <code>false</code>.</div></div>
+
+```ts
+import { URL } from "node:url";
+
+console.log(URL.canParse("https://vaeljs.dev")); // true
+console.log(URL.canParse("not a url")); // false
+```
 
 #### URL.parse
 
@@ -306,9 +366,16 @@ Return `true` if `url` (with optional `base`) parses as a valid URL.
 
 Parse `url` (with optional `base`), returning `null` instead of throwing if invalid.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>base</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td>Candidate URL string or <code>URL</code> instance.</td></tr><tr><td><code>base</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td>Optional base URL string or <code>URL</code> instance.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#url">URL</a> | <span class="vael-tok-kw">null</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#url">URL</a> | <span class="vael-tok-kw">null</span></code> — Parsed <code>URL</code> instance, or <code>null</code> if invalid.</div></div>
+
+```ts
+import { URL } from "node:url";
+
+const maybeUrl = URL.parse("/path", "https://vaeljs.dev");
+console.log(maybeUrl?.href);
+```
 
 ## Default Export
 
@@ -316,11 +383,15 @@ Parse `url` (with optional `base`), returning `null` instead of throwing if inva
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">const</span> _default: {
+  <span class="vael-tok-cmt">/** Convert a `file://` URL to a platform filesystem path. @since 0.0.0-alpha.0 */</span>
   fileURLToPath: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#fileurltopath">fileURLToPath</a>;
+  <span class="vael-tok-cmt">/** Convert a filesystem path to a `file://` `URL`. @since 0.0.0-alpha.0 */</span>
   pathToFileURL: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#pathtofileurl">pathToFileURL</a>;
+  <span class="vael-tok-cmt">/** WHATWG `URL` parser and serializer class. @since 0.0.0-alpha.0 */</span>
   URL: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#url">URL</a>;
+  <span class="vael-tok-cmt">/** Mutable URL query string parameter collection class. @since 0.0.0-alpha.0 */</span>
   URLSearchParams: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#urlsearchparams">URLSearchParams</a>;
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
 
-Default export mirroring `node:url` named exports.
+Default export object providing `{ fileURLToPath, pathToFileURL, URL, URLSearchParams }`.

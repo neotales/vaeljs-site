@@ -20,7 +20,7 @@ Both `vjs` (V8) and `vjs-lite` (QuickJS) install **only two ambient globals** �
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">declare</span> <span class="vael-tok-kw">const</span> console: <a class="vael-type-link" href="#vaelconsole">VaelConsole</a>;</code></pre>
 
-Global console output object installed by `vaeljs` (V8).
+Global console output object installed by `vjs` (`vaeljs`, V8).
 
 ### Vael
 
@@ -43,7 +43,7 @@ Frozen VaelJS runtime introspection object (`engine: "vael"`).
 }</code></pre>
 
 Standard console output methods installed on `globalThis.console` in the
-`vaeljs` (V8) runtime.
+`vjs` (`vaeljs`, V8) runtime.
 
 `log`, `debug`, and `info` write to stdout; `warn` and `error` write to
 stderr. Strings print unchanged, typed arrays print their type and up to
@@ -58,18 +58,22 @@ ten elements, and objects are formatted as indented JSON when serializable.
 
 Write formatted arguments separated by spaces to stdout, followed by a newline.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values to format and write to stdout.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+```ts
+console.log("hello", { ok: true });
+```
 
 #### VaelConsole.debug
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
 <pre class="vael-sig"><code>debug(...args: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
 
-Write formatted arguments separated by spaces to stdout, followed by a newline.
+Write formatted debug arguments separated by spaces to stdout, followed by a newline.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values to format and write to stdout.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -78,9 +82,9 @@ Write formatted arguments separated by spaces to stdout, followed by a newline.
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
 <pre class="vael-sig"><code>info(...args: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
 
-Write formatted arguments separated by spaces to stdout, followed by a newline.
+Write formatted informational arguments separated by spaces to stdout, followed by a newline.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values to format and write to stdout.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -89,9 +93,9 @@ Write formatted arguments separated by spaces to stdout, followed by a newline.
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
 <pre class="vael-sig"><code>warn(...args: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
 
-Write formatted arguments separated by spaces to stderr, followed by a newline.
+Write formatted warning arguments separated by spaces to stderr, followed by a newline.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values to format and write to stderr.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -100,11 +104,15 @@ Write formatted arguments separated by spaces to stderr, followed by a newline.
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
 <pre class="vael-sig"><code>error(...args: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
 
-Write formatted arguments separated by spaces to stderr, followed by a newline.
+Write formatted error arguments separated by spaces to stderr, followed by a newline.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values to format and write to stderr.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+```ts
+console.error("operation failed:", new Error("timeout"));
+```
 
 ### VaelBuiltInModuleMap
 
@@ -133,7 +141,7 @@ Write formatted arguments separated by spaces to stderr, followed by a newline.
 }</code></pre>
 
 Mapping from canonical `vael:*` built-in module specifiers available in the
-`vaeljs` (V8) profile to the object returned by `Vael.getBuiltInModule`.
+`vjs` (`vaeljs`, V8) profile to the object returned by `Vael.getBuiltInModule`.
 
 <table class="vael-api-table"><thead><tr><th>Specifier</th><th>Returned Value Type</th><th>Availability</th></tr></thead><tbody><tr><td><a href="/modules/vael-age/"><code>vael:age</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:age&quot;</span>)</code></td><td><span class="vael-pill vael-pill-v8">vjs only</span></td></tr><tr><td><a href="/modules/vael-assert/"><code>vael:assert</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:assert&quot;</span>)[<span class="vael-tok-str">&quot;default&quot;</span>]</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr><tr><td><a href="/modules/vael-chars/"><code>vael:chars</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:chars&quot;</span>)</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr><tr><td><a href="/modules/vael-console/"><code>vael:console</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:console&quot;</span>)[<span class="vael-tok-str">&quot;default&quot;</span>]</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr><tr><td><a href="/modules/vael-cron/"><code>vael:cron</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:cron&quot;</span>)</code></td><td><span class="vael-pill vael-pill-v8">vjs only</span></td></tr><tr><td><a href="/modules/vael-crypto/"><code>vael:crypto</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:crypto&quot;</span>)</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr><tr><td><a href="/modules/vael-db/"><code>vael:db</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:db&quot;</span>)</code></td><td><span class="vael-pill vael-pill-v8">vjs only</span></td></tr><tr><td><a href="/modules/vael-fs/"><code>vael:fs</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:fs&quot;</span>)</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr><tr><td><a href="/modules/vael-http/"><code>vael:http</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:http&quot;</span>)</code></td><td><span class="vael-pill vael-pill-v8">vjs only</span></td></tr><tr><td><a href="/modules/vael-os/"><code>vael:os</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:os&quot;</span>)</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr><tr><td><a href="/modules/vael-path/"><code>vael:path</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:path&quot;</span>)</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr><tr><td><a href="/modules/vael-slices/"><code>vael:slices</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:slices&quot;</span>)</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr><tr><td><a href="/modules/vael-ssh/"><code>vael:ssh</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:ssh&quot;</span>)</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr><tr><td><a href="/modules/vael-stdio/"><code>vael:stdio</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:stdio&quot;</span>)</code></td><td><span class="vael-pill vael-pill-v8">vjs only</span></td></tr><tr><td><a href="/modules/vael-strings/"><code>vael:strings</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:strings&quot;</span>)</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr><tr><td><a href="/modules/vael-template/"><code>vael:template</code></a></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" target="_blank" rel="noopener">Omit</a>&lt;<span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:template&quot;</span>), <span class="vael-tok-str">&quot;default&quot;</span>&gt;</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr><tr><td><a href="/modules/vael-test/"><code>vael:test</code></a></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" target="_blank" rel="noopener">Omit</a>&lt;<span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:test&quot;</span>), <span class="vael-tok-str">&quot;default&quot;</span>&gt;</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr><tr><td><a href="/modules/vael-uuid/"><code>vael:uuid</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:uuid&quot;</span>)</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr><tr><td><a href="/modules/vael-uuid-v4/"><code>vael:uuid/v4</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:uuid/v4&quot;</span>)</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr><tr><td><a href="/modules/vael-uuid-v7/"><code>vael:uuid/v7</code></a></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;vael:uuid/v7&quot;</span>)</code></td><td><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></td></tr></tbody></table>
 
@@ -147,8 +155,8 @@ Mapping from canonical `vael:*` built-in module specifiers available in the
   getBuiltInModulesList(): <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[];
 }</code></pre>
 
-Frozen introspection global installed on `globalThis.Vael` in the `vaeljs` (V8)
-runtime.
+Frozen introspection global installed on `globalThis.Vael` in the `vjs`
+(`vaeljs`, V8) runtime.
 
 :::note[Engine Identifier Difference]
 `Vael.engine` is `"vael"` in `vjs` (V8) and `"vael-lite"` in `vjs-lite` (QuickJS).
@@ -167,11 +175,16 @@ getBuiltInModule(specifier: <span class="vael-tok-kw">string</span>): <span clas
 Return the cached built-in module object for a canonical `vael:*` specifier,
 or `undefined` when the specifier is not registered.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>specifier</code></td><td><code class="vael-type-inline">K</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>specifier</code></td><td><code class="vael-type-inline">K</code></td><td>Canonical <code>vael:*</code> built-in module specifier.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#vaelbuiltinmodulemap">VaelBuiltInModuleMap</a>[K] | <span class="vael-tok-kw">unknown</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#vaelbuiltinmodulemap">VaelBuiltInModuleMap</a>[K] | <span class="vael-tok-kw">unknown</span></code> — The cached built-in module object for <code>specifier</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>specifier</code> is not a string.</li></ul></div>
+
+```ts
+const os = Vael.getBuiltInModule("vael:os");
+console.log(os.platform);
+```
 
 #### VaelGlobal.getBuiltInModulesList
 
@@ -181,4 +194,9 @@ or `undefined` when the specifier is not registered.
 Return the frozen array of canonical `vael:*` specifiers enabled in this
 runtime, in registration order.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code> — Frozen array of registered <code>vael:*</code> module specifiers.</div></div>
+
+```ts
+const modules = Vael.getBuiltInModulesList();
+console.log(modules.includes("vael:fs"));
+```

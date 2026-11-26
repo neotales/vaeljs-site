@@ -5,6 +5,10 @@ description: "X25519 binary age v1 encryption, decryption, and keypair utilities
 
 X25519 binary age v1 encryption, decryption, and keypair utilities.
 
+Available in the `vjs` (`vaeljs`) runtime only; absent in `vjs-lite`.
+Supports single-recipient binary age v1 encryption and authenticated
+decryption up to 8 MiB of plaintext.
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "vael:age"</code></span>
@@ -18,12 +22,12 @@ X25519 binary age v1 encryption, decryption, and keypair utilities.
 
 ```ts
 import { decrypt, encrypt, generateIdentity } from "vael:age";
-import { Buffer } from "node:buffer";
 
 const { identity, recipient } = generateIdentity();
-const ciphertext = encrypt(recipient, Buffer.from("deployment token", "utf8"));
-const plaintext = decrypt(identity, ciphertext);
-console.log(Buffer.from(plaintext).toString("utf8"));
+const plaintext = new Uint8Array([115, 101, 99, 114, 101, 116]);
+const ciphertext = encrypt(recipient, plaintext);
+const recovered = decrypt(identity, ciphertext);
+console.log(recovered.length === plaintext.length);
 ```
 
 <div class="vael-api-toc">
@@ -61,6 +65,13 @@ Generate a new X25519 identity and its matching recipient using the OS CSPRNG.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li><li><code>Error</code> — with <code>code = &quot;VAEL_AGE_RANDOM&quot;</code> when the OS CSPRNG fails.</li></ul></div>
 
+```ts
+import { generateIdentity } from "vael:age";
+
+const keypair = generateIdentity();
+console.log(keypair.recipient.startsWith("age1"));
+```
+
 ### identityToRecipient
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -75,9 +86,16 @@ Non-X25519 identities (such as post-quantum keys) fail with
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>identity</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Bech32 X25519 identity string (max 512 bytes).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — The corresponding <code>age1...</code> Bech32 public recipient string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>identity</code> is not a string or arity is wrong.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_AGE_IDENTITY&quot;</code>, <code>&quot;VAEL_AGE_UNSUPPORTED&quot;</code>, or <code>&quot;VAEL_AGE_INTERNAL&quot;</code>.</li></ul></div>
+
+```ts
+import { generateIdentity, identityToRecipient } from "vael:age";
+
+const { identity, recipient } = generateIdentity();
+console.log(identityToRecipient(identity) === recipient);
+```
 
 ### encrypt
 
@@ -93,9 +111,17 @@ not supported.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>recipient</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Bech32 X25519 recipient string (<code>age1...</code>).</td></tr><tr><td><code>plaintext</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Attached <code>Uint8Array</code> of at most 8 MiB.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Binary age v1 ciphertext bytes.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when an argument has the wrong type or arity is wrong.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_AGE_RECIPIENT&quot;</code>, <code>&quot;VAEL_AGE_UNSUPPORTED&quot;</code>, <code>&quot;VAEL_AGE_LIMIT&quot;</code>, <code>&quot;VAEL_AGE_RANDOM&quot;</code>, <code>&quot;VAEL_AGE_DETACHED&quot;</code>, or <code>&quot;VAEL_AGE_INTERNAL&quot;</code>.</li></ul></div>
+
+```ts
+import { encrypt, generateIdentity } from "vael:age";
+
+const { recipient } = generateIdentity();
+const ciphertext = encrypt(recipient, new Uint8Array([1, 2, 3, 4]));
+console.log(ciphertext.byteLength > 0);
+```
 
 ### decrypt
 
@@ -111,9 +137,18 @@ at most 8 MiB.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>identity</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Bech32 X25519 identity string (<code>AGE-SECRET-KEY-1...</code>).</td></tr><tr><td><code>ciphertext</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Attached <code>Uint8Array</code> containing a binary age v1 file.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Authenticated plaintext bytes.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when an argument has the wrong type or arity is wrong.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_AGE_AUTH&quot;</code>, <code>&quot;VAEL_AGE_FORMAT&quot;</code>, <code>&quot;VAEL_AGE_IDENTITY&quot;</code>, <code>&quot;VAEL_AGE_IDENTITY_MISMATCH&quot;</code>, <code>&quot;VAEL_AGE_UNSUPPORTED&quot;</code>, <code>&quot;VAEL_AGE_LIMIT&quot;</code>, <code>&quot;VAEL_AGE_DETACHED&quot;</code>, or <code>&quot;VAEL_AGE_INTERNAL&quot;</code>.</li></ul></div>
+
+```ts
+import { decrypt, encrypt, generateIdentity } from "vael:age";
+
+const { identity, recipient } = generateIdentity();
+const sealed = encrypt(recipient, new Uint8Array([42]));
+const plain = decrypt(identity, sealed);
+console.log(plain[0]);
+```
 
 ## Interfaces
 

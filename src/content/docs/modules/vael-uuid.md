@@ -5,6 +5,10 @@ description: "RFC 9562 UUID v4 and v7 generators backed by the operating system 
 
 RFC 9562 UUID v4 and v7 generators backed by the operating system CSPRNG.
 
+Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`) runtimes.
+Both generators are synchronous, take no arguments, and return canonical
+36-character lowercase hyphenated UUID strings.
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "vael:uuid"</code></span>
@@ -48,9 +52,16 @@ console.log("v7:", v7());
 Generate a canonical lowercase RFC 9562 version 4 (random) UUID string
 (36 characters) using the OS CSPRNG.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Canonical 36-character lowercase RFC 9562 UUIDv4 string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li><li><code>Error</code> — with <code>code = &quot;VAEL_UUID_RANDOM&quot;</code> when the OS CSPRNG fails.</li></ul></div>
+
+```ts
+import { v4 } from "vael:uuid";
+
+const id = v4();
+console.log(id.length); // 36
+```
 
 ### v7
 
@@ -64,9 +75,16 @@ Embeds the current Unix millisecond timestamp in the high 48 bits; does not
 promise strict monotonicity within a millisecond or across clock steps.
 Refuses timestamps before the Unix epoch or `>= 2^48` ms with `VAEL_UUID_CLOCK`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Canonical 36-character lowercase RFC 9562 UUIDv7 string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_UUID_CLOCK&quot;</code> or <code>&quot;VAEL_UUID_RANDOM&quot;</code>.</li></ul></div>
+
+```ts
+import { v7 } from "vael:uuid";
+
+const id = v7();
+console.log(id.length); // 36
+```
 
 ## Type Aliases
 

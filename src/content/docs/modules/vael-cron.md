@@ -5,6 +5,10 @@ description: "UTC five-field cron scheduler and next-occurrence calculator."
 
 UTC five-field cron scheduler and next-occurrence calculator.
 
+Available in the `vjs` (`vaeljs`) runtime only; absent in `vjs-lite`.
+Evaluates standard five-field UTC expressions (`minute hour dom month dow`)
+with overlap and missed-tick protection.
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "vael:cron"</code></span>
@@ -19,13 +23,13 @@ UTC five-field cron scheduler and next-occurrence calculator.
 ```ts
 import { cron, next } from "vael:cron";
 
-const nextTick = next("*/5 * * * *");
-console.log("next run:", nextTick.toISOString());
+const upcoming = next("0 9 * * 1-5", new Date("2026-01-01T00:00:00Z"));
+console.log(upcoming?.toISOString());
 
-const job = cron("0 * * * *", async (ev) => {
-  console.log("tick", ev.runCount, ev.scheduledTime.toISOString());
+const job = cron("* * * * *", () => {
+  console.log("tick");
 });
-job.stop();
+job.dispose();
 ```
 
 <div class="vael-api-toc">
@@ -74,9 +78,20 @@ time; returned Promises are awaited before the next tick is eligible.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>expression</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Five-field UTC cron expression (no extended <code>L</code>/<code>W</code>/<code>#</code>/<code>?</code>).</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td>Invoked with no arguments on each eligible tick.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#cronoptions">CronOptions</a></code></td><td>Optional <code>{ onEvent }</code> observer.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#cronjob">CronJob</a></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#cronjob">CronJob</a></code> — Frozen <code>CronJob</code> handle whose <code>dispose()</code> stops future ticks.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid arguments or unknown options.</li><li><code>CronError</code> — with <code>code</code> <code>&quot;VAEL_CRON_EXPRESSION&quot;</code>, <code>&quot;VAEL_CRON_LIMIT&quot;</code>, <code>&quot;VAEL_CRON_NO_OCCURRENCE&quot;</code>, or <code>&quot;VAEL_CRON_ARGUMENT&quot;</code>.</li></ul></div>
+
+```ts
+import { cron } from "vael:cron";
+
+const job = cron("0 * * * *", async () => {
+  console.log("hourly job");
+}, {
+  onEvent: (ev) => console.warn(ev.type),
+});
+job.dispose();
+```
 
 ### next
 
@@ -88,9 +103,16 @@ exists within the 100-year (`366 * 100` days) search span or `Date` range.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>expression</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Five-field UTC cron expression (max 512 bytes).</td></tr><tr><td><code>after</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a> | <span class="vael-tok-kw">number</span></code></td><td>Reference <code>Date</code> or epoch milliseconds (defaults to current host UTC time).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a> | <span class="vael-tok-kw">null</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a> | <span class="vael-tok-kw">null</span></code> — Next matching UTC <code>Date</code>, or <code>null</code> when no occurrence exists in range.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>expression</code> or <code>after</code> has an invalid type.</li><li><code>RangeError</code> — when <code>after</code> is an invalid <code>Date</code> or non-finite number.</li><li><code>CronError</code> — with <code>code</code> <code>&quot;VAEL_CRON_EXPRESSION&quot;</code> or <code>&quot;VAEL_CRON_ARGUMENT&quot;</code>.</li></ul></div>
+
+```ts
+import { next } from "vael:cron";
+
+const after = new Date("2026-01-01T00:00:00Z");
+console.log(next("30 12 * * *", after)?.toISOString());
+```
 
 ## Classes
 
@@ -110,7 +132,7 @@ occurrences, or invalid cron arguments.
 
 Construct a `CronError`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>code</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#cronerrorcode">CronErrorCode</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>message</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>code</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#cronerrorcode">CronErrorCode</a></code></td><td>Machine-readable <code>CronErrorCode</code>.</td></tr><tr><td><code>message</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable error message.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;CronError&quot;</span></code></td><td>Error name (<code>&quot;CronError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>code</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#cronerrorcode">CronErrorCode</a></code></td><td>Machine-readable cron error code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
@@ -169,27 +191,27 @@ Error codes reported on `CronError.code`.
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> CronEvent =
   | {
-      <span class="vael-tok-cmt">/** Tick arrived while the previous callback was still running and was skipped. */</span>
+      <span class="vael-tok-cmt">/** Tick arrived while the previous callback was still running and was skipped. @since 0.0.0-alpha.0 */</span>
       <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;overlap&quot;</span>;
-      <span class="vael-tok-cmt">/** Scheduled UTC occurrence time. */</span>
+      <span class="vael-tok-cmt">/** Scheduled UTC occurrence time. @since 0.0.0-alpha.0 */</span>
       <span class="vael-tok-kw">readonly</span> scheduledTime: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>;
-      <span class="vael-tok-cmt">/** Actual UTC wake-up time. */</span>
+      <span class="vael-tok-cmt">/** Actual UTC wake-up time. @since 0.0.0-alpha.0 */</span>
       <span class="vael-tok-kw">readonly</span> wokeAt: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>;
     }
   | {
-      <span class="vael-tok-cmt">/** Wake-up was late enough that the following occurrence was already due; stale tick was skipped. */</span>
+      <span class="vael-tok-cmt">/** Wake-up was late enough that the following occurrence was already due; stale tick was skipped. @since 0.0.0-alpha.0 */</span>
       <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;missed&quot;</span>;
-      <span class="vael-tok-cmt">/** Scheduled UTC occurrence time that was missed. */</span>
+      <span class="vael-tok-cmt">/** Scheduled UTC occurrence time that was missed. @since 0.0.0-alpha.0 */</span>
       <span class="vael-tok-kw">readonly</span> scheduledTime: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>;
-      <span class="vael-tok-cmt">/** Actual UTC wake-up time. */</span>
+      <span class="vael-tok-cmt">/** Actual UTC wake-up time. @since 0.0.0-alpha.0 */</span>
       <span class="vael-tok-kw">readonly</span> wokeAt: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>;
     }
   | {
-      <span class="vael-tok-cmt">/** Callback threw synchronously, returned a rejected Promise, or the scheduler encountered a wait error. */</span>
+      <span class="vael-tok-cmt">/** Callback threw synchronously, returned a rejected Promise, or the scheduler encountered a wait error. @since 0.0.0-alpha.0 */</span>
       <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;error&quot;</span>;
-      <span class="vael-tok-cmt">/** Thrown or rejected value. */</span>
+      <span class="vael-tok-cmt">/** Thrown or rejected value. @since 0.0.0-alpha.0 */</span>
       <span class="vael-tok-kw">readonly</span> error: <span class="vael-tok-kw">unknown</span>;
-      <span class="vael-tok-cmt">/** `true` if a fatal scheduler error terminated the job; `false` for a callback error. */</span>
+      <span class="vael-tok-cmt">/** `true` if a fatal scheduler error terminated the job; `false` for a callback error. @since 0.0.0-alpha.0 */</span>
       <span class="vael-tok-kw">readonly</span> fatal: <span class="vael-tok-kw">boolean</span>;
     };</code></pre>
 

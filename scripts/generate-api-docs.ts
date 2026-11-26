@@ -1360,6 +1360,9 @@ function renderMemberSection(
     if (pHtml) lines.push("", pHtml);
     const tHtml = renderThrowsBlock(c.throws);
     if (tHtml) lines.push("", tHtml);
+    for (const ex of c.examples) {
+      lines.push("", "```ts", ex, "```");
+    }
   }
 
   if (calls.length > 0) {
@@ -1373,6 +1376,9 @@ function renderMemberSection(
       if (rHtml) lines.push("", rHtml);
       const tHtml = renderThrowsBlock(c.throws);
       if (tHtml) lines.push("", tHtml);
+      for (const ex of c.examples) {
+        lines.push("", "```ts", ex, "```");
+      }
     }
   }
 
@@ -1411,6 +1417,9 @@ function renderMemberSection(
       if (rHtml) lines.push("", rHtml);
       const tHtml = renderThrowsBlock(m.throws);
       if (tHtml) lines.push("", tHtml);
+      for (const ex of m.examples) {
+        lines.push("", "```ts", ex, "```");
+      }
     }
   }
 
@@ -1454,8 +1463,8 @@ function renderModulePage(mod: ParsedModule): string {
     "",
   );
 
-  // Module-level examples
-  const examples = [...mod.examples, ...(meta.example ? [meta.example] : [])];
+  // Module-level examples (prefer @example from .d.ts; fall back to curated snippet if none)
+  const examples = mod.examples.length > 0 ? mod.examples : meta.example ? [meta.example] : [];
   if (examples.length > 0) {
     slugger.slug("Example");
     lines.push("## Example", "");

@@ -56,7 +56,7 @@ vjs types --out-dir ./types
 | [`vael:db`](/modules/vael-db/) | Yes | No | Bounded SQLite database queries, transactions, and strict JSON configuration. | `0.0.0-alpha.0` |
 | [`vael:fs`](/modules/vael-fs/) | Yes | Yes | Bounded synchronous filesystem operations and atomic file writes. | `0.0.0-alpha.0` |
 | [`vael:http`](/modules/vael-http/) | Yes | No | Go-style HTTP/1.1 server, ServeMux router, middleware, and immutable request/response types. | `0.0.0-alpha.0` |
-| [`vael:os`](/modules/vael-os/) | Yes | Yes | Host compilation-target operating system and CPU architecture constants. | `0.0.0-alpha.0` |
+| [`vael:os`](/modules/vael-os/) | Yes | Yes | Build-target operating system and CPU architecture constants. | `0.0.0-alpha.0` |
 | [`vael:path`](/modules/vael-path/) | Yes | Yes | Lexical POSIX and Windows path manipulation utilities. | `0.0.0-alpha.0` |
 | [`vael:slices`](/modules/vael-slices/) | Yes | Yes | Mutable and read-only live views over arrays, typed arrays, and Unicode code-point slices. | `0.0.0-alpha.0` |
 | [`vael:ssh`](/modules/vael-ssh/) | Yes | Yes | Synchronous SSH command execution with mandatory host-key verification. | `0.0.0-alpha.0` |

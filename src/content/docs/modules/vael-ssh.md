@@ -5,6 +5,10 @@ description: "Synchronous SSH command execution with mandatory host-key verifica
 
 Synchronous SSH command execution with mandatory host-key verification.
 
+Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`) runtimes.
+Enforces explicit host-key pinning via `hostKey` or in-memory `knownHosts`
+and never reads user `~/.ssh/` configuration or identity files.
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "vael:ssh"</code></span>
@@ -17,19 +21,18 @@ Synchronous SSH command execution with mandatory host-key verification.
 ## Example
 
 ```ts
-import { readFile, readTextFile } from "vael:fs";
 import { connect } from "vael:ssh";
-import { Buffer } from "node:buffer";
 
 const conn = connect({
-  host: "10.0.0.10",
+  host: "127.0.0.1",
+  port: 2222,
   username: "deploy",
-  knownHosts: readTextFile("./deploy_known_hosts"),
-  privateKey: readFile("./deploy_ed25519"),
+  knownHosts: "[127.0.0.1]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI...",
+  agent: true,
 });
 try {
-  const { stdout, status } = conn.exec("uname -a");
-  console.log(status, Buffer.from(stdout).toString("utf8"));
+  const res = conn.exec("uname -a");
+  console.log(res.status, res.stdout.byteLength);
 } finally {
   conn.close();
 }
@@ -78,11 +81,23 @@ Synchronously dial, verify host identity, authenticate, and return an
 
 Never reads `ssh_config`, identity files, or `~/.ssh/known_hosts`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sshconnectoptions">SshConnectOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sshconnectoptions">SshConnectOptions</a></code></td><td>Connection, mandatory host-trust, and authentication options.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sshconnection">SshConnection</a></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sshconnection">SshConnection</a></code> — Authenticated <code>SshConnection</code> handle.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid options or unknown option keys.</li><li><code>RangeError</code> — on out-of-range port or timeout values.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code: SshErrorCode</code>.</li></ul></div>
+
+```ts
+import { connect } from "vael:ssh";
+
+const conn = connect({
+  host: "10.0.0.5",
+  username: "ops",
+  hostKey: new Uint8Array(32),
+  privateKey: new Uint8Array(64),
+});
+conn.close();
+```
 
 ## Interfaces
 
@@ -127,9 +142,23 @@ errors close the connection; pre-flight validation errors leave it open.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>command</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>UTF-8 string or raw bytes (max <code>MAX_COMMAND_BYTES</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sshexecresult">SshExecResult</a></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sshexecresult">SshExecResult</a></code> — <code>{ stdout, status }</code> result from the remote command.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument type or arity.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
+```ts
+import { connect } from "vael:ssh";
+
+const conn = connect({
+  host: "127.0.0.1",
+  username: "deploy",
+  knownHosts: "127.0.0.1 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI...",
+  password: "demo",
+});
+const res = conn.exec("id -u");
+console.log(res.status);
+conn.close();
+```
 
 #### SshConnection.close
 
@@ -171,13 +200,15 @@ Error codes reported on `SshError.code` (`name = "SshError"`).
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> SshHostTrustOptions =
   | {
-      <span class="vael-tok-cmt">/** Explicit SSH-format Ed25519 host public-key blob. */</span>
+      <span class="vael-tok-cmt">/** Explicit SSH-format Ed25519 host public-key blob. @since 0.0.0-alpha.0 */</span>
       hostKey: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+      <span class="vael-tok-cmt">/** Must be omitted when `hostKey` is provided. @since 0.0.0-alpha.0 */</span>
       knownHosts?: <span class="vael-tok-kw">undefined</span>;
     }
   | {
+      <span class="vael-tok-cmt">/** Must be omitted when `knownHosts` is provided. @since 0.0.0-alpha.0 */</span>
       hostKey?: <span class="vael-tok-kw">undefined</span>;
-      <span class="vael-tok-cmt">/** In-memory `known_hosts` host-key records. */</span>
+      <span class="vael-tok-cmt">/** In-memory `known_hosts` host-key records. @since 0.0.0-alpha.0 */</span>
       knownHosts: <span class="vael-tok-kw">string</span>;
     };</code></pre>
 
@@ -188,31 +219,43 @@ Mandatory host-trust pin: supply **exactly one** of `hostKey` or `knownHosts`.
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> SshAuthOptions =
   | {
-      <span class="vael-tok-cmt">/** Password credential. */</span>
+      <span class="vael-tok-cmt">/** Password credential. @since 0.0.0-alpha.0 */</span>
       password: <span class="vael-tok-kw">string</span>;
+      <span class="vael-tok-cmt">/** Must be omitted for password authentication. @since 0.0.0-alpha.0 */</span>
       privateKey?: <span class="vael-tok-kw">undefined</span>;
+      <span class="vael-tok-cmt">/** Must be omitted for password authentication. @since 0.0.0-alpha.0 */</span>
       passphrase?: <span class="vael-tok-kw">undefined</span>;
+      <span class="vael-tok-cmt">/** Must be omitted or `false` for password authentication. @since 0.0.0-alpha.0 */</span>
       agent?: <span class="vael-tok-kw">false</span>;
     }
   | {
       <span class="vael-tok-cmt">/**
        * In-memory unencrypted PKCS#8 DER/PEM or OpenSSH (`openssh-key-v1`/PEM)
        * private key bytes.
+       *
+       * @since 0.0.0-alpha.0
        */</span>
       privateKey: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
-      <span class="vael-tok-cmt">/** Optional passphrase for encrypted `openssh-key-v1` containers only. */</span>
+      <span class="vael-tok-cmt">/** Optional passphrase for encrypted `openssh-key-v1` containers only. @since 0.0.0-alpha.0 */</span>
       passphrase?: <span class="vael-tok-kw">string</span>;
+      <span class="vael-tok-cmt">/** Must be omitted for key authentication. @since 0.0.0-alpha.0 */</span>
       password?: <span class="vael-tok-kw">undefined</span>;
+      <span class="vael-tok-cmt">/** Must be omitted or `false` for key authentication. @since 0.0.0-alpha.0 */</span>
       agent?: <span class="vael-tok-kw">false</span>;
     }
   | {
       <span class="vael-tok-cmt">/**
        * Explicit Unix-only opt-in to authenticate via `SSH_AUTH_SOCK` after
        * host-key verification (tries up to 16 identities).
+       *
+       * @since 0.0.0-alpha.0
        */</span>
       agent: <span class="vael-tok-kw">true</span>;
+      <span class="vael-tok-cmt">/** Must be omitted for agent authentication. @since 0.0.0-alpha.0 */</span>
       password?: <span class="vael-tok-kw">undefined</span>;
+      <span class="vael-tok-cmt">/** Must be omitted for agent authentication. @since 0.0.0-alpha.0 */</span>
       privateKey?: <span class="vael-tok-kw">undefined</span>;
+      <span class="vael-tok-cmt">/** Must be omitted for agent authentication. @since 0.0.0-alpha.0 */</span>
       passphrase?: <span class="vael-tok-kw">undefined</span>;
     };</code></pre>
 
@@ -223,15 +266,15 @@ or `agent: true`.
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> SshConnectOptions = {
-  <span class="vael-tok-cmt">/** Remote hostname or IP address. */</span>
+  <span class="vael-tok-cmt">/** Remote hostname or IP address. @since 0.0.0-alpha.0 */</span>
   host: <span class="vael-tok-kw">string</span>;
-  <span class="vael-tok-cmt">/** Remote TCP port (`1..=65535`, default `22`). */</span>
+  <span class="vael-tok-cmt">/** Remote TCP port (`1..=65535`, default `22`). @since 0.0.0-alpha.0 */</span>
   port?: <span class="vael-tok-kw">number</span>;
-  <span class="vael-tok-cmt">/** SSH username (max 256 bytes). */</span>
+  <span class="vael-tok-cmt">/** SSH username (max 256 bytes). @since 0.0.0-alpha.0 */</span>
   username: <span class="vael-tok-kw">string</span>;
-  <span class="vael-tok-cmt">/** Connect/handshake inactivity timeout in ms (`1..=120_000`, default `15_000`). */</span>
+  <span class="vael-tok-cmt">/** Connect/handshake inactivity timeout in ms (`1..=120_000`, default `15_000`). @since 0.0.0-alpha.0 */</span>
   connectTimeoutMs?: <span class="vael-tok-kw">number</span>;
-  <span class="vael-tok-cmt">/** Per-command execution timeout in ms (`1..=600_000`, default `30_000`). */</span>
+  <span class="vael-tok-cmt">/** Per-command execution timeout in ms (`1..=600_000`, default `30_000`). @since 0.0.0-alpha.0 */</span>
   execTimeoutMs?: <span class="vael-tok-kw">number</span>;
 } &amp; <a class="vael-type-link" href="#sshhosttrustoptions">SshHostTrustOptions</a> &amp;
   <a class="vael-type-link" href="#sshauthoptions">SshAuthOptions</a>;</code></pre>

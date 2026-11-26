@@ -5,6 +5,13 @@ description: "Node-compatible synchronous and async child process execution with
 
 Node-compatible synchronous and async child process execution without a shell.
 
+Available in `vjs` (`vjs-lite` omits async `execFile` and exposes only
+synchronous `spawnSync` and `execFileSync`). Enabled by default unless
+`--no-node-compat` is passed.
+
+For safety, executables are invoked directly without spawning a shell;
+passing `shell: true` fails with `ERR_UNSUPPORTED`.
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "node:child_process"</code></span>
@@ -17,11 +24,13 @@ Node-compatible synchronous and async child process execution without a shell.
 ## Example
 
 ```ts
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 
-const out = execFileSync("echo", ["hello", "vaeljs"], { encoding: "utf8" });
-const res = spawnSync("uname", ["-s"], { encoding: "utf8" });
-console.log(out.trim(), res.status, res.stdout.trim());
+const syncRes = spawnSync("echo", ["hello"], { encoding: "utf8" });
+console.log(syncRes.status, syncRes.stdout.trim());
+
+const { stdout } = await execFile("echo", ["async"], { encoding: "utf8" });
+console.log(stdout.trim());
 ```
 
 <div class="vael-api-toc">
@@ -47,7 +56,7 @@ console.log(out.trim(), res.status, res.stdout.trim());
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#default-export"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Default export mirroring <code>node:child_process</code> named exports.</div></a>
+<a class="vael-api-toc-item" href="#default-export"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Default export object providing <code>{ spawnSync, execFileSync, execFile }</code>.</div></a>
 </div></div>
 </div>
 
@@ -62,13 +71,26 @@ console.log(out.trim(), res.status, res.stdout.trim());
 
 Synchronously spawn `command` returning raw `Uint8Array` stdout/stderr.
 
+Executes `command` directly without a shell (max 4096 `args`). Non-zero exit
+codes do not throw; inspect `status` and `error` on the returned object.
+
 Synchronously spawn `command` returning string-decoded stdout/stderr.
 
 Synchronously spawn `command` with options.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>command</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>args</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#childprocessoptions">ChildProcessOptions</a> &amp; { encoding?: <span class="vael-tok-str">&quot;buffer&quot;</span> | <span class="vael-tok-kw">null</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>command</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Executable name or path.</td></tr><tr><td><code>args</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>Argument list passed to <code>command</code> (max 4096 entries).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#childprocessoptions">ChildProcessOptions</a> &amp; { encoding?: <span class="vael-tok-str">&quot;buffer&quot;</span> | <span class="vael-tok-kw">null</span> }</code></td><td>Execution options with binary output (<code>encoding: &quot;buffer&quot; | null</code> or omitted).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#spawnsyncreturns">SpawnSyncReturns</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt; | <a class="vael-type-link" href="#spawnsyncreturns">SpawnSyncReturns</a>&lt;<span class="vael-tok-kw">string</span>&gt; | <a class="vael-type-link" href="#spawnsyncreturns">SpawnSyncReturns</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#spawnsyncreturns">SpawnSyncReturns</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt; | <a class="vael-type-link" href="#spawnsyncreturns">SpawnSyncReturns</a>&lt;<span class="vael-tok-kw">string</span>&gt; | <a class="vael-type-link" href="#spawnsyncreturns">SpawnSyncReturns</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>&gt;</code> — Captured exit status, signal, <code>stdout</code>, <code>stderr</code>, optional <code>error</code>, and <code>timedOut</code> flag.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when arguments or options have invalid types, or <code>encoding</code> is unknown (<code>ERR_UNKNOWN_ENCODING</code>).</li><li><code>RangeError</code> — when <code>args</code>/<code>env</code> limits are exceeded or <code>timeout</code>/<code>maxBuffer</code> is invalid.</li><li><code>Error</code> — with <code>code = &quot;ERR_UNSUPPORTED&quot;</code> if <code>shell</code> is enabled in <code>options</code>.</li><li><code>RangeError</code> — when <code>env</code> limits are exceeded or <code>timeout</code>/<code>maxBuffer</code> is invalid.</li></ul></div>
+
+```ts
+import { Buffer } from "node:buffer";
+import { spawnSync } from "node:child_process";
+
+const res = spawnSync("echo", ["raw-bytes"]);
+console.log(Buffer.from(res.stdout).toString("utf8").trim());
+```
 
 ### execFileSync
 
@@ -79,13 +101,26 @@ Synchronously spawn `command` with options.
 
 Synchronously execute `file` returning raw `Uint8Array` stdout.
 
+Unlike `spawnSync`, throws an `Error` (with `status`, `signal`, `stdout`,
+`stderr`, `timedOut`, and `code`) if the process fails to spawn, times out,
+or exits with a non-zero status.
+
 Synchronously execute `file` returning string-decoded stdout.
 
 Synchronously execute `file` with options.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>file</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>args</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#childprocessoptions">ChildProcessOptions</a> &amp; { encoding?: <span class="vael-tok-str">&quot;buffer&quot;</span> | <span class="vael-tok-kw">null</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>file</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Executable name or path.</td></tr><tr><td><code>args</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>Argument list passed to <code>file</code> (max 4096 entries).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#childprocessoptions">ChildProcessOptions</a> &amp; { encoding?: <span class="vael-tok-str">&quot;buffer&quot;</span> | <span class="vael-tok-kw">null</span> }</code></td><td>Execution options with binary output.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code> — Captured <code>stdout</code> bytes.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when arguments or options have invalid types, or <code>encoding</code> is unknown (<code>ERR_UNKNOWN_ENCODING</code>).</li><li><code>RangeError</code> — when <code>args</code>/<code>env</code> limits are exceeded or <code>timeout</code>/<code>maxBuffer</code> is invalid.</li><li><code>Error</code> — on non-zero exit, signal termination, timeout (<code>ETIMEDOUT</code>), spawn failure (<code>ENOENT</code>, <code>EACCES</code>, <code>EIO</code>), or <code>ERR_UNSUPPORTED</code> if <code>shell</code> is enabled.</li><li><code>RangeError</code> — when <code>env</code> limits are exceeded or <code>timeout</code>/<code>maxBuffer</code> is invalid.</li></ul></div>
+
+```ts
+import { execFileSync } from "node:child_process";
+
+const out = execFileSync("echo", ["hello"], { encoding: "utf8" });
+console.log(out.trim());
+```
 
 ### execFile
 
@@ -112,6 +147,8 @@ Executes `file` asynchronously without spawning a shell.
 
 Resolves to `{ stdout, stderr }` when called without a callback, or invokes
 `callback(err, stdout, stderr)` when a trailing callback is provided.
+Available in `vjs` only (`vjs-lite` provides synchronous `spawnSync` and
+`execFileSync` only).
 
 Execute `file` asynchronously with `args` and optional `options`, returning a `Promise`.
 
@@ -121,9 +158,23 @@ Execute `file` asynchronously with `args` and invoke `callback(error, stdout, st
 
 Execute `file` asynchronously with `args` and `options`, invoking `callback(error, stdout, stderr)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>file</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#childprocessoptions">ChildProcessOptions</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>args</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>file</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Executable name or path.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#childprocessoptions">ChildProcessOptions</a></code></td><td>Execution options.</td></tr><tr><td><code>args</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>Argument list passed to <code>file</code> (max 4096 entries).</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Node-style callback invoked with <code>(error, stdout, stderr)</code> upon completion.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>; stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> }&gt; | <span class="vael-tok-kw">void</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>; stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> }&gt; | <span class="vael-tok-kw">void</span></code> — Promise resolving to <code>{ stdout, stderr }</code>, or rejecting on spawn failure, timeout, or non-zero exit.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — synchronously when <code>file</code> or <code>options</code> have invalid types, or <code>encoding</code> is unknown (<code>ERR_UNKNOWN_ENCODING</code>).</li><li><code>RangeError</code> — synchronously when <code>env</code> limits are exceeded or <code>timeout</code>/<code>maxBuffer</code> is invalid.</li><li><code>Error</code> — synchronously with <code>code = &quot;ERR_UNSUPPORTED&quot;</code> if <code>shell</code> is enabled; rejects asynchronously on non-zero exit, timeout (<code>ETIMEDOUT</code>), or spawn failure (<code>ENOENT</code>, <code>EACCES</code>, <code>EIO</code>).</li><li><code>TypeError</code> — synchronously when arguments or options have invalid types, or <code>encoding</code> is unknown (<code>ERR_UNKNOWN_ENCODING</code>).</li><li><code>RangeError</code> — synchronously when <code>args</code>/<code>env</code> limits are exceeded or <code>timeout</code>/<code>maxBuffer</code> is invalid.</li><li><code>TypeError</code> — synchronously when <code>file</code> is not a string.</li><li><code>TypeError</code> — synchronously when <code>file</code> or <code>args</code> have invalid types.</li><li><code>RangeError</code> — synchronously when <code>args</code> exceeds 4096 entries.</li><li><code>Error</code> — synchronously with <code>code = &quot;ERR_UNSUPPORTED&quot;</code> if <code>shell</code> is enabled.</li></ul></div>
+
+```ts
+import { Buffer } from "node:buffer";
+import { execFile } from "node:child_process";
+
+const { stdout } = await execFile("echo", ["hello"], { encoding: "utf8" });
+console.log(
+  typeof stdout === "string"
+    ? stdout.trim()
+    : Buffer.from(stdout).toString("utf8").trim(),
+);
+```
 
 ## Interfaces
 
@@ -141,7 +192,7 @@ Execute `file` asynchronously with `args` and `options`, invoking `callback(erro
 
 Options controlling working directory, environment, stdin, encoding, and limits.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>cwd</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>env</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span>&gt;</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>input</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-str">&quot;buffer&quot;</span> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>timeout</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>maxBuffer</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>cwd</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Working directory for the child process (inherits parent cwd when omitted).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>env</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span>&gt;</code></td><td>Environment key/value map applied to the child process (max 4096 entries). When provided, replaces the inherited environment with the specified entries.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>input</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code></td><td>Data written to the child process standard input before closing stdin.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-str">&quot;buffer&quot;</span> | <span class="vael-tok-kw">null</span></code></td><td>Output encoding for <code>stdout</code> and <code>stderr</code> (<code>&quot;buffer&quot;</code> or <code>null</code> returns <code>Buffer</code> / <code>Uint8Array</code> bytes).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>timeout</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum execution duration in milliseconds before killing and reaping the child process.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>maxBuffer</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum bytes captured per output stream (<code>stdout</code> and <code>stderr</code>, default 10 MiB).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 ### SpawnSyncReturns
 
@@ -157,7 +208,7 @@ Options controlling working directory, environment, stdin, encoding, and limits.
 
 Result returned by `spawnSync`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>status</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>signal</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>stdout</code> </td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>stderr</code> </td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>error</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>timedOut</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>status</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span></code></td><td>Process exit code, or <code>null</code> if terminated by a signal or spawn failed.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>signal</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Signal name (such as <code>&quot;SIGKILL&quot;</code>) if terminated by a signal, otherwise <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>stdout</code> </td><td><code class="vael-type-inline">T</code></td><td>Captured standard output (decoded string or <code>Buffer</code> bytes depending on <code>options.encoding</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>stderr</code> </td><td><code class="vael-type-inline">T</code></td><td>Captured standard error (decoded string or <code>Buffer</code> bytes depending on <code>options.encoding</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>error</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a></code></td><td>Error object populated when spawning failed or the child process timed out.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>timedOut</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><code>true</code> when the child exceeded <code>options.timeout</code> and was terminated.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 ## Type Aliases
 
@@ -174,10 +225,13 @@ Supported text encodings for child process output.
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">const</span> _default: {
+  <span class="vael-tok-cmt">/** Synchronously spawn a child process. @since 0.0.0-alpha.0 */</span>
   spawnSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#spawnsync">spawnSync</a>;
+  <span class="vael-tok-cmt">/** Synchronously execute a file and return stdout. @since 0.0.0-alpha.0 */</span>
   execFileSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#execfilesync">execFileSync</a>;
+  <span class="vael-tok-cmt">/** Asynchronously execute a file and return stdout/stderr. @since 0.0.0-alpha.0 */</span>
   execFile: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#execfile">execFile</a>;
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
 
-Default export mirroring `node:child_process` named exports.
+Default export object providing `{ spawnSync, execFileSync, execFile }`.

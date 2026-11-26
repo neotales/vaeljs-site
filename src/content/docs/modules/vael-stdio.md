@@ -5,6 +5,10 @@ description: "Bounded synchronous byte readers, writers, and standard output str
 
 Bounded synchronous byte readers, writers, and standard output streams.
 
+Available in the `vjs` (`vaeljs`) runtime only; absent in `vjs-lite`.
+Provides memory-backed `Readable` / `Writable` byte streams bounded by
+`MAX_BYTES` (`8 MiB`) and synchronous host `stdout` / `stderr` writers.
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "vael:stdio"</code></span>
@@ -19,17 +23,16 @@ Bounded synchronous byte readers, writers, and standard output streams.
 ```ts
 import { Readable, Writable, stdout } from "vael:stdio";
 
-const reader = new Readable(new TextEncoder().encode("hello vael"));
-const chunk = new Uint8Array(5);
-const n = reader.readSync(chunk);
-stdout.writeSync(chunk.subarray(0, n));
+const reader = new Readable(new Uint8Array([104, 105]));
+const out = new Uint8Array(2);
+reader.readSync(out);
 reader.close();
 
-const mem = new Writable();
-mem.writeSync(new TextEncoder().encode("buffered"));
-mem.end();
-console.log(mem.toString());
-mem.close();
+const writer = new Writable();
+writer.writeSync("hello\n");
+writer.end();
+stdout.writeSync(writer.toUint8Array());
+writer.close();
 ```
 
 <div class="vael-api-toc">
@@ -73,7 +76,7 @@ Synchronous reader over an owned snapshot copy of a `Uint8Array`.
 
 Copy `bytes` (attached view, at most `MAX_BYTES`) into reader-owned storage.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>bytes</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>bytes</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Attached source byte view (at most <code>MAX_BYTES</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>bytes</code> is not a <code>Uint8Array</code> or arity is wrong.</li><li><code>Error</code> — (<code>name = &quot;StdioError&quot;</code>) with <code>code</code> <code>&quot;VAEL_STDIO_DETACHED&quot;</code> or <code>&quot;VAEL_STDIO_LIMIT&quot;</code>.</li></ul></div>
 
@@ -91,9 +94,18 @@ the number of bytes copied (`0` at EOF).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>target</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Attached, non-empty <code>Uint8Array</code>.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Number of bytes copied into <code>target</code> (<code>0</code> at EOF).</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>target</code> is not a <code>Uint8Array</code> or arity is wrong.</li><li><code>Error</code> — (<code>name = &quot;StdioError&quot;</code>) with <code>code</code> <code>&quot;VAEL_STDIO_CLOSED&quot;</code>, <code>&quot;VAEL_STDIO_DETACHED&quot;</code>, or <code>&quot;VAEL_STDIO_ARGUMENT&quot;</code> (empty <code>target</code>).</li></ul></div>
+
+```ts
+import { Readable } from "vael:stdio";
+
+const r = new Readable(new Uint8Array([1, 2, 3]));
+const buf = new Uint8Array(2);
+console.log(r.readSync(buf), r.remaining); // 2 1
+r.close();
+```
 
 #### Readable.close
 
@@ -142,9 +154,17 @@ the number of bytes accepted.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td><code>Uint8Array</code> or UTF-8 string (total memory capacity max <code>MAX_BYTES</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Number of bytes written.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument type or arity.</li><li><code>Error</code> — (<code>name = &quot;StdioError&quot;</code>) with <code>code</code> <code>&quot;VAEL_STDIO_CLOSED&quot;</code>, <code>&quot;VAEL_STDIO_ENDED&quot;</code>, <code>&quot;VAEL_STDIO_DETACHED&quot;</code>, <code>&quot;VAEL_STDIO_LIMIT&quot;</code>, or <code>&quot;VAEL_STDIO_WRITE&quot;</code>.</li></ul></div>
+
+```ts
+import { Writable } from "vael:stdio";
+
+const w = new Writable();
+console.log(w.writeSync("hello")); // 5
+w.close();
+```
 
 #### Writable.end
 
@@ -162,7 +182,7 @@ Stop accepting writes while keeping memory-backed content readable. Idempotent.
 
 Return a fresh `Uint8Array` copy of a memory-backed writer's contents.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Fresh <code>Uint8Array</code> copy of accumulated bytes.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — (<code>name = &quot;StdioError&quot;</code>) with <code>code</code> <code>&quot;VAEL_STDIO_CLOSED&quot;</code> or <code>&quot;VAEL_STDIO_NOT_MEMORY&quot;</code> (when called on <code>stdout</code> or <code>stderr</code>).</li></ul></div>
 
