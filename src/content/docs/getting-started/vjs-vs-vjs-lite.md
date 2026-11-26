@@ -14,9 +14,9 @@ VaelJS provides two compatible runtimes built on shared module policy, TypeScrip
 | **Async / Event Loop** | Full Tokio multi-thread + current-thread event loop (`hyper` HTTP, `vael:db`, `vael:cron`, `*Async` crypto) | QuickJS job queue only (max 100,000 jobs; no host timers or external I/O event loop) |
 | **TypeScript Stripping** | `.ts` and `.mts` via `deno_ast` (always enabled) | `.ts` and `.mts` via `deno_ast` (opt-outable in Rust via `--no-default-features`) |
 | **Built-in Modules** | **31 total**: 20 `vael:*` + 11 `node:*` | **25 total**: 15 sync `vael:*` + 10 sync `node:*` |
-| **`vael.jsonc` & Workspaces** | Built-in discovery + `--config` / `--no-config` | Built-in discovery + `--config` / `--no-config` (opt-in `manifest` feature in core crate) |
-| **`npm:` & `package.json`** | Yes (offline-first CAS cache, `vael.lock` v1, `.npmrc`) | Rejected (local & workspace modules only) |
-| **Remote (`https:`, `gh:`, `jsr:`)** | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` | Rejected (local & workspace modules only) |
+| **`vael.jsonc` & Workspaces** | Built-in discovery + `--config` / `--no-config` | Built-in discovery + `--config` / `--no-config` (opt-in `manifest` feature in core crate); ancestor `imports` resolve local, `npm:`, `jsr:`, `gh:`/`github:`, `https:` (`0.0.0-alpha.1` on `dev`) |
+| **`npm:` & `package.json`** | Yes (offline-first CAS cache, `vael.lock` v1, `.npmrc`) | Yes (`0.0.0-alpha.1` on `dev`; offline-first CAS cache, `vael.lock` v1, `.npmrc`, zero Tokio/hyper via blocking `ureq` + `rustls`; opt-outable via `npm` feature) |
+| **Remote (`https:`, `gh:`, `jsr:`)** | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (`0.0.0-alpha.1` on `dev`; URL entrypoints + imports via blocking `ureq` + `rustls`, zero Tokio/hyper; opt-outable via `remote` feature) |
 | **Test Timeouts** | Default `30_000` ms (`test(name, fn, { timeout })`) | Rejected with `VAEL_TEST_NO_TIMER` |
 | **Rust Embedding Footprint** | Full V8 + Tokio + Hyper | Compact QuickJS-only; zero V8, Tokio, or Hyper |
 
@@ -70,12 +70,13 @@ Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile:
 | Flag / Setting | `vjs` | `vjs-lite` |
 | --- | --- | --- |
 | `<file>`, `test <glob>...`, `types` | Yes | Yes |
+| `<url>` entrypoint (`https:`, `gh:`/`github:`, `jsr:`) | Yes (`https:`, `gh:`/`github:`) | Yes (`0.0.0-alpha.1` on `dev`; includes `jsr:`) |
 | `--config <path>`, `--no-config` | Yes | Yes |
 | `--no-node-compat` | Yes | Yes |
-| `--allow-remote`, `--no-allow-remote`, `VAELJS_ALLOW_REMOTE` | Yes | — |
-| `--frozen-lockfile`, `--offline`, `--no-npm` | Yes | — |
+| `--allow-remote`, `--no-allow-remote`, `VAELJS_ALLOW_REMOTE` | Yes | Yes (`0.0.0-alpha.1` on `dev`) |
+| `--frozen-lockfile`, `--offline`, `--no-npm` | Yes | Yes (`0.0.0-alpha.1` on `dev`) |
 
 ## Decision Guide
 
-- **Use `vjs`** when you need `vael:http` web servers, `vael:db` SQLite databases, `vael:cron` schedules, `vael:age` encryption, async filesystem/process APIs (`node:fs/promises`, `execFile`), `npm:` packages, `jsr:`/`https:`/`gh:` imports, or V8 JIT throughput.
-- **Use `vjs-lite`** when you want fast-starting synchronous automation scripts (`vael:fs`, `vael:ssh`, `vael:template`, `vael:crypto`, `node:child_process`), shared cross-engine tests, or a lightweight embedded JS/TS engine in Rust without V8, Tokio, or Hyper.
+- **Use `vjs`** when you need Tokio async modules (`vael:http`, `vael:db`, `vael:age`, `vael:cron`, `vael:stdio`, `vael:crypto` `*Async` helpers, `node:fs/promises`, `node:child_process.execFile`), `test(..., { timeout })`, or V8 JIT throughput.
+- **Use `vjs-lite`** when you want fast-starting synchronous automation scripts (`vael:fs`, `vael:ssh`, `vael:template`, `vael:crypto`, `node:child_process`, `npm:`, `jsr:`, `gh:`/`github:`, `https:`, `vael.jsonc`), shared cross-engine tests, or a lightweight embedded JS/TS engine in Rust without V8, Tokio, or Hyper.

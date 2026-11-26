@@ -66,16 +66,25 @@ fn main() -> Result<(), vaeljs_lite_core::Error> {
 
 `TestReport` exposes `total`, `passed`, `failed`, `pending`, `unhandled`, `unsettled`, `failures: Vec<String>`, and `all_passed()`. Requires the `vael-test` feature.
 
-## `RuntimeOptions` & `vael.jsonc` Manifests
+## `RuntimeOptions`, Remote, `npm:`, and `vael.jsonc` Manifests
 
-`Runtime::new()` performs **zero implicit `vael.jsonc` discovery** and enables `node:*` modules when `node-compat` is compiled in. Customize behavior with `RuntimeOptions`:
+`Runtime::new()` keeps **remote fetches disabled (`remote = None`)**, performs **zero implicit `vael.jsonc` discovery**, and enables `node:*` modules when `node-compat` is compiled in (and local/CAS `npm:` resolution when `npm` is compiled in). Customize behavior with `RuntimeOptions`:
+
+- **Remote & JSR (`remote` feature, `0.0.0-alpha.1` on `dev`):** Opt in with `Runtime::with_remote(RemoteOptions::new())` or `RuntimeOptions::with_remote(...)`, and execute remote entrypoints via `Runtime::run_url(url)` (`https:`, `gh:`/`github:`, `jsr:`) using blocking `vaeljs-remote` (`ureq` + `rustls`, zero Tokio/hyper). Calling `run_url` without `with_remote` fails closed with `Error::RemoteDisabled`.
+- **`npm:` & `package.json` (`npm` feature, `0.0.0-alpha.1` on `dev`):** Configure `NpmOptions` (`with_enabled`, `with_frozen_lockfile`, `with_offline`, `with_cache_dir`, `with_registry_origin`) via `RuntimeOptions::with_npm(...)` or the `RuntimeOptions` shortcuts `without_npm()`, `with_frozen_lockfile(...)`, `with_offline(...)`, and `with_npm_cache_dir(...)`. Online registry fetches require `with_remote(...)` as well.
+- **`vael.jsonc` & Workspaces (`manifest` feature):** Opt in with `RuntimeOptions::with_import_resolver(...)` (or `Runtime::with_import_resolver(...)`).
 
 ```rust
-use vaeljs_lite_core::{ImportResolver, Runtime, RuntimeOptions};
+use vaeljs_lite_core::{
+    ImportResolver, NpmOptions, RemoteOptions, Runtime, RuntimeOptions,
+};
 use vaeljs_manifest::{Workspace, discover_manifest};
 
 fn run_configured() -> Result<(), Box<dyn std::error::Error>> {
-    let mut options = RuntimeOptions::new().with_node_compat(false);
+    let mut options = RuntimeOptions::new()
+        .with_node_compat(false)
+        .with_remote(RemoteOptions::new())
+        .with_npm(NpmOptions::new().with_frozen_lockfile(true));
 
     if let Some(found) = discover_manifest(".", None)? {
         let resolver = if found.manifest.workspaces.is_empty() {
@@ -97,11 +106,20 @@ fn run_configured() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-`with_import_resolver` requires the opt-in `manifest` feature on `vaeljs-lite-core`.
+Or run a remote module directly from Rust:
+
+```rust
+use vaeljs_lite_core::{RemoteOptions, Runtime};
+
+fn main() -> Result<(), vaeljs_lite_core::Error> {
+    let mut runtime = Runtime::with_remote(RemoteOptions::new())?;
+    runtime.run_url("jsr:@scope/pkg@^1.0.0")
+}
+```
 
 ## Granular Cargo Feature Flags
 
-With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`, `vaeljs-crypto-core`, `vaeljs-fs-core`, `vaeljs-ssh-core`, `vaeljs-template-core`, `vaeljs-node-core`, and `deno_ast` (`typescript`) dependencies—leaving `Vael.getBuiltInModulesList()` as an empty frozen array and keeping only a minimal `console.{log,error}` shim.
+With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`, `vaeljs-crypto-core`, `vaeljs-fs-core`, `vaeljs-ssh-core`, `vaeljs-template-core`, `vaeljs-node-core`, `vaeljs-remote`, `vaeljs-npm`, and `deno_ast` (`typescript`) dependencies—leaving `Vael.getBuiltInModulesList()` as an empty frozen array and keeping only a minimal `console.{log,error}` shim.
 
 | Feature | Default | Enables |
 | --- | --- | --- |
@@ -120,10 +138,13 @@ With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`,
 | `vael-uuid` | Yes | `vael:uuid`, `vael:uuid/v4`, `vael:uuid/v7` |
 | `node-compat` | Yes | Sync `node:*` compatibility modules (`vaeljs-node-core`) |
 | `typescript` | Yes | Erasable `.ts`/`.mts` stripping (`vaeljs-module-policy/typescript` / `deno_ast`) |
+| `remote` | Yes (`0.0.0-alpha.1` on `dev`) | `https:`, `gh:`/`github:`, `jsr:` loading via `vaeljs-remote` (`ureq` + `rustls`, zero Tokio/hyper), `RemoteOptions`, `Runtime::with_remote`, `Runtime::run_url` |
+| `npm` | Yes (`0.0.0-alpha.1` on `dev`) | `npm:`, `package.json`, `vael.lock`, `.npmrc` CAS resolution (`vaeljs-npm`, implies `remote`), `NpmOptions`, `RuntimeOptions::with_npm` |
 | `manifest` | No | `vaeljs-manifest` `ImportResolver` + `Runtime::with_import_resolver` |
 
 ```toml
 # Minimal footprint: pure ES module evaluation + only vael:fs and vael:template
+# (omits vaeljs-remote, vaeljs-npm, node-compat, and typescript)
 [dependencies]
 vaeljs-lite-core = { path = "../vaeljs-lite-core", default-features = false, features = ["vael-fs", "vael-template"] }
 ```
@@ -134,14 +155,13 @@ Cargo features control which modules and dependencies are linked into your binar
 
 ## Runtime Lifecycle & Guards
 
-- **Single-use per entry:** Preflight failures (`Error::Entry`, `Error::UnsupportedEntry`, `Error::TypeScript`) leave the `Runtime` unused. Once evaluation begins, the runtime is consumed and a second `run_file`/`run_source` returns `Error::RuntimeConsumed`.
+- **Single-use per entry:** Preflight failures (`Error::Entry`, `Error::UnsupportedEntry`, `Error::TypeScript`, `Error::RemoteDisabled`, `Error::RemoteEntry`, `Error::RemoteTypeScript`) leave the `Runtime` unused. Once evaluation begins, the runtime is consumed and a second `run_file`/`run_url`/`run_source` returns `Error::RuntimeConsumed`.
 - **Bounded job drain:** After the entry settles, QuickJS drains queued jobs up to `100,000` jobs (`Error::NonConvergingJobs`) and reports remaining unhandled promise rejections (`Error::UnhandledRejection`).
 
 ## When to Embed `vaeljs-core` Instead
 
 Choose **`vaeljs-core`** (V8 + Tokio + Hyper) over `vaeljs-lite-core` when your host application needs:
 
-- Async host I/O, timers, or servers (`vael:http`, `vael:db`, `vael:cron`, `vael:age`, `*Async` crypto, `node:fs/promises`, `execFile`).
+- Async host I/O, timers, or servers (`vael:http`, `vael:db`, `vael:cron`, `vael:age`, `vael:stdio`, `*Async` crypto, `node:fs/promises`, `node:child_process.execFile`).
 - `Runtime::run_file_async` polled on an async executor.
-- Opt-in remote loading (`https:`, `gh:`, `jsr:` via `RemoteOptions`) or `npm:` / `package.json` CAS resolution (`NpmOptions`).
 - V8 JIT throughput for CPU-heavy JavaScript workloads.

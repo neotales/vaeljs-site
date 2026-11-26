@@ -1,9 +1,9 @@
 ---
 title: npm & Remote Loading
-description: "Zero-node_modules npm package loading via CAS and vael.lock, .npmrc scoped registries, and opt-in jsr:, gh:, and https: imports in vjs."
+description: "Zero-node_modules npm package loading via CAS and vael.lock, .npmrc scoped registries, and opt-in jsr:, gh:, and https: imports in vjs and vjs-lite."
 ---
 
-`vjs` supports `npm:` packages, project `package.json` dependencies, and remote `jsr:`, `gh:`, and `https:` imports—without creating `node_modules` or running lifecycle scripts. `vjs-lite` rejects all remote and `npm:` imports.
+Both **`vjs`** (since `v0.0.0-alpha.0`) and **`vjs-lite`** (since `0.0.0-alpha.1` on `dev`) support `npm:` packages, project `package.json` dependencies, ancestor `vael.jsonc` bare import maps, and remote `jsr:`, `gh:`/`github:`, and `https:` imports—without creating `node_modules` or running lifecycle scripts. `vjs-lite` implements remote and registry transport synchronously with zero Tokio or hyper via blocking `ureq` + `rustls` (unless built with `--no-default-features` to omit `remote` and `npm`).
 
 ## Zero-`node_modules` `npm:` Packages
 
@@ -14,7 +14,7 @@ import { z } from "npm:zod@^3.23.0";
 import { helper } from "@my-org/internal-esm"; // via package.json dependencies
 ```
 
-Key architectural guarantees in `vjs` (`vaeljs-npm`):
+Key architectural guarantees in `vjs` and `vjs-lite` (`vaeljs-npm`):
 
 - **No `node_modules` directory:** Packages are extracted into a shared content-addressed store (CAS) under `$XDG_CACHE_HOME/vaeljs/packages` (or `$HOME/.cache/vaeljs/packages`).
 - **Content verification:** Every tarball is checked against its `sha512` SRI digest, extracted files are stored read-only (`0444` on Unix) by SHA-256, and reads verify `O_NOFOLLOW`, file length, and SHA-256 in memory.
@@ -33,7 +33,7 @@ Key architectural guarantees in `vjs` (`vaeljs-npm`):
 
 ## `.npmrc` Scoped Registries & Auth
 
-`vjs` discovers `.npmrc` upward from the referrer or project directory (max **256 KiB**, opened with `O_NOFOLLOW` on Unix so symlinks fail closed):
+Both `vjs` and `vjs-lite` (`0.0.0-alpha.1` on `dev`) discover `.npmrc` upward from the referrer or project directory (max **256 KiB**, opened with `O_NOFOLLOW` on Unix so symlinks fail closed):
 
 ```ini
 registry=https://registry.npmjs.org
@@ -47,11 +47,13 @@ registry=https://registry.npmjs.org
 
 ## Remote `jsr:`, `gh:`, and `https:` Imports
 
-Remote module loading is **disabled by default** in `vjs`. Enable it explicitly per invocation with `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (and override it off with `--no-allow-remote`):
+Remote module loading is **disabled by default** in both `vjs` and `vjs-lite` (`0.0.0-alpha.1` on `dev`). Enable it explicitly per invocation with `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (and override it off with `--no-allow-remote`):
 
 ```sh
 vjs --allow-remote https://example.com/script.ts
 vjs --allow-remote gh:owner/repo@v1.2.3/mod.ts
+vjs-lite --allow-remote https://example.com/script.ts
+vjs-lite --allow-remote jsr:@scope/pkg@^1.0.0
 ```
 
 - **`jsr:@scope/name[@constraint][/subpath]`:** Resolves via the public JSR registry (`jsr.io`), checking every fetched file's length and SHA-256 against the version manifest before type-stripping and execution.

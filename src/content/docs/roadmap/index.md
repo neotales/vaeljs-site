@@ -17,14 +17,16 @@ VaelJS is **MIT-licensed and open source**. No paid support tiers are offered ri
 | **Erasable TypeScript** | `.ts` and `.mts` type-stripping via `deno_ast` plus `vjs types` / `vjs-lite types` profile-matched `.d.ts` emission (`vaeljs-dts`). |
 | **`vael:*` Standard Library** | 20 `vael:*` modules in `vjs` and 15 sync `vael:*` modules in `vjs-lite` (`vael:http`, `vael:db` SQLite, `vael:template`, `vael:fs`, `vael:ssh`, `vael:crypto`, `vael:age`, `vael:os`, `vael:path`, `vael:chars`, `vael:strings`, `vael:slices`, `vael:test`, `vael:assert`, `vael:cron`, `vael:stdio`, `vael:console`, `vael:uuid`). |
 | **`node:*` Compatibility** | Opt-outable (`--no-node-compat`) automation subset: 11 modules in `vjs`, 10 sync modules in `vjs-lite`. |
-| **Zero-`node_modules` `npm:` & Remote** | Strict ESM `npm:` resolution backed by a read-only SHA-256/512 CAS cache, `vael.lock` v1, `.npmrc` scoped auth, and opt-in `--allow-remote` (`jsr:`, `gh:`, `https:`). |
+| **Zero-`node_modules` `npm:` & Remote** | Strict ESM `npm:` resolution in `vjs` backed by a read-only SHA-256/512 CAS cache, `vael.lock` v1, `.npmrc` scoped auth, and opt-in `--allow-remote` (`jsr:`, `gh:`, `https:`). (`vjs-lite` support landed on `dev` for `0.0.0-alpha.1`.) |
 | **Manifests & Embedding** | Strict `vael.jsonc` parser and workspace resolver (`vaeljs-manifest`), plus embeddable `vaeljs-lite-core` with granular `--no-default-features`. |
 
 ## Upcoming Milestones (`alpha.1`–`alpha.3` & Beyond)
 
 Release timing is quality-driven rather than calendar-locked. Planned milestones focus on footprint, OS/filesystem ergonomics, cryptography, tooling, and multi-driver database support:
 
-### `v0.0.0-alpha.1` — Footprint & OS Ergonomics
+### `v0.0.0-alpha.1` — Footprint, `vjs-lite` Parity & OS Ergonomics
+
+- **`vjs-lite` `npm:` & Remote Support (landed on `dev`):** Full `npm:`, `jsr:`, `gh:`/`github:`, `https:`, `vael.lock`, `.npmrc`, URL entrypoints, and ancestor `vael.jsonc` bare import maps in `vjs-lite` and `vaeljs-lite-core` with zero Tokio/hyper via blocking `ureq` + `rustls` (opt-outable via `remote` and `npm` Cargo features).
 
 - **Binary Size Optimization Tiers:** Dedicated stripping, thin/fat LTO, symbol-visibility pruning, and custom V8 GN flags across both `vjs` and `vjs-lite` release profiles (`eng/size`).
 - **`vael:os/dirs`:** Cross-platform standard user/system directories with first-class XDG Base Directory support on Linux/macOS and `.NET Special Folders` parity on Windows.

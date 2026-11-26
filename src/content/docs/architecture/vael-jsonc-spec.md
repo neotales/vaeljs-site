@@ -14,7 +14,7 @@ The format is inspired by Deno's `deno.json`, not compatible with it: unknown ke
 - **Size-bounded reads:** `Manifest::from_path` reads at most `MAX_MANIFEST_BYTES + 1` bytes so oversized files fail without unbounded allocation.
 - **CLI vs Embedding:** Both `vjs` and `vjs-lite` run automatic discovery by default (unless `--no-config` or explicit `--config <path>` is passed; combining both exits with code `2`). Embedders using `Runtime::new()` in `vaeljs-core` or `vaeljs-lite-core` get **zero** implicit discovery unless opting in with `ImportResolver`.
 - **Remote isolation:** Only local `file:` referrers consult `vael.jsonc` `imports` and `workspaces`. Remote (`https:`, `jsr:`) referrers cannot resolve into local `file:` paths through a local manifest.
-- **Runtime gates preserved:** In `vjs`, remote targets inside `imports` (`https:`, `gh:`, `jsr:`) remain gated by `--allow-remote` / `VAELJS_ALLOW_REMOTE=1`, and `npm:` targets follow `vaeljs-npm` policy (`--offline`, `--frozen-lockfile`, `--no-npm`). In `vjs-lite`, remote and `npm:` targets are rejected explicitly. `vael:*` and `node:*` schemes are never intercepted by `imports`.
+- **Runtime gates preserved:** In both `vjs` and `vjs-lite` (`0.0.0-alpha.1` on `dev`), remote targets inside `imports` (`https:`, `gh:`, `jsr:`) remain gated by `--allow-remote` / `VAELJS_ALLOW_REMOTE=1`, and `npm:` targets follow `vaeljs-npm` policy (`--offline`, `--frozen-lockfile`, `--no-npm`). `vael:*` and `node:*` schemes are never intercepted by `imports`.
 
 ## Strict JSONC Dialect
 

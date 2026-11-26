@@ -63,11 +63,11 @@ When running a local file, `vjs` and `vjs-lite` search upward from the entry fil
 
 - Only local `file:` modules consult `vael.jsonc` `imports` and `workspaces`. Remote (`https:`, `jsr:`) referrers cannot use a local manifest to access local files.
 - `vael:*` and `node:*` specifiers are never intercepted by `imports` maps.
-- In `vjs`, remote targets inside `imports` (`https:`, `gh:`, `jsr:`) still require `--allow-remote` or `VAELJS_ALLOW_REMOTE=1`. In `vjs-lite`, remote and `npm:` targets are rejected.
+- In both `vjs` and `vjs-lite` (`0.0.0-alpha.1` on `dev`), ancestor `vael.jsonc` bare `imports` maps resolve `npm:`, `jsr:`, `gh:`/`github:`, and `https:` targets. Remote targets (`https:`, `gh:`/`github:`, `jsr:`) and online `npm:` fetches require `--allow-remote` or `VAELJS_ALLOW_REMOTE=1`, while `npm:` resolution respects `--offline`, `--frozen-lockfile`, and `--no-npm`.
 
 ## `vael.lock` v1
 
-When `vjs` resolves `npm:` specifiers or `package.json` dependencies, it pins exact versions and integrity digests in **`vael.lock`** (`version: 1`, max **16 MiB**, canonical sorted JSON):
+When `vjs` or `vjs-lite` (`0.0.0-alpha.1` on `dev`) resolves `npm:` specifiers or `package.json` dependencies, it pins exact versions and integrity digests in **`vael.lock`** (`version: 1`, max **16 MiB**, canonical sorted JSON):
 
 - Maps each requested specifier (e.g., `"pkg@^1.0.0"`) to its resolved package key (`"pkg@1.2.3"`).
 - Records per-package `version`, `integrity` (`sha512-...` SRI or SHA-256), optional `treeSha256`, `tarballUrl`, and resolved `dependencies`.

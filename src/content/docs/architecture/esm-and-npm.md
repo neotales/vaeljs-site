@@ -1,12 +1,12 @@
 ---
 title: ESM & npm Resolution
-description: "Design and implemented architecture of zero-node_modules ESM npm: resolution, CAS caching, vael.lock v1, .npmrc auth, and CommonJS rejection in vjs."
+description: "Design and implemented architecture of zero-node_modules ESM npm: resolution, CAS caching, vael.lock v1, .npmrc auth, and CommonJS rejection in vjs and vjs-lite."
 ---
 
-This document captures the resolution contract behind `vaeljs-npm` and `vaeljs-remote` in `vjs` (`v0.0.0-alpha.0`), explaining why VaelJS resolves `npm:` packages without `node_modules`, lifecycle scripts, or CommonJS.
+This document captures the resolution contract behind `vaeljs-npm` and `vaeljs-remote` in `vjs` (`v0.0.0-alpha.0`) and `vjs-lite` (`0.0.0-alpha.1` on `dev`), explaining why VaelJS resolves `npm:` packages without `node_modules`, lifecycle scripts, or CommonJS.
 
-:::note[Implementation Status (`v0.0.0-alpha.0`)]
-Core zero-`node_modules` ESM `npm:` loading, SHA-256/512 CAS caching, `vael.lock` v1, `.npmrc` scoped registry auth, `package.json` `dependencies` / `#imports`, opt-outable `node:*` compatibility modules, and opt-in `jsr:` / `gh:` / `https:` imports are **implemented in `vjs`**. `vjs-lite` intentionally rejects all remote and `npm:` imports.
+:::note[Implementation Status]
+Core zero-`node_modules` ESM `npm:` loading, SHA-256/512 CAS caching, `vael.lock` v1, `.npmrc` scoped registry auth, `package.json` `dependencies` / `#imports`, opt-outable `node:*` compatibility modules, and opt-in `jsr:` / `gh:` / `https:` imports shipped in **`vjs`** in `v0.0.0-alpha.0` and landed in **`vjs-lite`** for **`0.0.0-alpha.1` (on `dev`)** with zero Tokio/hyper via blocking `ureq` + `rustls`.
 :::
 
 ## Scope & Design Boundaries
@@ -55,10 +55,10 @@ Three capabilities are kept strictly separate so enabling one does not silently 
 
 ### Network & `.npmrc` Auth Hardening
 
-- Network fetches are **off by default** in `vjs` and require `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (overridable via `--no-allow-remote`).
+- Network fetches are **off by default** in both `vjs` and `vjs-lite` and require `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (overridable via `--no-allow-remote`).
 - `.npmrc` discovery is bounded (`256 KiB`, `O_NOFOLLOW` on Unix), HTTPS-only, interpolates `${ENV_VAR}` tokens lazily without shell evaluation, stores tokens with `ZeroizeOnDrop`, redacts them as `<redacted>`, and strips credentials on cross-origin redirects.
 - `--allow-remote` is an explicit network opt-in, **not** a sandbox or SSRF boundary; loaded modules retain host process capabilities.
 
 ## Future Registry Evolution
 
-`npm:`, `jsr:`, and `gh:` support in `vjs` establishes the CAS + integrity foundation. Future private and self-hosted registry support via **[Vaelhoard](https://vaelhoard.com)** (`vael:@`, `jsr:@`, `npm:`, OCI, and binary release artifacts) is tracked on the [Public Roadmap](/roadmap/) and remains gated on [Vaelspire](https://vaelspire.com) and [Vaelguard](https://vaelguard.com).
+`npm:`, `jsr:`, and `gh:` support in `vjs` and `vjs-lite` establishes the CAS + integrity foundation. Future private and self-hosted registry support via **[Vaelhoard](https://vaelhoard.com)** (`vael:@`, `jsr:@`, `npm:`, OCI, and binary release artifacts) is tracked on the [Public Roadmap](/roadmap/) and remains gated on [Vaelspire](https://vaelspire.com) and [Vaelguard](https://vaelguard.com).
