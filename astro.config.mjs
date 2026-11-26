@@ -2,6 +2,18 @@ import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import starlightBlog from "starlight-blog";
 
+const themeInitScript = `(() => {
+  try {
+    var valid = ['osaka-jade', 'jade-citadel', 'jade-scroll', 'shades-of-jade'];
+    var saved = localStorage.getItem('vael-theme');
+    var theme = saved && valid.indexOf(saved) !== -1 ? saved : 'osaka-jade';
+    var mode = theme === 'jade-scroll' ? 'light' : 'dark';
+    document.documentElement.dataset.vaelTheme = theme;
+    document.documentElement.dataset.theme = mode;
+    localStorage.setItem('starlight-theme', mode);
+  } catch (_) {}
+})();`;
+
 export default defineConfig({
   site: "https://vaeljs.com",
   integrations: [
@@ -9,6 +21,49 @@ export default defineConfig({
       title: "VaelJS",
       description:
         "One runtime, two engines: vjs (V8) and vjs-lite (QuickJS) — fast, secure JavaScript & TypeScript runtimes for automation, Go-style webapps, and Rust embedding.",
+      favicon: "/favicon-32.png",
+      head: [
+        {
+          tag: "link",
+          attrs: { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16.png" },
+        },
+        {
+          tag: "link",
+          attrs: { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32.png" },
+        },
+        {
+          tag: "link",
+          attrs: { rel: "icon", type: "image/png", sizes: "128x128", href: "/favicon-128.png" },
+        },
+        {
+          tag: "link",
+          attrs: { rel: "icon", type: "image/png", sizes: "256x256", href: "/favicon-256.png" },
+        },
+        {
+          tag: "link",
+          attrs: { rel: "apple-touch-icon", sizes: "256x256", href: "/favicon-256.png" },
+        },
+        {
+          tag: "meta",
+          attrs: { property: "og:image", content: "https://vaeljs.com/images/vaeljs-og.jpg" },
+        },
+        {
+          tag: "meta",
+          attrs: { name: "twitter:card", content: "summary_large_image" },
+        },
+        {
+          tag: "meta",
+          attrs: { name: "twitter:image", content: "https://vaeljs.com/images/vaeljs-og.jpg" },
+        },
+        {
+          tag: "script",
+          content: themeInitScript,
+        },
+      ],
+      components: {
+        SiteTitle: "./src/components/SiteTitle.astro",
+        ThemeSelect: "./src/components/ThemeSelect.astro",
+      },
       editLink: {
         baseUrl: "https://github.com/neotales/vaeljs-site/edit/dev/",
       },
@@ -23,6 +78,7 @@ export default defineConfig({
         starlightBlog({
           title: "VaelJS Blog",
           prefix: "blog",
+          navigation: "none",
           authors: {
             neotales: {
               name: "Neotales",
@@ -62,18 +118,50 @@ export default defineConfig({
           label: "Module Reference",
           items: [
             { label: "Overview", slug: "modules/overview" },
-            { label: "vael:http", slug: "modules/vael-http" },
-            { label: "vael:db", slug: "modules/vael-db" },
-            { label: "vael:template", slug: "modules/vael-template" },
-            { label: "vael:fs", slug: "modules/vael-fs" },
-            { label: "vael:ssh", slug: "modules/vael-ssh" },
-            { label: "vael:crypto", slug: "modules/vael-crypto" },
-            { label: "vael:age", slug: "modules/vael-age" },
-            { label: "vael:os & vael:path", slug: "modules/vael-os-path" },
-            { label: "vael:chars, strings & slices", slug: "modules/vael-text" },
-            { label: "vael:test & vael:assert", slug: "modules/vael-testing" },
-            { label: "vael:cron, console, stdio & uuid", slug: "modules/vael-utilities" },
-            { label: "node:* Compatibility", slug: "modules/node-compat" },
+            { label: "Globals (Vael & console)", slug: "modules/globals" },
+            {
+              label: "vael:* Standard Library",
+              collapsed: false,
+              items: [
+                { label: "vael:age", slug: "modules/vael-age" },
+                { label: "vael:assert", slug: "modules/vael-assert" },
+                { label: "vael:chars", slug: "modules/vael-chars" },
+                { label: "vael:console", slug: "modules/vael-console" },
+                { label: "vael:cron", slug: "modules/vael-cron" },
+                { label: "vael:crypto", slug: "modules/vael-crypto" },
+                { label: "vael:db", slug: "modules/vael-db" },
+                { label: "vael:fs", slug: "modules/vael-fs" },
+                { label: "vael:http", slug: "modules/vael-http" },
+                { label: "vael:os", slug: "modules/vael-os" },
+                { label: "vael:path", slug: "modules/vael-path" },
+                { label: "vael:slices", slug: "modules/vael-slices" },
+                { label: "vael:ssh", slug: "modules/vael-ssh" },
+                { label: "vael:stdio", slug: "modules/vael-stdio" },
+                { label: "vael:strings", slug: "modules/vael-strings" },
+                { label: "vael:template", slug: "modules/vael-template" },
+                { label: "vael:test", slug: "modules/vael-test" },
+                { label: "vael:uuid", slug: "modules/vael-uuid" },
+                { label: "vael:uuid/v4", slug: "modules/vael-uuid-v4" },
+                { label: "vael:uuid/v7", slug: "modules/vael-uuid-v7" },
+              ],
+            },
+            {
+              label: "node:* Compatibility",
+              collapsed: true,
+              items: [
+                { label: "node:buffer", slug: "modules/node-buffer" },
+                { label: "node:child_process", slug: "modules/node-child-process" },
+                { label: "node:crypto", slug: "modules/node-crypto" },
+                { label: "node:fs", slug: "modules/node-fs" },
+                { label: "node:fs/promises", slug: "modules/node-fs-promises" },
+                { label: "node:os", slug: "modules/node-os" },
+                { label: "node:path", slug: "modules/node-path" },
+                { label: "node:path/posix", slug: "modules/node-path-posix" },
+                { label: "node:path/win32", slug: "modules/node-path-win32" },
+                { label: "node:process", slug: "modules/node-process" },
+                { label: "node:url", slug: "modules/node-url" },
+              ],
+            },
           ],
         },
         {

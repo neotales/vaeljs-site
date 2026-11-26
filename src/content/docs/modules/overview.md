@@ -1,6 +1,6 @@
 ---
 title: Modules Overview
-description: Built-in vael:* and node:* module availability, the Vael global, version availability (Since), and TypeScript declaration generation across vjs and vjs-lite.
+description: Complete index of all 31 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
 ---
 
 VaelJS exposes a canonical, explicit module surface across both the full V8 runtime (`vjs`) and the QuickJS runtime (`vjs-lite`). Built-in modules use the `vael:*` scheme, and opt-outable Node.js automation compatibility modules use the `node:*` scheme.
@@ -22,23 +22,9 @@ const config = readTextFile("./vael.jsonc");
 console.log(id, config.length);
 ```
 
-## The `Vael` and `console` Globals
+## Ambient Globals (`Vael` & `console`)
 
-Both runtimes install only two ambient globals — `Vael` and `console` — with no browser or legacy host globals.
-
-| Global | Property / Method | Description | Since |
-| --- | --- | --- | --- |
-| `Vael` | `engine` | Readonly runtime identifier: `"vael"` in `vjs`, `"vael-lite"` in `vjs-lite`. | `0.0.0-alpha.0` |
-| `Vael` | `getBuiltInModulesList()` | Returns a frozen `readonly string[]` of enabled canonical `vael:*` specifiers in registration order. | `0.0.0-alpha.0` |
-| `Vael` | `getBuiltInModule(specifier)` | Returns the cached frozen module object for a registered `vael:*` specifier — except `"vael:console"`, which returns the live mutable `globalThis.console` object — or `undefined` if absent. Throws `TypeError` if `specifier` is not a string. | `0.0.0-alpha.0` |
-| `console` | `log`, `debug`, `info` | Format arguments separated by spaces to stdout, followed by a newline. | `0.0.0-alpha.0` |
-| `console` | `warn`, `error` | Format arguments separated by spaces to stderr, followed by a newline. | `0.0.0-alpha.0` |
-
-:::note
-`Vael.getBuiltInModulesList()` and `Vael.getBuiltInModule()` cover only `vael:*` built-in modules (`20` in `vjs`, `15` in `vjs-lite`). Compatibility modules under `node:*` are imported via `import ... from "node:*"` and are not listed in `Vael.getBuiltInModulesList()`.
-:::
-
-For `"vael:assert"` and `"vael:console"`, `Vael.getBuiltInModule()` returns the same value as their default export (the callable `assert` function and `console` object, respectively). For `"vael:template"` and `"vael:test"`, it returns the module object with named exports only.
+Both runtimes install only two ambient globals — `Vael` and `console` — with no browser or legacy host globals. See the full [Globals Reference](/modules/globals/) for exact TypeScript interfaces and `Vael.getBuiltInModule()` mappings.
 
 ## Generating TypeScript Declarations (`types`)
 
@@ -57,51 +43,45 @@ vjs-lite types --profile v8 > vjs.d.ts
 vjs types --out-dir ./types
 ```
 
-`types` does not accept runtime policy flags (`--allow-remote`, `--no-allow-remote`, `--no-node-compat`, `--config`, `--no-config`, `--no-npm`, `--frozen-lockfile`, or `--offline`).
+## `vael:*` Standard Library (20 Modules)
 
-## Module Availability Matrix
-
-By default, `vjs` provides **31 modules** (`20` `vael:*` + `11` `node:*`) and `vjs-lite` provides **25 modules** (`15` `vael:*` + `10` `node:*`).
-
-### `vael:*` Built-in Modules
-
-| Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Feature / Notes | Since | Reference |
-| --- | --- | --- | --- | --- | --- |
-| `vael:age` | Yes | No | Binary age v1 X25519 encryption | `0.0.0-alpha.0` | [`vael:age`](/modules/vael-age/) |
-| `vael:assert` | Yes | Yes | Assertions + `rejects` / `doesNotReject` | `0.0.0-alpha.0` | [`vael:test` & `vael:assert`](/modules/vael-testing/) |
-| `vael:chars` | Yes | Yes | Unicode scalar classification & case | `0.0.0-alpha.0` | [`vael:strings`, `vael:chars`, `vael:slices`](/modules/vael-text/) |
-| `vael:console` | Yes | Yes | Mirrors global `console` | `0.0.0-alpha.0` | [Utilities](/modules/vael-utilities/) |
-| `vael:cron` | Yes | No | UTC 5-field cron scheduler & `next` | `0.0.0-alpha.0` | [Utilities](/modules/vael-utilities/) |
-| `vael:crypto` | Sync + Async (20) | Sync only (13) | 7 `*Async` pool ops are V8-only | `0.0.0-alpha.0` | [`vael:crypto`](/modules/vael-crypto/) |
-| `vael:db` | Yes | No | `vael-db` feature (SQLite by default) | `0.0.0-alpha.0` | [`vael:db`](/modules/vael-db/) |
-| `vael:fs` | Yes | Yes | 14 synchronous filesystem ops | `0.0.0-alpha.0` | [`vael:fs`](/modules/vael-fs/) |
-| `vael:http` | Yes | No | `vael-http` feature (`ServeMux`, `serve`) | `0.0.0-alpha.0` | [`vael:http`](/modules/vael-http/) |
-| `vael:os` | Yes | Yes | Build-target `platform` & `arch` | `0.0.0-alpha.0` | [`vael:os` & `vael:path`](/modules/vael-os-path/) |
-| `vael:path` | Yes | Yes | Lexical `posix` & `win32` path tools | `0.0.0-alpha.0` | [`vael:os` & `vael:path`](/modules/vael-os-path/) |
-| `vael:slices` | Yes | Yes | Zero-copy `Slice` & `CharSlice` views | `0.0.0-alpha.0` | [`vael:strings`, `vael:chars`, `vael:slices`](/modules/vael-text/) |
-| `vael:ssh` | Yes | Yes | Synchronous SSH-2 client | `0.0.0-alpha.0` | [`vael:ssh`](/modules/vael-ssh/) |
-| `vael:stdio` | Yes | No | Bounded `Readable`, `Writable`, `stdout`/`stderr` | `0.0.0-alpha.0` | [Utilities](/modules/vael-utilities/) |
-| `vael:strings` | Yes | Yes | Unicode 16.0 case-folded search & trim | `0.0.0-alpha.0` | [`vael:strings`, `vael:chars`, `vael:slices`](/modules/vael-text/) |
-| `vael:template` | Yes | Yes | `vael-template` feature (Go + Sprig) | `0.0.0-alpha.0` | [`vael:template`](/modules/vael-template/) |
-| `vael:test` | Yes | Yes | `timeout` option is V8-only | `0.0.0-alpha.0` | [`vael:test` & `vael:assert`](/modules/vael-testing/) |
-| `vael:uuid` | Yes | Yes | RFC 9562 `v4` & `v7` | `0.0.0-alpha.0` | [Utilities](/modules/vael-utilities/) |
-| `vael:uuid/v4` | Yes | Yes | Subpath re-export of `v4` | `0.0.0-alpha.0` | [Utilities](/modules/vael-utilities/) |
-| `vael:uuid/v7` | Yes | Yes | Subpath re-export of `v7` | `0.0.0-alpha.0` | [Utilities](/modules/vael-utilities/) |
-
-### `node:*` Compatibility Modules
-
-All `node:*` modules require the `node-compat` Cargo feature (enabled by default) and can be disabled at runtime with `--no-node-compat`. See [Node Compatibility (`node:*`)](/modules/node-compat/) for exact export tables.
-
-| Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Notes | Since |
+| Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Summary | Since |
 | --- | --- | --- | --- | --- |
-| `node:buffer` | Yes | Yes | `Buffer` subclass of `Uint8Array` | `0.0.0-alpha.0` |
-| `node:child_process` | Sync + `execFile` | Sync only | `execFile` async is V8-only | `0.0.0-alpha.0` |
-| `node:crypto` | Yes | Yes | 6 sync functions | `0.0.0-alpha.0` |
-| `node:fs` | Sync + `promises` | Sync only | `promises` property is V8-only | `0.0.0-alpha.0` |
-| `node:fs/promises` | Yes | No | Async filesystem promises (V8-only) | `0.0.0-alpha.0` |
-| `node:os` | Yes | Yes | Node-vocabulary OS helpers | `0.0.0-alpha.0` |
-| `node:path` | Yes | Yes | Host dialect + `.posix` / `.win32` | `0.0.0-alpha.0` |
-| `node:path/posix` | Yes | Yes | POSIX dialect | `0.0.0-alpha.0` |
-| `node:path/win32` | Yes | Yes | Win32 dialect | `0.0.0-alpha.0` |
-| `node:process` | Yes | Yes | `argv`, `cwd`, `env`, `exit`, `hrtime` | `0.0.0-alpha.0` |
-| `node:url` | Yes | Yes | `URL`, `URLSearchParams`, `fileURLToPath`, `pathToFileURL` | `0.0.0-alpha.0` |
+| [`vael:age`](/modules/vael-age/) | Yes | No | X25519 binary age v1 encryption, decryption, and keypair utilities. | `0.0.0-alpha.0` |
+| [`vael:assert`](/modules/vael-assert/) | Yes | Yes | Structural equality, identity, error, and rejection assertions. | `0.0.0-alpha.0` |
+| [`vael:chars`](/modules/vael-chars/) | Yes | Yes | Unicode scalar character classification and single-code-point case conversion predicates. | `0.0.0-alpha.0` |
+| [`vael:console`](/modules/vael-console/) | Yes | Yes | Standard console output methods mirroring `globalThis.console`. | `0.0.0-alpha.0` |
+| [`vael:cron`](/modules/vael-cron/) | Yes | No | UTC five-field cron scheduler and next-occurrence calculator. | `0.0.0-alpha.0` |
+| [`vael:crypto`](/modules/vael-crypto/) | Yes | Yes | Symmetric AES-256 encryption, SHA-2 hashes/HMACs, PBKDF2, bcrypt, and Shamir secret sharing. | `0.0.0-alpha.0` |
+| [`vael:db`](/modules/vael-db/) | Yes | No | Bounded SQLite database queries, transactions, and strict JSON configuration. | `0.0.0-alpha.0` |
+| [`vael:fs`](/modules/vael-fs/) | Yes | Yes | Bounded synchronous filesystem operations and atomic file writes. | `0.0.0-alpha.0` |
+| [`vael:http`](/modules/vael-http/) | Yes | No | Go-style HTTP/1.1 server, ServeMux router, middleware, and immutable request/response types. | `0.0.0-alpha.0` |
+| [`vael:os`](/modules/vael-os/) | Yes | Yes | Host compilation-target operating system and CPU architecture constants. | `0.0.0-alpha.0` |
+| [`vael:path`](/modules/vael-path/) | Yes | Yes | Lexical POSIX and Windows path manipulation utilities. | `0.0.0-alpha.0` |
+| [`vael:slices`](/modules/vael-slices/) | Yes | Yes | Mutable and read-only live views over arrays, typed arrays, and Unicode code-point slices. | `0.0.0-alpha.0` |
+| [`vael:ssh`](/modules/vael-ssh/) | Yes | Yes | Synchronous SSH command execution with mandatory host-key verification. | `0.0.0-alpha.0` |
+| [`vael:stdio`](/modules/vael-stdio/) | Yes | No | Bounded synchronous byte readers, writers, and standard output streams. | `0.0.0-alpha.0` |
+| [`vael:strings`](/modules/vael-strings/) | Yes | Yes | Unicode 16.0 case-folding string comparisons and code-point trimming. | `0.0.0-alpha.0` |
+| [`vael:template`](/modules/vael-template/) | Yes | Yes | Go `text/template` engine with Sprig helpers, template sets, and HTML escaping. | `0.0.0-alpha.0` |
+| [`vael:test`](/modules/vael-test/) | Yes | Yes | Sequential registration-based test runner and reporting API. | `0.0.0-alpha.0` |
+| [`vael:uuid`](/modules/vael-uuid/) | Yes | Yes | RFC 9562 UUID v4 and v7 generators backed by the operating system CSPRNG. | `0.0.0-alpha.0` |
+| [`vael:uuid/v4`](/modules/vael-uuid-v4/) | Yes | Yes | RFC 9562 version 4 (random) UUID generator. | `0.0.0-alpha.0` |
+| [`vael:uuid/v7`](/modules/vael-uuid-v7/) | Yes | Yes | RFC 9562 version 7 (Unix-time-ordered + random) UUID generator. | `0.0.0-alpha.0` |
+
+## `node:*` Compatibility Modules (11 Modules)
+
+All `node:*` modules require the `node-compat` Cargo feature (enabled by default) and can be disabled at runtime with `--no-node-compat`.
+
+| Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Summary | Since |
+| --- | --- | --- | --- | --- |
+| [`node:buffer`](/modules/node-buffer/) | Yes | Yes | Node-compatible `Buffer` implementation backed by `Uint8Array`. | `0.0.0-alpha.0` |
+| [`node:child_process`](/modules/node-child-process/) | Yes | Yes | Node-compatible synchronous and async child process execution without a shell. | `0.0.0-alpha.0` |
+| [`node:crypto`](/modules/node-crypto/) | Yes | Yes | Node-compatible cryptographic hashes, HMACs, CSPRNG, PBKDF2, and constant-time comparison. | `0.0.0-alpha.0` |
+| [`node:fs`](/modules/node-fs/) | Yes | Yes | Node-compatible synchronous and promise-based filesystem operations. | `0.0.0-alpha.0` |
+| [`node:fs/promises`](/modules/node-fs-promises/) | Yes | No | Node-compatible promise-based filesystem operations. | `0.0.0-alpha.0` |
+| [`node:os`](/modules/node-os/) | Yes | Yes | Node-compatible operating system metadata utilities. | `0.0.0-alpha.0` |
+| [`node:path`](/modules/node-path/) | Yes | Yes | Node-compatible filesystem path manipulation utilities. | `0.0.0-alpha.0` |
+| [`node:path/posix`](/modules/node-path-posix/) | Yes | Yes | Node-compatible POSIX path manipulation utilities (`node:path/posix`). | `0.0.0-alpha.0` |
+| [`node:path/win32`](/modules/node-path-win32/) | Yes | Yes | Node-compatible Windows path manipulation utilities (`node:path/win32`). | `0.0.0-alpha.0` |
+| [`node:process`](/modules/node-process/) | Yes | Yes | Node-compatible process metadata, environment variables, working directory, and exit control. | `0.0.0-alpha.0` |
+| [`node:url`](/modules/node-url/) | Yes | Yes | Node-compatible WHATWG `URL`, `URLSearchParams`, and `file://` path conversion helpers. | `0.0.0-alpha.0` |

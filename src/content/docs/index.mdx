@@ -5,6 +5,8 @@ template: splash
 hero:
   title: "One runtime, two engines: V8 & QuickJS"
   tagline: "Built-in vael:* stdlib, zero-node_modules npm: CAS cache, Go-style HTTP & SQLite, and embeddable Rust QuickJS."
+  image:
+    html: '<picture><source srcset="/images/vaeljs-mascot.webp" type="image/webp" /><img src="/images/vaeljs-mascot.png" alt="VaelJS Jade Dragon Mascot" width="437" height="520" decoding="async" /></picture>'
   actions:
     - text: Quickstart
       link: /getting-started/quickstart/
@@ -21,7 +23,42 @@ hero:
 
 import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-<p><span class="vael-badge-gold">v0.0.0-alpha.0</span> &nbsp; MIT-licensed, open source, and built in Rust across 6 prebuilt binary targets.</p>
+<div class="vael-dragon-hero-card">
+  <div class="vael-dragon-hero-copy">
+    <picture>
+      <source srcset="/images/vaeljs-logo.webp" type="image/webp" />
+      <img
+        src="/images/vaeljs-logo.png"
+        alt="VaelJS Dragon Wordmark"
+        width="760"
+        height="434"
+        class="vael-dragon-hero-wordmark"
+        decoding="async"
+      />
+    </picture>
+    <p>
+      <span class="vael-badge-gold">v0.0.0-alpha.0</span> &nbsp; MIT-licensed, open source, and built in Rust across 6 prebuilt binary targets.
+    </p>
+    <div class="vael-dragon-pills">
+      <span class="vael-pill vael-pill-v8">vjs · V8 (31 modules)</span>
+      <span class="vael-pill vael-pill-lite">vjs-lite · QuickJS (25 modules)</span>
+      <span class="vael-pill vael-pill-kind">Zero node_modules</span>
+    </div>
+  </div>
+  <div class="vael-dragon-hero-mascot-wrap">
+    <picture>
+      <source srcset="/images/vaeljs-mascot.webp" type="image/webp" />
+      <img
+        src="/images/vaeljs-mascot.png"
+        alt="VaelJS Jade Dragon Mascot"
+        width="437"
+        height="520"
+        class="vael-dragon-hero-mascot"
+        decoding="async"
+      />
+    </picture>
+  </div>
+</div>
 
 ## Why Two Engines?
 
@@ -33,7 +70,7 @@ import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
     Import strict ESM <code>npm:</code> packages without creating <code>node_modules</code> or running install scripts. Files are pinned in <code>vael.lock</code> v1 and verified in a read-only SHA-256/512 CAS cache.
   </Card>
   <Card title="Go-Style WebApps on vael:http" icon="setting">
-    Build server-rendered and JSON services with <code>ServeMux</code> routing, immutable <code>(req, ctx) =&gt; Response</code> handlers, zero-socket <code>mux.fetch()</code> tests, <code>vael:db</code> transactions, and XSS-safe <code>vael:template</code>.
+    Build server-rendered and JSON services with <code>ServeMux</code> routing, immutable <code>(req, ctx) =&gt; Response</code> handlers, zero-socket <code>router.fetch()</code> tests, <code>vael:db</code> transactions, and XSS-safe <code>vael:template</code>.
   </Card>
   <Card title="Embeddable vaeljs-lite-core in Rust" icon="puzzle">
     Link <code>vaeljs-lite-core</code> for a compact QuickJS-NG runtime with zero V8, Tokio, or Hyper dependencies, full <code>npm:</code> / remote support via blocking <code>ureq</code> + <code>rustls</code> (<code>0.0.0-alpha.1</code> on <code>dev</code>), and granular <code>--no-default-features</code> selection.

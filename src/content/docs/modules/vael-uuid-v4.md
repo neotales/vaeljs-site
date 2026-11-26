@@ -1,0 +1,62 @@
+---
+title: "vael:uuid/v4"
+description: "RFC 9562 version 4 (random) UUID generator."
+---
+
+RFC 9562 version 4 (random) UUID generator.
+
+<div class="vael-api-header-card">
+  <div class="vael-api-header-row">
+    <span class="vael-api-spec"><code>import ... from "vael:uuid/v4"</code></span>
+    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
+  </div>
+  <div class="vael-api-feature"><strong>Cargo feature:</strong> Always enabled in <code>vaeljs-core</code> and <code>vaeljs-lite-core</code></div>
+
+</div>
+
+## Example
+
+```ts
+import v4 from "vael:uuid/v4";
+
+console.log(v4());
+```
+
+<div class="vael-api-toc">
+<div class="vael-api-toc-title">API Symbols</div>
+<div class="vael-api-toc-group">
+<div class="vael-api-toc-cat">Functions (1)</div>
+<div class="vael-api-toc-grid">
+<a class="vael-api-toc-item" href="#v4"><div class="vael-api-toc-name"><code>v4</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Generate a canonical lowercase RFC 9562 version 4 (random) UUID string (36 characters) using the OS CSPRNG.</div></a>
+</div></div>
+<div class="vael-api-toc-group">
+<div class="vael-api-toc-cat">Default Export (1)</div>
+<div class="vael-api-toc-grid">
+<a class="vael-api-toc-item" href="#default-export"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Default export: identical to <code>v4</code>.</div></a>
+</div></div>
+</div>
+
+## Functions
+
+### v4
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> v4(): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Generate a canonical lowercase RFC 9562 version 4 (random) UUID string
+(36 characters) using the OS CSPRNG.
+
+Identical function object to `v4` from `"vael:uuid"`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li><li><code>Error</code> — with <code>code = &quot;VAEL_UUID_RANDOM&quot;</code> when the OS CSPRNG fails.</li></ul></div>
+
+## Default Export
+
+### default export
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> v4;</code></pre>
+
+Default export: identical to `v4`.

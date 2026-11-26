@@ -1,0 +1,173 @@
+---
+const themes = [
+  { id: "osaka-jade", label: "Osaka Jade", swatch: "#4cc38a" },
+  { id: "jade-citadel", label: "Jade Citadel", swatch: "#d4a64a" },
+  { id: "jade-scroll", label: "Jade Scroll", swatch: "#0c6b4a" },
+  { id: "shades-of-jade", label: "Shades of Jade", swatch: "#6ce8a5" },
+] as const;
+---
+
+<div class="vael-header-controls">
+  <a class="vael-blog-nav-link" href="/blog/">VaelJS Blog</a>
+  <vael-theme-select class="vael-theme-select">
+    <label class="vael-theme-label">
+      <span class="sr-only">Select Zen Garden theme</span>
+      <span class="vael-theme-swatch" aria-hidden="true"></span>
+      <select aria-label="Select Zen Garden theme" class="vael-theme-dropdown">
+        {themes.map((t) => (
+          <option value={t.id} data-swatch={t.swatch}>{t.label}</option>
+        ))}
+      </select>
+      <svg class="vael-theme-caret" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <path fill="currentColor" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" />
+      </svg>
+    </label>
+  </vael-theme-select>
+</div>
+
+<script
+  is:inline
+  set:html={`(() => {
+    const valid = ['osaka-jade', 'jade-citadel', 'jade-scroll', 'shades-of-jade'];
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('vael-theme') : null;
+    const theme = raw && valid.indexOf(raw) !== -1 ? raw : 'osaka-jade';
+    document.querySelectorAll('vael-theme-select select').forEach((s) => { s.value = theme; });
+  })();`}
+></script>
+
+<script>
+  type VaelTheme = "osaka-jade" | "jade-citadel" | "jade-scroll" | "shades-of-jade";
+  const VALID: readonly VaelTheme[] = ["osaka-jade", "jade-citadel", "jade-scroll", "shades-of-jade"];
+  const STORAGE_KEY = "vael-theme";
+
+  function parseTheme(val: unknown): VaelTheme {
+    return typeof val === "string" && (VALID as readonly string[]).includes(val)
+      ? (val as VaelTheme)
+      : "osaka-jade";
+  }
+
+  function applyTheme(theme: VaelTheme): void {
+    const slMode = theme === "jade-scroll" ? "light" : "dark";
+    document.documentElement.dataset.vaelTheme = theme;
+    document.documentElement.dataset.theme = slMode;
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+      localStorage.setItem("starlight-theme", slMode);
+    } catch {
+      // ignore storage errors in restricted contexts
+    }
+    document.querySelectorAll<HTMLSelectElement>("vael-theme-select select").forEach((sel) => {
+      sel.value = theme;
+    });
+  }
+
+  class VaelThemeSelect extends HTMLElement {
+    constructor() {
+      super();
+      let initial: VaelTheme = "osaka-jade";
+      try {
+        initial = parseTheme(localStorage.getItem(STORAGE_KEY));
+      } catch {
+        // default
+      }
+      applyTheme(initial);
+      this.querySelector("select")?.addEventListener("change", (ev) => {
+        if (ev.currentTarget instanceof HTMLSelectElement) {
+          applyTheme(parseTheme(ev.currentTarget.value));
+        }
+      });
+    }
+  }
+
+  if (!customElements.get("vael-theme-select")) {
+    customElements.define("vael-theme-select", VaelThemeSelect);
+  }
+</script>
+
+<style>
+  .vael-header-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .vael-blog-nav-link {
+    display: none;
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    white-space: nowrap;
+    padding-inline-end: 0.75rem;
+    border-inline-end: 1px solid var(--vael-border, var(--sl-color-gray-5));
+  }
+
+  .vael-blog-nav-link:hover {
+    color: var(--vael-gold, #e0b85c);
+  }
+
+  @media (min-width: 50rem) {
+    .vael-blog-nav-link {
+      display: inline-block;
+    }
+  }
+
+  .vael-theme-select {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .vael-theme-label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.28rem 0.6rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--vael-border, var(--sl-color-gray-5));
+    background: var(--vael-surface-elevated, var(--sl-color-gray-6));
+    color: var(--sl-color-white);
+    cursor: pointer;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  .vael-theme-label:hover,
+  .vael-theme-label:focus-within {
+    border-color: var(--vael-gold, #e0b85c);
+    box-shadow: 0 0 0 1px var(--vael-gold-tint, rgba(224, 184, 92, 0.25));
+  }
+
+  .vael-theme-swatch {
+    width: 0.62rem;
+    height: 0.62rem;
+    border-radius: 999px;
+    background: var(--sl-color-accent);
+    box-shadow: 0 0 0 1.5px var(--vael-gold, #e0b85c);
+    flex-shrink: 0;
+  }
+
+  .vael-theme-dropdown {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: var(--sl-color-white);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    padding-inline-end: 1.1rem;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .vael-theme-dropdown option {
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-white);
+  }
+
+  .vael-theme-caret {
+    position: absolute;
+    right: 0.45rem;
+    pointer-events: none;
+    color: var(--vael-gold, #e0b85c);
+  }
+</style>

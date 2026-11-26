@@ -1,76 +1,271 @@
-/* VaelJS Starlight Theme — Emerald/Jade + Burnished Gold on Obsidian (dark) & Crisp Light (light) */
-/* Strictly no cyan hues anywhere in this stylesheet. */
+/* VaelJS Zen CSS Garden — 4 Bespoke Themes (Omarchy Jade + Crafted Gold/Purple) */
+/* STRICTLY ZERO CYAN ANYWHERE IN THIS STYLESHEET. */
 
-:root {
-  /* Dark mode (Starlight default) — Obsidian surfaces with Emerald/Jade primary & Burnished Gold secondary */
-  --sl-color-accent-low: #064e3b;
-  --sl-color-accent: #10b981;
-  --sl-color-accent-high: #34d399;
-  --sl-color-white: #f4f8f6;
-  --sl-color-gray-1: #e5ede9;
-  --sl-color-gray-2: #cad7d0;
-  --sl-color-gray-3: #96aba0;
-  --sl-color-gray-4: #4b6156;
-  --sl-color-gray-5: #1c2822;
-  --sl-color-gray-6: #101714;
-  --sl-color-black: #090d0b;
+/* ============================================================================
+   1. Default Theme: osaka-jade (Omarchy Osaka Jade & Jade Crane Dark)
+   ============================================================================ */
+:root,
+:root[data-vael-theme="osaka-jade"] {
+  --sl-color-black: #0b1914;
+  --sl-color-gray-6: #13261f;
+  --sl-color-gray-5: #1b342a;
+  --sl-color-gray-4: #4e6d5f;
+  --sl-color-gray-3: #9eb7a9;
+  --sl-color-gray-2: #cad9cf;
+  --sl-color-gray-1: #dfeae2;
+  --sl-color-white: #e8ede5;
 
-  --vael-gold: #f59e0b;
-  --vael-gold-deep: #d97706;
-  --vael-gold-soft: #fde68a;
-  --vael-gold-tint: rgba(245, 158, 11, 0.14);
-  --vael-emerald-tint: rgba(16, 185, 129, 0.12);
+  --sl-color-accent-low: #123728;
+  --sl-color-accent: #4cc38a;
+  --sl-color-accent-high: #7be0ad;
+
+  --vael-surface-elevated: #172e25;
+  --vael-surface-code: #08130f;
+  --vael-border: #274a3b;
+  --vael-border-ornate: #c59b3e;
+  --vael-gold: #e0b85c;
+  --vael-gold-deep: #b88a2e;
+  --vael-gold-soft: #f3d991;
+  --vael-gold-tint: rgba(224, 184, 92, 0.14);
+  --vael-emerald-tint: rgba(76, 195, 138, 0.14);
+  --vael-purple: #b693f7;
+  --vael-purple-deep: #8557dc;
+  --vael-purple-tint: rgba(155, 109, 240, 0.16);
+  --vael-text-muted: #9eb7a9;
+  --vael-frame-shadow: 0 10px 28px -12px rgba(4, 12, 8, 0.72);
+  --vael-header-pattern: repeating-linear-gradient(
+      135deg,
+      rgba(76, 195, 138, 0.045) 0px,
+      rgba(76, 195, 138, 0.045) 1px,
+      transparent 1px,
+      transparent 14px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(224, 184, 92, 0.035) 0px,
+      rgba(224, 184, 92, 0.035) 1px,
+      transparent 1px,
+      transparent 14px
+    );
 }
 
-:root[data-theme="light"] {
-  /* Light mode — Crisp neutral surfaces with deep Emerald (>= 4.5:1 WCAG AA) & warm Burnished Gold */
-  --sl-color-accent-low: #ecfdf5;
-  --sl-color-accent: #047857;
-  --sl-color-accent-high: #065f46;
-  --sl-color-white: #0c1410;
-  --sl-color-gray-1: #182620;
-  --sl-color-gray-2: #2d4036;
-  --sl-color-gray-3: #465a50;
-  --sl-color-gray-4: #889b91;
-  --sl-color-gray-5: #dce6e0;
-  --sl-color-gray-6: #f0f5f2;
-  --sl-color-gray-7: #f8faf9;
-  --sl-color-black: #ffffff;
+/* ============================================================================
+   2. Theme: jade-citadel (Guildhall Dark — Burnished Gold & Plum Obsidian)
+   ============================================================================ */
+:root[data-vael-theme="jade-citadel"] {
+  --sl-color-black: #120e18;
+  --sl-color-gray-6: #1c1626;
+  --sl-color-gray-5: #2c233b;
+  --sl-color-gray-4: #65577c;
+  --sl-color-gray-3: #b7a8c9;
+  --sl-color-gray-2: #dad0c0;
+  --sl-color-gray-1: #e7decb;
+  --sl-color-white: #efe7d6;
 
-  --vael-gold: #b45309;
-  --vael-gold-deep: #92400e;
-  --vael-gold-soft: #fef3c7;
-  --vael-gold-tint: rgba(217, 119, 6, 0.1);
-  --vael-emerald-tint: rgba(4, 120, 87, 0.08);
+  --sl-color-accent-low: #143629;
+  --sl-color-accent: #42c288;
+  --sl-color-accent-high: #78dfa9;
+
+  --vael-surface-elevated: #231b30;
+  --vael-surface-code: #0d0a12;
+  --vael-border: #6a5328;
+  --vael-border-ornate: #d4a64a;
+  --vael-gold: #f0c96d;
+  --vael-gold-deep: #b8882c;
+  --vael-gold-soft: #f7df9d;
+  --vael-gold-tint: rgba(212, 166, 74, 0.16);
+  --vael-emerald-tint: rgba(66, 194, 136, 0.14);
+  --vael-purple: #c19ef9;
+  --vael-purple-deep: #8b5cf6;
+  --vael-purple-tint: rgba(157, 110, 245, 0.18);
+  --vael-text-muted: #b7a8c9;
+  --vael-frame-shadow: 0 12px 32px -12px rgba(6, 3, 12, 0.85);
+  --vael-header-pattern: repeating-linear-gradient(
+    90deg,
+    rgba(212, 166, 74, 0.04) 0px,
+    rgba(212, 166, 74, 0.04) 1px,
+    transparent 1px,
+    transparent 24px
+  );
 }
 
-/* Crisp code block framing and inline code legibility */
+/* ============================================================================
+   3. Theme: jade-scroll (Zen Light — Washi Paper & Carved Jade Ink)
+   ============================================================================ */
+:root[data-vael-theme="jade-scroll"],
+:root[data-vael-theme="jade-scroll"][data-theme="light"] {
+  --sl-color-black: #f6f3ea;
+  --sl-color-gray-7: #fbf9f2;
+  --sl-color-gray-6: #ebe6d7;
+  --sl-color-gray-5: #d4ccb6;
+  --sl-color-gray-4: #8a816b;
+  --sl-color-gray-3: #45594c;
+  --sl-color-gray-2: #2f4236;
+  --sl-color-gray-1: #1e2d24;
+  --sl-color-white: #142019;
+
+  --sl-color-accent-low: #dff0e7;
+  --sl-color-accent: #0c6b4a;
+  --sl-color-accent-high: #084f36;
+
+  --vael-surface-elevated: #f1ede1;
+  --vael-surface-code: #eee9db;
+  --vael-border: #c5bc9f;
+  --vael-border-ornate: #9a6700;
+  --vael-gold: #8c5d00;
+  --vael-gold-deep: #6b4600;
+  --vael-gold-soft: #5a3a00;
+  --vael-gold-tint: rgba(154, 103, 0, 0.11);
+  --vael-emerald-tint: rgba(12, 107, 74, 0.1);
+  --vael-purple: #6d28d9;
+  --vael-purple-deep: #5b21b6;
+  --vael-purple-tint: rgba(109, 40, 217, 0.1);
+  --vael-text-muted: #45594c;
+  --vael-frame-shadow: 0 6px 20px -10px rgba(42, 36, 20, 0.16);
+  --vael-header-pattern: repeating-linear-gradient(
+    0deg,
+    rgba(12, 107, 74, 0.03) 0px,
+    rgba(12, 107, 74, 0.03) 1px,
+    transparent 1px,
+    transparent 20px
+  );
+}
+
+/* ============================================================================
+   4. Theme: shades-of-jade (Deep Forest Minimal — Omarchy Shades of Jade)
+   ============================================================================ */
+:root[data-vael-theme="shades-of-jade"] {
+  --sl-color-black: #040c08;
+  --sl-color-gray-6: #0a1912;
+  --sl-color-gray-5: #122a1e;
+  --sl-color-gray-4: #3e614e;
+  --sl-color-gray-3: #92b49f;
+  --sl-color-gray-2: #bfd6c8;
+  --sl-color-gray-1: #d9eadf;
+  --sl-color-white: #e7f4ec;
+
+  --sl-color-accent-low: #0c2b1c;
+  --sl-color-accent: #6ce8a5;
+  --sl-color-accent-high: #9ef4c4;
+
+  --vael-surface-elevated: #0e2218;
+  --vael-surface-code: #030906;
+  --vael-border: #1e4230;
+  --vael-border-ornate: #b68e32;
+  --vael-gold: #d4a843;
+  --vael-gold-deep: #9e7924;
+  --vael-gold-soft: #edd082;
+  --vael-gold-tint: rgba(212, 168, 67, 0.12);
+  --vael-emerald-tint: rgba(108, 232, 165, 0.12);
+  --vael-purple: #b896f5;
+  --vael-purple-deep: #895de0;
+  --vael-purple-tint: rgba(155, 109, 240, 0.14);
+  --vael-text-muted: #92b49f;
+  --vael-frame-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.88);
+  --vael-header-pattern: none;
+}
+
+/* ============================================================================
+   Global Surfaces, Typography, & Tactile Hairlines
+   ============================================================================ */
+
+header.header {
+  background-color: var(--sl-color-gray-6);
+  background-image: var(--vael-header-pattern);
+  border-bottom: 1px solid var(--vael-border);
+  box-shadow: inset 0 -1px 0 var(--vael-gold-tint);
+}
+
+.sidebar-pane {
+  border-inline-end-color: var(--vael-border);
+}
+
+.right-sidebar {
+  border-inline-start-color: var(--vael-border);
+}
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+.hero h1 {
+  letter-spacing: -0.015em;
+}
+
+.sl-markdown-content h2 {
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--vael-border);
+}
+
+/* Tactile double-rule framing for Jade Citadel & Osaka Jade cards */
+:root[data-vael-theme="jade-citadel"] .card,
+:root[data-vael-theme="jade-citadel"] .vael-api-header-card,
+:root[data-vael-theme="jade-citadel"] .vael-api-toc,
+:root[data-vael-theme="jade-citadel"] .vael-dragon-hero-card {
+  border: 1px solid var(--vael-border-ornate);
+  box-shadow: inset 0 0 0 2px var(--sl-color-black), inset 0 0 0 3px rgba(212, 166, 74, 0.35),
+    var(--vael-frame-shadow);
+}
+
+:root[data-vael-theme="osaka-jade"] .card,
+:root[data-vael-theme="osaka-jade"] .vael-api-header-card,
+:root[data-vael-theme="osaka-jade"] .vael-api-toc,
+:root[data-vael-theme="osaka-jade"] .vael-dragon-hero-card {
+  border: 1px solid var(--vael-border);
+  box-shadow: inset 0 1px 0 var(--vael-gold-tint), var(--vael-frame-shadow);
+}
+
+:root[data-vael-theme="jade-scroll"] .card,
+:root[data-vael-theme="jade-scroll"] .vael-api-header-card,
+:root[data-vael-theme="jade-scroll"] .vael-api-toc,
+:root[data-vael-theme="jade-scroll"] .vael-dragon-hero-card {
+  background: var(--sl-color-gray-7);
+  border: 1px solid var(--vael-border);
+  box-shadow: inset 0 2px 0 var(--vael-gold-tint), var(--vael-frame-shadow);
+}
+
+:root[data-vael-theme="shades-of-jade"] .card,
+:root[data-vael-theme="shades-of-jade"] .vael-api-header-card,
+:root[data-vael-theme="shades-of-jade"] .vael-api-toc,
+:root[data-vael-theme="shades-of-jade"] .vael-dragon-hero-card {
+  border: 1px solid var(--vael-border);
+  box-shadow: none;
+}
+
+/* Expressive Code & Inline Code */
 .expressive-code {
   margin-block: 1.15rem;
 }
 
 .expressive-code .frame {
-  border: 1px solid var(--sl-color-gray-5);
+  border: 1px solid var(--vael-border);
   border-radius: 0.5rem;
 }
 
 .sl-markdown-content :not(pre) > code {
-  border: 1px solid var(--sl-color-gray-5);
-  border-radius: 0.25rem;
-  padding: 0.1em 0.35em;
+  border: 1px solid var(--vael-border);
+  background: var(--vael-surface-elevated);
+  border-radius: 0.28rem;
+  padding: 0.1em 0.38em;
   font-size: 0.875em;
 }
 
-/* Preserve Starlight's horizontal table scrolling (display: block; overflow: auto;) */
+/* Preserve Starlight's horizontal table scrolling */
 .sl-markdown-content th {
   text-align: left;
   font-weight: 600;
 }
 
-/* Subtle Burnished Gold secondary badges and landing accents */
+.sl-markdown-content blockquote {
+  border-inline-start-color: var(--vael-gold);
+}
+
+/* ============================================================================
+   Landing Page Dragon Showcase & Badges
+   ============================================================================ */
+
 .vael-badge-gold {
   display: inline-block;
-  padding: 0.15rem 0.55rem;
+  padding: 0.18rem 0.65rem;
   border-radius: 999px;
   border: 1px solid var(--vael-gold-deep);
   background: var(--vael-gold-tint);
@@ -80,15 +275,372 @@
   letter-spacing: 0.02em;
 }
 
-:root[data-theme="light"] .vael-badge-gold {
-  color: var(--vael-gold-deep);
-  background: var(--vael-gold-soft);
-}
-
 .hero .action.primary {
-  box-shadow: 0 0 0 1px var(--sl-color-accent-high), 0 8px 24px -8px var(--vael-emerald-tint);
+  background: var(--sl-color-accent);
+  color: var(--sl-color-black);
+  border-color: var(--sl-color-accent-high);
+  font-weight: 700;
+  box-shadow: 0 0 0 1px var(--vael-gold-tint), 0 10px 24px -8px var(--vael-emerald-tint);
 }
 
-.sl-markdown-content blockquote {
-  border-inline-start-color: var(--vael-gold);
+:root[data-vael-theme="jade-scroll"] .hero .action.primary {
+  color: #ffffff;
+}
+
+.vael-dragon-hero-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(180px, 240px);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.4rem 1.65rem;
+  margin-block: 1.25rem 2rem;
+  border-radius: 0.75rem;
+  background: var(--sl-color-gray-6);
+}
+
+.vael-dragon-hero-wordmark {
+  max-width: 260px;
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.vael-dragon-hero-mascot-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.5rem;
+  border-radius: 0.65rem;
+  background: radial-gradient(circle at 50% 55%, var(--vael-emerald-tint), var(--vael-purple-tint) 65%, transparent 80%);
+}
+
+.vael-dragon-hero-mascot {
+  max-width: 210px;
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 20px rgba(4, 12, 8, 0.45));
+}
+
+.vael-dragon-hero-copy p {
+  margin: 0.4rem 0 0.75rem;
+  color: var(--sl-color-gray-2);
+}
+
+.vael-dragon-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+@media (max-width: 720px) {
+  .vael-dragon-hero-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .vael-dragon-hero-wordmark {
+    margin-inline: auto;
+  }
+
+  .vael-dragon-pills {
+    justify-content: center;
+  }
+}
+
+/* ============================================================================
+   Node / JSR-Style API Reference Blocks (.vael-api-*)
+   ============================================================================ */
+
+.vael-api-header-card {
+  background: var(--sl-color-gray-6);
+  border-radius: 0.65rem;
+  padding: 1rem 1.2rem;
+  margin-block: 1rem 1.4rem;
+}
+
+.vael-api-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
+}
+
+.vael-api-spec code {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--sl-color-accent-high);
+}
+
+.vael-api-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.vael-api-feature,
+.vael-api-note {
+  font-size: 0.9rem;
+  color: var(--sl-color-gray-2);
+  margin-top: 0.35rem;
+}
+
+/* Top-of-page Categorized Symbol TOC */
+.vael-api-toc {
+  background: var(--sl-color-gray-6);
+  border-radius: 0.65rem;
+  padding: 1.1rem 1.2rem;
+  margin-block: 1.25rem 2rem;
+}
+
+.vael-api-toc-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--vael-gold);
+  margin-bottom: 0.75rem;
+}
+
+.vael-api-toc-group + .vael-api-toc-group {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--vael-border);
+}
+
+.vael-api-toc-cat {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--sl-color-white);
+  margin-bottom: 0.5rem;
+}
+
+.vael-api-toc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.55rem;
+}
+
+.vael-api-toc-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--vael-border);
+  background: var(--vael-surface-elevated);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 140ms ease, transform 140ms ease, background-color 140ms ease;
+}
+
+.vael-api-toc-item:hover {
+  border-color: var(--sl-color-accent);
+  transform: translateY(-1px);
+  background: var(--sl-color-gray-5);
+}
+
+.vael-api-toc-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.vael-api-toc-name code {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--sl-color-accent-high);
+}
+
+.vael-api-toc-badges {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.vael-api-toc-desc {
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: var(--vael-text-muted);
+}
+
+/* Symbol Metadata Strip & Pills */
+.vael-api-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  margin-block: 0.35rem 0.6rem;
+}
+
+.vael-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.48rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+}
+
+.vael-pill-kind {
+  background: var(--vael-purple-tint);
+  border-color: var(--vael-purple-deep);
+  color: var(--vael-purple);
+}
+
+.vael-pill-since {
+  background: var(--vael-gold-tint);
+  border-color: var(--vael-gold-deep);
+  color: var(--vael-gold-soft);
+}
+
+.vael-pill-v8,
+.vael-pill-lite,
+.vael-pill-both {
+  background: var(--vael-emerald-tint);
+  border-color: var(--sl-color-accent);
+  color: var(--sl-color-accent-high);
+}
+
+.vael-pill-opt {
+  background: var(--vael-surface-elevated);
+  border-color: var(--vael-border);
+  color: var(--vael-text-muted);
+  font-size: 0.68rem;
+}
+
+/* Clickable TypeScript Signature Block */
+pre.vael-sig {
+  margin-block: 0.45rem 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--vael-border);
+  border-inline-start: 3px solid var(--sl-color-accent);
+  background: var(--vael-surface-code);
+  overflow-x: auto;
+  font-size: 0.855rem;
+  line-height: 1.55;
+  color: var(--sl-color-white);
+}
+
+pre.vael-sig code {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  font-family: var(--__sl-font-mono);
+  color: inherit;
+}
+
+.vael-tok-kw {
+  color: var(--vael-purple);
+  font-weight: 600;
+}
+
+.vael-tok-str {
+  color: var(--sl-color-accent-high);
+}
+
+.vael-tok-num {
+  color: var(--vael-gold);
+}
+
+.vael-tok-cmt {
+  color: var(--vael-text-muted);
+  font-style: italic;
+}
+
+a.vael-type-link {
+  color: var(--vael-gold-soft);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+a.vael-type-link:hover {
+  color: var(--sl-color-accent-high);
+  text-decoration-style: solid;
+}
+
+a.vael-type-ext::after {
+  content: " ↗";
+  font-size: 0.72em;
+  opacity: 0.78;
+}
+
+/* Structured @param / @returns / @throws Subblocks */
+.vael-api-subblock {
+  margin-block: 0.65rem 0.95rem;
+}
+
+.vael-api-sublabel {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--vael-gold);
+  margin-bottom: 0.35rem;
+}
+
+.vael-api-return {
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.4rem;
+  background: var(--sl-color-gray-6);
+  border: 1px solid var(--vael-border);
+  font-size: 0.9rem;
+}
+
+code.vael-type-inline {
+  background: var(--vael-surface-code) !important;
+  border: 1px solid var(--vael-border) !important;
+  padding: 0.12em 0.4em !important;
+  border-radius: 0.28rem;
+  font-size: 0.84em;
+}
+
+ul.vael-api-throws {
+  margin: 0.25rem 0 0;
+  padding-inline-start: 1.2rem;
+}
+
+ul.vael-api-throws li {
+  margin-block: 0.25rem;
+  font-size: 0.9rem;
+}
+
+table.vael-api-table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin-block: 0.25rem 0.5rem;
+  font-size: 0.88rem;
+}
+
+table.vael-api-table th,
+table.vael-api-table td {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--vael-border);
+  vertical-align: top;
+}
+
+table.vael-api-table th {
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+}
+
+.vael-muted {
+  color: var(--vael-text-muted);
 }

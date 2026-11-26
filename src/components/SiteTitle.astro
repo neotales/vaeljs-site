@@ -1,0 +1,48 @@
+---
+const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+---
+
+<a href={siteTitleHref} class="vael-site-title sl-flex" aria-label={`${siteTitle} Home`}>
+  <picture class="vael-nav-logo-wrap">
+    <source srcset="/images/vaeljs-logo.webp" type="image/webp" />
+    <img
+      src="/images/vaeljs-logo.png"
+      alt="VaelJS Dragon Logo"
+      width="175"
+      height="100"
+      class="vael-nav-logo"
+      decoding="async"
+    />
+  </picture>
+  <span class="sr-only" translate="no">{siteTitle}</span>
+</a>
+
+<style>
+  .vael-site-title {
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    white-space: nowrap;
+    min-width: 0;
+    transition: filter 160ms ease, transform 160ms ease;
+  }
+
+  .vael-site-title:hover {
+    filter: drop-shadow(0 0 8px var(--vael-emerald-tint, rgba(76, 195, 138, 0.35)));
+    transform: translateY(-1px);
+  }
+
+  .vael-nav-logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
+  }
+
+  .vael-nav-logo {
+    height: calc(var(--sl-nav-height) - 0.85rem);
+    max-height: 2.6rem;
+    width: auto;
+    object-fit: contain;
+    display: block;
+  }
+</style>

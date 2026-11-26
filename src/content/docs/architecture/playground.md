@@ -35,6 +35,6 @@ Browser Tab (vaeljs.com/playground)
 
 ## Optional Future Upgrade: Track B (Cloudflare Containers / Sandbox)
 
-If full server-side **`vjs` (V8)** execution is ever desired later — specifically for live `vael:http` (`ServeMux` + `mux.fetch()`), `vael:db` (SQLite), `vael:cron`, `vael:age`, or `npm:` CAS testing — `wrangler.jsonc` can add a Worker entrypoint (`"main": "src/worker.ts"`) routing `/playground/api/*` to **Cloudflare Containers / Sandbox**.
+If full server-side **`vjs` (V8)** execution is ever desired later — specifically for live `vael:http` (`ServeMux` + `router.fetch()`), `vael:db` (SQLite), `vael:cron`, `vael:age`, or `npm:` CAS testing — `wrangler.jsonc` can add a Worker entrypoint (`"main": "src/worker.ts"`) routing `/playground/api/*` to **Cloudflare Containers / Sandbox**.
 
 Track B is **not** needed for launch: it requires a paid Workers/Containers plan and strict per-session CPU, memory, and egress quotas, whereas Track A delivers immediate interactive `vael:*` + `vael:test` execution at **$0/mo**.

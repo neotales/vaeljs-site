@@ -1,6 +1,6 @@
 ---
 title: Go-Style WebApps
-description: Build frameworkless TypeScript web applications with vael:http ServeMux, vael:db SQLite transactions, vael:template SSR, and zero-socket mux.fetch() tests.
+description: Build frameworkless TypeScript web applications with vael:http ServeMux, vael:db SQLite transactions, vael:template SSR, and zero-socket router.fetch() tests.
 ---
 
 VaelJS lets you build complete server-rendered and JSON web applications with **zero third-party frameworks**, combining `vael:http`, `vael:db`, `vael:template`, `vael:uuid`, and `vael:crypto`.
@@ -14,7 +14,7 @@ vjs examples/webapp/main.ts
 # Persist to a SQLite file on port 3000
 PORT=3000 DB_PATH=./tasks.sqlite vjs examples/webapp/main.ts
 
-# Run zero-socket mux.fetch() and loopback server tests
+# Run zero-socket router.fetch() and loopback server tests
 vjs test examples/webapp/app.test.ts
 ```
 
@@ -45,12 +45,12 @@ import {
 
 export function createApp({ db, staticDir, logSink }) {
   const templates = createAppTemplates();
-  const mux = createRouter();
+  const router = createRouter();
 
-  mux.use(recover(), requestId(), securityHeaders(), logger({ sink: logSink }));
-  mux.static("/assets", staticDir);
+  router.use(recover(), requestId(), securityHeaders(), logger({ sink: logSink }));
+  router.static("/assets", staticDir);
 
-  mux.get("/", async (req) => {
+  router.get("/", async (req) => {
     const filter = req.query.get("status") ?? "all";
     const tasks = await listTasks(db, filter);
     return html(
@@ -64,7 +64,7 @@ export function createApp({ db, staticDir, logSink }) {
     );
   });
 
-  mux.post("/tasks/{id}/toggle", async (req) => {
+  router.post("/tasks/{id}/toggle", async (req) => {
     const id = req.param("id") ?? "";
     const updated = await toggleTask(db, id);
     if (!updated) {
@@ -79,7 +79,7 @@ export function createApp({ db, staticDir, logSink }) {
     });
   });
 
-  mux.group("/api", (api) => {
+  router.group("/api", (api) => {
     api.get("/health", () => json({ ok: true, runtime: "vaeljs" }));
     api.post("/tasks", async (req) => {
       const body = await req.json<{ title?: unknown }>();
@@ -91,7 +91,7 @@ export function createApp({ db, staticDir, logSink }) {
     });
   });
 
-  return { mux };
+  return { router };
 }
 ```
 
@@ -180,19 +180,19 @@ const body = templates.render("home", {
 // Interpolated `<script>` is automatically escaped to `&lt;script&gt;...`
 ```
 
-## 4. Startup & Zero-Socket `mux.fetch()` Testing
+## 4. Startup & Zero-Socket `router.fetch()` Testing
 
 Start the live `hyper`/`tokio` HTTP/1.1 server in `main.ts`:
 
 ```ts
 import { serve } from "vael:http";
 
-const server = serve({ host: "127.0.0.1", port: 8080 }, app.mux);
+const server = serve({ host: "127.0.0.1", port: 8080 }, app.router);
 console.log(`Listening on ${server.url}`);
 await server.finished;
 ```
 
-In tests, call `app.mux.fetch(...)` directly in memory—running your router, middleware, templates, cookies, and SQLite queries with zero open TCP sockets:
+In tests, call `app.router.fetch(...)` directly in memory—running your router, middleware, templates, cookies, and SQLite queries with zero open TCP sockets:
 
 ```ts
 import assert from "vael:assert";
@@ -203,14 +203,14 @@ test("POST /api/tasks creates a task and escapes XSS on SSR", async () => {
   try {
     // Pass logSink (or omit optional logSink/cookieSecret) to match examples/webapp/app.ts
     const app = createApp({ db, staticDir: "./public", logSink: undefined });
-    const res = await app.mux.fetch("/api/tasks", {
+    const res = await app.router.fetch("/api/tasks", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title: "<script>alert(1)</script>" }),
     });
     assert.strictEquals(res.status, 201);
 
-    const home = await app.mux.fetch("/");
+    const home = await app.router.fetch("/");
     assert.strictEquals(home.status, 200);
     assert.ok(!home.text().includes("<script>"));
   } finally {
