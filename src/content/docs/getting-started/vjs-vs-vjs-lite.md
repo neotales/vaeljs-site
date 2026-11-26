@@ -14,9 +14,9 @@ VaelJS provides two compatible runtimes built on shared module policy, TypeScrip
 | **Async / Event Loop** | Full Tokio multi-thread + current-thread event loop (`hyper` HTTP, `vael:db`, `vael:cron`, `*Async` crypto) | QuickJS job queue only (max 100,000 jobs; no host timers or external I/O event loop) |
 | **TypeScript Stripping** | `.ts` and `.mts` via `deno_ast` (always enabled) | `.ts` and `.mts` via `deno_ast` (opt-outable in Rust via `--no-default-features`) |
 | **Built-in Modules** | **31 total**: 20 `vael:*` + 11 `node:*` | **25 total**: 15 sync `vael:*` + 10 sync `node:*` |
-| **`vael.jsonc` & Workspaces** | Built-in discovery + `--config` / `--no-config` | Built-in discovery + `--config` / `--no-config` (opt-in `manifest` feature in core crate); ancestor `imports` resolve local, `npm:`, `jsr:`, `gh:`/`github:`, `https:` (`0.0.0-alpha.1` on `dev`) |
-| **`npm:` & `package.json`** | Yes (offline-first CAS cache, `vael.lock` v1, `.npmrc`) | Yes (`0.0.0-alpha.1` on `dev`; offline-first CAS cache, `vael.lock` v1, `.npmrc`, zero Tokio/hyper via blocking `ureq` + `rustls`; opt-outable via `npm` feature) |
-| **Remote (`https:`, `gh:`, `jsr:`)** | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (`0.0.0-alpha.1` on `dev`; URL entrypoints + imports via blocking `ureq` + `rustls`, zero Tokio/hyper; opt-outable via `remote` feature) |
+| **`vael.jsonc` & Workspaces** | Built-in discovery + `--config` / `--no-config` | Built-in discovery + `--config` / `--no-config` (opt-in `manifest` feature in core crate); ancestor `imports` resolve local, `npm:`, `jsr:`, `gh:`/`github:`, `https:` (`v0.0.0-alpha.1`) |
+| **`npm:` & `package.json`** | Yes (offline-first CAS cache, `vael.lock` v1, `.npmrc`) | Yes (`v0.0.0-alpha.1`; offline-first CAS cache, `vael.lock` v1, `.npmrc`, zero Tokio/hyper via blocking `ureq` + `rustls`; opt-outable via `npm` feature) |
+| **Remote (`https:`, `gh:`, `jsr:`)** | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (`v0.0.0-alpha.1`; URL entrypoints + imports via blocking `ureq` + `rustls`, zero Tokio/hyper; opt-outable via `remote` feature) |
 | **Test Timeouts** | Default `30_000` ms (`test(name, fn, { timeout })`) | Rejected with `VAEL_TEST_NO_TIMER` |
 | **Rust Embedding Footprint** | Full V8 + Tokio + Hyper | Compact QuickJS-only; zero V8, Tokio, or Hyper |
 
@@ -70,11 +70,11 @@ Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile:
 | Flag / Setting | `vjs` | `vjs-lite` |
 | --- | --- | --- |
 | `<file>`, `test <glob>...`, `types` | Yes | Yes |
-| `<url>` entrypoint (`https:`, `gh:`/`github:`, `jsr:`) | Yes (`https:`, `gh:`/`github:`) | Yes (`0.0.0-alpha.1` on `dev`; includes `jsr:`) |
+| `<url>` entrypoint (`https:`, `gh:`/`github:`, `jsr:`) | Yes | Yes (`v0.0.0-alpha.1`; includes `jsr:`) |
 | `--config <path>`, `--no-config` | Yes | Yes |
 | `--no-node-compat` | Yes | Yes |
-| `--allow-remote`, `--no-allow-remote`, `VAELJS_ALLOW_REMOTE` | Yes | Yes (`0.0.0-alpha.1` on `dev`) |
-| `--frozen-lockfile`, `--offline`, `--no-npm` | Yes | Yes (`0.0.0-alpha.1` on `dev`) |
+| `--allow-remote`, `--no-allow-remote`, `VAELJS_ALLOW_REMOTE` | Yes | Yes (`v0.0.0-alpha.1`) |
+| `--frozen-lockfile`, `--offline`, `--no-npm` | Yes | Yes (`v0.0.0-alpha.1`) |
 
 ## Decision Guide
 

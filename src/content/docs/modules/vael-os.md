@@ -7,9 +7,9 @@ Build-target operating system and CPU architecture constants.
 
 Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`) runtimes.
 Exposes compilation-target identifiers using standard cross-platform target
-names (`"darwin"` on macOS, `"linux"`, `"windows"`, `"x86_64"`, `"aarch64"`).
-Performs no host probe, reads no environment variables or files, and installs
-no globals.
+names (`"darwin"` on macOS, `"linux"`, `"windows"`, `"amd64"`, `"arm64"`,
+`"386"`). Performs no host probe, reads no environment variables or files, and
+installs no globals.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
@@ -26,7 +26,7 @@ no globals.
 import { arch, platform } from "vael:os";
 
 console.log(`Running on ${platform}/${arch}`);
-if (platform === "darwin" && arch === "aarch64") {
+if (platform === "darwin" && arch === "arm64") {
   console.log("Apple Silicon target");
 }
 ```
@@ -75,15 +75,29 @@ console.log(sep);
 ### arch
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> arch: <span class="vael-tok-str">&quot;x86_64&quot;</span> | <span class="vael-tok-str">&quot;aarch64&quot;</span> | (<span class="vael-tok-kw">string</span> &amp; {});</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> arch:
+  | <span class="vael-tok-str">&quot;amd64&quot;</span>
+  | <span class="vael-tok-str">&quot;arm64&quot;</span>
+  | <span class="vael-tok-str">&quot;386&quot;</span>
+  | <span class="vael-tok-str">&quot;arm&quot;</span>
+  | <span class="vael-tok-str">&quot;riscv64&quot;</span>
+  | <span class="vael-tok-str">&quot;ppc64le&quot;</span>
+  | <span class="vael-tok-str">&quot;ppc64&quot;</span>
+  | <span class="vael-tok-str">&quot;s390x&quot;</span>
+  | <span class="vael-tok-str">&quot;loong64&quot;</span>
+  | (<span class="vael-tok-kw">string</span> &amp; {});</code></pre>
 
 Compilation-target CPU architecture identifier.
 
-Uses standard cross-platform target names (for example `"x86_64"`,
-`"aarch64"`). Constant from build time; performs no runtime host probe.
+Uses normalized OCI/Go-style short architecture names (`"amd64"`,
+`"arm64"`, `"386"`, `"arm"`, `"riscv64"`, `"ppc64le"`, `"ppc64"`,
+`"s390x"`, `"loong64"`). Constant from build time; performs no runtime
+host probe.
 
 ```ts
 import { arch } from "vael:os";
 
-console.log(arch);
+if (arch === "amd64") {
+  console.log("64-bit x86 target");
+}
 ```

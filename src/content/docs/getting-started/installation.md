@@ -23,9 +23,9 @@ Release archives are built for 6 targets across Linux, macOS, and Windows:
 Every GitHub Release includes `SHA256SUMS.txt` covering all 12 archives. Always verify the download before extracting it onto your `PATH`.
 
 ```sh
-# Example for v0.0.0-alpha.0 on Linux amd64
-curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.0/vjs-v0.0.0-alpha.0-linux-amd64.tar.gz
-curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.0/SHA256SUMS.txt
+# Example for v0.0.0-alpha.1 (latest release) on Linux amd64
+curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.1/vjs-v0.0.0-alpha.1-linux-amd64.tar.gz
+curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.1/SHA256SUMS.txt
 
 sha256sum --ignore-missing -c SHA256SUMS.txt
 ```

@@ -110,6 +110,8 @@ export default defineConfig({
           label: "Guides & Examples",
           items: [
             { label: "Automation Recipes", slug: "guides/automation" },
+            { label: "SSH Automation, Agents & File Transfer", slug: "guides/ssh-automation" },
+            { label: "ANSI Colors & Terminal Output", slug: "guides/ansi-and-terminal" },
             { label: "Go-Style WebApps", slug: "guides/webapps" },
             { label: "Embedding vaeljs-lite", slug: "guides/embedding-vaeljs-lite" },
           ],
@@ -168,11 +170,14 @@ export default defineConfig({
           label: "Roadmap",
           items: [
             { label: "Public Roadmap", slug: "roadmap" },
+            { label: "Proposed Modules & API Contracts", slug: "roadmap/proposed-modules" },
           ],
         },
         {
           label: "Architecture Specs",
           items: [
+            { label: "Node.js Compatibility Matrix", slug: "architecture/node-compat-matrix" },
+            { label: "Validation, QA & Security Gates", slug: "architecture/validation-and-security" },
             { label: "Database API (vaeljs-dbapi)", slug: "architecture/db-api" },
             { label: "ESM & npm Resolution", slug: "architecture/esm-and-npm" },
             { label: "vael.jsonc Manifest Spec", slug: "architecture/vael-jsonc-spec" },
