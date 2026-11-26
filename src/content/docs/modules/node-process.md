@@ -59,7 +59,7 @@ process.exitCode = 0;
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#default-export"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Default export object providing the <code>node:process</code> API.</div></a>
+<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Default export object providing the <code>node:process</code> API.</div></a>
 </div></div>
 </div>
 

@@ -38,7 +38,7 @@ job.dispose();
 <div class="vael-api-toc-cat">Functions (2)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#cron"><div class="vael-api-toc-name"><code>cron</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Schedule <code>callback</code> on a UTC five-field cron expression (<code>minute hour day-of-month month day-of-week</code>, max 512 bytes).</div></a>
-<a class="vael-api-toc-item" href="#next"><div class="vael-api-toc-name"><code>next</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Compute the first UTC occurrence strictly after <code>after</code>, or <code>null</code> if none exists within the 100-year (<code>366 * 100</code> days) search span or `...</div></a>
+<a class="vael-api-toc-item" href="#next"><div class="vael-api-toc-name"><code>next</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Compute the first UTC occurrence strictly after <code>after</code>, or <code>null</code> if none exists within the 100-year (<code>366 * 100</code> days) search span or...</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (1)</div>

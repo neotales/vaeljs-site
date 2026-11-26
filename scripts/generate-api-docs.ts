@@ -29,6 +29,18 @@ interface ParamDoc {
   description: string;
 }
 
+interface ReturnDoc {
+  typeHtml: string;
+  description: string;
+}
+
+interface OverloadDoc {
+  signatureLabel: string;
+  summary: string;
+  params: ParamDoc[];
+  returns: ReturnDoc[];
+}
+
 interface ThrowsDoc {
   type: string;
   description: string;
@@ -44,8 +56,9 @@ interface MemberDoc {
   since: string;
   signaturesHtml: string[];
   params: ParamDoc[];
-  returnsTypeHtml: string;
-  returnsDesc: string;
+  returns: ReturnDoc[];
+  propertyTypeHtml?: string;
+  overloads?: OverloadDoc[];
   throws: ThrowsDoc[];
   examples: string[];
 }
@@ -59,18 +72,18 @@ interface ExportedSymbol {
   engines: "both" | "v8-only";
   signaturesHtml: string[];
   params: ParamDoc[];
-  returnsTypeHtml: string;
-  returnsDesc: string;
+  returns: ReturnDoc[];
+  overloads?: OverloadDoc[];
   throws: ThrowsDoc[];
   examples: string[];
   members: MemberDoc[];
   heritageHtml?: string;
+  parityNote?: string;
 }
 
 interface ModuleMeta {
   cargoFeature: string;
   notes?: string;
-  example?: string;
 }
 
 interface ModuleSpec {
@@ -156,292 +169,100 @@ const BUILTIN_TYPE_URLS: Record<string, string> = {
 const MODULE_META: Record<string, ModuleMeta> = {
   "vael:age": {
     cargoFeature: "Always enabled in `vaeljs-core` (absent in `vaeljs-lite-core`)",
-    example: `import { decrypt, encrypt, generateIdentity } from "vael:age";
-import { Buffer } from "node:buffer";
-
-const { identity, recipient } = generateIdentity();
-const ciphertext = encrypt(recipient, Buffer.from("deployment token", "utf8"));
-const plaintext = decrypt(identity, ciphertext);
-console.log(Buffer.from(plaintext).toString("utf8"));`,
   },
   "vael:assert": {
     cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
-    example: `import assert, { equals, throws } from "vael:assert";
-
-assert(true, "truthy check");
-equals({ a: 1, b: [2, 3] }, { a: 1, b: [2, 3] });
-throws(() => { throw new RangeError("bad"); }, RangeError);`,
   },
   "vael:chars": {
     cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
-    example: `import { isAlphabetic, isWhitespace, toLower } from "vael:chars";
-
-console.log(isAlphabetic("λ"), isWhitespace("\\t"), toLower("Σ"));`,
   },
   "vael:console": {
     cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
-    example: `import console, { info, warn } from "vael:console";
-
-info("starting task", { port: 8080 });
-warn("retrying connection");
-console.log("identical to globalThis.console");`,
   },
   "vael:cron": {
     cargoFeature: "Always enabled in `vaeljs-core` (absent in `vaeljs-lite-core`)",
-    example: `import { cron, next } from "vael:cron";
-
-const nextTick = next("*/5 * * * *");
-console.log("next run:", nextTick.toISOString());
-
-const job = cron("0 * * * *", async (ev) => {
-  console.log("tick", ev.runCount, ev.scheduledTime.toISOString());
-});
-job.stop();`,
   },
   "vael:crypto": {
     cargoFeature: "Always enabled in `vaeljs-core` (20 exports) and `vaeljs-lite-core` (13 sync exports)",
     notes: "Seven `*Async` worker-pool helpers (`hashAsync`, `hmacAsync`, `pbkdf2Async`, `bcryptHashAsync`, `bcryptVerifyAsync`, `shamirSplitAsync`, `shamirCombineAsync`) are V8-only (`vjs`).",
-    example: `import { createHash, decrypt, encrypt, generateEnvelopeKey } from "vael:crypto";
-
-const key = generateEnvelopeKey();
-const aad = new TextEncoder().encode("session-v1");
-const envelope = encrypt(key, new TextEncoder().encode("secret"), aad);
-const plaintext = decrypt(key, envelope, aad);
-
-const digest = createHash("sha256").update(plaintext).digest("hex");
-console.log(digest);`,
   },
   "vael:db": {
     cargoFeature: "`vael-db` (enabled by default in `vaeljs-core`; absent in `vaeljs-lite-core`)",
-    example: `import { openSqlite } from "vael:db";
-
-const db = await openSqlite(":memory:");
-try {
-  await db.execute("CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT NOT NULL)");
-  await db.transaction(async (tx) => {
-    await tx.execute("INSERT INTO items (name) VALUES (@name)", { name: "jade" });
-  });
-  const rows = await db.query("SELECT id, name FROM items");
-  console.log(rows);
-} finally {
-  await db.close();
-}`,
   },
   "vael:fs": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-fs` (default) in `vaeljs-lite-core`",
-    example: `import { mkdir, readDir, readTextFile, writeFileAtomic } from "vael:fs";
-
-mkdir("./tmp-config", { recursive: true });
-writeFileAtomic("./tmp-config/app.json", new TextEncoder().encode('{"port":8080}'));
-console.log(readTextFile("./tmp-config/app.json"), readDir("./tmp-config").map((d) => d.name));`,
   },
   "vael:http": {
     cargoFeature: "`vael-http` (enabled by default in `vaeljs-core`; absent in `vaeljs-lite-core`)",
-    example: `import { createRouter, json, logger, recover, serve } from "vael:http";
-
-const router = createRouter();
-router.use(recover(), logger());
-router.get("/users/{id}", (req) => json({ id: req.param("id") }));
-
-// Zero-socket in-memory test dispatch
-const res = await router.fetch("/users/42");
-console.log(res.status, res.json());
-
-// Live HTTP/1.1 server
-// const server = serve({ host: "127.0.0.1", port: 8080 }, router);`,
   },
   "vael:os": {
     cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
-    example: `import { arch, platform } from "vael:os";
-
-console.log({ platform, arch });`,
   },
   "vael:path": {
     cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
-    example: `import { common, join, posix, win32 } from "vael:path";
-
-console.log(join("src", "app", "main.ts"));
-console.log(posix.basename("/etc/vael/config.jsonc", ".jsonc"));
-console.log(win32.join("C:\\\\work", "bin", "vjs.exe"));
-console.log(common(["/srv/app/a.ts", "/srv/app/b.ts"]));`,
   },
   "vael:slices": {
     cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
-    example: `import { CharSlice, Slice } from "vael:slices";
-
-const bytes = new Uint8Array([10, 20, 30, 40, 50]);
-const view = new Slice(bytes, 1, 4);
-view.set(0, 99);
-console.log(view.copy(), bytes);
-
-const chars = new CharSlice("vael⚡js", 4, 5);
-console.log(chars.toString(), chars.charCodePointAt(0));`,
   },
   "vael:ssh": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-ssh` (default) in `vaeljs-lite-core`",
-    example: `import { readFile, readTextFile } from "vael:fs";
-import { connect } from "vael:ssh";
-import { Buffer } from "node:buffer";
-
-const conn = connect({
-  host: "10.0.0.10",
-  username: "deploy",
-  knownHosts: readTextFile("./deploy_known_hosts"),
-  privateKey: readFile("./deploy_ed25519"),
-});
-try {
-  const { stdout, status } = conn.exec("uname -a");
-  console.log(status, Buffer.from(stdout).toString("utf8"));
-} finally {
-  conn.close();
-}`,
   },
   "vael:stdio": {
     cargoFeature: "Always enabled in `vaeljs-core` (absent in `vaeljs-lite-core`)",
-    example: `import { Readable, Writable, stdout } from "vael:stdio";
-
-const reader = new Readable(new TextEncoder().encode("hello vael"));
-const chunk = new Uint8Array(5);
-const n = reader.readSync(chunk);
-stdout.writeSync(chunk.subarray(0, n));
-reader.close();
-
-const mem = new Writable();
-mem.writeSync(new TextEncoder().encode("buffered"));
-mem.end();
-console.log(mem.toString());
-mem.close();`,
   },
   "vael:strings": {
     cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
-    example: `import { equalsFold, indexOfFold, trimSpaces } from "vael:strings";
-
-console.log(equalsFold("Straße", "STRASSE"));
-console.log(indexOfFold("Hello VAEL", "vael"));
-console.log(trimSpaces("\\u3000jade\\u00a0"));`,
   },
   "vael:template": {
     cargoFeature: "`vael-template` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
-    example: `import { createTemplateSet, render } from "vael:template";
-
-const html = render(
-  "<h1>{{ .title | upper }}</h1><p>{{ .msg }}</p>",
-  { title: "vaeljs", msg: "<safe>" },
-  { htmlEscape: true, hermetic: true },
-);
-console.log(html);
-
-const set = createTemplateSet({ htmlEscape: true }).add("greeting", "Hello, {{ .name }}!");
-console.log(set.render("greeting", { name: "Dragon" }));`,
   },
   "vael:test": {
     cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
     notes: "The `{ timeout }` test option is supported in `vjs` (V8) only; `vjs-lite` rejects it with `VAEL_TEST_NO_TIMER`.",
-    example: `import assert from "vael:assert";
-import test, { run } from "vael:test";
-
-test("arithmetic", () => {
-  assert.strictEquals(2 + 2, 4);
-});
-
-await run();`,
   },
   "vael:uuid": {
     cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
-    example: `import { v4, v7 } from "vael:uuid";
-
-console.log("v4:", v4());
-console.log("v7:", v7());`,
   },
   "vael:uuid/v4": {
     cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
-    example: `import v4 from "vael:uuid/v4";
-
-console.log(v4());`,
   },
   "vael:uuid/v7": {
     cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
-    example: `import v7 from "vael:uuid/v7";
-
-console.log(v7());`,
   },
   "node:buffer": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    example: `import { Buffer } from "node:buffer";
-
-const buf = Buffer.from("vaeljs", "utf8");
-console.log(buf.toString("hex"), Buffer.isBuffer(buf));`,
   },
   "node:child_process": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
     notes: "`execFile` (async) is V8-only (`vjs`). `spawnSync` and `execFileSync` run on both `vjs` and `vjs-lite`.",
-    example: `import { execFileSync, spawnSync } from "node:child_process";
-
-const out = execFileSync("echo", ["hello", "vaeljs"], { encoding: "utf8" });
-const res = spawnSync("uname", ["-s"], { encoding: "utf8" });
-console.log(out.trim(), res.status, res.stdout.trim());`,
   },
   "node:crypto": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    example: `import { createHash, randomUUID } from "node:crypto";
-
-console.log(randomUUID());
-console.log(createHash("sha256").update("vaeljs").digest("hex"));`,
   },
   "node:fs": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
     notes: "`fs.promises` (`FsPromises`) is V8-only (`vjs`). Synchronous `*Sync` APIs work on both `vjs` and `vjs-lite`.",
-    example: `import fs from "node:fs";
-
-if (fs.existsSync("./vael.jsonc")) {
-  const raw = fs.readFileSync("./vael.jsonc", "utf8");
-  console.log(raw.length);
-}`,
   },
   "node:fs/promises": {
     cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`)",
-    example: `import fsp from "node:fs/promises";
-
-const entries = await fsp.readdir(".", { withFileTypes: true });
-console.log(entries.map((e) => e.name));`,
   },
   "node:os": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    example: `import os from "node:os";
-
-console.log(os.platform(), os.arch(), os.cpus().length);`,
   },
   "node:path": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    example: `import path from "node:path";
-
-console.log(path.join("/srv", "app", "index.ts"));`,
   },
   "node:path/posix": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    example: `import posix from "node:path/posix";
-
-console.log(posix.resolve("/var", "log", "../lib"));`,
   },
   "node:path/win32": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    example: `import win32 from "node:path/win32";
-
-console.log(win32.join("C:\\\\Users", "dev", "vael.jsonc"));`,
   },
   "node:process": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    example: `import process from "node:process";
-
-console.log(process.cwd(), process.platform, process.hrtime.bigint());`,
   },
   "node:url": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    example: `import { URL, fileURLToPath, pathToFileURL } from "node:url";
-
-const u = new URL("https://vaeljs.com/modules/overview/?engine=v8");
-console.log(u.pathname, u.searchParams.get("engine"));
-console.log(fileURLToPath(pathToFileURL("/tmp/app.ts")));`,
   },
 };
 
@@ -489,7 +310,16 @@ function summarizeFirstSentence(text: string): string {
   if (!clean) return "";
   const firstPara = text.split(/\n\s*\n/)[0]?.replace(/\s+/g, " ").trim() ?? clean;
   if (firstPara.length <= 140) return firstPara;
-  return firstPara.slice(0, 137).trimEnd() + "...";
+  let prefix = firstPara.slice(0, 137);
+  const backtickCount = (prefix.match(/`/g) ?? []).length;
+  if (backtickCount % 2 === 1) {
+    const lastTick = prefix.lastIndexOf("`");
+    if (lastTick >= 0) {
+      prefix = prefix.slice(0, lastTick);
+    }
+  }
+  prefix = prefix.replace(/[\s,;:(]+$/, "").trimEnd();
+  return prefix + "...";
 }
 
 function stripFences(raw: string): string {
@@ -833,20 +663,198 @@ function parseReturnTypeHtml(
   return renderAstRangeWithLinks(sf, typeNode.getStart(sf), typeNode.getEnd(), typeNode, ctx);
 }
 
-function mergeParamsAcrossOverloads(overloads: ParamDoc[][]): ParamDoc[] {
-  const seen = new Map<string, ParamDoc>();
-  for (const list of overloads) {
-    for (const p of list) {
-      const existing = seen.get(p.name);
-      if (!existing) {
-        seen.set(p.name, { ...p });
-      } else {
-        if (!existing.description && p.description) existing.description = p.description;
-        if (p.optional) existing.optional = true;
+function stripTrailingPeriod(text: string): string {
+  return text.replace(/\.+$/, "").trim();
+}
+
+function deduplicateDescriptions(descs: string[]): string[] {
+  const unique: string[] = [];
+  for (const raw of descs) {
+    const trimmed = raw.trim();
+    if (trimmed && !unique.includes(trimmed)) {
+      unique.push(trimmed);
+    }
+  }
+  return unique.filter((d, i) => {
+    const norm = stripTrailingPeriod(d).toLowerCase();
+    return !unique.some(
+      (other, j) => i !== j && stripTrailingPeriod(other).toLowerCase().includes(norm),
+    );
+  });
+}
+
+function joinDescriptions(descs: string[]): string {
+  const clean = deduplicateDescriptions(descs);
+  if (clean.length === 0) return "";
+  if (clean.length === 1) return clean[0];
+  const hadPeriod = clean.some((d) => d.trimEnd().endsWith("."));
+  const joined = clean.map((d) => stripTrailingPeriod(d)).join("; ");
+  return hadPeriod ? `${joined}.` : joined;
+}
+
+function joinUnionTypeHtml(types: string[]): string {
+  const unique = Array.from(new Set(types.filter(Boolean)));
+  if (unique.length === 0) return "";
+  if (unique.length === 1) return unique[0];
+  return unique
+    .map((t) => (t.includes(" =&gt; ") && !t.startsWith("(") ? `(${t})` : t))
+    .join(" | ");
+}
+
+function areOverloadsAligned(paramLists: ParamDoc[][]): boolean {
+  if (paramLists.length <= 1) return true;
+  let longest = paramLists[0];
+  for (const list of paramLists) {
+    if (list.length > longest.length) longest = list;
+  }
+  for (const list of paramLists) {
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].name !== longest[i].name) return false;
+    }
+  }
+  return true;
+}
+
+function mergeAlignedParams(paramLists: ParamDoc[][]): ParamDoc[] {
+  if (paramLists.length === 0) return [];
+  let longest = paramLists[0];
+  for (const list of paramLists) {
+    if (list.length > longest.length) longest = list;
+  }
+  const merged: ParamDoc[] = [];
+  for (let i = 0; i < longest.length; i++) {
+    const atPos = paramLists.filter((list) => i < list.length).map((list) => list[i]);
+    const optional =
+      atPos.some((p) => p.optional) || paramLists.some((list) => list.length <= i);
+    const rest = atPos.some((p) => p.rest);
+    const typeHtml = joinUnionTypeHtml(atPos.map((p) => p.typeHtml));
+    const description = joinDescriptions(atPos.map((p) => p.description));
+    merged.push({
+      name: longest[i].name,
+      optional,
+      rest,
+      typeHtml,
+      description,
+    });
+  }
+  return merged;
+}
+
+function mergeReturns(returnsList: ReturnDoc[]): ReturnDoc[] {
+  const byType = new Map<string, string[]>();
+  for (const r of returnsList) {
+    if (!r.typeHtml) continue;
+    const descs = byType.get(r.typeHtml) ?? [];
+    if (r.description.trim()) descs.push(r.description.trim());
+    byType.set(r.typeHtml, descs);
+  }
+  const merged: ReturnDoc[] = [];
+  for (const [typeHtml, descs] of byType) {
+    merged.push({
+      typeHtml,
+      description: joinDescriptions(descs),
+    });
+  }
+  return merged;
+}
+
+function mergeThrowsAcrossOverloads(docs: ExtractedJSDoc[]): ThrowsDoc[] {
+  const byType = new Map<string, string[]>();
+  for (const d of docs) {
+    for (const t of d.throws) {
+      const descs = byType.get(t.type) ?? [];
+      if (t.description.trim()) descs.push(t.description.trim());
+      byType.set(t.type, descs);
+    }
+  }
+  const merged: ThrowsDoc[] = [];
+  for (const [type, descs] of byType) {
+    merged.push({
+      type,
+      description: joinDescriptions(descs),
+    });
+  }
+  return merged;
+}
+
+interface CallableOverloadResult {
+  summary: string;
+  params: ParamDoc[];
+  returns: ReturnDoc[];
+  overloads?: OverloadDoc[];
+  throws: ThrowsDoc[];
+}
+
+function buildCallableOverloadData(
+  sf: ts.SourceFile,
+  fnName: string,
+  sigs: readonly { parameters: ts.NodeArray<ts.ParameterDeclaration>; type?: ts.TypeNode }[],
+  docs: ExtractedJSDoc[],
+  ctx: LinkContext,
+  isConstructor = false,
+): CallableOverloadResult {
+  const paramLists = sigs.map((s, idx) =>
+    parseParamsFromSignature(sf, s.parameters, docs[idx].params, ctx),
+  );
+  const returnsList: ReturnDoc[] = sigs.map((s, idx) => ({
+    typeHtml: isConstructor ? "" : parseReturnTypeHtml(sf, s.type, ctx),
+    description: docs[idx].returns,
+  }));
+  const throws = mergeThrowsAcrossOverloads(docs);
+
+  if (sigs.length > 1 && !areOverloadsAligned(paramLists)) {
+    const topSummary = docs.map((d) => d.summary).find(Boolean) ?? "";
+    const overloads: OverloadDoc[] = sigs.map((_, idx) => {
+      const params = paramLists[idx];
+      const paramSig = params
+        .map((p) => `${p.name}${p.optional ? "?" : ""}`)
+        .join(", ");
+      const ovSummary =
+        docs[idx].summary && docs[idx].summary !== topSummary ? docs[idx].summary : "";
+      return {
+        signatureLabel: `${fnName}(${paramSig})`,
+        summary: ovSummary,
+        params,
+        returns: isConstructor ? [] : mergeReturns([returnsList[idx]]),
+      };
+    });
+    return {
+      summary: topSummary,
+      params: [],
+      returns: [],
+      overloads,
+      throws,
+    };
+  }
+
+  return {
+    summary: Array.from(new Set(docs.map((d) => d.summary).filter(Boolean))).join("\n\n"),
+    params: mergeAlignedParams(paramLists),
+    returns: isConstructor ? [] : mergeReturns(returnsList),
+    throws,
+  };
+}
+
+function collectMethodHeadingNames(
+  node: ts.ClassDeclaration | ts.InterfaceDeclaration,
+  sf: ts.SourceFile,
+): string[] {
+  const seenKeys = new Set<string>();
+  const names: string[] = [];
+  for (const m of node.members) {
+    if (ts.isMethodDeclaration(m) || ts.isMethodSignature(m)) {
+      const name = m.name.getText(sf);
+      const isStatic = Boolean(
+        ts.canHaveModifiers(m) && ts.getModifiers(m)?.some((mod) => mod.kind === ts.SyntaxKind.StaticKeyword),
+      );
+      const key = `${isStatic ? "static:" : "inst:"}${name}`;
+      if (!seenKeys.has(key)) {
+        seenKeys.add(key);
+        names.push(name);
       }
     }
   }
-  return Array.from(seen.values());
+  return names;
 }
 
 function parseClassOrInterfaceMembers(
@@ -885,8 +893,8 @@ function parseClassOrInterfaceMembers(
         since: doc.since,
         signaturesHtml: [renderAstRangeWithLinks(sf, m.getStart(sf), m.getEnd(), m, ctx)],
         params: [],
-        returnsTypeHtml: typeHtml,
-        returnsDesc: "",
+        returns: [],
+        propertyTypeHtml: typeHtml,
         throws: doc.throws,
         examples: doc.examples,
       });
@@ -904,19 +912,19 @@ function parseClassOrInterfaceMembers(
       }
     } else if (ts.isCallSignatureDeclaration(m)) {
       const doc = extractJSDoc(m, defaultSince);
+      const overloadData = buildCallableOverloadData(sf, "(call)", [m], [doc], ctx);
       result.push({
         kind: "call",
         name: "(call signature)",
         isStatic: false,
         isReadonly: false,
         isOptional: false,
-        summary: doc.summary,
+        summary: overloadData.summary,
         since: doc.since,
         signaturesHtml: [renderAstRangeWithLinks(sf, m.getStart(sf), m.getEnd(), m, ctx)],
-        params: parseParamsFromSignature(sf, m.parameters, doc.params, ctx),
-        returnsTypeHtml: parseReturnTypeHtml(sf, m.type, ctx),
-        returnsDesc: doc.returns,
-        throws: doc.throws,
+        params: overloadData.params,
+        returns: overloadData.returns,
+        throws: overloadData.throws,
         examples: doc.examples,
       });
     }
@@ -924,23 +932,23 @@ function parseClassOrInterfaceMembers(
 
   if (ctorOverloads.length > 0) {
     const docs = ctorOverloads.map((c) => extractJSDoc(c, defaultSince));
+    const ctorName = node.name?.text ? `new ${node.name.text}` : "constructor";
+    const overloadData = buildCallableOverloadData(sf, ctorName, ctorOverloads, docs, ctx, true);
     result.unshift({
       kind: "constructor",
       name: "constructor",
       isStatic: false,
       isReadonly: false,
       isOptional: false,
-      summary: docs.map((d) => d.summary).filter(Boolean).join("\n\n"),
+      summary: overloadData.summary,
       since: docs[0].since,
       signaturesHtml: ctorOverloads.map((c) =>
         renderAstRangeWithLinks(sf, c.getStart(sf), c.getEnd(), c, ctx, { stripIndent: detectIndent(sf, c.getStart(sf)) }),
       ),
-      params: mergeParamsAcrossOverloads(
-        ctorOverloads.map((c, idx) => parseParamsFromSignature(sf, c.parameters, docs[idx].params, ctx)),
-      ),
-      returnsTypeHtml: "",
-      returnsDesc: "",
-      throws: docs.flatMap((d) => d.throws),
+      params: overloadData.params,
+      returns: [],
+      overloads: overloadData.overloads,
+      throws: overloadData.throws,
       examples: docs.flatMap((d) => d.examples),
     });
   }
@@ -949,38 +957,22 @@ function parseClassOrInterfaceMembers(
     const first = grp.overloads[0];
     const name = first.name.getText(sf);
     const docs = grp.overloads.map((o) => extractJSDoc(o, defaultSince));
-    const summaries = Array.from(new Set(docs.map((d) => d.summary).filter(Boolean)));
-    const allThrows: ThrowsDoc[] = [];
-    const seenThrows = new Set<string>();
-    for (const d of docs) {
-      for (const t of d.throws) {
-        const k = `${t.type}:${t.description}`;
-        if (!seenThrows.has(k)) {
-          seenThrows.add(k);
-          allThrows.push(t);
-        }
-      }
-    }
-    const returnsSet = Array.from(
-      new Set(grp.overloads.map((o) => parseReturnTypeHtml(sf, o.type, ctx))),
-    );
+    const overloadData = buildCallableOverloadData(sf, name, grp.overloads, docs, ctx);
     result.push({
       kind: "method",
       name,
       isStatic: grp.isStatic,
       isReadonly: false,
       isOptional: false,
-      summary: summaries.join("\n\n"),
+      summary: overloadData.summary,
       since: docs[0].since,
       signaturesHtml: grp.overloads.map((o) =>
         renderAstRangeWithLinks(sf, o.getStart(sf), o.getEnd(), o, ctx, { stripIndent: detectIndent(sf, o.getStart(sf)) }),
       ),
-      params: mergeParamsAcrossOverloads(
-        grp.overloads.map((o, idx) => parseParamsFromSignature(sf, o.parameters, docs[idx].params, ctx)),
-      ),
-      returnsTypeHtml: returnsSet.join(" | "),
-      returnsDesc: docs.map((d) => d.returns).find(Boolean) ?? "",
-      throws: allThrows,
+      params: overloadData.params,
+      returns: overloadData.returns,
+      overloads: overloadData.overloads,
+      throws: overloadData.throws,
       examples: docs.flatMap((d) => d.examples),
     });
   }
@@ -988,42 +980,104 @@ function parseClassOrInterfaceMembers(
   return result;
 }
 
-function getTopLevelExportName(stmt: ts.Statement, sf: ts.SourceFile): string | null {
-  if (ts.isFunctionDeclaration(stmt) && stmt.name) return stmt.name.text;
-  if (ts.isClassDeclaration(stmt) && stmt.name) return stmt.name.text;
-  if (ts.isInterfaceDeclaration(stmt)) return stmt.name.text;
-  if (ts.isTypeAliasDeclaration(stmt)) return stmt.name.text;
+const CATEGORY_ORDER: { kind: SymbolKind | "values"; title: string; kinds: SymbolKind[] }[] = [
+  { kind: "function", title: "Functions", kinds: ["function"] },
+  { kind: "class", title: "Classes", kinds: ["class"] },
+  { kind: "interface", title: "Interfaces", kinds: ["interface"] },
+  { kind: "type", title: "Type Aliases", kinds: ["type"] },
+  { kind: "values", title: "Constants", kinds: ["const", "let"] },
+  { kind: "default", title: "Default Export", kinds: ["default"] },
+];
+
+function getTopLevelExportDescriptor(
+  stmt: ts.Statement,
+  sf: ts.SourceFile,
+): { name: string; kind: SymbolKind; methodNames: string[] } | null {
+  if (ts.isFunctionDeclaration(stmt) && stmt.name) {
+    return { name: stmt.name.text, kind: "function", methodNames: [] };
+  }
+  if (ts.isClassDeclaration(stmt) && stmt.name) {
+    return { name: stmt.name.text, kind: "class", methodNames: collectMethodHeadingNames(stmt, sf) };
+  }
+  if (ts.isInterfaceDeclaration(stmt)) {
+    return { name: stmt.name.text, kind: "interface", methodNames: collectMethodHeadingNames(stmt, sf) };
+  }
+  if (ts.isTypeAliasDeclaration(stmt)) {
+    return { name: stmt.name.text, kind: "type", methodNames: [] };
+  }
   if (ts.isVariableStatement(stmt)) {
     const isExported = Boolean(
       ts.canHaveModifiers(stmt) && ts.getModifiers(stmt)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword),
     );
     if (isExported && stmt.declarationList.declarations[0]?.name) {
-      return stmt.declarationList.declarations[0].name.getText(sf);
+      const isLet = (stmt.declarationList.flags & ts.NodeFlags.Let) !== 0;
+      return {
+        name: stmt.declarationList.declarations[0].name.getText(sf),
+        kind: isLet ? "let" : "const",
+        methodNames: [],
+      };
     }
   }
-  if (ts.isExportAssignment(stmt)) return "default export";
+  if (ts.isExportAssignment(stmt)) {
+    return { name: "default export", kind: "default", methodNames: [] };
+  }
   return null;
 }
 
-function collectExportNamesFromDts(filePath: string): Set<string> {
-  const names = new Set<string>();
+function collectDefaultExportMembersFromSf(sf: ts.SourceFile): string[] {
+  for (const stmt of sf.statements) {
+    if (ts.isModuleDeclaration(stmt) && stmt.body && ts.isModuleBlock(stmt.body)) {
+      const localTypes = new Map<string, ts.TypeNode>();
+      for (const inner of stmt.body.statements) {
+        if (ts.isVariableStatement(inner)) {
+          const isExported = Boolean(
+            ts.canHaveModifiers(inner) &&
+              ts.getModifiers(inner)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword),
+          );
+          const decl = inner.declarationList.declarations[0];
+          if (!isExported && decl?.type) {
+            localTypes.set(decl.name.getText(sf), decl.type);
+          }
+        } else if (ts.isExportAssignment(inner)) {
+          const exprName = inner.expression.getText(sf);
+          const typeNode = localTypes.get(exprName);
+          if (typeNode && ts.isTypeLiteralNode(typeNode)) {
+            const members: string[] = [];
+            for (const m of typeNode.members) {
+              if ((ts.isPropertySignature(m) || ts.isMethodSignature(m)) && m.name) {
+                members.push(m.name.getText(sf));
+              }
+            }
+            return members;
+          }
+        }
+      }
+    }
+  }
+  return [];
+}
+
+function collectExportInfoFromDts(filePath: string): { exports: Set<string>; defaultMembers: Set<string> } {
+  const exports = new Set<string>();
   const src = fs.readFileSync(filePath, "utf8");
   const sf = ts.createSourceFile(filePath, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   for (const stmt of sf.statements) {
     if (ts.isModuleDeclaration(stmt) && stmt.body && ts.isModuleBlock(stmt.body)) {
       for (const inner of stmt.body.statements) {
-        const n = getTopLevelExportName(inner, sf);
-        if (n) names.add(n);
+        const desc = getTopLevelExportDescriptor(inner, sf);
+        if (desc) exports.add(desc.name);
       }
     }
   }
-  return names;
+  const defaultMembers = new Set(collectDefaultExportMembersFromSf(sf));
+  return { exports, defaultMembers };
 }
 
 function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: string): ParsedModule {
   const src = fs.readFileSync(primaryPath, "utf8");
   const sf = ts.createSourceFile(primaryPath, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-  const liteExports = litePath && fs.existsSync(litePath) ? collectExportNamesFromDts(litePath) : null;
+  const liteInfo = litePath && fs.existsSync(litePath) ? collectExportInfoFromDts(litePath) : null;
+  const liteExports = liteInfo?.exports ?? null;
 
   let modStmt: ts.ModuleDeclaration | undefined;
   for (const s of sf.statements) {
@@ -1039,17 +1093,32 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
   const modDoc = extractJSDoc(modStmt, "0.0.0-alpha.0");
   const stmts = modStmt.body.statements;
 
-  // Build local symbol -> slug map FIRST so type linking resolves local symbols cleanly
+  // Build local symbol -> slug map in the EXACT rendered heading order of renderModulePage:
+  // optional ## Example -> each non-empty ## <Category> -> ### <Symbol> -> #### <Class/Interface>.<Method>
   const slugger = new GithubSlugger();
-  // Reserve category headings so symbol slugs match Starlight's heading pipeline
-  const localSymbols = new Map<string, string>();
-  const rawNames: string[] = [];
-  for (const stmt of stmts) {
-    const n = getTopLevelExportName(stmt, sf);
-    if (n && !rawNames.includes(n)) rawNames.push(n);
+  if (modDoc.examples.length > 0) {
+    slugger.slug("Example");
   }
-  for (const n of rawNames) {
-    localSymbols.set(n, `#${slugger.slug(n)}`);
+  const descriptors: { name: string; kind: SymbolKind; methodNames: string[] }[] = [];
+  const seenNames = new Set<string>();
+  for (const stmt of stmts) {
+    const desc = getTopLevelExportDescriptor(stmt, sf);
+    if (desc && !seenNames.has(desc.name)) {
+      seenNames.add(desc.name);
+      descriptors.push(desc);
+    }
+  }
+  const localSymbols = new Map<string, string>();
+  for (const cat of CATEGORY_ORDER) {
+    const catItems = descriptors.filter((d) => cat.kinds.includes(d.kind));
+    if (catItems.length === 0) continue;
+    slugger.slug(cat.title);
+    for (const item of catItems) {
+      localSymbols.set(item.name, `#${slugger.slug(item.name)}`);
+      for (const mName of item.methodNames) {
+        slugger.slug(`${item.name}.${mName}`);
+      }
+    }
   }
 
   const ctx: LinkContext = {
@@ -1098,9 +1167,8 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
           }),
         ],
         params: [],
-        returnsTypeHtml: typeHtml,
-        returnsDesc: "",
-        throws: doc.throws,
+        returns: [{ typeHtml, description: "" }],
+        throws: mergeThrowsAcrossOverloads([doc]),
         examples: doc.examples,
         members: [],
       });
@@ -1134,9 +1202,8 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
         engines,
         signaturesHtml: [renderClassOrInterfaceSummarySig(sf, stmt, ctx)],
         params: [],
-        returnsTypeHtml: "",
-        returnsDesc: "",
-        throws: doc.throws,
+        returns: [],
+        throws: mergeThrowsAcrossOverloads([doc]),
         examples: doc.examples,
         members: parseClassOrInterfaceMembers(sf, stmt, ctx, doc.since),
         heritageHtml,
@@ -1157,9 +1224,8 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
         engines,
         signaturesHtml: [renderClassOrInterfaceSummarySig(sf, stmt, ctx)],
         params: [],
-        returnsTypeHtml: "",
-        returnsDesc: "",
-        throws: doc.throws,
+        returns: [],
+        throws: mergeThrowsAcrossOverloads([doc]),
         examples: doc.examples,
         members: parseClassOrInterfaceMembers(sf, stmt, ctx, doc.since),
       });
@@ -1183,9 +1249,8 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
           }),
         ],
         params: [],
-        returnsTypeHtml: "",
-        returnsDesc: "",
-        throws: doc.throws,
+        returns: [],
+        throws: mergeThrowsAcrossOverloads([doc]),
         examples: doc.examples,
         members: [],
       });
@@ -1215,6 +1280,18 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
       );
       const engines: "both" | "v8-only" =
         !spec.hasLite || (liteExports && !liteExports.has("default export")) ? "v8-only" : "both";
+
+      let parityNote: string | undefined;
+      if (liteInfo) {
+        const primaryDefaultMembers = collectDefaultExportMembersFromSf(sf);
+        const omittedInLite = primaryDefaultMembers.filter((m) => !liteInfo.defaultMembers.has(m));
+        if (omittedInLite.length > 0) {
+          const memberList = omittedInLite.map((m) => `\`${m}\``).join(", ");
+          const verb = omittedInLite.length === 1 ? "is" : "are";
+          parityNote = `**vjs-lite parity:** ${memberList} ${verb} available in \`vjs\` (V8) only and omitted from the default export in \`vjs-lite\`.`;
+        }
+      }
+
       const key = "default:export";
       orderedKeys.push(key);
       otherSymbols.set(key, {
@@ -1226,44 +1303,30 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
         engines,
         signaturesHtml: sigs,
         params: [],
-        returnsTypeHtml: "",
-        returnsDesc: "",
-        throws: doc.throws,
+        returns: [],
+        throws: mergeThrowsAcrossOverloads([doc]),
         examples: doc.examples,
         members: [],
+        parityNote,
       });
     }
   }
 
-  // Finalize symbols list
-  const symbols: ExportedSymbol[] = [];
+  // Finalize symbols list in exact CATEGORY_ORDER (preserving declaration order within each category)
+  const rawSymbols: ExportedSymbol[] = [];
   for (const key of orderedKeys) {
     if (key.startsWith("fn:")) {
       const overloads = fnGroups.get(key)!;
       const name = overloads[0].name!.text;
       const docs = overloads.map((fn) => extractJSDoc(fn, modDoc.since));
-      const summaries = Array.from(new Set(docs.map((d) => d.summary).filter(Boolean)));
-      const allThrows: ThrowsDoc[] = [];
-      const seenThrows = new Set<string>();
-      for (const d of docs) {
-        for (const t of d.throws) {
-          const tk = `${t.type}:${t.description}`;
-          if (!seenThrows.has(tk)) {
-            seenThrows.add(tk);
-            allThrows.push(t);
-          }
-        }
-      }
-      const returnsSet = Array.from(
-        new Set(overloads.map((fn) => parseReturnTypeHtml(sf, fn.type, ctx))),
-      );
+      const overloadData = buildCallableOverloadData(sf, name, overloads, docs, ctx);
       const engines: "both" | "v8-only" =
         !spec.hasLite || (liteExports && !liteExports.has(name)) ? "v8-only" : "both";
-      symbols.push({
+      rawSymbols.push({
         name,
         kind: "function",
         slug: localSymbols.get(name)!.slice(1),
-        summary: summaries.join("\n\n"),
+        summary: overloadData.summary,
         since: docs[0].since,
         engines,
         signaturesHtml: overloads.map((fn) =>
@@ -1271,18 +1334,21 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
             stripIndent: detectIndent(sf, fn.getStart(sf)),
           }),
         ),
-        params: mergeParamsAcrossOverloads(
-          overloads.map((fn, idx) => parseParamsFromSignature(sf, fn.parameters, docs[idx].params, ctx)),
-        ),
-        returnsTypeHtml: returnsSet.join(" | "),
-        returnsDesc: docs.map((d) => d.returns).find(Boolean) ?? "",
-        throws: allThrows,
+        params: overloadData.params,
+        returns: overloadData.returns,
+        overloads: overloadData.overloads,
+        throws: overloadData.throws,
         examples: docs.flatMap((d) => d.examples),
         members: [],
       });
     } else {
-      symbols.push(otherSymbols.get(key)!);
+      rawSymbols.push(otherSymbols.get(key)!);
     }
+  }
+
+  const symbols: ExportedSymbol[] = [];
+  for (const cat of CATEGORY_ORDER) {
+    symbols.push(...rawSymbols.filter((s) => cat.kinds.includes(s.kind)));
   }
 
   return {
@@ -1298,15 +1364,6 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
 // Markdown / HTML Renderer (Node / JSR Style)
 // ---------------------------------------------------------------------------
 
-const CATEGORY_ORDER: { kind: SymbolKind | "values"; title: string; kinds: SymbolKind[] }[] = [
-  { kind: "function", title: "Functions", kinds: ["function"] },
-  { kind: "class", title: "Classes", kinds: ["class"] },
-  { kind: "interface", title: "Interfaces", kinds: ["interface"] },
-  { kind: "type", title: "Type Aliases", kinds: ["type"] },
-  { kind: "values", title: "Constants", kinds: ["const", "let"] },
-  { kind: "default", title: "Default Export", kinds: ["default"] },
-];
-
 function renderEnginePill(engines: "both" | "v8-only"): string {
   if (engines === "v8-only") {
     return `<span class="vael-pill vael-pill-v8">vjs only</span>`;
@@ -1314,8 +1371,7 @@ function renderEnginePill(engines: "both" | "v8-only"): string {
   return `<span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span>`;
 }
 
-function renderParamsBlock(params: ParamDoc[]): string {
-  if (params.length === 0) return "";
+function renderParamsTableHtml(params: ParamDoc[]): string {
   const rows = params
     .map((p) => {
       const optBadge = p.optional ? ` <span class="vael-pill vael-pill-opt">optional</span>` : "";
@@ -1323,13 +1379,54 @@ function renderParamsBlock(params: ParamDoc[]): string {
       return `<tr><td><code>${escapeHtml(p.name)}</code>${optBadge}</td><td><code class="vael-type-inline">${p.typeHtml}</code></td><td>${desc}</td></tr>`;
     })
     .join("");
-  return `<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-function renderReturnsBlock(returnsTypeHtml: string, returnsDesc: string): string {
-  if (!returnsTypeHtml) return "";
-  const desc = returnsDesc ? ` — ${formatInlineMdToHtml(returnsDesc)}` : "";
-  return `<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">${returnsTypeHtml}</code>${desc}</div></div>`;
+function renderParamsBlock(params: ParamDoc[]): string {
+  if (params.length === 0) return "";
+  return `<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div>${renderParamsTableHtml(params)}</div>`;
+}
+
+function renderReturnsContent(returns: ReturnDoc[]): string {
+  if (returns.length === 0) return "";
+  if (returns.length === 1) {
+    const r = returns[0];
+    const desc = r.description ? ` — ${formatInlineMdToHtml(r.description)}` : "";
+    return `<div class="vael-api-return"><code class="vael-type-inline">${r.typeHtml}</code>${desc}</div>`;
+  }
+  const items = returns
+    .map(
+      (r) =>
+        `<li><code class="vael-type-inline">${r.typeHtml}</code>${r.description ? ` — ${formatInlineMdToHtml(r.description)}` : ""}</li>`,
+    )
+    .join("");
+  return `<ul class="vael-api-throws">${items}</ul>`;
+}
+
+function renderReturnsBlock(returns: ReturnDoc[]): string {
+  if (returns.length === 0) return "";
+  return `<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div>${renderReturnsContent(returns)}</div>`;
+}
+
+function renderOverloadsBlock(overloads: OverloadDoc[]): string {
+  if (overloads.length === 0) return "";
+  return overloads
+    .map((ov, idx) => {
+      const parts: string[] = [
+        `<div class="vael-api-sublabel">Overload ${idx + 1} — <code>${escapeHtml(ov.signatureLabel)}</code></div>`,
+      ];
+      if (ov.summary) {
+        parts.push(`<p>${formatInlineMdToHtml(ov.summary)}</p>`);
+      }
+      if (ov.params.length > 0) {
+        parts.push(renderParamsTableHtml(ov.params));
+      }
+      if (ov.returns.length > 0) {
+        parts.push(renderReturnsContent(ov.returns));
+      }
+      return `<div class="vael-api-subblock">${parts.join("")}</div>`;
+    })
+    .join("\n\n");
 }
 
 function renderThrowsBlock(throwsList: ThrowsDoc[]): string {
@@ -1356,8 +1453,12 @@ function renderMemberSection(
     lines.push(`<div class="vael-api-sublabel">Constructor</div>`);
     lines.push(`<pre class="vael-sig"><code>${c.signaturesHtml.join("\n")}</code></pre>`);
     if (c.summary) lines.push("", c.summary);
-    const pHtml = renderParamsBlock(c.params);
-    if (pHtml) lines.push("", pHtml);
+    if (c.overloads && c.overloads.length > 0) {
+      lines.push("", renderOverloadsBlock(c.overloads));
+    } else {
+      const pHtml = renderParamsBlock(c.params);
+      if (pHtml) lines.push("", pHtml);
+    }
     const tHtml = renderThrowsBlock(c.throws);
     if (tHtml) lines.push("", tHtml);
     for (const ex of c.examples) {
@@ -1372,7 +1473,7 @@ function renderMemberSection(
       if (c.summary) lines.push("", c.summary);
       const pHtml = renderParamsBlock(c.params);
       if (pHtml) lines.push("", pHtml);
-      const rHtml = renderReturnsBlock(c.returnsTypeHtml, c.returnsDesc);
+      const rHtml = renderReturnsBlock(c.returns);
       if (rHtml) lines.push("", rHtml);
       const tHtml = renderThrowsBlock(c.throws);
       if (tHtml) lines.push("", tHtml);
@@ -1390,7 +1491,7 @@ function renderMemberSection(
         if (p.isReadonly) badges.push(`<span class="vael-pill vael-pill-opt">readonly</span>`);
         if (p.isOptional) badges.push(`<span class="vael-pill vael-pill-opt">optional</span>`);
         const desc = p.summary ? formatInlineMdToHtml(p.summary) : `<span class="vael-muted">—</span>`;
-        return `<tr><td><code>${escapeHtml(p.name)}</code> ${badges.join(" ")}</td><td><code class="vael-type-inline">${p.returnsTypeHtml}</code></td><td>${desc}</td><td><span class="vael-pill vael-pill-since">v${escapeHtml(p.since)}</span></td></tr>`;
+        return `<tr><td><code>${escapeHtml(p.name)}</code> ${badges.join(" ")}</td><td><code class="vael-type-inline">${p.propertyTypeHtml ?? ""}</code></td><td>${desc}</td><td><span class="vael-pill vael-pill-since">v${escapeHtml(p.since)}</span></td></tr>`;
       })
       .join("");
     lines.push(
@@ -1411,10 +1512,14 @@ function renderMemberSection(
       );
       lines.push(`<pre class="vael-sig"><code>${m.signaturesHtml.join("\n")}</code></pre>`);
       if (m.summary) lines.push("", m.summary);
-      const pHtml = renderParamsBlock(m.params);
-      if (pHtml) lines.push("", pHtml);
-      const rHtml = renderReturnsBlock(m.returnsTypeHtml, m.returnsDesc);
-      if (rHtml) lines.push("", rHtml);
+      if (m.overloads && m.overloads.length > 0) {
+        lines.push("", renderOverloadsBlock(m.overloads));
+      } else {
+        const pHtml = renderParamsBlock(m.params);
+        if (pHtml) lines.push("", pHtml);
+        const rHtml = renderReturnsBlock(m.returns);
+        if (rHtml) lines.push("", rHtml);
+      }
       const tHtml = renderThrowsBlock(m.throws);
       if (tHtml) lines.push("", tHtml);
       for (const ex of m.examples) {
@@ -1463,12 +1568,11 @@ function renderModulePage(mod: ParsedModule): string {
     "",
   );
 
-  // Module-level examples (prefer @example from .d.ts; fall back to curated snippet if none)
-  const examples = mod.examples.length > 0 ? mod.examples : meta.example ? [meta.example] : [];
-  if (examples.length > 0) {
+  // Module-level examples from .d.ts @example blocks
+  if (mod.examples.length > 0) {
     slugger.slug("Example");
     lines.push("## Example", "");
-    for (const ex of examples) {
+    for (const ex of mod.examples) {
       lines.push("```ts", ex, "```", "");
     }
   }
@@ -1508,16 +1612,24 @@ function renderModulePage(mod: ParsedModule): string {
       );
       lines.push(`<pre class="vael-sig"><code>${sym.signaturesHtml.join("\n")}</code></pre>`);
 
+      if (sym.parityNote) {
+        lines.push("", `<div class="vael-api-note">${formatInlineMdToHtml(sym.parityNote)}</div>`);
+      }
+
       if (sym.summary) {
         lines.push("", sym.summary);
       }
 
-      const paramsHtml = renderParamsBlock(sym.params);
-      if (paramsHtml) lines.push("", paramsHtml);
+      if (sym.overloads && sym.overloads.length > 0) {
+        lines.push("", renderOverloadsBlock(sym.overloads));
+      } else {
+        const paramsHtml = renderParamsBlock(sym.params);
+        if (paramsHtml) lines.push("", paramsHtml);
 
-      if (sym.kind === "function") {
-        const retHtml = renderReturnsBlock(sym.returnsTypeHtml, sym.returnsDesc);
-        if (retHtml) lines.push("", retHtml);
+        if (sym.kind === "function") {
+          const retHtml = renderReturnsBlock(sym.returns);
+          if (retHtml) lines.push("", retHtml);
+        }
       }
 
       const throwsHtml = renderThrowsBlock(sym.throws);
@@ -1552,15 +1664,24 @@ function renderGlobalsPage(v8GlobalsPath: string, liteGlobalsPath: string): stri
 
   const localSymbols = new Map<string, string>();
   const slugger = new GithubSlugger();
-  const topNames: string[] = [];
+  slugger.slug("Ambient Declarations");
   for (const stmt of v8Sf.statements) {
-    if (ts.isInterfaceDeclaration(stmt)) topNames.push(stmt.name.text);
-    else if (ts.isVariableStatement(stmt) && stmt.declarationList.declarations[0]) {
-      topNames.push(stmt.declarationList.declarations[0].name.getText(v8Sf));
+    if (ts.isVariableStatement(stmt) && stmt.declarationList.declarations[0]) {
+      const name = stmt.declarationList.declarations[0].name.getText(v8Sf);
+      localSymbols.set(name, `#${slugger.slug(name)}`);
     }
   }
-  for (const n of topNames) {
-    localSymbols.set(n, `#${slugger.slug(n)}`);
+  slugger.slug("Interfaces");
+  for (const stmt of v8Sf.statements) {
+    if (ts.isInterfaceDeclaration(stmt)) {
+      const name = stmt.name.text;
+      localSymbols.set(name, `#${slugger.slug(name)}`);
+      if (name !== "VaelBuiltInModuleMap") {
+        for (const mName of collectMethodHeadingNames(stmt, v8Sf)) {
+          slugger.slug(`${name}.${mName}`);
+        }
+      }
+    }
   }
   const ctx: LinkContext = { currentSpec: "globals", localSymbols };
 

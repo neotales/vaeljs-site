@@ -39,18 +39,18 @@ console.log(chars.toString()); // "Hello"
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (4)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#slice-1"><div class="vael-api-toc-name"><code>slice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a mutable live <code>Slice</code> over <code>target[start..end)</code>.</div></a>
-<a class="vael-api-toc-item" href="#readonlyslice-1"><div class="vael-api-toc-name"><code>readonlySlice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a read-only live <code>ReadOnlySlice</code> over <code>target[start..end)</code>.</div></a>
-<a class="vael-api-toc-item" href="#charslice-1"><div class="vael-api-toc-name"><code>charSlice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a mutable <code>CharSlice</code> over <code>buffer[start..end)</code>.</div></a>
-<a class="vael-api-toc-item" href="#readonlycharslice-1"><div class="vael-api-toc-name"><code>readonlyCharSlice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a read-only <code>ReadOnlyCharSlice</code> over <code>buffer[start..end)</code>.</div></a>
+<a class="vael-api-toc-item" href="#slice"><div class="vael-api-toc-name"><code>slice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a mutable live <code>Slice</code> over <code>target[start..end)</code>.</div></a>
+<a class="vael-api-toc-item" href="#readonlyslice"><div class="vael-api-toc-name"><code>readonlySlice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a read-only live <code>ReadOnlySlice</code> over <code>target[start..end)</code>.</div></a>
+<a class="vael-api-toc-item" href="#charslice"><div class="vael-api-toc-name"><code>charSlice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a mutable <code>CharSlice</code> over <code>buffer[start..end)</code>.</div></a>
+<a class="vael-api-toc-item" href="#readonlycharslice"><div class="vael-api-toc-name"><code>readonlyCharSlice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a read-only <code>ReadOnlyCharSlice</code> over <code>buffer[start..end)</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (4)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#slice"><div class="vael-api-toc-name"><code>Slice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Mutable live view over a fixed <code>[start, end)</code> range of an <code>Array</code> or genuine typed array.</div></a>
-<a class="vael-api-toc-item" href="#readonlyslice"><div class="vael-api-toc-name"><code>ReadOnlySlice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Read-only live view over a fixed <code>[start, end)</code> range of an <code>Array</code> or genuine typed array.</div></a>
-<a class="vael-api-toc-item" href="#charslice"><div class="vael-api-toc-name"><code>CharSlice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Mutable live view over Unicode code points in a caller-owned <code>Uint32Array</code>.</div></a>
-<a class="vael-api-toc-item" href="#readonlycharslice"><div class="vael-api-toc-name"><code>ReadOnlyCharSlice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Read-only live view over Unicode code points in a caller-owned <code>Uint32Array</code>.</div></a>
+<a class="vael-api-toc-item" href="#slice-1"><div class="vael-api-toc-name"><code>Slice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Mutable live view over a fixed <code>[start, end)</code> range of an <code>Array</code> or genuine typed array.</div></a>
+<a class="vael-api-toc-item" href="#readonlyslice-1"><div class="vael-api-toc-name"><code>ReadOnlySlice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Read-only live view over a fixed <code>[start, end)</code> range of an <code>Array</code> or genuine typed array.</div></a>
+<a class="vael-api-toc-item" href="#charslice-1"><div class="vael-api-toc-name"><code>CharSlice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Mutable live view over Unicode code points in a caller-owned <code>Uint32Array</code>.</div></a>
+<a class="vael-api-toc-item" href="#readonlycharslice-1"><div class="vael-api-toc-name"><code>ReadOnlyCharSlice</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Read-only live view over Unicode code points in a caller-owned <code>Uint32Array</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (4)</div>
@@ -58,7 +58,7 @@ console.log(chars.toString()); // "Hello"
 <a class="vael-api-toc-item" href="#typedarray"><div class="vael-api-toc-name"><code>TypedArray</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Genuine typed array types accepted by <code>Slice</code> and <code>ReadOnlySlice</code> (excludes <code>DataView</code> and proxies of typed arrays).</div></a>
 <a class="vael-api-toc-item" href="#slicetarget"><div class="vael-api-toc-name"><code>SliceTarget</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Valid live target for <code>Slice</code> and <code>ReadOnlySlice</code>.</div></a>
 <a class="vael-api-toc-item" href="#sliceelement"><div class="vael-api-toc-name"><code>SliceElement</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Element type yielded by reading or iterating <code>Slice&lt;T&gt;</code> / <code>ReadOnlySlice&lt;T&gt;</code>.</div></a>
-<a class="vael-api-toc-item" href="#slicecopy"><div class="vael-api-toc-name"><code>SliceCopy</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Snapshot type returned by <code>copy()</code> (a new plain array for array targets, or a new intrinsic typed array of the same type).</div></a>
+<a class="vael-api-toc-item" href="#slicecopy-1"><div class="vael-api-toc-name"><code>SliceCopy</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Snapshot type returned by <code>copy()</code> (a new plain array for array targets, or a new intrinsic typed array of the same type).</div></a>
 </div></div>
 </div>
 
@@ -67,13 +67,13 @@ console.log(chars.toString()); // "Hello"
 ### slice
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> slice&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#slicetarget">SliceTarget</a>&gt;(target: T, start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#slice">Slice</a>&lt;T&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> slice&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#slicetarget">SliceTarget</a>&gt;(target: T, start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#slice-1">Slice</a>&lt;T&gt;;</code></pre>
 
 Create a mutable live `Slice` over `target[start..end)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>target</code></td><td><code class="vael-type-inline">T</code></td><td>Live <code>Array</code> or genuine typed array.</td></tr><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Inclusive start index (default <code>0</code>).</td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Exclusive end index (default <code>target.length</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#slice">Slice</a>&lt;T&gt;</code> — Mutable <code>Slice&lt;T&gt;</code> view.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#slice-1">Slice</a>&lt;T&gt;</code> — Mutable <code>Slice&lt;T&gt;</code> view.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>target</code> is invalid or a bound is not a number.</li><li><code>RangeError</code> — when bounds are invalid or out of range.</li></ul></div>
 
@@ -93,26 +93,26 @@ console.log(buf[1]); // 20
   target: T,
   start?: <span class="vael-tok-kw">number</span>,
   end?: <span class="vael-tok-kw">number</span>,
-): <a class="vael-type-link" href="#readonlyslice">ReadOnlySlice</a>&lt;T&gt;;</code></pre>
+): <a class="vael-type-link" href="#readonlyslice-1">ReadOnlySlice</a>&lt;T&gt;;</code></pre>
 
 Create a read-only live `ReadOnlySlice` over `target[start..end)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>target</code></td><td><code class="vael-type-inline">T</code></td><td>Live <code>Array</code> or genuine typed array.</td></tr><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Inclusive start index (default <code>0</code>).</td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Exclusive end index (default <code>target.length</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#readonlyslice">ReadOnlySlice</a>&lt;T&gt;</code> — Read-only <code>ReadOnlySlice&lt;T&gt;</code> view.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#readonlyslice-1">ReadOnlySlice</a>&lt;T&gt;</code> — Read-only <code>ReadOnlySlice&lt;T&gt;</code> view.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>target</code> is invalid or a bound is not a number.</li><li><code>RangeError</code> — when bounds are invalid or out of range.</li></ul></div>
 
 ### charSlice
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> charSlice(buffer: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint32Array" target="_blank" rel="noopener">Uint32Array</a>, start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#charslice">CharSlice</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> charSlice(buffer: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint32Array" target="_blank" rel="noopener">Uint32Array</a>, start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#charslice-1">CharSlice</a>;</code></pre>
 
 Create a mutable `CharSlice` over `buffer[start..end)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buffer</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint32Array" target="_blank" rel="noopener">Uint32Array</a></code></td><td>Genuine <code>Uint32Array</code> of Unicode code points.</td></tr><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Inclusive start code-point index (default <code>0</code>).</td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Exclusive end code-point index (default <code>buffer.length</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#charslice">CharSlice</a></code> — Mutable <code>CharSlice</code> view.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#charslice-1">CharSlice</a></code> — Mutable <code>CharSlice</code> view.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>buffer</code> is invalid or a bound is not a number.</li><li><code>RangeError</code> — when bounds are invalid or out of range.</li></ul></div>
 
@@ -123,13 +123,13 @@ Create a mutable `CharSlice` over `buffer[start..end)`.
   buffer: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint32Array" target="_blank" rel="noopener">Uint32Array</a>,
   start?: <span class="vael-tok-kw">number</span>,
   end?: <span class="vael-tok-kw">number</span>,
-): <a class="vael-type-link" href="#readonlycharslice">ReadOnlyCharSlice</a>;</code></pre>
+): <a class="vael-type-link" href="#readonlycharslice-1">ReadOnlyCharSlice</a>;</code></pre>
 
 Create a read-only `ReadOnlyCharSlice` over `buffer[start..end)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buffer</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint32Array" target="_blank" rel="noopener">Uint32Array</a></code></td><td>Genuine <code>Uint32Array</code> of Unicode code points.</td></tr><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Inclusive start code-point index (default <code>0</code>).</td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Exclusive end code-point index (default <code>buffer.length</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#readonlycharslice">ReadOnlyCharSlice</a></code> — Read-only <code>ReadOnlyCharSlice</code> view.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#readonlycharslice-1">ReadOnlyCharSlice</a></code> — Read-only <code>ReadOnlyCharSlice</code> view.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>buffer</code> is invalid or a bound is not a number.</li><li><code>RangeError</code> — when bounds are invalid or out of range.</li></ul></div>
 
@@ -144,8 +144,8 @@ Create a read-only `ReadOnlyCharSlice` over `buffer[start..end)`.
   <span class="vael-tok-kw">readonly</span> isEmpty: <span class="vael-tok-kw">boolean</span>;
   at(index: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#sliceelement">SliceElement</a>&lt;T&gt;;
   set(index: <span class="vael-tok-kw">number</span>, value: <a class="vael-type-link" href="#sliceelement">SliceElement</a>&lt;T&gt;): <span class="vael-tok-kw">this</span>;
-  slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#slice">Slice</a>&lt;T&gt;;
-  copy(): <a class="vael-type-link" href="#slicecopy">SliceCopy</a>&lt;T&gt;;
+  slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#slice-1">Slice</a>&lt;T&gt;;
+  copy(): <a class="vael-type-link" href="#slicecopy-1">SliceCopy</a>&lt;T&gt;;
   indexOf(value: <a class="vael-type-link" href="#sliceelement">SliceElement</a>&lt;T&gt;): <span class="vael-tok-kw">number</span>;
   includes(value: <a class="vael-type-link" href="#sliceelement">SliceElement</a>&lt;T&gt;): <span class="vael-tok-kw">boolean</span>;
   [Symbol.iterator](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;<a class="vael-type-link" href="#sliceelement">SliceElement</a>&lt;T&gt;&gt;;
@@ -198,24 +198,24 @@ Write `value` through to the underlying target at view index `index`.
 #### Slice.slice
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code>slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#slice">Slice</a>&lt;T&gt;;</code></pre>
+<pre class="vael-sig"><code>slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#slice-1">Slice</a>&lt;T&gt;;</code></pre>
 
 Return a nested mutable view over `[start, end)` relative to this view.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Inclusive start index relative to this view (default <code>0</code>).</td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Exclusive end index relative to this view (default <code>this.length</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#slice">Slice</a>&lt;T&gt;</code> — Nested mutable <code>Slice&lt;T&gt;</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#slice-1">Slice</a>&lt;T&gt;</code> — Nested mutable <code>Slice&lt;T&gt;</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when a bound is not a number.</li><li><code>RangeError</code> — when bounds are invalid or out of range.</li></ul></div>
 
 #### Slice.copy
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code>copy(): <a class="vael-type-link" href="#slicecopy">SliceCopy</a>&lt;T&gt;;</code></pre>
+<pre class="vael-sig"><code>copy(): <a class="vael-type-link" href="#slicecopy-1">SliceCopy</a>&lt;T&gt;;</code></pre>
 
 Copy the current view range into a new `Array` or typed array of the same kind.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#slicecopy">SliceCopy</a>&lt;T&gt;</code> — Fresh snapshot copy of this slice's elements.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#slicecopy-1">SliceCopy</a>&lt;T&gt;</code> — Fresh snapshot copy of this slice's elements.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when a typed-array target was detached or shrunk below the fixed range.</li></ul></div>
 
@@ -258,8 +258,8 @@ Iterate current elements in view order.
   <span class="vael-tok-kw">readonly</span> length: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> isEmpty: <span class="vael-tok-kw">boolean</span>;
   at(index: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#sliceelement">SliceElement</a>&lt;T&gt;;
-  slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#readonlyslice">ReadOnlySlice</a>&lt;T&gt;;
-  copy(): <a class="vael-type-link" href="#slicecopy">SliceCopy</a>&lt;T&gt;;
+  slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#readonlyslice-1">ReadOnlySlice</a>&lt;T&gt;;
+  copy(): <a class="vael-type-link" href="#slicecopy-1">SliceCopy</a>&lt;T&gt;;
   indexOf(value: <a class="vael-type-link" href="#sliceelement">SliceElement</a>&lt;T&gt;): <span class="vael-tok-kw">number</span>;
   includes(value: <a class="vael-type-link" href="#sliceelement">SliceElement</a>&lt;T&gt;): <span class="vael-tok-kw">boolean</span>;
   [Symbol.iterator](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;<a class="vael-type-link" href="#sliceelement">SliceElement</a>&lt;T&gt;&gt;;
@@ -298,24 +298,24 @@ Read the element at view index `index`.
 #### ReadOnlySlice.slice
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code>slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#readonlyslice">ReadOnlySlice</a>&lt;T&gt;;</code></pre>
+<pre class="vael-sig"><code>slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#readonlyslice-1">ReadOnlySlice</a>&lt;T&gt;;</code></pre>
 
 Return a nested read-only view over `[start, end)` relative to this view.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Inclusive start index relative to this view (default <code>0</code>).</td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Exclusive end index relative to this view (default <code>this.length</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#readonlyslice">ReadOnlySlice</a>&lt;T&gt;</code> — Nested <code>ReadOnlySlice&lt;T&gt;</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#readonlyslice-1">ReadOnlySlice</a>&lt;T&gt;</code> — Nested <code>ReadOnlySlice&lt;T&gt;</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when a bound is not a number.</li><li><code>RangeError</code> — when bounds are invalid or out of range.</li></ul></div>
 
 #### ReadOnlySlice.copy
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code>copy(): <a class="vael-type-link" href="#slicecopy">SliceCopy</a>&lt;T&gt;;</code></pre>
+<pre class="vael-sig"><code>copy(): <a class="vael-type-link" href="#slicecopy-1">SliceCopy</a>&lt;T&gt;;</code></pre>
 
 Copy the current view range into a new `Array` or typed array of the same kind.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#slicecopy">SliceCopy</a>&lt;T&gt;</code> — Fresh snapshot copy of this slice's elements.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#slicecopy-1">SliceCopy</a>&lt;T&gt;</code> — Fresh snapshot copy of this slice's elements.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when a typed-array target was detached or shrunk below the fixed range.</li></ul></div>
 
@@ -355,12 +355,12 @@ Iterate current elements in view order.
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> CharSlice {
   <span class="vael-tok-kw">constructor</span>(buffer: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint32Array" target="_blank" rel="noopener">Uint32Array</a>, start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>);
-  <span class="vael-tok-kw">static</span> fromString(text: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#charslice">CharSlice</a>;
+  <span class="vael-tok-kw">static</span> fromString(text: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#charslice-1">CharSlice</a>;
   <span class="vael-tok-kw">readonly</span> length: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> isEmpty: <span class="vael-tok-kw">boolean</span>;
   at(index: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">number</span>;
   set(index: <span class="vael-tok-kw">number</span>, value: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">this</span>;
-  slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#charslice">CharSlice</a>;
+  slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#charslice-1">CharSlice</a>;
   toUpper(): <span class="vael-tok-kw">this</span>;
   toLower(): <span class="vael-tok-kw">this</span>;
   toString(): <span class="vael-tok-kw">string</span>;
@@ -385,14 +385,14 @@ Construct a `CharSlice` over `buffer[start..end)`.
 #### CharSlice.fromString
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">static</span> fromString(text: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#charslice">CharSlice</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">static</span> fromString(text: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#charslice-1">CharSlice</a>;</code></pre>
 
 Allocate a `Uint32Array` of code points from `text` (combining surrogate
 pairs) and return a `CharSlice` over it.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Source JavaScript string.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#charslice">CharSlice</a></code> — Mutable <code>CharSlice</code> backed by a newly allocated <code>Uint32Array</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#charslice-1">CharSlice</a></code> — Mutable <code>CharSlice</code> backed by a newly allocated <code>Uint32Array</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
@@ -432,13 +432,13 @@ Write Unicode code point `value` (`0..=0x10FFFF`) at view index `index`.
 #### CharSlice.slice
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code>slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#charslice">CharSlice</a>;</code></pre>
+<pre class="vael-sig"><code>slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#charslice-1">CharSlice</a>;</code></pre>
 
 Return a nested mutable `CharSlice` over `[start, end)` relative to this view.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Inclusive start index relative to this view (default <code>0</code>).</td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Exclusive end index relative to this view (default <code>this.length</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#charslice">CharSlice</a></code> — Nested mutable <code>CharSlice</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#charslice-1">CharSlice</a></code> — Nested mutable <code>CharSlice</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when a bound is not a number.</li><li><code>RangeError</code> — when bounds are invalid or out of range.</li></ul></div>
 
@@ -494,11 +494,11 @@ Iterate code points in view order.
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> ReadOnlyCharSlice {
   <span class="vael-tok-kw">constructor</span>(buffer: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint32Array" target="_blank" rel="noopener">Uint32Array</a>, start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>);
-  <span class="vael-tok-kw">static</span> fromString(text: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#readonlycharslice">ReadOnlyCharSlice</a>;
+  <span class="vael-tok-kw">static</span> fromString(text: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#readonlycharslice-1">ReadOnlyCharSlice</a>;
   <span class="vael-tok-kw">readonly</span> length: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> isEmpty: <span class="vael-tok-kw">boolean</span>;
   at(index: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">number</span>;
-  slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#readonlycharslice">ReadOnlyCharSlice</a>;
+  slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#readonlycharslice-1">ReadOnlyCharSlice</a>;
   toString(): <span class="vael-tok-kw">string</span>;
   toArray(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint32Array" target="_blank" rel="noopener">Uint32Array</a>;
   [Symbol.iterator](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;<span class="vael-tok-kw">number</span>&gt;;
@@ -521,13 +521,13 @@ Construct a `ReadOnlyCharSlice` over `buffer[start..end)`.
 #### ReadOnlyCharSlice.fromString
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">static</span> fromString(text: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#readonlycharslice">ReadOnlyCharSlice</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">static</span> fromString(text: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#readonlycharslice-1">ReadOnlyCharSlice</a>;</code></pre>
 
 Allocate a `Uint32Array` of code points from `text` and return a `ReadOnlyCharSlice` over it.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Source JavaScript string.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#readonlycharslice">ReadOnlyCharSlice</a></code> — Read-only <code>ReadOnlyCharSlice</code> backed by a newly allocated <code>Uint32Array</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#readonlycharslice-1">ReadOnlyCharSlice</a></code> — Read-only <code>ReadOnlyCharSlice</code> backed by a newly allocated <code>Uint32Array</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
@@ -547,13 +547,13 @@ Read the code point at view index `index`.
 #### ReadOnlyCharSlice.slice
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code>slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#readonlycharslice">ReadOnlyCharSlice</a>;</code></pre>
+<pre class="vael-sig"><code>slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#readonlycharslice-1">ReadOnlyCharSlice</a>;</code></pre>
 
 Return a nested read-only `CharSlice` over `[start, end)` relative to this view.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Inclusive start index relative to this view (default <code>0</code>).</td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Exclusive end index relative to this view (default <code>this.length</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#readonlycharslice">ReadOnlyCharSlice</a></code> — Nested <code>ReadOnlyCharSlice</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#readonlycharslice-1">ReadOnlyCharSlice</a></code> — Nested <code>ReadOnlyCharSlice</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when a bound is not a number.</li><li><code>RangeError</code> — when bounds are invalid or out of range.</li></ul></div>
 

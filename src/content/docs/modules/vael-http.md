@@ -47,7 +47,7 @@ console.log(res.status, res.json());
 <a class="vael-api-toc-item" href="#redirect"><div class="vael-api-toc-name"><code>redirect</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create an immutable redirect <code>HttpResponse</code> (default <code>302</code>).</div></a>
 <a class="vael-api-toc-item" href="#nocontent"><div class="vael-api-toc-name"><code>noContent</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create an immutable <code>204 No Content</code> <code>HttpResponse</code>.</div></a>
 <a class="vael-api-toc-item" href="#setcookie"><div class="vael-api-toc-name"><code>setCookie</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Return a new <code>HttpResponse</code> with an RFC 6265 / CRLF-safe <code>Set-Cookie</code> header appended.</div></a>
-<a class="vael-api-toc-item" href="#httperror-1"><div class="vael-api-toc-name"><code>httpError</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Construct an <code>HttpError</code>.</div></a>
+<a class="vael-api-toc-item" href="#httperror"><div class="vael-api-toc-name"><code>httpError</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Construct an <code>HttpError</code>.</div></a>
 <a class="vael-api-toc-item" href="#badrequest"><div class="vael-api-toc-name"><code>badRequest</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Construct a <code>400 Bad Request</code> <code>HttpError</code>.</div></a>
 <a class="vael-api-toc-item" href="#unauthorized"><div class="vael-api-toc-name"><code>unauthorized</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Construct a <code>401 Unauthorized</code> <code>HttpError</code>.</div></a>
 <a class="vael-api-toc-item" href="#forbidden"><div class="vael-api-toc-name"><code>forbidden</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Construct a <code>403 Forbidden</code> <code>HttpError</code>.</div></a>
@@ -69,7 +69,7 @@ console.log(res.status, res.json());
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#httprequest"><div class="vael-api-toc-name"><code>HttpRequest</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Immutable incoming HTTP request passed to handlers and middleware.</div></a>
 <a class="vael-api-toc-item" href="#httpresponse"><div class="vael-api-toc-name"><code>HttpResponse</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Immutable HTTP response descriptor returned by handlers and response builders.</div></a>
-<a class="vael-api-toc-item" href="#httperror"><div class="vael-api-toc-name"><code>HttpError</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Structured HTTP error converted into an HTTP response by <code>ServeMux</code> and <code>recover()</code>.</div></a>
+<a class="vael-api-toc-item" href="#httperror-1"><div class="vael-api-toc-name"><code>HttpError</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Structured HTTP error converted into an HTTP response by <code>ServeMux</code> and <code>recover()</code>.</div></a>
 <a class="vael-api-toc-item" href="#servemux"><div class="vael-api-toc-name"><code>ServeMux</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Go 1.22+ <code>ServeMux</code>-style HTTP router with middleware, route groups, traversal-safe static file serving, and zero-socket <code>.fetch()</code> testing.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -216,79 +216,79 @@ Return a new `HttpResponse` with an RFC 6265 / CRLF-safe `Set-Cookie` header app
 ### httpError
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> httpError(status: <span class="vael-tok-kw">number</span>, message?: <span class="vael-tok-kw">string</span>, code?: <span class="vael-tok-kw">string</span>, details?: <span class="vael-tok-kw">unknown</span>): <a class="vael-type-link" href="#httperror">HttpError</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> httpError(status: <span class="vael-tok-kw">number</span>, message?: <span class="vael-tok-kw">string</span>, code?: <span class="vael-tok-kw">string</span>, details?: <span class="vael-tok-kw">unknown</span>): <a class="vael-type-link" href="#httperror-1">HttpError</a>;</code></pre>
 
 Construct an `HttpError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>status</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HTTP status code (<code>400..=599</code>).</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional machine-readable error code.</td></tr><tr><td><code>details</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Optional structured error details.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror">HttpError</a></code> — New <code>HttpError</code> instance.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — New <code>HttpError</code> instance.</div></div>
 
 ### badRequest
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> badRequest(message?: <span class="vael-tok-kw">string</span>, code?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#httperror">HttpError</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> badRequest(message?: <span class="vael-tok-kw">string</span>, code?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#httperror-1">HttpError</a>;</code></pre>
 
 Construct a `400 Bad Request` `HttpError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional machine-readable error code.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror">HttpError</a></code> — <code>HttpError</code> with <code>status = 400</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — <code>HttpError</code> with <code>status = 400</code>.</div></div>
 
 ### unauthorized
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> unauthorized(message?: <span class="vael-tok-kw">string</span>, code?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#httperror">HttpError</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> unauthorized(message?: <span class="vael-tok-kw">string</span>, code?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#httperror-1">HttpError</a>;</code></pre>
 
 Construct a `401 Unauthorized` `HttpError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional machine-readable error code.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror">HttpError</a></code> — <code>HttpError</code> with <code>status = 401</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — <code>HttpError</code> with <code>status = 401</code>.</div></div>
 
 ### forbidden
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> forbidden(message?: <span class="vael-tok-kw">string</span>, code?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#httperror">HttpError</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> forbidden(message?: <span class="vael-tok-kw">string</span>, code?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#httperror-1">HttpError</a>;</code></pre>
 
 Construct a `403 Forbidden` `HttpError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional machine-readable error code.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror">HttpError</a></code> — <code>HttpError</code> with <code>status = 403</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — <code>HttpError</code> with <code>status = 403</code>.</div></div>
 
 ### notFound
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> notFound(message?: <span class="vael-tok-kw">string</span>, code?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#httperror">HttpError</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> notFound(message?: <span class="vael-tok-kw">string</span>, code?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#httperror-1">HttpError</a>;</code></pre>
 
 Construct a `404 Not Found` `HttpError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional machine-readable error code.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror">HttpError</a></code> — <code>HttpError</code> with <code>status = 404</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — <code>HttpError</code> with <code>status = 404</code>.</div></div>
 
 ### conflict
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> conflict(message?: <span class="vael-tok-kw">string</span>, code?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#httperror">HttpError</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> conflict(message?: <span class="vael-tok-kw">string</span>, code?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#httperror-1">HttpError</a>;</code></pre>
 
 Construct a `409 Conflict` `HttpError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional machine-readable error code.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror">HttpError</a></code> — <code>HttpError</code> with <code>status = 409</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — <code>HttpError</code> with <code>status = 409</code>.</div></div>
 
 ### methodNotAllowed
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> methodNotAllowed(allow?: <span class="vael-tok-kw">string</span>[], message?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#httperror">HttpError</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> methodNotAllowed(allow?: <span class="vael-tok-kw">string</span>[], message?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#httperror-1">HttpError</a>;</code></pre>
 
 Construct a `405 Method Not Allowed` `HttpError` with optional `Allow` methods.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>allow</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td>Optional list of allowed HTTP methods for the <code>Allow</code> header.</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror">HttpError</a></code> — <code>HttpError</code> with <code>status = 405</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — <code>HttpError</code> with <code>status = 405</code>.</div></div>
 
 ### recover
 
@@ -364,13 +364,11 @@ Compose middleware functions left-to-right into a single `Middleware`.
 
 Start a live HTTP/1.1 server backed by `hyper` and `tokio::net::TcpListener`.
 
-Start a live HTTP/1.1 server backed by `hyper` and `tokio::net::TcpListener` with explicit options.
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>serve(handlerOrMux)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>handlerOrMux</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#handler">Handler</a> | <a class="vael-type-link" href="#servemux">ServeMux</a></code></td><td>Request handler function or <code>ServeMux</code> router instance.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#server">Server</a></code> — Running <code>Server</code> handle.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>handlerOrMux</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#handler">Handler</a> | <a class="vael-type-link" href="#servemux">ServeMux</a></code></td><td>Request handler function or <code>ServeMux</code> router instance.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#serveoptions">ServeOptions</a></code></td><td>Server bind host, port, body limit, and optional abort signal.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>serve(options, handlerOrMux)</code></div><p>Start a live HTTP/1.1 server backed by <code>hyper</code> and <code>tokio::net::TcpListener</code> with explicit options.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#serveoptions">ServeOptions</a></code></td><td>Server bind host, port, body limit, and optional abort signal.</td></tr><tr><td><code>handlerOrMux</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#handler">Handler</a> | <a class="vael-type-link" href="#servemux">ServeMux</a></code></td><td>Request handler function or <code>ServeMux</code> router instance.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#server">Server</a></code> — Running <code>Server</code> handle.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#server">Server</a></code> — Running <code>Server</code> handle.</div></div>
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid handler/router.</li><li><code>Error</code> — on bind failure.</li><li><code>TypeError</code> — on invalid options or handler/router.</li><li><code>RangeError</code> — when <code>port</code> or <code>maxBodyBytes</code> is out of range.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid handler/router; on invalid options or handler/router.</li><li><code>Error</code> — on bind failure.</li><li><code>RangeError</code> — when <code>port</code> or <code>maxBodyBytes</code> is out of range.</li></ul></div>
 
 ```ts
 import { createRouter, serve, text } from "vael:http";

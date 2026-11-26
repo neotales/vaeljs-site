@@ -175,9 +175,9 @@ getBuiltInModule(specifier: <span class="vael-tok-kw">string</span>): <span clas
 Return the cached built-in module object for a canonical `vael:*` specifier,
 or `undefined` when the specifier is not registered.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>specifier</code></td><td><code class="vael-type-inline">K</code></td><td>Canonical <code>vael:*</code> built-in module specifier.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>specifier</code></td><td><code class="vael-type-inline">K | <span class="vael-tok-kw">string</span></code></td><td>Canonical <code>vael:*</code> built-in module specifier; Module specifier string to look up.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#vaelbuiltinmodulemap">VaelBuiltInModuleMap</a>[K] | <span class="vael-tok-kw">unknown</span></code> — The cached built-in module object for <code>specifier</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#vaelbuiltinmodulemap">VaelBuiltInModuleMap</a>[K]</code> — The cached built-in module object for <code>specifier</code>.</li><li><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code> — The cached built-in module object, or <code>undefined</code> if unknown.</li></ul></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>specifier</code> is not a string.</li></ul></div>
 
