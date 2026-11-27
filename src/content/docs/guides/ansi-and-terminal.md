@@ -6,7 +6,7 @@ description: Zero-dependency ANSI color formatting, NO_COLOR/FORCE_COLOR handlin
 Until a dedicated standard-library styling module lands, you can build clean, zero-dependency terminal output in VaelJS using [`node:process`](/modules/node-process/), [`vael:console`](/modules/vael-console/), and (in `vjs`) [`vael:stdio`](/modules/vael-stdio/).
 
 :::note[Planned Built-in `vael:ansi` Module]
-A native standard-library `vael:ansi` module with `style`, `bold`, `dim`, `fg`, `bg`, `stripAnsi`, `visibleWidth`, `supportsColor`, `clearLine`, and `cursorTo` is planned. See the draft contract in [Proposed Modules & API Contracts (`vael:ansi`)](/roadmap/proposed-modules/#vaelansi).
+A native standard-library `vael:ansi` module covering the full ECMA-48 / xterm surface—SGR modifiers and 16/256/TrueColor (`rgb`/`hex`), `detectColorLevel`/`supportsColor`, cursor movement & `cursorShape`, screen/line erasing (`eraseLine`, `eraseLines`, `clearScreen`), `enterAltScreen`/`exitAltScreen`, OSC 8 `hyperlink`, DEC mode 2026 `syncOutputStart`/`syncOutputEnd`, and `stripAnsi`/`visibleWidth`/`truncate`/`wrap`—is planned. See the draft contract in [Proposed Modules & API Contracts (`vael:ansi`)](/roadmap/proposed-modules/#vaelansi).
 :::
 
 ## Respecting `NO_COLOR`, `FORCE_COLOR`, and `TERM=dumb`

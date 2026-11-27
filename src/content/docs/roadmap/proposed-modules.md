@@ -1,6 +1,6 @@
 ---
 title: "Proposed Modules & API Contracts"
-description: Status badges and draft TypeScript API contracts for proposed VaelJS modules (vael:os v2, vael:os/dirs, vael:ansi, vael:ssh v2, vael:fs/acl, vael:proc, vael:archive, vael:fetch, vael:crypto v2, vael:db v2, messaging clients, vjs lsp, and Vaelhoard).
+description: Status badges and draft TypeScript API contracts for proposed VaelJS modules (vael:os v2, vael:os/dirs, vael:ansi, vael:fmt, vael:ssh v2, vael:fs/acl, vael:exec, vael:archive, vael:fetch, vael:crypto v2, vael:db v2, messaging clients, vjs lsp, and Vaelhoard).
 ---
 
 This page publishes the draft TypeScript API contracts for proposed `vael:*` modules and ecosystem tooling on the VaelJS roadmap. Contracts marked **Draft Contract** or **Planned** are subject to refinement before shipping; **Gated** items depend on upstream platform milestones.
@@ -92,34 +92,211 @@ declare module "vael:os/dirs" {
   <span class="vael-pill vael-pill-lite">vjs-lite</span>
 </div>
 
-Zero-dependency ANSI styling, terminal cursor helpers, `NO_COLOR` / `FORCE_COLOR` / `TERM=dumb` detection, ANSI-aware width measurement, and escape stripping (replacing the userland helper in [ANSI Colors & Terminal Output](/guides/ansi-and-terminal/)).
+Zero-dependency ECMA-48 / xterm ANSI module covering SGR styling (16 standard/bright colors, 256-color, 24-bit TrueColor), `NO_COLOR` / `FORCE_COLOR` / `COLORTERM` / `TERM` capability detection, cursor movement and shape control, screen/line erasing and alternate-screen scrolling, OSC 8 hyperlinks, DEC mode 2026 synchronized output, and ANSI/wide-Unicode-aware text inspection and wrapping (replacing the userland helper in [ANSI Colors & Terminal Output](/guides/ansi-and-terminal/)).
 
 ```ts
 declare module "vael:ansi" {
-  export type AnsiColor =
+  export type ColorLevel = 0 | 1 | 2 | 3;
+  export type CursorShape = "block" | "bar" | "underline";
+
+  export type AnsiNamedColor =
     | "black" | "red" | "green" | "yellow" | "blue" | "magenta" | "cyan" | "white" | "gray"
-    | { readonly r: number; readonly g: number; readonly b: number };
+    | "brightBlack" | "brightRed" | "brightGreen" | "brightYellow"
+    | "brightBlue" | "brightMagenta" | "brightCyan" | "brightWhite";
+
+  export type AnsiColor =
+    | AnsiNamedColor
+    | number
+    | { readonly r: number; readonly g: number; readonly b: number }
+    | `#${string}`;
 
   export interface StyleOptions {
     bold?: boolean;
     dim?: boolean;
     italic?: boolean;
     underline?: boolean;
+    strikethrough?: boolean;
+    inverse?: boolean;
+    hidden?: boolean;
     fg?: AnsiColor;
     bg?: AnsiColor;
     force?: boolean;
   }
 
+  export interface TruncateOptions {
+    ellipsis?: string;
+    position?: "end" | "start" | "middle";
+  }
+
+  export interface WrapOptions {
+    hard?: boolean;
+    trim?: boolean;
+    wordWrap?: boolean;
+  }
+
+  // Color capability detection (`NO_COLOR` / `FORCE_COLOR` / `COLORTERM` / `TERM`)
+  export function detectColorLevel(stream?: "stdout" | "stderr"): ColorLevel;
+  export function supportsColor(stream?: "stdout" | "stderr"): boolean;
+
+  // SGR styling & modifiers
   export function style(text: string, options: StyleOptions): string;
   export function bold(text: string): string;
   export function dim(text: string): string;
+  export function italic(text: string): string;
+  export function underline(text: string): string;
+  export function strikethrough(text: string): string;
+  export function inverse(text: string): string;
+  export function hidden(text: string): string;
+  export function reset(text?: string): string;
+
+  // 16 standard + bright foreground colors
+  export function black(text: string): string;
+  export function red(text: string): string;
+  export function green(text: string): string;
+  export function yellow(text: string): string;
+  export function blue(text: string): string;
+  export function magenta(text: string): string;
+  export function cyan(text: string): string;
+  export function white(text: string): string;
+  export function brightBlack(text: string): string;
+  export function brightRed(text: string): string;
+  export function brightGreen(text: string): string;
+  export function brightYellow(text: string): string;
+  export function brightBlue(text: string): string;
+  export function brightMagenta(text: string): string;
+  export function brightCyan(text: string): string;
+  export function brightWhite(text: string): string;
+
+  // Generic, 256-color, and 24-bit TrueColor helpers
   export function fg(color: AnsiColor, text: string): string;
   export function bg(color: AnsiColor, text: string): string;
+  export function ansi256(code: number, text: string): string;
+  export function ansi256(code: number): (text: string) => string;
+  export function bgAnsi256(code: number, text: string): string;
+  export function bgAnsi256(code: number): (text: string) => string;
+  export function rgb(r: number, g: number, b: number, text: string): string;
+  export function rgb(r: number, g: number, b: number): (text: string) => string;
+  export function bgRgb(r: number, g: number, b: number, text: string): string;
+  export function bgRgb(r: number, g: number, b: number): (text: string) => string;
+  export function hex(color: string, text: string): string;
+  export function hex(color: string): (text: string) => string;
+  export function bgHex(color: string, text: string): string;
+  export function bgHex(color: string): (text: string) => string;
+
+  // Cursor movement & state (0-based coordinates for `cursorTo`)
+  export function cursorTo(x: number, y?: number): string;
+  export function cursorMove(dx: number, dy?: number): string;
+  export function cursorUp(n?: number): string;
+  export function cursorDown(n?: number): string;
+  export function cursorForward(n?: number): string;
+  export function cursorBack(n?: number): string;
+  export function cursorNextLine(n?: number): string;
+  export function cursorPrevLine(n?: number): string;
+  export const cursorLeft: string;
+  export const cursorSave: string;
+  export const cursorRestore: string;
+  export const cursorShow: string;
+  export const cursorHide: string;
+  export function cursorShape(shape: CursorShape, blink?: boolean): string;
+
+  // Erase, screen & scroll
+  export const eraseLine: string;
+  export const eraseLineEnd: string;
+  export const eraseLineStart: string;
+  export function eraseLines(count: number): string;
+  export const eraseScreen: string;
+  export const eraseDown: string;
+  export const eraseUp: string;
+  export const clearScreen: string;
+  export function scrollUp(n?: number): string;
+  export function scrollDown(n?: number): string;
+  export const enterAltScreen: string;
+  export const exitAltScreen: string;
+
+  // OSC & flicker-free synchronized output (DEC mode 2026)
+  export function hyperlink(label: string, url: string): string;
+  export function setTitle(title: string): string;
+  export const bell: string;
+  export const syncOutputStart: string;
+  export const syncOutputEnd: string;
+
+  // ANSI & wide-Unicode / emoji inspection and wrapping
   export function stripAnsi(text: string): string;
   export function visibleWidth(text: string): number;
-  export function supportsColor(stream?: "stdout" | "stderr"): boolean;
-  export function clearLine(mode?: "entire" | "left" | "right"): string;
-  export function cursorTo(x: number, y?: number): string;
+  export function truncate(text: string, maxWidth: number, options?: TruncateOptions): string;
+  export function wrap(text: string, columns: number, options?: WrapOptions): string;
+}
+```
+
+## `vael:fmt`
+
+<div class="vael-api-meta">
+  <span class="vael-pill vael-pill-both">Draft Contract</span>
+  <span class="vael-pill vael-pill-v8">vjs</span>
+  <span class="vael-pill vael-pill-lite">vjs-lite</span>
+</div>
+
+Go-style string formatting and human-readable CLI output utilities: positional formatting verbs (`%s`, `%d`, `%i`, `%f`, `%x`, `%X`, `%o`, `%q`, `%v`, `%+v`, `%#v`, `%T`, `%%`), stdout/stderr helpers, bounded `inspect()` with circular-reference safety, unit formatters (`formatBytes`, `formatDuration`), and ANSI-width-aware terminal tables.
+
+```ts
+declare module "vael:fmt" {
+  export interface InspectOptions {
+    /** Maximum nesting depth before collapsing. Defaults to `4`. */
+    depth?: number;
+    /** Override colorization (defaults to `NO_COLOR` / `FORCE_COLOR` / TTY detection). */
+    colors?: boolean;
+    showHidden?: boolean;
+    compact?: boolean;
+    breakLength?: number;
+    maxArrayLength?: number;
+    maxStringLength?: number;
+  }
+
+  export interface FormatBytesOptions {
+    /** `"binary"` uses 1024-based units (`KiB`, `MiB`); `"decimal"` uses 1000-based (`KB`, `MB`). Defaults to `"binary"`. */
+    standard?: "binary" | "decimal";
+    decimals?: number;
+  }
+
+  export interface FormatDurationOptions {
+    style?: "short" | "long";
+    maxUnits?: number;
+  }
+
+  export interface TableColumn {
+    readonly key: string;
+    readonly header?: string;
+    readonly align?: "left" | "right" | "center";
+    readonly maxWidth?: number;
+  }
+
+  export interface TableOptions {
+    columns?: readonly (string | TableColumn)[];
+    border?: "unicode" | "ascii" | "none";
+    header?: boolean;
+    padding?: number;
+  }
+
+  /** Format with Go-style verbs (`%s`, `%d`, `%i`, `%f`, `%x`, `%X`, `%o`, `%q`, `%v`, `%+v`, `%#v`, `%T`, `%%`). */
+  export function sprintf(format: string, ...args: unknown[]): string;
+
+  /** Format and write to stdout without a trailing newline. */
+  export function printf(format: string, ...args: unknown[]): void;
+  /** Write space-separated formatted values to stdout followed by `\n`. */
+  export function println(...args: unknown[]): void;
+  /** Format and write to stderr without a trailing newline. */
+  export function eprintf(format: string, ...args: unknown[]): void;
+  /** Write space-separated formatted values to stderr followed by `\n`. */
+  export function eprintln(...args: unknown[]): void;
+
+  /** Structured pretty-printing with depth bounds, optional colors, and `[Circular]` reference handling. */
+  export function inspect(value: unknown, options?: InspectOptions): string;
+  export function formatBytes(bytes: number, options?: FormatBytesOptions): string;
+  export function formatDuration(ms: number, options?: FormatDurationOptions): string;
+  export function table(
+    rows: readonly Record<string, unknown>[] | readonly (readonly unknown[])[],
+    options?: TableOptions,
+  ): string;
 }
 ```
 
@@ -217,7 +394,7 @@ declare module "vael:fs/acl" {
 }
 ```
 
-## `vael:proc`
+## `vael:exec`
 
 <div class="vael-api-meta">
   <span class="vael-pill vael-pill-since">Planned</span>
@@ -225,13 +402,13 @@ declare module "vael:fs/acl" {
   <span class="vael-pill vael-pill-lite">vjs-lite (sync exec)</span>
 </div>
 
-Structured, argv-only subprocess execution (never invoking a shell), supporting bounded synchronous `exec()`, streaming async `spawn()` with `AbortSignal` timeouts in `vjs`, and explicit `SIGINT` / `SIGTERM` / `SIGKILL` signaling.
+Structured, argv-only subprocess execution (never invoking a shell), supporting bounded synchronous `execSync()`, streaming async `spawn()` with `AbortSignal` timeouts in `vjs`, and explicit `SIGINT` / `SIGTERM` / `SIGKILL` signaling.
 
 ```ts
-declare module "vael:proc" {
+declare module "vael:exec" {
   export type Signal = "SIGINT" | "SIGTERM" | "SIGKILL" | "SIGHUP";
 
-  export interface ProcOptions {
+  export interface ExecOptions {
     cwd?: string;
     env?: Record<string, string>;
     clearEnv?: boolean;
@@ -243,7 +420,7 @@ declare module "vael:proc" {
     signal?: AbortSignal;
   }
 
-  export interface ProcResult {
+  export interface ExecResult {
     readonly status: number | null;
     readonly signal: string | null;
     readonly stdout: Uint8Array;
@@ -258,11 +435,11 @@ declare module "vael:proc" {
     writeStdin(chunk: Uint8Array | string): Promise<void>;
     closeStdin(): Promise<void>;
     kill(signal?: Signal): void;
-    readonly exited: Promise<ProcResult>;
+    readonly exited: Promise<ExecResult>;
   }
 
-  export function execSync(program: string, args?: readonly string[], options?: ProcOptions): ProcResult;
-  export function spawn(program: string, args?: readonly string[], options?: ProcOptions): ChildProcess;
+  export function execSync(program: string, args?: readonly string[], options?: ExecOptions): ExecResult;
+  export function spawn(program: string, args?: readonly string[], options?: ExecOptions): ChildProcess;
 }
 ```
 
@@ -339,7 +516,7 @@ declare module "vael:crypto" {
   <span class="vael-pill vael-pill-kind">Opt-outable Cargo feature</span>
 </div>
 
-Planned outbound HTTP/HTTPS client for both `vjs` and `vjs-lite` behind a compile-time opt-outable Cargo feature. Designed for explicit module imports while keeping `globalThis` clean (no implicit global `fetch`). In `vjs-lite`, `fetchSync()` reuses the already-linked blocking `ureq` + `rustls` stack with zero Tokio or Hyper overhead. Redirect handling strips `Authorization` and `Cookie` headers on cross-origin redirects, and `allowPrivateIps` defaults to `false` for SSRF safety.
+Planned outbound HTTP/HTTPS client for API calls and safe streaming file downloads across both `vjs` and `vjs-lite` behind a compile-time opt-outable Cargo feature. Designed for explicit module imports while keeping `globalThis` clean (no implicit global `fetch`). In `vjs-lite`, `fetchSync()` and `downloadSync()` reuse the already-linked blocking `ureq` + `rustls` stack with zero Tokio or Hyper overhead. `download()` / `downloadSync()` stream to a temporary file, enforce `maxBytes`, optionally verify `expectedSha256`, report progress via `onProgress`, and atomically rename into `destPath`. Redirect handling strips `Authorization` and `Cookie` headers on cross-origin redirects, and `allowPrivateIps` defaults to `false` for SSRF safety.
 
 ```ts
 declare module "vael:fetch" {
@@ -350,11 +527,19 @@ declare module "vael:fetch" {
     | "VAEL_FETCH_LIMIT"
     | "VAEL_FETCH_SSRF"
     | "VAEL_FETCH_TLS"
+    | "VAEL_FETCH_CHECKSUM"
+    | "VAEL_FETCH_IO"
     | "VAEL_FETCH_NETWORK";
 
   export interface FetchOptions {
     method?: string;
     headers?: Record<string, string> | readonly (readonly [string, string])[];
+    /** URL query parameters encoded and appended to the request URL. */
+    query?: Record<string, string>;
+    /** Sets `Authorization: Bearer <token>` (stripped automatically on cross-origin redirects). */
+    bearerToken?: string;
+    /** Serializes a JSON request body and sets `Content-Type: application/json` (mutually exclusive with `body`). */
+    json?: unknown;
     body?: string | Uint8Array;
     timeoutMs?: number;
     maxResponseBytes?: number;
@@ -377,11 +562,50 @@ declare module "vael:fetch" {
     json<T = unknown>(): T;
   }
 
+  export interface DownloadProgress {
+    readonly bytesWritten: number;
+    readonly totalBytes: number | null;
+  }
+
+  export interface DownloadOptions {
+    headers?: Record<string, string> | readonly (readonly [string, string])[];
+    query?: Record<string, string>;
+    bearerToken?: string;
+    timeoutMs?: number;
+    /** Maximum bytes to stream before aborting and cleaning up the temp file. */
+    maxBytes?: number;
+    maxRedirects?: number;
+    followRedirects?: boolean;
+    /** Defaults to `false` to block loopback, link-local, and private network targets (SSRF safety). */
+    allowPrivateIps?: boolean;
+    /** Expected hex SHA-256 digest verified on the streamed temp file before atomic rename. */
+    expectedSha256?: string;
+    overwrite?: boolean;
+    mode?: number;
+    onProgress?: (progress: DownloadProgress) => void;
+    /** Cancellation signal (`vjs` async `download()` only). */
+    signal?: AbortSignal;
+  }
+
+  export interface DownloadResult {
+    readonly path: string;
+    readonly status: number;
+    readonly url: string;
+    readonly bytesWritten: number;
+    readonly sha256: string;
+  }
+
   /** Async outbound HTTP/HTTPS request (`vjs` only). */
   export function fetch(url: string, options?: FetchOptions): Promise<FetchResponse>;
 
   /** Synchronous outbound HTTP/HTTPS request (`vjs` and `vjs-lite`). */
   export function fetchSync(url: string, options?: FetchOptions): FetchResponse;
+
+  /** Stream a file to a temp file, verify bounds/`expectedSha256`, and atomically rename to `destPath` (`vjs` only). */
+  export function download(url: string, destPath: string, options?: DownloadOptions): Promise<DownloadResult>;
+
+  /** Synchronous streaming file download with temp-file staging, optional SHA-256 verification, and atomic rename (`vjs` and `vjs-lite`). */
+  export function downloadSync(url: string, destPath: string, options?: DownloadOptions): DownloadResult;
 }
 ```
 

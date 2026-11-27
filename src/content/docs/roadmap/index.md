@@ -24,7 +24,7 @@ VaelJS is **MIT-licensed and open source**. No paid support tiers are offered ri
 
 ## Transparent Planning & Verification Docs
 
-- **[Proposed Modules & API Contracts](/roadmap/proposed-modules/):** Draft TypeScript `.d.ts` API contracts and status badges for every proposed `vael:*` module (`vael:os` v2, `vael:os/dirs`, `vael:ansi`, `vael:ssh` v2, `vael:fs/acl`, `vael:proc`, `vael:archive`, `vael:crypto` v2, `vael:fetch`, `vael:db` v2, `vael:redis`, `vael:nats`, `vael:amqp`), `vjs lsp`, and `Vaelhoard`.
+- **[Proposed Modules & API Contracts](/roadmap/proposed-modules/):** Draft TypeScript `.d.ts` API contracts and status badges for every proposed `vael:*` module (`vael:os` v2, `vael:os/dirs`, `vael:ansi`, `vael:fmt`, `vael:ssh` v2, `vael:fs/acl`, `vael:exec`, `vael:archive`, `vael:crypto` v2, `vael:fetch`, `vael:db` v2, `vael:redis`, `vael:nats`, `vael:amqp`), `vjs lsp`, and `Vaelhoard`.
 - **[Node.js Compatibility Matrix](/architecture/node-compat-matrix/):** Complete audit of all 72 Node.js 22/24 built-in modules, exact shipped gaps, Tier 1/2 priorities, explicit non-goals, and WPT + upstream conformance testing plan.
 - **[Validation, QA & Security Gates](/architecture/validation-and-security/):** 3-tier QA gates, Known Answer Test (KAT) targets, `cargo-fuzz` parser harnesses, SBOM/SLSA provenance, and release signing architecture.
 
@@ -36,14 +36,14 @@ Release timing is quality-driven rather than calendar-locked. Planned milestones
 
 - **Binary Size Optimization Tiers:** Dedicated stripping, thin/fat LTO, symbol-visibility pruning, and custom V8 GN flags across both `vjs` and `vjs-lite` release profiles (`eng/size`).
 - **Pre-Release QA & Supply-Chain Gate:** Cross-platform `cargo test` on macOS and Windows, `cargo-audit`, `cargo-deny`, `gitleaks`, CodeQL, `cargo-geiger`, SBOMs, SLSA build provenance, and `cosign`/`minisign` release signing.
-- **OS Ergonomics & Hashing:** `vael:os` v2 normalized release metadata (`id`, `variant`), `vael:os/dirs` (first-class XDG + `.NET SpecialFolder` parity), `vael:ansi` terminal styling, and `vael:crypto` v2 BLAKE2/BLAKE3 hashing.
+- **OS Ergonomics, Formatting & Hashing:** `vael:os` v2 normalized release metadata (`id`, `variant`), `vael:os/dirs` (first-class XDG + `.NET SpecialFolder` parity), [`vael:ansi`](/roadmap/proposed-modules/#vaelansi) full ECMA-48/xterm terminal control, [`vael:fmt`](/roadmap/proposed-modules/#vaelfmt) Go-style `sprintf`/`inspect`/`table` formatting, and `vael:crypto` v2 BLAKE2/BLAKE3 hashing.
 
 ### `v0.0.0-alpha.2` — Archives, Windows ACLs & Editor Tooling
 
 - **`vael:archive`:** Traversal-safe, bounded `tar` and `zip` reading/writing (rejecting symlinks/hardlinks escaping destination roots, path traversal, and decompression bombs).
-- **[`vael:fetch`](/roadmap/proposed-modules/#vaelfetch):** Outbound HTTP/HTTPS client on both `vjs` (`fetch` + `fetchSync`) and `vjs-lite` (`fetchSync` reusing blocking `ureq` + `rustls`), with SSRF guards, response size/redirect bounds, and no implicit global `fetch`.
+- **[`vael:fetch`](/roadmap/proposed-modules/#vaelfetch):** Outbound HTTP/HTTPS client for API calls (`fetch`/`fetchSync` with `json`, `query`, `bearerToken`, and `res.json<T>()`) and safe streaming file downloads (`download`/`downloadSync` with temp-file staging, `maxBytes`, `expectedSha256` verification, atomic rename, and `onProgress`) across `vjs` and `vjs-lite` (`ureq` + `rustls`), with SSRF guards, cross-origin redirect auth stripping, and no implicit global `fetch`.
 - **`vael:fs/acl`:** Explicit Windows DACL/ACE inspection and management alongside POSIX mode/ACL helpers.
-- **`vael:proc` & `vael:ssh` v2:** Structured `exec`/`spawn` with `AbortSignal` timeouts and native SFTP `upload()`/`download()` plus explicit `agentSocket` / Windows named pipe support.
+- **[`vael:exec`](/roadmap/proposed-modules/#vaelexec) & `vael:ssh` v2:** Structured argv-only `execSync`/`spawn` with `AbortSignal` timeouts and native SFTP `upload()`/`download()` plus explicit `agentSocket` / Windows named pipe support.
 - **`vjs lsp`:** Pure-Rust Language Server Protocol support powered by `vael.jsonc`, `vael.lock`, and embedded `vaeljs-dts` declarations with pluggable `tsgo`/`tsrs` type checking.
 
 ### `v0.0.0-alpha.3` — Multi-Driver `vael:db` & Messaging
