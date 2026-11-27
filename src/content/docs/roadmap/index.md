@@ -24,7 +24,7 @@ VaelJS is **MIT-licensed and open source**. No paid support tiers are offered ri
 
 ## Transparent Planning & Verification Docs
 
-- **[Proposed Modules & API Contracts](/roadmap/proposed-modules/):** Draft TypeScript `.d.ts` API contracts and status badges for every proposed `vael:*` module (`vael:os` v2, `vael:os/dirs`, `vael:ansi`, `vael:ssh` v2, `vael:fs/acl`, `vael:proc`, `vael:archive`, `vael:crypto` v2, `vael:db` v2, `vael:redis`, `vael:nats`, `vael:amqp`), `vjs lsp`, and `Vaelhoard`.
+- **[Proposed Modules & API Contracts](/roadmap/proposed-modules/):** Draft TypeScript `.d.ts` API contracts and status badges for every proposed `vael:*` module (`vael:os` v2, `vael:os/dirs`, `vael:ansi`, `vael:ssh` v2, `vael:fs/acl`, `vael:proc`, `vael:archive`, `vael:crypto` v2, `vael:fetch`, `vael:db` v2, `vael:redis`, `vael:nats`, `vael:amqp`), `vjs lsp`, and `Vaelhoard`.
 - **[Node.js Compatibility Matrix](/architecture/node-compat-matrix/):** Complete audit of all 72 Node.js 22/24 built-in modules, exact shipped gaps, Tier 1/2 priorities, explicit non-goals, and WPT + upstream conformance testing plan.
 - **[Validation, QA & Security Gates](/architecture/validation-and-security/):** 3-tier QA gates, Known Answer Test (KAT) targets, `cargo-fuzz` parser harnesses, SBOM/SLSA provenance, and release signing architecture.
 
@@ -41,6 +41,7 @@ Release timing is quality-driven rather than calendar-locked. Planned milestones
 ### `v0.0.0-alpha.2` — Archives, Windows ACLs & Editor Tooling
 
 - **`vael:archive`:** Traversal-safe, bounded `tar` and `zip` reading/writing (rejecting symlinks/hardlinks escaping destination roots, path traversal, and decompression bombs).
+- **[`vael:fetch`](/roadmap/proposed-modules/#vaelfetch):** Outbound HTTP/HTTPS client on both `vjs` (`fetch` + `fetchSync`) and `vjs-lite` (`fetchSync` reusing blocking `ureq` + `rustls`), with SSRF guards, response size/redirect bounds, and no implicit global `fetch`.
 - **`vael:fs/acl`:** Explicit Windows DACL/ACE inspection and management alongside POSIX mode/ACL helpers.
 - **`vael:proc` & `vael:ssh` v2:** Structured `exec`/`spawn` with `AbortSignal` timeouts and native SFTP `upload()`/`download()` plus explicit `agentSocket` / Windows named pipe support.
 - **`vjs lsp`:** Pure-Rust Language Server Protocol support powered by `vael.jsonc`, `vael.lock`, and embedded `vaeljs-dts` declarations with pluggable `tsgo`/`tsrs` type checking.

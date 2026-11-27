@@ -1,6 +1,6 @@
 ---
 title: "Proposed Modules & API Contracts"
-description: Status badges and draft TypeScript API contracts for proposed VaelJS modules (vael:os v2, vael:os/dirs, vael:ansi, vael:ssh v2, vael:fs/acl, vael:proc, vael:archive, vael:crypto v2, vael:db v2, messaging clients, vjs lsp, and Vaelhoard).
+description: Status badges and draft TypeScript API contracts for proposed VaelJS modules (vael:os v2, vael:os/dirs, vael:ansi, vael:ssh v2, vael:fs/acl, vael:proc, vael:archive, vael:fetch, vael:crypto v2, vael:db v2, messaging clients, vjs lsp, and Vaelhoard).
 ---
 
 This page publishes the draft TypeScript API contracts for proposed `vael:*` modules and ecosystem tooling on the VaelJS roadmap. Contracts marked **Draft Contract** or **Planned** are subject to refinement before shipping; **Gated** items depend on upstream platform milestones.
@@ -327,6 +327,61 @@ declare module "vael:crypto" {
 
   export function blake2b(data: Uint8Array | string, length?: number): Uint8Array;
   export function blake2s(data: Uint8Array | string, length?: number): Uint8Array;
+}
+```
+
+## `vael:fetch`
+
+<div class="vael-api-meta">
+  <span class="vael-pill vael-pill-both">Draft Contract</span>
+  <span class="vael-pill vael-pill-v8">vjs</span>
+  <span class="vael-pill vael-pill-lite">vjs-lite</span>
+  <span class="vael-pill vael-pill-kind">Opt-outable Cargo feature</span>
+</div>
+
+Planned outbound HTTP/HTTPS client for both `vjs` and `vjs-lite` behind a compile-time opt-outable Cargo feature. Designed for explicit module imports while keeping `globalThis` clean (no implicit global `fetch`). In `vjs-lite`, `fetchSync()` reuses the already-linked blocking `ureq` + `rustls` stack with zero Tokio or Hyper overhead. Redirect handling strips `Authorization` and `Cookie` headers on cross-origin redirects, and `allowPrivateIps` defaults to `false` for SSRF safety.
+
+```ts
+declare module "vael:fetch" {
+  export type FetchErrorCode =
+    | "VAEL_FETCH_URL"
+    | "VAEL_FETCH_TIMEOUT"
+    | "VAEL_FETCH_REDIRECT"
+    | "VAEL_FETCH_LIMIT"
+    | "VAEL_FETCH_SSRF"
+    | "VAEL_FETCH_TLS"
+    | "VAEL_FETCH_NETWORK";
+
+  export interface FetchOptions {
+    method?: string;
+    headers?: Record<string, string> | readonly (readonly [string, string])[];
+    body?: string | Uint8Array;
+    timeoutMs?: number;
+    maxResponseBytes?: number;
+    maxRedirects?: number;
+    followRedirects?: boolean;
+    /** Defaults to `false` to block loopback, link-local, and private network targets (SSRF safety). */
+    allowPrivateIps?: boolean;
+    /** Cancellation signal (`vjs` async `fetch()` only). */
+    signal?: AbortSignal;
+  }
+
+  export interface FetchResponse {
+    readonly status: number;
+    readonly statusText: string;
+    readonly ok: boolean;
+    readonly url: string;
+    readonly headers: Record<string, string>;
+    bytes(): Uint8Array;
+    text(): string;
+    json<T = unknown>(): T;
+  }
+
+  /** Async outbound HTTP/HTTPS request (`vjs` only). */
+  export function fetch(url: string, options?: FetchOptions): Promise<FetchResponse>;
+
+  /** Synchronous outbound HTTP/HTTPS request (`vjs` and `vjs-lite`). */
+  export function fetchSync(url: string, options?: FetchOptions): FetchResponse;
 }
 ```
 
