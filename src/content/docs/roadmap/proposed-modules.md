@@ -236,67 +236,68 @@ declare module "vael:ansi" {
   <span class="vael-pill vael-pill-lite">vjs-lite</span>
 </div>
 
-Go-style string formatting and human-readable CLI output utilities: positional formatting verbs (`%s`, `%d`, `%i`, `%f`, `%x`, `%X`, `%o`, `%q`, `%v`, `%+v`, `%#v`, `%T`, `%%`), stdout/stderr helpers, bounded `inspect()` with circular-reference safety, unit formatters (`formatBytes`, `formatDuration`), and ANSI-width-aware terminal tables.
+1:1 stdlib port of [`@neotales/fmt`](https://jsr.io/@neotales/fmt) (`vael:fmt` root plus subpath exports `vael:fmt/printf`, `vael:fmt/inspect`, `vael:fmt/strip-ansi-code`, `vael:fmt/bytes`, and `vael:fmt/duration`): Go/C-style `sprintf`/`printf`/`echof`/`print`/`echo`/`errorf` with `setNoColor()`, structured `inspect()` with depth and circular-reference safety, `stripAnsiCode()`, and human-readable byte/duration `format()` helpers.
 
 ```ts
 declare module "vael:fmt" {
   export interface InspectOptions {
-    /** Maximum nesting depth before collapsing. Defaults to `4`. */
-    depth?: number;
-    /** Override colorization (defaults to `NO_COLOR` / `FORCE_COLOR` / TTY detection). */
     colors?: boolean;
-    showHidden?: boolean;
     compact?: boolean;
-    breakLength?: number;
-    maxArrayLength?: number;
-    maxStringLength?: number;
+    depth?: number;
+    iterableLimit?: number;
+    showHidden?: boolean;
+    sorted?: boolean;
+    trailingComma?: boolean;
   }
 
-  export interface FormatBytesOptions {
-    /** `"binary"` uses 1024-based units (`KiB`, `MiB`); `"decimal"` uses 1000-based (`KB`, `MB`). Defaults to `"binary"`. */
-    standard?: "binary" | "decimal";
-    decimals?: number;
-  }
-
-  export interface FormatDurationOptions {
-    style?: "short" | "long";
-    maxUnits?: number;
-  }
-
-  export interface TableColumn {
-    readonly key: string;
-    readonly header?: string;
-    readonly align?: "left" | "right" | "center";
-    readonly maxWidth?: number;
-  }
-
-  export interface TableOptions {
-    columns?: readonly (string | TableColumn)[];
-    border?: "unicode" | "ascii" | "none";
-    header?: boolean;
-    padding?: number;
-  }
-
-  /** Format with Go-style verbs (`%s`, `%d`, `%i`, `%f`, `%x`, `%X`, `%o`, `%q`, `%v`, `%+v`, `%#v`, `%T`, `%%`). */
+  export function setNoColor(noColor: boolean): void;
   export function sprintf(format: string, ...args: unknown[]): string;
-
-  /** Format and write to stdout without a trailing newline. */
   export function printf(format: string, ...args: unknown[]): void;
-  /** Write space-separated formatted values to stdout followed by `\n`. */
-  export function println(...args: unknown[]): void;
-  /** Format and write to stderr without a trailing newline. */
-  export function eprintf(format: string, ...args: unknown[]): void;
-  /** Write space-separated formatted values to stderr followed by `\n`. */
-  export function eprintln(...args: unknown[]): void;
-
-  /** Structured pretty-printing with depth bounds, optional colors, and `[Circular]` reference handling. */
+  export function echof(format: string, ...args: unknown[]): void;
+  export function print(...args: string[]): void;
+  export function echo(...args: string[]): void;
+  export function errorf(format: string, ...args: unknown[]): Error;
   export function inspect(value: unknown, options?: InspectOptions): string;
-  export function formatBytes(bytes: number, options?: FormatBytesOptions): string;
-  export function formatDuration(ms: number, options?: FormatDurationOptions): string;
-  export function table(
-    rows: readonly Record<string, unknown>[] | readonly (readonly unknown[])[],
-    options?: TableOptions,
-  ): string;
+  export function stripAnsiCode(value: string): string;
+}
+
+declare module "vael:fmt/printf" {
+  export function setNoColor(noColor: boolean): void;
+  export function sprintf(format: string, ...args: unknown[]): string;
+  export function printf(format: string, ...args: unknown[]): void;
+  export function echof(format: string, ...args: unknown[]): void;
+  export function print(...args: string[]): void;
+  export function echo(...args: string[]): void;
+  export function errorf(format: string, ...args: unknown[]): Error;
+}
+
+declare module "vael:fmt/inspect" {
+  export type { InspectOptions } from "vael:fmt";
+  export function inspect(value: unknown, options?: InspectOptions): string;
+}
+
+declare module "vael:fmt/strip-ansi-code" {
+  export function stripAnsiCode(value: string): string;
+}
+
+declare module "vael:fmt/bytes" {
+  export interface BytesFormatOptions {
+    binary?: boolean;
+    maximumFractionDigits?: number;
+    minimumFractionDigits?: number;
+    locale?: string | string[];
+  }
+
+  export function format(bytes: number, options?: BytesFormatOptions): string;
+}
+
+declare module "vael:fmt/duration" {
+  export interface DurationFormatOptions {
+    style?: "narrow" | "short" | "full" | "digital";
+    ignoreZero?: boolean;
+  }
+
+  export function format(milliseconds: number, options?: DurationFormatOptions): string;
 }
 ```
 

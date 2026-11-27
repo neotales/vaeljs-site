@@ -36,7 +36,7 @@ Release timing is quality-driven rather than calendar-locked. Planned milestones
 
 - **Binary Size Optimization Tiers:** Dedicated stripping, thin/fat LTO, symbol-visibility pruning, and custom V8 GN flags across both `vjs` and `vjs-lite` release profiles (`eng/size`).
 - **Pre-Release QA & Supply-Chain Gate:** Cross-platform `cargo test` on macOS and Windows, `cargo-audit`, `cargo-deny`, `gitleaks`, CodeQL, `cargo-geiger`, SBOMs, SLSA build provenance, and `cosign`/`minisign` release signing.
-- **OS Ergonomics, Formatting & Hashing:** `vael:os` v2 normalized release metadata (`id`, `variant`), `vael:os/dirs` (first-class XDG + `.NET SpecialFolder` parity), [`vael:ansi`](/roadmap/proposed-modules/#vaelansi) full ECMA-48/xterm terminal control, [`vael:fmt`](/roadmap/proposed-modules/#vaelfmt) Go-style `sprintf`/`inspect`/`table` formatting, and `vael:crypto` v2 BLAKE2/BLAKE3 hashing.
+- **OS Ergonomics, Formatting & Hashing:** `vael:os` v2 normalized release metadata (`id`, `variant`), `vael:os/dirs` (first-class XDG + `.NET SpecialFolder` parity), [`vael:ansi`](/roadmap/proposed-modules/#vaelansi) full ECMA-48/xterm terminal control, [`vael:fmt`](/roadmap/proposed-modules/#vaelfmt) (`@neotales/fmt` parity: `sprintf`/`printf`/`echof`/`print`/`echo`/`errorf`, `inspect`, `stripAnsiCode`, `vael:fmt/bytes`, `vael:fmt/duration`), and `vael:crypto` v2 BLAKE2/BLAKE3 hashing.
 
 ### `v0.0.0-alpha.2` — Archives, Windows ACLs & Editor Tooling
 
