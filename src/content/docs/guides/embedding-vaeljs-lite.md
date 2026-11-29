@@ -119,16 +119,21 @@ fn main() -> Result<(), vaeljs_lite_core::Error> {
 
 ## Granular Cargo Feature Flags
 
-With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`, `vaeljs-crypto-core`, `vaeljs-fs-core`, `vaeljs-ssh-core`, `vaeljs-template-core`, `vaeljs-node-core`, `vaeljs-remote`, `vaeljs-npm`, and `deno_ast` (`typescript`) dependencies—leaving `Vael.getBuiltInModulesList()` as an empty frozen array and keeping only a minimal `console.{log,error}` shim.
+With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`, `vaeljs-archive-core`, `vaeljs-crypto-core`, `vaeljs-exec-core`, `vaeljs-fetch-core`, `vaeljs-fs-core`, `vaeljs-os-core`, `vaeljs-ssh-core`, `vaeljs-template-core`, `vaeljs-node-core`, `vaeljs-remote`, `vaeljs-npm`, and `deno_ast` (`typescript`) dependencies—leaving `Vael.getBuiltInModulesList()` as an empty frozen array and keeping only a minimal `console.{log,error}` shim.
 
 | Feature | Default | Enables |
 | --- | --- | --- |
+| `vael-ansi` | Yes | `vael:ansi` terminal ANSI escape codes, styling, and color detection (`vaeljs-builtins/ansi`) |
+| `vael-archive` | Yes | `vael:archive` hardened synchronous `tar`, `tar.gz`, `tar.zst`, `zip` ops (`vaeljs-archive-core`) |
 | `vael-assert` | Yes | `vael:assert` + Promise observation hooks |
 | `vael-chars` | Yes | `vael:chars` Unicode character predicates |
 | `vael-console` | Yes | `vael:console` and formatted `console.{log,debug,info,warn,error}` |
-| `vael-crypto` | Yes | `vael:crypto` (13 synchronous exports via `vaeljs-crypto-core`) |
+| `vael-crypto` | Yes | `vael:crypto` synchronous cryptographic exports (`vaeljs-crypto-core`) |
+| `vael-exec` | Yes | `vael:exec` synchronous process execution, `PATH` lookup, and advisory file locking (`vaeljs-exec-core`) |
+| `vael-fetch` | Yes | `vael:fetch` synchronous SSRF-guarded HTTP `fetchSync` and `downloadSync` (`vaeljs-fetch-core`) |
+| `vael-fmt` | Yes | `vael:fmt` (`vael:fmt`, `vael:fmt/bytes`, `vael:fmt/duration`, `vael:fmt/inspect`, `vael:fmt/printf`, `vael:fmt/strip-ansi-code`) |
 | `vael-fs` | Yes | `vael:fs` synchronous filesystem ops (`vaeljs-fs-core`) |
-| `vael-os` | Yes | `vael:os` (`platform`, `arch`) |
+| `vael-os` | Yes | `vael:os` and `vael:os/dirs` (`vaeljs-builtins/os`, `vaeljs-os-core`) |
 | `vael-path` | Yes | `vael:path` lexical path helpers |
 | `vael-slices` | Yes | `vael:slices` (`Slice`, `CharSlice`; implies `vael-chars`) |
 | `vael-ssh` | Yes | `vael:ssh` synchronous SSH client (`vaeljs-ssh-core`) |
@@ -136,11 +141,12 @@ With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`,
 | `vael-template` | Yes | `vael:template` Go `text/template` + Sprig (`vaeljs-template-core`) |
 | `vael-test` | Yes | `vael:test` + `Runtime::run_tests()` |
 | `vael-uuid` | Yes | `vael:uuid`, `vael:uuid/v4`, `vael:uuid/v7` |
-| `node-compat` | Yes | Sync `node:*` compatibility modules (`vaeljs-node-core`) |
+| `node-compat` | Yes | 27 sync/pure-JS `node:*` compatibility modules (`vaeljs-node-core`) |
 | `typescript` | Yes | Erasable `.ts`/`.mts` stripping (`vaeljs-module-policy/typescript` / `deno_ast`) |
 | `remote` | Yes (`0.0.0-alpha.1` on `dev`) | `https:`, `gh:`/`github:`, `jsr:` loading via `vaeljs-remote` (`ureq` + `rustls`, zero Tokio/hyper), `RemoteOptions`, `Runtime::with_remote`, `Runtime::run_url` |
 | `npm` | Yes (`0.0.0-alpha.1` on `dev`) | `npm:`, `package.json`, `vael.lock`, `.npmrc` CAS resolution (`vaeljs-npm`, implies `remote`), `NpmOptions`, `RuntimeOptions::with_npm` |
 | `manifest` | No | `vaeljs-manifest` `ImportResolver` + `Runtime::with_import_resolver` |
+| `virtual-fs` | No | Bounded in-memory virtual filesystem for module loading and (when configured on `RuntimeOptions`) a safe synchronous `vael:fs` virtual surface |
 
 ```toml
 # Minimal footprint: pure ES module evaluation + only vael:fs and vael:template

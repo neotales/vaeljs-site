@@ -15,7 +15,7 @@ The latest tagged GitHub release is `v0.0.0-alpha.1`. Features such as `vjs lsp`
 my-service/
 ├── vael.jsonc          # Required @scope/name, exports, imports, and optional workspaces
 ├── vael.lock           # Generated canonical v1 lockfile for npm: / package.json deps
-├── .npmrc              # Optional scoped HTTPS registries and ${ENV_VAR} auth tokens
+├── .npmrc              # Optional non-secret scoped HTTPS routing (registry= / @scope:registry= only)
 ├── tsconfig.json       # Editor / tsc type checking (noEmit + erasableSyntaxOnly)
 ├── types/              # Generated via `vjs types --out-dir ./types` (gitignored or committed)
 │   ├── index.d.ts
@@ -182,11 +182,18 @@ VaelJS resolves `npm:` specifiers and `package.json` dependencies without creati
    vjs --offline --frozen-lockfile src/main.ts
    ```
 
-3. **Private scoped registries via `.npmrc`:** VaelJS discovers `.npmrc` upward from the entry directory (max `256 KiB`, `O_NOFOLLOW` on Unix). Only `https:` registries are permitted, and `${ENV_VAR}` tokens are expanded lazily only for matching hosts:
+3. **Private scoped registries via `.npmrc` & `~/.npmrc`:** VaelJS loads user-level `~/.npmrc` and discovers project `.npmrc` upward from the entry directory (max `256 KiB`, `O_NOFOLLOW` on Unix). Only `https:` registries are permitted:
+   - **Project `.npmrc` (non-secret routing only):** Supports `registry=` and `@scope:registry=` only. Auth directives (`_authToken`, `_auth`, `username`, `_password`, `always-auth`, `//host:` keys) and `${ENV_VAR}` expansion are **rejected** (`ProjectAuthNotAllowed`) so untrusted repositories cannot exfiltrate host tokens.
+   - **User `~/.npmrc` (credentials & `${ENV_VAR}`):** Holds auth rules and lazy `${ENV_VAR}` token expansion for matching hosts.
 
    ```ini
+   # Project .npmrc (safe to commit — routing only, no auth or ${ENV_VAR})
    registry=https://registry.npmjs.org
    @acme:registry=https://npm.internal.example/
+   ```
+
+   ```ini
+   # User ~/.npmrc (credentials and ${ENV_VAR} expansion belong here strictly)
    //npm.internal.example/:_authToken=${ACME_NPM_TOKEN}
    ```
 

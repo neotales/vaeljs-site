@@ -1,22 +1,20 @@
 ---
 title: Database API (vaeljs-dbapi)
-description: Architecture of vaeljs-dbapi — strict JSON config, lexical @name/? binding compiler, SQLite provider, security model, and cancellation semantics.
+description: Architecture of vaeljs-dbapi — strict JSON config, lexical @name/? binding compiler, SQLite and opt-in PostgreSQL/MySQL/MariaDB/MSSQL providers, security model, and cancellation semantics.
 ---
 
 `vaeljs-dbapi` is the workspace database crate backing `vael:db` in `vjs` (`vaeljs-core`). It gives Rust callers and the `vael:db` JavaScript surface one SQL shape: strict JSON configuration, named `@name` or positional `?` parameters, bounded driver-neutral rows, and redacted errors.
 
 The crate is asynchronous and does not create a Tokio runtime; callers execute inside an existing Tokio runtime.
 
-## What Shipped (`v0.0.0-alpha.0`)
+## What Shipped (`v0.0.0-alpha.0` Baseline & Multi-Driver on `dev`)
 
-- **Strict configuration parser:** Parses SQLite, PostgreSQL, MySQL, and Microsoft SQL Server configs (Rust `SqliteConfig` / `NetworkConfig` in `vaeljs-dbapi`, corresponding to JS `SqliteDbConfig` / `NetworkDbConfig` in `vael:db`). Unknown fields, wrong types, empty required values, and out-of-range numbers fail closed with static descriptions that never echo a field value.
+- **Strict configuration parser:** Parses SQLite, PostgreSQL, MySQL, MariaDB, and Microsoft SQL Server configs (Rust `SqliteConfig` / `NetworkConfig` in `vaeljs-dbapi`, corresponding to JS `SqliteDbConfig` / `NetworkDbConfig` in `vael:db`). Unknown fields, wrong types, empty required values, and out-of-range numbers fail closed with static descriptions that never echo a field value.
 - **Lexical binding compiler:** A hand-written UTF-8 byte lexer rewrites `@name` or `?` into the target dialect's placeholder syntax and builds the ordered parameter vector. Handles quoted strings/identifiers, comments, PostgreSQL dollar quoting, and operator sequences containing `@` or `?`.
-- **SQLite provider:** End-to-end execution via `neotales-dbapi-sqlite` (`0.0.0-alpha.0`), backing `vael:db` `openSqlite()` and `open({ driver: "sqlite", ... })`.
+- **Default SQLite provider:** End-to-end execution via `neotales-dbapi-sqlite`, backing `vael:db` `openSqlite()` and `open({ driver: "sqlite", ... })`. Default `vaeljs` / `vaeljs-dbapi` builds stay lean with SQLite only.
+- **Opt-in network SQL drivers (implemented and linked on `dev`):** Cargo features on `vaeljs` / `vaeljs-core` (`vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, `vael-db-all`, backed by `vaeljs-dbapi` features `postgres`, `mysql`, `mariadb`, `mssql`, `all-drivers`) link pure-Rust providers (`sqlx` with `rustls-ring` for PostgreSQL/MySQL/MariaDB, `tiberius` with `rustls-webpki-roots` for MSSQL) over `vaeljs-dbapi`'s unified `@name`/`?` parameter binding and redacted `DbError` layer.
+- **Lean feature gating (`--no-default-features`):** Building `vaeljs-dbapi` with `--no-default-features` keeps all drivers out (leaving only the config parser and binding compiler), and requesting an uncompiled driver in default builds still validates config strictly before failing closed with `ErrorKind::DriverUnavailable` (`DbError` `code === "DRIVER_UNAVAILABLE"`) without opening a socket.
 - **Facade & JS binding:** `Db`, `Connection`, and `Transaction` with `execute`, bounded `query`, cardinality-one `query_one`, and explicit commit/rollback, wired to the Promise-based `vael:db` module in `vjs`.
-
-## What Is Deferred to Future Milestones
-
-- **PostgreSQL, MySQL/MariaDB, and Microsoft SQL Server providers:** Their configuration schemas and placeholder rewriting rules are implemented and unit-tested in `vaeljs-dbapi`, but no network driver is linked in `v0.0.0-alpha.0`. Calling `open()` with `"postgres"`, `"mysql"`, or `"mssql"` returns `ErrorKind::DriverUnavailable` (`DbError` `code === "DRIVER_UNAVAILABLE"`) and opens no socket. Full network drivers are targeted for `alpha.3`.
 
 ## Why `neotales-dbapi` Is Reused
 

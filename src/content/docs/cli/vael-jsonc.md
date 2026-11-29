@@ -70,7 +70,7 @@ When running a local file, `vjs` and `vjs-lite` search upward from the entry fil
 When `vjs` or `vjs-lite` (`0.0.0-alpha.1` on `dev`) resolves `npm:` specifiers or `package.json` dependencies, it pins exact versions and integrity digests in **`vael.lock`** (`version: 1`, max **16 MiB**, canonical sorted JSON):
 
 - Maps each requested specifier (e.g., `"pkg@^1.0.0"`) to its resolved package key (`"pkg@1.2.3"`).
-- Records per-package `version`, `integrity` (`sha512-...` SRI or SHA-256), optional `treeSha256`, `tarballUrl`, and resolved `dependencies`.
+- Records per-package `version`, `integrity` (`sha512-...` SRI or SHA-256), mandatory `treeSha256` (resolution fails closed if missing), `tarballUrl`, and resolved `dependencies`.
 - Use `--frozen-lockfile` in CI to fail if any dependency is missing from `vael.lock` or fails verification.
 
 :::note[Design Specifications]

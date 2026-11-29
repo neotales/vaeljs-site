@@ -18,7 +18,7 @@ Key architectural guarantees in `vjs` and `vjs-lite` (`vaeljs-npm`):
 
 - **No `node_modules` directory:** Packages are extracted into a shared content-addressed store (CAS) under `$XDG_CACHE_HOME/vaeljs/packages` (or `$HOME/.cache/vaeljs/packages`).
 - **Content verification:** Every tarball is checked against its `sha512` SRI digest, extracted files are stored read-only (`0444` on Unix) by SHA-256, and reads verify `O_NOFOLLOW`, file length, and SHA-256 in memory.
-- **Zero install scripts or native addons:** `preinstall`, `install`, `postinstall`, and `prepare` scripts are never executed. Native binaries (`.node`, `.dll`, `.so`, `.dylib`) are excluded from CAS.
+- **Zero install scripts or native addons:** `preinstall`, `install`, `postinstall`, and `prepare` scripts are never executed. Native and binary artifacts (`.node`, `.dll`, `.so`, `.so.*`, `.dylib`, `.exe`, `.wasm`) are excluded from CAS.
 - **Strict ESM only:** `exports` and `#imports` resolve with active conditions `["import", "default"]`. CommonJS (`.cjs` or `"type": "commonjs"` `.js`) is rejected.
 - **Offline by default:** Missing packages or uncached `vael.lock` entries require `--allow-remote` (or `VAELJS_ALLOW_REMOTE=1`) to fetch from the registry.
 
@@ -33,16 +33,22 @@ Key architectural guarantees in `vjs` and `vjs-lite` (`vaeljs-npm`):
 
 ## `.npmrc` Scoped Registries & Auth
 
-Both `vjs` and `vjs-lite` (`0.0.0-alpha.1` on `dev`) discover `.npmrc` upward from the referrer or project directory (max **256 KiB**, opened with `O_NOFOLLOW` on Unix so symlinks fail closed):
+Both `vjs` and `vjs-lite` (`0.0.0-alpha.1` on `dev`) load user-level **`~/.npmrc`** alongside project-local `.npmrc` discovered upward from the referrer or project directory (max **256 KiB**, opened with `O_NOFOLLOW` on Unix so symlinks fail closed):
 
 ```ini
+# Project .npmrc — non-secret registry routing ONLY
 registry=https://registry.npmjs.org
 @internal:registry=https://npm.internal.example/
+```
+
+```ini
+# User ~/.npmrc — credentials and ${ENV_VAR} expansion belong here strictly
 //npm.internal.example/:_authToken=${INTERNAL_NPM_TOKEN}
 ```
 
+- **Project auth isolation (`ProjectAuthNotAllowed`):** Project-local `.npmrc` accepts `registry=` and `@scope:registry=` routing **only**. Auth directives (`_authToken`, `_auth`, `username`, `_password`, `always-auth`, `//host:` keys) and `${ENV_VAR}` expansion are **rejected** in project `.npmrc` so untrusted repositories cannot exfiltrate host tokens; credentials and `${ENV_VAR}` belong strictly in **`~/.npmrc`**.
 - **HTTPS-only:** Only `https:` registries are accepted for `registry=` and `@scope:registry=`.
-- **Lazy `${ENV_VAR}` interpolation:** Tokens are read only from `[A-Za-z_][A-Za-z0-9_]*` environment variables when a request matches that rule (no shell evaluation).
+- **Lazy `${ENV_VAR}` interpolation:** In `~/.npmrc`, tokens are read only from `[A-Za-z_][A-Za-z0-9_]*` environment variables when a request matches that rule (no shell evaluation).
 - **Zero secret leakage:** Credentials are stored with `ZeroizeOnDrop`, print as `<redacted>` in errors/debug output, and are stripped on cross-origin or out-of-scope redirects.
 
 ## Remote `jsr:`, `gh:`, and `https:` Imports
@@ -60,6 +66,8 @@ vjs-lite --allow-remote jsr:@scope/pkg@^1.0.0
 - **`gh:owner/repo@ref/path` / `github:owner/repo@ref/path`:** Normalizes to a credential-free `https://raw.githubusercontent.com/...` URL (the legacy `gh:owner/repo/path/@ref` form is also accepted). `ref` must be a single path segment (tag, branch without `/`, or commit SHA).
 - **`https://...`:** Plain `http:` is always rejected. The HTTPS client sends no ambient credentials and reads no proxy environment variables.
 
-:::caution[Not a Sandbox]
-`--allow-remote` is an explicit network opt-in, not SSRF protection, a host allowlist, or a sandbox. Remote modules run with the host process's full filesystem and network authority.
+:::caution[SSRF Protection Active, Still Not a Sandbox]
+`vaeljs-remote` enforces **`allow_private_ips: false`** by default at both the URL and DNS resolution levels — blocking loopback (`127.0.0.0/8`, `::1`), RFC 1918 (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), link-local (`169.254.0.0/16`, `fe80::/10`), cloud metadata (`169.254.169.254`), CGNAT (`100.64.0.0/10`), IPv6 ULA (`fc00::/7`), unspecified/multicast/reserved ranges, and IPv4-mapped/NAT64 (`64:ff9b::/96`) embeddings.
+
+However, `--allow-remote` is **not** a host allowlist or OS sandbox: loaded remote modules still run with the host process's filesystem and network authority.
 :::

@@ -21,7 +21,7 @@ To keep pull requests fast (~10–15 minutes) while testing cross-platform files
 | --- | --- | --- |
 | **1. PR Gate (Fast)** | Every `push` (`dev`, `main`) & `pull_request` | `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo doc -D warnings`, `shellcheck`, `eng/size/check.sh`, `engine-isolation`, full Linux `cargo test --locked` (both default and `--no-default-features` / `--all-features` crate checks), `vjs test tests/js/shared/*.test.{js,ts}`, `vjs-lite test tests/js/shared/*.test.{js,ts}`, `vjs test examples/webapp/app.test.ts`, and fast deterministic RFC/Unicode/XSS regression vectors. |
 | **2. Pre-Release Slow Gate** | `workflow_dispatch` & blocking gate before tag release publish | Full Rust `cargo test --locked` natively on **macOS** and **Windows** (exercising NTFS/APFS symlinks, Win32 UNC/device paths, CRLF handling, and platform error codes), fail-closed `macos-amd64` smoke execution, containerized interop against real **OpenSSH `sshd` / `ssh-agent`** (`vael:ssh`) and **`age` / `rage`** (`vael:age`), individual opt-in Cargo feature matrix builds, plus `cargo-audit` and `cargo-deny`. |
-| **3. Nightly / Weekly Gate** | Scheduled `cron` + manual | Live HTTPS/TLS/`webpki-roots` network smoke tests (`registry.npmjs.org`, `jsr.io`, `raw.githubusercontent.com`), `vael:http` Slowloris timeout / chunked `maxBodyBytes` / 1,024-connection backpressure & FD leak soak tests, `vael:db` concurrent SQLite WAL contention & crash-recovery tests, `cargo-fuzz` + `proptest` + AddressSanitizer (`-Z sanitizer=address`), and the [Node.js conformance scorecard](/architecture/node-compat-matrix/#conformance-verification-plan). |
+| **3. Nightly / Scheduled Gate** | Scheduled `cron` + manual | Live read-only HTTPS/TLS/`webpki-roots` network smoke tests (`registry.npmjs.org` via `vael:fetch` + `npm:`, `jsr.io` via `jsr:`, and `raw.githubusercontent.com` via `--allow-remote` HTTPS in `.github/workflows/nightly-smoke.yml`), plus daily RustSec (`cargo-audit`), `cargo-deny`, `gitleaks`, and `CodeQL` scans in `.github/workflows/security.yml`. Nightly ASan `cargo-fuzz` runs are planned post-alpha. |
 
 ## Standards & Known Answer Test (KAT) Targets
 
@@ -35,27 +35,31 @@ Every cryptographic, encoding, and text-processing primitive is pinned to author
 | **`vael:age`** | **C2SP `age` CCTV** | Malformed headers, non-canonical base64 padding, STREAM 64 KiB chunk boundaries and final-chunk authentication, trailing garbage rejection, and external `age` / `rage` CLI round-trips. |
 | **`vael:uuid`** | **RFC 9562** (Appendix A.4 / A.7) | Canonical UUID v4/v7 layout, variant/version bitfields, 48-bit Unix millisecond timestamps, and multi-threaded burst uniqueness. |
 | **`vael:strings` & `vael:chars`** | **Unicode 16.0.0** (`CaseFolding-16.0.0.txt`, `UnicodeData-16.0.0.txt`) | Exhaustive verification across all `0..0x11_0000` Unicode scalar values so case folding and General_Category predicates never silently drift across Rust compiler upgrades. |
-| **`vael:template`** | Contextual HTML / Go `html/template` regression vectors | Ongoing hardening of the `htmlEscape` rewriter (`else if`, `else with`, `$x =` reassignments) and strict documentation/enforcement of HTML text vs. URL/JS/CSS attribute contexts. |
+| **`vael:template`** | Contextual HTML / Go `html/template` regression vectors | Completed contextual HTML5/URL/JS/CSS auto-escaping (`html_escape` / `htmlEscape: true` across text, quoted/unquoted attributes, URL scheme validation, `<script>`, `<style>`, comments, `else if`, `else with`, and variable reassignments) and bounded Sprig resource limits (`maxSourceLength`, `maxNestingDepth`, `maxOutputLength`, `maxIterations`, `maxFunctionCalls`). |
 
-## Continuous Parser Fuzzing (`cargo-fuzz`)
+## Deterministic Parser Fuzzing (`Deterministic Fuzz and LSP Smoke` + `fuzz/`)
 
-Untrusted-input parsers are isolated in a workspace-excluded `fuzz/` crate (`libfuzzer-sys` + `arbitrary`) so release builds carry zero fuzzer dependencies while PR smoke and nightly deep fuzzing (`ASan`) exercise 7+ parser surfaces:
+Untrusted-input parsers are covered by **9 deterministic fuzz/property test harnesses** running on every PR and push in the `Deterministic Fuzz and LSP Smoke` (`fuzz-smoke`) job of `.github/workflows/ci.yml`, paired with 9 matching standalone `libfuzzer-sys` targets in the workspace-excluded `fuzz/` crate (keeping release builds free of fuzzer dependencies; nightly ASan `cargo-fuzz` runs are planned post-alpha):
 
-1. **`fuzz_manifest_jsonc` (`vaeljs-manifest`):** BOM accounting, 1 MiB / 128-depth limits, unterminated comments, trailing commas, and duplicate-key rejection.
-2. **`fuzz_npm_tarball` & `fuzz_npm_specifier_exports_lock` (`vaeljs-npm`):** Truncated USTAR/PAX tar headers, bounded entry allocation, symlink/hardlink/`..` traversal rejection, `package.json` `exports`, SemVer ranges, `.npmrc` parsing, and `vael.lock` validation.
-3. **`fuzz_remote_specifiers` (`vaeljs-remote`):** `https:`, `jsr:`, and `gh:`/`github:` normalization, scheme/userinfo rejection, cache metadata parsing, and zero secret-echoing in diagnostics.
-4. **`fuzz_http_core` (`vaeljs-http-core`):** `ServeMux` precedence (`literal > {param} > {wildcard...}`), cookie parsing/CRLF rejection, and static path containment (`%2e%2e`, `\`, NUL).
-5. **`fuzz_dbapi_bind` (`vaeljs-dbapi`):** Lexical `@name` / `?` rewriting across SQLite, PostgreSQL, MySQL, and SQL Server comment/string/dollar-quote rules, ensuring multi-statement smuggling and mixed placeholders fail closed.
-6. **`fuzz_template_syntax` (`vaeljs-template-core`):** Nested `if`/`range`/`with`/`else` rewrites and deterministic `TemplateOptions` bounds (`maxSourceLength`, `maxNestingDepth`, `maxOutputLength`, `maxIterations`, `maxFunctionCalls`).
-7. **`fuzz_crypto_wire` (`vaeljs-crypto-core`):** Truncated/bit-flipped `NEO1` envelopes, malformed bcrypt hashes, and GF(256) Shamir split/combine round-trip properties (`1 <= k <= n <= 255`).
-8. **`fuzz_node_url_path` (`vaeljs-node-core`):** WHATWG `URL` / `fileURLToPath` smuggling (`%00`, `%2f`, `%5c`) and cross-platform Win32 UNC/drive/POSIX path normalization.
+1. **`jsonc` (`vaeljs-manifest` / `--test fuzz_jsonc`):** BOM accounting, 1 MiB / 128-depth limits, unterminated comments, trailing commas, `Manifest::parse`, and duplicate-key rejection.
+2. **`archives` (`vaeljs-archive-core` / `--test fuzz_archives`):** Format detection and bounded `unpack_bytes` (`tar`, `tar.gz`, `tar.zst`, `zip`) under `ArchiveLimits`.
+3. **`semver_exports` (`vaeljs-npm` / `--test fuzz_semver_exports`):** SemVer (`NpmVersion`, `NpmRange`, `VersionConstraint`, `NpmSpecifier`) and `package.json` `exports` resolution.
+4. **`npmrc` (`vaeljs-npm` / `--test fuzz_npmrc`):** `.npmrc` parsing (`parse` and untrusted `parse_project` auth isolation).
+5. **`jsr_url` (`vaeljs-remote` / `--test fuzz_jsr_url`):** JSR specifiers/metadata, `github_url`, and HTTPS URL validation.
+6. **`http_router_cookies` (`vaeljs-http-core` / `--test fuzz_http_router_cookies`):** `Router` precedence (`literal > {param} > {wildcard...}`), `Cookie` parsing, and `Set-Cookie` validation/CRLF rejection.
+7. **`sql_rewriter` (`vaeljs-dbapi` / `--test fuzz_sql_rewriter`):** Lexical `@name` / `?` `compile` across SQLite, PostgreSQL, MySQL, and MSSQL dialects, ensuring multi-statement smuggling and mixed placeholders fail closed.
+8. **`templates` (`vaeljs-template-core` / `--test fuzz_templates`):** Template compilation/rendering, HTML5 contextual auto-escaping, and deterministic `TemplateOptions` resource bounds.
+9. **`crypto_envelopes` (`vaeljs-crypto-core` / `--test fuzz_crypto_envelopes`):** `NEO1` envelopes, AES-GCM/CBC ciphers, Shamir split/combine, BLAKE, HKDF, scrypt, and bcrypt validation.
 
 ## Security Scans, SBOMs & Release Provenance
 
-Release automation follows strict least-privilege (`permissions: contents: read` on build/test jobs, `40`-character commit-SHA pinned GitHub Actions, and clean builds without cross-workflow Rust target cache reuse or mutable release-tag deletion):
+CI and release automation follow strict least-privilege (`permissions: contents: read` on build/test jobs, `40`-character commit-SHA pinned GitHub Actions, and cold release builds without cross-workflow Rust target cache reuse or mutable release-tag deletion), implemented in `.github/workflows/security.yml` and `.github/workflows/release.yml`:
 
-- **Advisory & Policy Gates (`cargo-audit` + `cargo-deny`):** Checked daily and on every PR/tag against both `vjs` and `vjs-lite` dependency graphs across all 6 target triples — blocking `RUSTSEC-*` advisories, yanked crates, unallowlisted licenses, unknown git/registry sources, and banned legacy C stacks (`openssl*`, `native-tls`, `tar`, `ssh2`).
-- **Secret Scanning (`gitleaks` + GitHub Push Protection):** Scans PR diffs and full git history with explicit path/fingerprint allowlists restricted strictly to synthetic test fixtures.
-- **SAST & `unsafe` Regression (`CodeQL` + `cargo-geiger`):** Runs CodeQL (`security-extended`) over both Rust crates and built-in JS/TS glue (`node_compat.js`, `vael:http` JS router), paired with `cargo-geiger` baseline checks preventing unreviewed `unsafe` introduction.
-- **Per-Runtime SBOMs (CycloneDX + SPDX):** Generates `vjs-<tag>.cdx.json` / `.spdx.json` and `vjs-lite-<tag>.cdx.json` / `.spdx.json` from the locked dependency graphs on every tagged release.
-- **SLSA Build Provenance & Dual Signing (`cosign` + `minisign`):** Attaches GitHub Artifact Build Provenance and SBOM attestations (`actions/attest-build-provenance`, `actions/attest-sbom`), keyless Sigstore `cosign` bundles for OIDC verification, and offline-verifiable `minisign` signatures over `SHA256SUMS.txt`.
+- **Advisory & Policy Gates (`cargo-audit` + `cargo-deny`):**
+  - `cargo-audit` scans both the root `Cargo.lock` and `vaeljs-playground-wasm/Cargo.lock` (failing on warnings and yanked crates).
+  - `cargo-deny` checks advisories, bans, licenses, and sources across the full workspace (`--workspace --all-features`), `vaeljs-lite`, and `vaeljs-playground-wasm` (blocking `RUSTSEC-*` advisories, yanked crates, unallowlisted licenses, unknown git/registry sources, and banned stacks such as `openssl*`, `native-tls`, `tar`, `ssh2`).
+- **Secret Scanning (`gitleaks`):** Scans PR diffs and full git history on push/PR/schedule/release with explicit allowlists restricted to synthetic test fixtures.
+- **Static Analysis (`CodeQL`):** Runs CodeQL (`security-extended,security-and-quality`) over both `rust` and `javascript-typescript`.
+- **SBOMs & Checksums (`release.yml`):** Generates CycloneDX SBOMs (`vjs-<tag>.cdx.json`, `vjs-lite-<tag>.cdx.json`), a workspace SPDX SBOM (`vaeljs-<tag>.spdx.json`), and verified `SHA256SUMS.txt` covering all release archives and SBOMs.
+- **SLSA Build Provenance & SBOM Attestations (`release.yml`):** Attaches GitHub Artifact Build Provenance (`actions/attest-build-provenance`) for all archives, SBOMs, and `SHA256SUMS.txt`, plus SPDX SBOM attestations (`actions/attest-sbom`) for all release archives.
+- **Planned Post-Alpha Enhancements:** Automated `cargo-geiger` unsafe-audit baselines, keyless Sigstore `cosign` bundles, and offline `minisign` signatures over `SHA256SUMS.txt` are planned post-alpha additions and are not yet run in CI.

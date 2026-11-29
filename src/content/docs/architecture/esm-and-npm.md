@@ -14,13 +14,13 @@ Core zero-`node_modules` ESM `npm:` loading, SHA-256/512 CAS caching, `vael.lock
 Three capabilities are kept strictly separate so enabling one does not silently pull in the others:
 
 1. **ESM `npm:` packages (`vaeljs-npm`):** Resolution, verified CAS extraction, and execution of strict ESM package graphs.
-2. **`node:*` compatibility (`vaeljs-node-core`):** Separately opt-outable (`--no-node-compat`) automation modules (`node:fs`, `node:child_process`, `node:crypto`, `node:buffer`, `node:os`, `node:path`, `node:process`, `node:url`).
+2. **`node:*` compatibility (`vaeljs-node-core`):** Separately opt-outable (`--no-node-compat`) Node.js compatibility modules (**39** modules in `vjs` / **27** synchronous/pure-JS modules in `vjs-lite` shipped on `dev`, including `node:fs`, `node:child_process`, `node:crypto`, `node:buffer`, `node:os`, `node:path`, `node:process`, `node:url`, and more; see [Node Compatibility Matrix](/architecture/node-compat-matrix/)).
 3. **Project `package.json` & `vael.jsonc`:** Local projects can consume `package.json` `dependencies` and `#imports` alongside `vael.jsonc` `imports` and `workspaces`, without creating a `node_modules` tree.
 
 **Deliberate non-goals (fail closed):**
 
 - **No CommonJS:** `.cjs`, `.cts`, `require()`, `createRequire()`, and `"type": "commonjs"` `.js` files are rejected rather than wrapped or auto-converted.
-- **No lifecycle scripts or native addons:** `preinstall`, `install`, `postinstall`, and `prepare` scripts never run; `.node`, `.dll`, `.so`, and `.dylib` binaries are excluded from CAS extraction.
+- **No lifecycle scripts or native addons:** `preinstall`, `install`, `postinstall`, and `prepare` scripts never run; `.node`, `.dll`, `.so`, `.so.*`, `.dylib`, `.exe`, and `.wasm` binaries are excluded from CAS extraction.
 - **No `node_modules` directory:** Packages live exclusively in the verified content-addressed store.
 
 ## Resolution Contract
@@ -48,7 +48,7 @@ Three capabilities are kept strictly separate so enabling one does not silently 
 
 ### Lockfile (`vael.lock` v1)
 
-- Records requested specifiers (`"pkg@^1.0.0"`), resolved package keys (`"pkg@1.2.3"`), versions, `integrity` digests, optional `treeSha256`, `tarballUrl`, and dependency edges in canonical sorted JSON (max `16 MiB`).
+- Records requested specifiers (`"pkg@^1.0.0"`), resolved package keys (`"pkg@1.2.3"`), versions, `integrity` digests, mandatory `treeSha256` (fail-closed if missing on a pinned entry), `tarballUrl`, and dependency edges in canonical sorted JSON (max `16 MiB`).
 - `--frozen-lockfile` fails on missing, stale, or mismatched entries without network mutation.
 - `--offline` forbids all network I/O and serves strictly from `vael.lock` and the verified CAS cache.
 - `--no-npm` disables `npm:` and `package.json` resolution entirely.
@@ -56,8 +56,8 @@ Three capabilities are kept strictly separate so enabling one does not silently 
 ### Network & `.npmrc` Auth Hardening
 
 - Network fetches are **off by default** in both `vjs` and `vjs-lite` and require `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (overridable via `--no-allow-remote`).
-- `.npmrc` discovery is bounded (`256 KiB`, `O_NOFOLLOW` on Unix), HTTPS-only, interpolates `${ENV_VAR}` tokens lazily without shell evaluation, stores tokens with `ZeroizeOnDrop`, redacts them as `<redacted>`, and strips credentials on cross-origin redirects.
-- `--allow-remote` is an explicit network opt-in, **not** a sandbox or SSRF boundary; loaded modules retain host process capabilities.
+- `.npmrc` discovery is bounded (`256 KiB`, `O_NOFOLLOW` on Unix) and HTTPS-only. Project-local `.npmrc` is restricted to non-secret registry routing (`registry=`, `@scope:registry=`) and rejects auth directives (`_authToken`, `_auth`, `username`, `_password`, `always-auth`, `//host:`) and `${ENV_VAR}` expansion (`ProjectAuthNotAllowed`); credentials and lazy `${ENV_VAR}` interpolation belong strictly in user-level `~/.npmrc`, where tokens are stored with `ZeroizeOnDrop`, redacted as `<redacted>`, and stripped on cross-origin redirects.
+- `--allow-remote` enables network module loading while `vaeljs-remote` enforces SSRF protection (`allow_private_ips: false` by default — blocking loopback, RFC 1918, link-local, metadata `169.254.169.254`, CGNAT, ULA, and IPv4-mapped/NAT64 ranges at URL and DNS resolution levels). Note that `--allow-remote` is still **not** a host allowlist or OS sandbox: loaded modules retain host process capabilities.
 
 ## Future Registry Evolution
 
