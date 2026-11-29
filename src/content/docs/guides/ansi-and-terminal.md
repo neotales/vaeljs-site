@@ -1,117 +1,148 @@
 ---
-title: "ANSI Colors & Terminal Output"
-description: Zero-dependency ANSI color formatting, NO_COLOR/FORCE_COLOR handling, status lines, and safe log hygiene in VaelJS today.
+title: "ANSI Terminal Styling & Formatting (vael:ansi & vael:fmt)"
+description: Practical guide to vael:ansi SGR styling, 256/TrueColor RGB, cursor and screen control, OSC 8 hyperlinks, DEC 2026 synchronized output, NO_COLOR detection, and vael:fmt sprintf/inspect/bytes/duration.
 ---
 
-Until a dedicated standard-library styling module lands, you can build clean, zero-dependency terminal output in VaelJS using [`node:process`](/modules/node-process/), [`vael:console`](/modules/vael-console/), and (in `vjs`) [`vael:stdio`](/modules/vael-stdio/).
+VaelJS ships zero-dependency terminal styling and formatting in both **`vjs`** and **`vjs-lite`** through [`vael:ansi`](/modules/vael-ansi/) and [`vael:fmt`](/modules/vael-fmt/) (plus focused subpaths `vael:fmt/printf`, `vael:fmt/inspect`, `vael:fmt/strip-ansi-code`, `vael:fmt/bytes`, and `vael:fmt/duration`).
 
-:::note[Planned Built-in `vael:ansi` Module]
-A native standard-library `vael:ansi` module covering the full ECMA-48 / xterm surface—SGR modifiers and 16/256/TrueColor (`rgb`/`hex`), `detectColorLevel`/`supportsColor`, cursor movement & `cursorShape`, screen/line erasing (`eraseLine`, `eraseLines`, `clearScreen`), `enterAltScreen`/`exitAltScreen`, OSC 8 `hyperlink`, DEC mode 2026 `syncOutputStart`/`syncOutputEnd`, and `stripAnsi`/`visibleWidth`/`truncate`/`wrap`—is planned. See the draft contract in [Proposed Modules & API Contracts (`vael:ansi`)](/roadmap/proposed-modules/#vaelansi).
+:::note[Release Scope]
+`vael:ansi` and `vael:fmt` (and its 5 subpaths) are landed on `dev` ahead of `v0.0.0-alpha.2`, gated by the default `vael-ansi` and `vael-fmt` Cargo features across both `vjs` and `vjs-lite`.
 :::
 
-## Respecting `NO_COLOR`, `FORCE_COLOR`, and `TERM=dumb`
+## 1. Respecting Color Environment & `detectColorLevel()`
 
-Command-line tools should honor standard environment signals before emitting escape sequences:
+`vael:ansi` checks standard environment variables (`NO_COLOR`, `FORCE_COLOR`, `CLICOLOR`, `COLORTERM`, `TERM=dumb`) and host TTY capabilities automatically via `detectColorLevel()` and `isColorEnabled()`:
 
-1. **`NO_COLOR`:** When present and non-empty (`env.NO_COLOR !== undefined && env.NO_COLOR !== ""`), **disable** ANSI color codes ([no-color.org](https://no-color.org/)).
-2. **`FORCE_COLOR`:** When set to anything other than `"0"` or `"false"`, **enable** ANSI color codes (commonly used in CI pipelines that render ANSI logs).
-3. **`TERM=dumb`:** Disable ANSI escape sequences when the terminal advertises no control capability.
-
-> **Honest current scope:** `node:tty` (`isatty`) is planned for [Tier 2 Node.js compatibility](/architecture/node-compat-matrix/#planned--tier-2-networking--diagnostics-14-modules) and is not shipped yet in `v0.0.0-alpha.1`. Until TTY probing ships, pair `NO_COLOR` / `FORCE_COLOR` / `TERM` checks with an optional explicit `--color` / `--no-color` CLI flag when writing interactive tools.
-
-## Reusable `ansi.ts` Helper Module
-
-The helper below works in both **`vjs`** and **`vjs-lite`** with zero external dependencies, using the VaelJS palette (emerald, gold, purple, and red):
+- `ColorLevel.NONE` (`0`): No color support (`NO_COLOR` non-empty, `TERM=dumb`, or non-TTY without `FORCE_COLOR`).
+- `ColorLevel.BASIC` (`1`): 16-color ANSI SGR.
+- `ColorLevel.ANSI256` (`2`): 256-color palette (`rgb256` / `bgRgb256`).
+- `ColorLevel.TRUECOLOR` (`3`): 24-bit RGB truecolor (`rgb24` / `hex`).
 
 ```ts
-// ansi.ts
-import { env } from "node:process";
+import { bold, ColorLevel, detectColorLevel, green, hex, isColorEnabled, style } from "vael:ansi";
 
-export function supportsAnsiColor(explicitFlag?: boolean): boolean {
-  if (explicitFlag !== undefined) {
-    return explicitFlag;
+const level = detectColorLevel();
+const enabled = isColorEnabled();
+
+function badge(label: string): string {
+  if (!enabled) return `[${label}]`;
+  if (level >= ColorLevel.TRUECOLOR) {
+    return style(` ${label} `, { bold: true, fg: "#e8ede5", bg: "#6d28d9" });
   }
-  if (env.NO_COLOR !== undefined && env.NO_COLOR !== "") {
-    return false;
-  }
-  if (env.FORCE_COLOR !== undefined && env.FORCE_COLOR !== "" && env.FORCE_COLOR !== "0" && env.FORCE_COLOR !== "false") {
-    return true;
-  }
-  if (env.TERM === "dumb") {
-    return false;
-  }
-  return true;
+  return bold(green(`[${label}]`));
 }
 
-const ANSI_PATTERN = /\x1b\[[0-9;?]*[ -/]*[@-~]/g;
+console.log(badge("READY"), hex("#e0b85c", "Artifact verified"));
+```
 
-export function stripAnsi(text: string): string {
-  return text.replace(ANSI_PATTERN, "");
-}
+## 2. SGR Styles, 16/256/TrueColor RGB & Nesting
 
-export function createStyler(enabled = supportsAnsiColor()) {
-  const wrap = (open: string, close: string) => (text: string): string =>
-    enabled ? `\x1b[${open}m${text}\x1b[${close}m` : text;
+`vael:ansi` supports single-attribute helpers (`bold`, `dim`, `italic`, `underline`, `blink`, `inverse`, `hidden`, `strikethrough`, `overline`, `reset`), all 16 standard + bright foreground and background helpers (`black`..`brightWhite`, `bgBlack`..`bgBrightWhite`), 256-color (`rgb256`, `bgRgb256`), 24-bit RGB (`rgb24`, `bgRgb24`), hex (`hex`, `bgHex`), and the combined `style(text, options)` builder.
 
-  return {
-    enabled,
-    bold: wrap("1", "22"),
-    dim: wrap("2", "22"),
-    emerald: wrap("32", "39"),
-    gold: wrap("33", "39"),
-    red: wrap("31", "39"),
-    purple: wrap("35", "39"),
-    stripAnsi,
-  };
+Nested calls restore the outer SGR attribute automatically rather than prematurely resetting everything with `\x1b[0m`:
+
+```ts
+import { bgRgb256, bold, green, magenta, rgb24, rgb256, style } from "vael:ansi";
+
+console.log(bold(`Status: ${green("healthy")} (inner reset restored bold)`));
+console.log(magenta("Purple accent"), rgb256(214, "Amber 256"), bgRgb256(236, "Chip"));
+console.log(rgb24(182, 147, 247, "Truecolor #b693f7"));
+console.log(style("Deploy Gate", { bold: true, underline: true, fg: "brightWhite", bg: [109, 40, 217] }));
+```
+
+## 3. Cursor Control, Screen Erase, Alt-Screen, OSC 8 & DEC 2026
+
+Use `vael:ansi` control sequences with [`vael:stdio`](/modules/vael-stdio/) (`stdout.writeSync` in `vjs`) or `vael:fmt`'s `printf` (both `vjs` and `vjs-lite`) to render progress bars, TUIs, and clickable terminal links without tearing:
+
+- **Cursor movement & shape:** `cursorUp`, `cursorDown`, `cursorForward`, `cursorBack`, `cursorNextLine`, `cursorPrevLine`, `cursorHorizontalAbsolute`, `cursorTo(col, row?)`, `cursorMove(dx, dy?)`, `cursorHome()`, `cursorSave()`, `cursorRestore()`, `cursorHide()`, `cursorShow()`, `cursorShape(CursorShape.BAR)`.
+- **Erasing & alternate screen:** `eraseLine()`, `eraseLineToEnd()`, `eraseLineToStart()`, `eraseLines(n)`, `eraseScreen()`, `eraseScreenToEnd()`, `eraseScreenToStart()`, `eraseScrollback()`, `clearScreen()`, `scrollUp(n?)`, `scrollDown(n?)`, `enterAltScreen()`, `exitAltScreen()`, `enableLineWrap()`, `disableLineWrap()`.
+- **OSC & synchronized output:** `hyperlink(text, url, id?)` (OSC 8 clickable link), `setTitle(title)` (sanitized OSC 0/2 title), `beep()`, `syncOutput(content)` / `syncOutputStart()` / `syncOutputEnd()` (DEC mode 2026 flicker-free frame bracketing).
+
+```ts
+import {
+  cursorHide,
+  cursorShow,
+  eraseLine,
+  green,
+  hyperlink,
+  syncOutput,
+} from "vael:ansi";
+import { printf } from "vael:fmt";
+
+printf("%s", cursorHide());
+try {
+  for (const pct of [25, 60, 100]) {
+    const frame = `\r${eraseLine()}${green("●")} Uploading [${pct}%]`;
+    printf("%s", syncOutput(frame));
+  }
+  printf("\n%s\n", hyperlink("View release notes", "https://vaeljs.com"));
+} finally {
+  printf("%s", cursorShow());
 }
 ```
 
-## Inline Status & Spinner Lines
+Note that `hyperlink()` and `setTitle()` automatically strip embedded control characters from URLs and titles to prevent terminal escape injection.
 
-- **Both `vjs` and `vjs-lite`:** Use [`vael:console`](/modules/vael-console/) (`info`, `log`, `warn`, `error`) for line-oriented output.
-- **`vjs` only (`vael:stdio`):** Use `stdout.writeSync` from [`vael:stdio`](/modules/vael-stdio/) when you need carriage-return (`\r`) in-place progress updates without a trailing newline:
+## 4. ANSI-Aware Width, Truncation & Wrapping
+
+Measuring `.length` on styled or Unicode text breaks table alignment because ANSI escape codes count as characters and wide CJK/emoji graphemes occupy 2 terminal columns. Use `visibleWidth`, `truncate`, `wrap`, and `stripAnsi`:
 
 ```ts
-import { stdout } from "vael:stdio";
-import { createStyler } from "./ansi.ts";
+import { bold, magenta, stripAnsi, truncate, visibleWidth, wrap } from "vael:ansi";
 
-const ui = createStyler();
-
-function renderProgress(step: number, total: number, label: string): void {
-  const pct = Math.round((step / total) * 100);
-  // \x1b[2K clears the current line before rewriting from column 0
-  const line = `\r\x1b[2K${ui.emerald("●")} ${ui.bold(`[${pct}%]`)} ${ui.dim(label)}`;
-  stdout.writeSync(line);
-}
-
-renderProgress(1, 3, "Verifying CAS digests...");
-renderProgress(2, 3, "Running migrations...");
-renderProgress(3, 3, "Deployment complete");
-stdout.writeSync("\n");
+const label = bold(magenta("Deploy: 龍"));
+console.log("Visible columns:", visibleWidth(label)); // 10 (ANSI codes ignored, wide CJK = 2)
+console.log("Truncated:", truncate(label, 8)); // closes SGR before "…"
+console.log("Wrapped:\n" + wrap(magenta("alpha beta gamma delta"), 11));
+console.log("Plain:", stripAnsi(label)); // "Deploy: 龍"
 ```
 
-Note that `stdout.writeSync` accepts either a UTF-8 `string` or a `Uint8Array` directly (bounded by `MAX_BYTES` = 8 MiB per write). If you ever need UTF-8 bytes explicitly, use [`Buffer.from(text, "utf8")`](/modules/node-buffer/) rather than web globals.
+## 5. Formatting with `vael:fmt` (`printf`, `inspect`, `bytes`, `duration`)
 
-## Safe Log Hygiene (Never Persist Untrusted ANSI)
+[`vael:fmt`](/modules/vael-fmt/) brings `@neotales/fmt`-compatible formatting directly into the standard library across both `vjs` and `vjs-lite`:
 
-Whenever you write logs to disk, emit structured JSON logs, or echo untrusted user input (such as HTTP request paths, branch names, or remote filenames) to a terminal, **strip ANSI escape sequences and ASCII control characters** first so forged lines cannot spoof log entries or trigger terminal escape injection:
+- **Formatted output & errors:** `sprintf`, `printf`, `print`, `echo`, `echof`, `errorf`, and `setNoColor(boolean)` (controls `%i`/`%I` color output). Supports Go/POSIX verbs (`%s`, `%d`, `%b`, `%o`, `%x`, `%X`, `%f`, `%g`, `%t`, `%v`, `%#v`, `%T`, `%j`, `%i`, `%I`, `%%`) and 1-based positional indices (`%[2]s`).
+- **Diagnostic inspection:** `inspect(value, { colors, compact, depth, breakLength, sorted, trailingComma, showHidden })` handles cycles safely.
+- **ANSI stripping:** `stripAnsiCode(text)` (also at `"vael:fmt/strip-ansi-code"`).
+- **Human-readable sizes & durations:** `"vael:fmt/bytes"` (`format`) and `"vael:fmt/duration"` (`format`).
+
+```ts
+import { echof, errorf, inspect, sprintf, stripAnsiCode } from "vael:fmt";
+import { format as formatBytes } from "vael:fmt/bytes";
+import { format as formatDuration } from "vael:fmt/duration";
+
+const summary = sprintf(
+  "Bundle %s built in %s",
+  formatBytes(1_572_864, { binary: true }),     // "1.5 MiB"
+  formatDuration(99_674, { ignoreZero: true }), // "1m 39s 674ms"
+);
+echof("%s", summary);
+
+console.log(inspect({ status: "ok", items: [1, 2, 3] }, { colors: false, sorted: true }));
+console.log(stripAnsiCode("\x1b[32mOK\x1b[0m"));
+
+if (false) {
+  throw errorf("Artifact %s exceeded %d bytes", "app.tar.gz", 1024);
+}
+```
+
+## 6. Safe Log Hygiene (Never Persist Untrusted ANSI)
+
+Whenever you write logs to disk, emit structured JSONL, or echo untrusted user input (request paths, branch names, filenames), strip ANSI sequences and ASCII control bytes first so untrusted input cannot forge log lines or inject terminal escapes:
 
 ```ts
 import { info } from "vael:console";
+import { stripAnsiCode } from "vael:fmt/strip-ansi-code";
 import { writeFileAtomic } from "vael:fs";
 import { Buffer } from "node:buffer";
-import { stripAnsi } from "./ansi.ts";
 
-// Strip ANSI CSI sequences plus C0/DEL control bytes (\x00-\x1f, \x7f)
 export function sanitizeLogText(input: string): string {
-  return stripAnsi(input).replace(/[\x00-\x1f\x7f]/g, " ");
+  return stripAnsiCode(input).replace(/[\x00-\x1f\x7f]/g, " ");
 }
 
-const untrustedPath = "/items\x1b[31mFAKE\r\nINFO forged";
-const safePath = sanitizeLogText(untrustedPath);
-
+const safePath = sanitizeLogText("/items\x1b[31mFAKE\r\nINFO forged");
 info("GET", safePath, 404);
 
-const record = JSON.stringify({ event: "not_found", path: safePath }) + "\n";
-writeFileAtomic("./audit.jsonl", Buffer.from(record, "utf8"), { sync: true });
+const line = JSON.stringify({ event: "not_found", path: safePath }) + "\n";
+writeFileAtomic("./audit.jsonl", Buffer.from(line, "utf8"), { sync: true });
 ```

@@ -1,6 +1,6 @@
 ---
 title: Public Roadmap
-description: Transparent release status for VaelJS v0.0.0-alpha.1, upcoming alpha.2–alpha.3 milestones, proposed stdlib contracts, Node.js compatibility, and QA/security gates.
+description: Transparent release status for VaelJS v0.0.0-alpha.1 (latest tagged release), M2–M9 deliverables landed on dev ahead of alpha.2, M10 Playground launch, and gated future milestones.
 ---
 
 VaelJS is developed openly with an explicit contract: ship verified features cleanly, document limits honestly, and avoid promising unbuilt integrations before their foundations exist.
@@ -9,51 +9,48 @@ VaelJS is developed openly with an explicit contract: ship verified features cle
 VaelJS is **MIT-licensed and open source**. No paid support tiers are offered right now; community sponsorships and Bitcoin funding options will be considered after a few releases.
 :::
 
-## Shipped in `v0.0.0-alpha.1` (Latest Release)
+## Shipped in `v0.0.0-alpha.1` (Latest Tagged Release)
 
 `v0.0.0-alpha.1` is live on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.1) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with `SHA256SUMS.txt`.
 
-| Area | What Shipped |
+| Area | What Shipped in `v0.0.0-alpha.1` |
 | --- | --- |
 | **Dual Runtimes** | `vjs` (V8 via `deno_core 0.413.0`) and `vjs-lite` (QuickJS-NG via `rquickjs 0.14.0`), prebuilt across 6 targets with `SHA256SUMS.txt` and profile-matched `types/`. |
 | **`vjs-lite` Remote & `npm:` Parity** | Full `npm:`, `jsr:`, `gh:`/`github:`, `https:`, `vael.lock` v1, `.npmrc`, URL entrypoints, and ancestor `vael.jsonc` bare import maps in `vjs-lite` and `vaeljs-lite-core` with zero Tokio or hyper via blocking `ureq` + `rustls` (opt-outable via `remote` and `npm` Cargo features). |
-| **Normalized `vael:os` Targets** | `vael:os` uses standard cross-platform OS names (`"darwin"` on macOS, `"linux"`, `"windows"`) and OCI/Go-style short `arch` names (`"amd64"`, `"arm64"`, `"386"`, `"arm"`, `"riscv64"`, `"ppc64le"`, `"ppc64"`, `"s390x"`, `"loong64"`). |
-| **`vael:*` Standard Library** | 20 `vael:*` modules in `vjs` and 15 sync `vael:*` modules in `vjs-lite` (`vael:http`, `vael:db` SQLite, `vael:template`, `vael:fs`, `vael:ssh`, `vael:crypto`, `vael:age`, `vael:os`, `vael:path`, `vael:chars`, `vael:strings`, `vael:slices`, `vael:test`, `vael:assert`, `vael:cron`, `vael:stdio`, `vael:console`, `vael:uuid`). |
-| **`node:*` Compatibility** | Opt-outable (`--no-node-compat`) automation subset: 11 partial modules in `vjs`, 10 sync modules in `vjs-lite`. See the [Node.js Compatibility Matrix](/architecture/node-compat-matrix/). |
-| **Erasable TypeScript & Embeddability** | `.ts` and `.mts` type-stripping via `deno_ast`, `vjs types` / `vjs-lite types` profile-matched `.d.ts` emission (`vaeljs-dts`), strict `vael.jsonc` workspaces (`vaeljs-manifest`), and granular `--no-default-features` in `vaeljs-lite-core`. |
+| **Normalized `vael:os` Targets** | `vael:os` uses standard cross-platform OS names (`"darwin"`, `"linux"`, `"windows"`) and OCI/Go-style short `arch` names (`"amd64"`, `"arm64"`, `"386"`, `"arm"`, `"riscv64"`, `"ppc64le"`, `"ppc64"`, `"s390x"`, `"loong64"`). |
+| **Core `vael:*` & Initial `node:*`** | 20 `vael:*` + 11 `node:*` modules in `vjs` (15 sync `vael:*` + 10 sync `node:*` in `vjs-lite`), `.ts`/`.mts` stripping via `deno_ast`, `vael.jsonc` workspaces, and `vjs types`. |
 
-## Transparent Planning & Verification Docs
+## Landed on `dev` (M1–M9 Ahead of Next Tagged Release)
 
-- **[Proposed Modules & API Contracts](/roadmap/proposed-modules/):** Draft TypeScript `.d.ts` API contracts and status badges for every proposed `vael:*` module (`vael:os` v2, `vael:os/dirs`, `vael:ansi`, `vael:fmt`, `vael:ssh` v2, `vael:fs/acl`, `vael:exec`, `vael:archive`, `vael:crypto` v2, `vael:fetch`, `vael:db` v2, `vael:redis`, `vael:nats`, `vael:amqp`), `vjs lsp`, and `Vaelhoard`.
-- **[Node.js Compatibility Matrix](/architecture/node-compat-matrix/):** Complete audit of all 72 Node.js 22/24 built-in modules, exact shipped gaps, Tier 1/2 priorities, explicit non-goals, and WPT + upstream conformance testing plan.
+All M1–M9 standard-library, Node.js compatibility, multi-driver SQL, messaging, and LSP deliverables are landed on `dev` ahead of tagging `v0.0.0-alpha.2`:
+
+| Milestone | Status | Delivered on `dev` |
+| --- | --- | --- |
+| **M1 — Hardening & Size** | **Shipped on `dev`** | Release stripping, LTO, symbol-visibility pruning, `cargo-deny` / `gitleaks` / security gates, and fuzz harnesses (`eng/size`, `fuzz/`). |
+| **M2 — OS, Formatting & Crypto v2** | **Shipped on `dev`** | [`vael:os`](/modules/vael-os/) (`release()`), [`vael:os/dirs`](/modules/vael-os-dirs/), [`vael:ansi`](/modules/vael-ansi/), [`vael:fmt`](/modules/vael-fmt/) (+ 5 subpaths), and [`vael:crypto`](/modules/vael-crypto/) BLAKE2/BLAKE3. |
+| **M3 — Archives, Fetch, Exec, ACL & SSH v2** | **Shipped on `dev`** | [`vael:archive`](/modules/vael-archive/), [`vael:fetch`](/modules/vael-fetch/), [`vael:exec`](/modules/vael-exec/) (`Command`, `PathFinder`, `addLogger`, `lockFile*`), [`vael:fs/acl`](/modules/vael-fs-acl/), and [`vael:ssh`](/modules/vael-ssh/) native SFTP + `agentSocket` + Windows named pipe. |
+| **M4 — Node.js Tier 1 (14 Modules)** | **Shipped on `dev`** | [`node:assert`](/modules/node-assert/), [`node:assert/strict`](/modules/node-assert-strict/), [`node:events`](/modules/node-events/), [`node:querystring`](/modules/node-querystring/), [`node:stream`](/modules/node-stream/) (+ `consumers`, `promises`, `web`), [`node:string_decoder`](/modules/node-string-decoder/), [`node:timers`](/modules/node-timers/), [`node:timers/promises`](/modules/node-timers-promises/), [`node:util`](/modules/node-util/), [`node:util/types`](/modules/node-util-types/), [`node:zlib`](/modules/node-zlib/). |
+| **M5 — Node.js Tier 2 (14 Modules) & Conformance** | **Shipped on `dev`** | [`node:async_hooks`](/modules/node-async-hooks/), [`node:console`](/modules/node-console/), [`node:diagnostics_channel`](/modules/node-diagnostics-channel/), [`node:dns`](/modules/node-dns/), [`node:dns/promises`](/modules/node-dns-promises/), [`node:http`](/modules/node-http/), [`node:https`](/modules/node-https/), [`node:module`](/modules/node-module/), [`node:net`](/modules/node-net/), [`node:perf_hooks`](/modules/node-perf-hooks/), [`node:readline`](/modules/node-readline/), [`node:readline/promises`](/modules/node-readline-promises/), [`node:tls`](/modules/node-tls/), [`node:tty`](/modules/node-tty/) + Node `v22.14.0` / WPT conformance suite. |
+| **M6 — Multi-Driver `vael:db`** | **Shipped on `dev`** | Opt-in Cargo driver features `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, and `vael-db-all` in [`vael:db`](/modules/vael-db/). |
+| **M7 — Opt-In Messaging Clients** | **Shipped on `dev`** | Feature-gated Tokio clients [`vael:redis`](/modules/vael-redis/), [`vael:nats`](/modules/vael-nats/), and [`vael:amqp`](/modules/vael-amqp/) (`vael-messaging`). |
+| **M8 — Language Server (`vjs lsp`)** | **Shipped on `dev`** | Pure-Rust `vaeljs-lsp` with subprocess `--parse-worker` crash isolation, `vael.jsonc`/`vael.lock` resolution, and embedded `vaeljs-dts` diagnostics ([CLI Docs](/cli/commands/#language-server-lsp)). |
+| **M9 — Expanded `vaeljs-dts` & Drift Gates** | **Shipped on `dev`** | Full 74-module `Profile::V8` and 54-module `Profile::Lite` declarations verified 1:1 against runtime exports. |
+
+## In Progress / Launching (M10)
+
+- **M10 — `vaeljs.com` Docs Sync & Interactive Playground (`/playground/`):**
+  - **Docs & Scorecard Sync (Done):** Complete 74-module API reference, live Node.js `v22.14.0` + WPT conformance scorecard, and 7 practical How-To guides.
+  - **Interactive Wasm Playground (In Progress / Launching):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` compiled to `wasm32` against a virtual in-memory filesystem at **$0/mo** on Cloudflare Static Assets. See the [Interactive Playground Design](/architecture/playground/).
+
+## Deferred & Gated Future Milestones
+
+- **crates.io Publishing:** Crate publication for `vaeljs-core`, `vaeljs-lite-core`, `vaeljs-dts`, `vaeljs-manifest`, `vaeljs-npm`, and sibling workspace crates is planned after M1–M10 stabilization and tag cutting.
+- **Deno-Style Runtime Permissions (`--allow-read` / `--allow-net` / `--allow-run`):** Deliberately deferred until after the core module surface and crate boundaries stabilize.
+- **Vaelhoard Private & Self-Hosted Registry (`vaelhoard.com`):** Support for `vael:@`, `jsr:@`, `npm:`, OCI artifacts, and signed binaries remains **explicitly gated** until **[Vaelspire](https://vaelspire.com)** (OIDC/OAuth2/RBAC/workload identity) and **[Vaelguard](https://vaelguard.com)** (secrets custody and envelope encryption) ship the underlying identity and key-custody primitives.
+- **Community Sponsorships:** Open-source sponsorships and Bitcoin funding options will be considered after upcoming alpha releases stabilize.
+
+## Verification & Architecture Docs
+
+- **[Module Reference Overview](/modules/overview/):** Complete index of all 74 `vael:*` and `node:*` modules.
+- **[Node.js Compatibility Matrix](/architecture/node-compat-matrix/):** Live Node `v22.14.0` & WPT URL conformance scorecard across all 39 `vjs` / 27 `vjs-lite` modules.
 - **[Validation, QA & Security Gates](/architecture/validation-and-security/):** 3-tier QA gates, Known Answer Test (KAT) targets, `cargo-fuzz` parser harnesses, SBOM/SLSA provenance, and release signing architecture.
-
-## Upcoming Milestones (`alpha.2`–`alpha.3` & Beyond)
-
-Release timing is quality-driven rather than calendar-locked. Planned milestones focus on footprint, OS/filesystem ergonomics, cryptography, tooling, security gates, and multi-driver database support:
-
-### Next Hardening & Footprint Priorities
-
-- **Binary Size Optimization Tiers:** Dedicated stripping, thin/fat LTO, symbol-visibility pruning, and custom V8 GN flags across both `vjs` and `vjs-lite` release profiles (`eng/size`).
-- **Pre-Release QA & Supply-Chain Gate:** Cross-platform `cargo test` on macOS and Windows, `cargo-audit`, `cargo-deny`, `gitleaks`, CodeQL, `cargo-geiger`, SBOMs, SLSA build provenance, and `cosign`/`minisign` release signing.
-- **OS Ergonomics, Formatting & Hashing:** `vael:os` v2 normalized release metadata (`id`, `variant`), `vael:os/dirs` (first-class XDG + `.NET SpecialFolder` parity), [`vael:ansi`](/roadmap/proposed-modules/#vaelansi) full ECMA-48/xterm terminal control, [`vael:fmt`](/roadmap/proposed-modules/#vaelfmt) (`@neotales/fmt` parity: `sprintf`/`printf`/`echof`/`print`/`echo`/`errorf`, `inspect`, `stripAnsiCode`, `vael:fmt/bytes`, `vael:fmt/duration`), and `vael:crypto` v2 BLAKE2/BLAKE3 hashing.
-
-### `v0.0.0-alpha.2` — Archives, Windows ACLs & Editor Tooling
-
-- **`vael:archive`:** Traversal-safe, bounded `tar` and `zip` reading/writing (rejecting symlinks/hardlinks escaping destination roots, path traversal, and decompression bombs).
-- **[`vael:fetch`](/roadmap/proposed-modules/#vaelfetch):** Outbound HTTP/HTTPS client for API calls (`fetch`/`fetchSync` with `json`, `query`, `bearerToken`, and `res.json<T>()`) and safe streaming file downloads (`download`/`downloadSync` with temp-file staging, `maxBytes`, `expectedSha256` verification, atomic rename, and `onProgress`) across `vjs` and `vjs-lite` (`ureq` + `rustls`), with SSRF guards, cross-origin redirect auth stripping, and no implicit global `fetch`.
-- **`vael:fs/acl`:** Explicit Windows DACL/ACE inspection and management alongside POSIX mode/ACL helpers.
-- **[`vael:exec`](/roadmap/proposed-modules/#vaelexec) & `vael:ssh` v2:** Structured argv-only `execSync`/`spawn` with `AbortSignal` timeouts and native SFTP `upload()`/`download()` plus explicit `agentSocket` / Windows named pipe support.
-- **`vjs lsp`:** Pure-Rust Language Server Protocol support powered by `vael.jsonc`, `vael.lock`, and embedded `vaeljs-dts` declarations with pluggable `tsgo`/`tsrs` type checking.
-
-### `v0.0.0-alpha.3` — Multi-Driver `vael:db` & Messaging
-
-- **Network SQL Drivers in `vael:db`:** Link real PostgreSQL, MySQL/MariaDB, and Microsoft SQL Server providers behind the existing strict `NetworkDbConfig` parser and `@name` / `?` lexical binding compiler (currently returning `DRIVER_UNAVAILABLE`). See the [Database API Architecture Spec](/architecture/db-api/).
-- **Opt-In Messaging & Data Clients:** Feature-gated `vael:redis`, `vael:nats`, and `vael:amqp` for `vjs`.
-
-### Ecosystem & Interactive Milestones (Gated / Planned)
-
-- **Vaelhoard Private & Self-Hosted Registry (`vaelhoard.com`):**
-  Support for `vael:@`, `jsr:@`, `npm:`, OCI artifacts, and signed binary release artifacts. **Explicitly gated:** Vaelhoard integration will remain gated until **[Vaelspire](https://vaelspire.com)** (OIDC/OAuth2/RBAC/workload identity) and **[Vaelguard](https://vaelguard.com)** (secrets custody and envelope encryption) are far enough along to back registry authentication and key management cleanly.
-- **Interactive Playground (`vaeljs.com/playground`):**
-  In-browser interactive TypeScript & `vael:*` sandbox running `vaeljs-lite-core` compiled to `wasm32` against a virtual in-memory filesystem at **$0/mo** on Cloudflare Static Assets, with optional Cloudflare Sandbox/Containers as a future upgrade path if full server-side `vjs` (`vael:http` / `vael:db`) execution is added. See the [Interactive Playground Design](/architecture/playground/).

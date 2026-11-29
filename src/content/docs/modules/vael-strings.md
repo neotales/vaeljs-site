@@ -14,7 +14,7 @@ strings and code-point-based trimming.
     <span class="vael-api-spec"><code>import ... from "vael:strings"</code></span>
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
-  <div class="vael-api-feature"><strong>Cargo feature:</strong> Always enabled in <code>vaeljs-core</code> and <code>vaeljs-lite-core</code></div>
+  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>vael-strings</code> (enabled by default in <code>vaeljs-core</code> and <code>vaeljs-lite-core</code>)</div>
 
 </div>
 

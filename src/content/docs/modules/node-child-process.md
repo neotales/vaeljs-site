@@ -18,7 +18,7 @@ passing `shell: true` fails with `ERR_UNSUPPORTED`.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-  <div class="vael-api-note"><code>execFile</code> (async) is V8-only (<code>vjs</code>). <code>spawnSync</code> and <code>execFileSync</code> run on both <code>vjs</code> and <code>vjs-lite</code>.</div>
+  <div class="vael-api-note">Async <code>execFile</code> is V8-only (<code>vjs</code>). <code>spawnSync</code> and <code>execFileSync</code> run on both <code>vjs</code> and <code>vjs-lite</code>.</div>
 </div>
 
 ## Example

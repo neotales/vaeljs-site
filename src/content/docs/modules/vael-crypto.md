@@ -15,8 +15,8 @@ available (`hashAsync`, `hmacAsync`, `pbkdf2Async`, `bcryptHashAsync`,
     <span class="vael-api-spec"><code>import ... from "vael:crypto"</code></span>
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
-  <div class="vael-api-feature"><strong>Cargo feature:</strong> Always enabled in <code>vaeljs-core</code> (20 exports) and <code>vaeljs-lite-core</code> (13 sync exports)</div>
-  <div class="vael-api-note">Seven <code>*Async</code> worker-pool helpers (<code>hashAsync</code>, <code>hmacAsync</code>, <code>pbkdf2Async</code>, <code>bcryptHashAsync</code>, <code>bcryptVerifyAsync</code>, <code>shamirSplitAsync</code>, <code>shamirCombineAsync</code>) are V8-only (<code>vjs</code>).</div>
+  <div class="vael-api-feature"><strong>Cargo feature:</strong> Always enabled in <code>vaeljs-core</code>; <code>vael-crypto</code> (default) in <code>vaeljs-lite-core</code></div>
+  <div class="vael-api-note">Seven <code>*Async</code> worker-pool helpers (<code>hashAsync</code>, <code>hmacAsync</code>, <code>pbkdf2Async</code>, <code>bcryptHashAsync</code>, <code>bcryptVerifyAsync</code>, <code>shamirSplitAsync</code>, <code>shamirCombineAsync</code>) are V8-only (<code>vjs</code>). Sync exports (including BLAKE2 and BLAKE3) run on both <code>vjs</code> and <code>vjs-lite</code>.</div>
 </div>
 
 ## Example
@@ -34,7 +34,7 @@ console.log(plain.length, digest);
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (20)</div>
+<div class="vael-api-toc-cat">Functions (25)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#generateenvelopekey"><div class="vael-api-toc-name"><code>generateEnvelopeKey</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Generate a 32-byte AES-256 key from the operating system CSPRNG.</div></a>
 <a class="vael-api-toc-item" href="#randombytes"><div class="vael-api-toc-name"><code>randomBytes</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously read <code>length</code> bytes (<code>0..=8_388_608</code>) from the OS CSPRNG.</div></a>
@@ -56,11 +56,18 @@ console.log(plain.length, digest);
 <a class="vael-api-toc-item" href="#shamirsplitasync"><div class="vael-api-toc-name"><code>shamirSplitAsync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Split <code>secret</code> into GF(256) Shamir shares on the bounded worker pool.</div></a>
 <a class="vael-api-toc-item" href="#shamircombine"><div class="vael-api-toc-name"><code>shamirCombine</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously reconstruct a secret from GF(256) Shamir shares.</div></a>
 <a class="vael-api-toc-item" href="#shamircombineasync"><div class="vael-api-toc-name"><code>shamirCombineAsync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Reconstruct a secret from GF(256) Shamir shares on the bounded worker pool.</div></a>
+<a class="vael-api-toc-item" href="#blake3"><div class="vael-api-toc-name"><code>blake3</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Compute a synchronous BLAKE3 digest or extendable output (XOF) of <code>data</code>.</div></a>
+<a class="vael-api-toc-item" href="#blake3keyed"><div class="vael-api-toc-name"><code>blake3Keyed</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Compute a synchronous keyed BLAKE3 MAC/PRF over <code>data</code> using a 32-byte <code>key</code>.</div></a>
+<a class="vael-api-toc-item" href="#blake3derivekey"><div class="vael-api-toc-name"><code>blake3DeriveKey</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously derive key material from <code>keyMaterial</code> using BLAKE3 key derivation with domain-separation <code>context</code>.</div></a>
+<a class="vael-api-toc-item" href="#blake2b"><div class="vael-api-toc-name"><code>blake2b</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Compute a synchronous BLAKE2b digest or keyed MAC over <code>data</code>.</div></a>
+<a class="vael-api-toc-item" href="#blake2s"><div class="vael-api-toc-name"><code>blake2s</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Compute a synchronous BLAKE2s digest or keyed MAC over <code>data</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (4)</div>
+<div class="vael-api-toc-cat">Interfaces (6)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#cipheroptions"><div class="vael-api-toc-name"><code>CipherOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>createEncryptor</code> and <code>createDecryptor</code> (<code>aes-256-cbc</code> only; <code>aes-256-gcm</code> accepts no options).</div></a>
+<a class="vael-api-toc-item" href="#blake3options"><div class="vael-api-toc-name"><code>Blake3Options</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>blake3</code>, <code>blake3Keyed</code>, and <code>blake3DeriveKey</code>.</div></a>
+<a class="vael-api-toc-item" href="#blake2options"><div class="vael-api-toc-name"><code>Blake2Options</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>blake2b</code> and <code>blake2s</code>.</div></a>
 <a class="vael-api-toc-item" href="#shamirshare"><div class="vael-api-toc-name"><code>ShamirShare</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Frozen share record produced by <code>shamirSplit</code> / <code>shamirSplitAsync</code> and consumed by <code>shamirCombine</code> / <code>shamirCombineAsync</code>.</div></a>
 <a class="vael-api-toc-item" href="#cipher"><div class="vael-api-toc-name"><code>Cipher</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Bounded, stateful synchronous AES-256-CBC or AES-256-GCM cipher returned by <code>createEncryptor</code> or <code>createDecryptor</code>.</div></a>
 <a class="vael-api-toc-item" href="#hash"><div class="vael-api-toc-name"><code>Hash</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronous incremental SHA-2 hash or HMAC returned by <code>createHash</code> or <code>createHmac</code>.</div></a>
@@ -512,6 +519,89 @@ Reconstruct a secret from GF(256) Shamir shares on the bounded worker pool.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types or arity.</li><li><code>RangeError</code> — when <code>threshold</code> or share index is out of range.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_CRYPTO_LIMIT&quot;</code>, <code>&quot;VAEL_CRYPTO_DETACHED&quot;</code>, <code>&quot;VAEL_CRYPTO_SHAMIR_DUPLICATE&quot;</code>, <code>&quot;VAEL_CRYPTO_SHAMIR_LENGTH&quot;</code>, <code>&quot;VAEL_CRYPTO_SHAMIR_SHARED&quot;</code>, <code>&quot;VAEL_CRYPTO_BUSY&quot;</code>, or <code>&quot;VAEL_CRYPTO_NO_EXECUTOR&quot;</code>.</li></ul></div>
 
+### blake3
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> blake3(data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#blake3options">Blake3Options</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+
+Compute a synchronous BLAKE3 digest or extendable output (XOF) of `data`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td>Input bytes or UTF-8 string.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#blake3options">Blake3Options</a></code></td><td>Optional XOF output length (<code>1..=65_536</code>, default <code>32</code>).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Digest bytes of length <code>options?.outputLength ?? 32</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types or arity.</li><li><code>RangeError</code> — when <code>outputLength</code> is outside <code>1..=65_536</code>.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_CRYPTO_DETACHED&quot;</code> or <code>&quot;VAEL_CRYPTO_LIMIT&quot;</code>.</li></ul></div>
+
+```ts
+import { blake3 } from "vael:crypto";
+
+const digest = blake3("hello");
+const xof = blake3("hello", { outputLength: 64 });
+console.log(digest.byteLength, xof.byteLength);
+```
+
+### blake3Keyed
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> blake3Keyed(
+  key: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>,
+  data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>,
+  options?: <a class="vael-type-link" href="#blake3options">Blake3Options</a>,
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+
+Compute a synchronous keyed BLAKE3 MAC/PRF over `data` using a 32-byte
+`key`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Exactly 32 key bytes.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td>Input bytes or UTF-8 string.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#blake3options">Blake3Options</a></code></td><td>Optional XOF output length (<code>1..=65_536</code>, default <code>32</code>).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Keyed digest bytes of length <code>options?.outputLength ?? 32</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types or arity.</li><li><code>RangeError</code> — when <code>outputLength</code> is outside <code>1..=65_536</code>.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_CRYPTO_KEY&quot;</code>, <code>&quot;VAEL_CRYPTO_DETACHED&quot;</code>, or <code>&quot;VAEL_CRYPTO_LIMIT&quot;</code>.</li></ul></div>
+
+### blake3DeriveKey
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> blake3DeriveKey(
+  context: <span class="vael-tok-kw">string</span>,
+  keyMaterial: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>,
+  options?: <a class="vael-type-link" href="#blake3options">Blake3Options</a>,
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+
+Synchronously derive key material from `keyMaterial` using BLAKE3 key
+derivation with domain-separation `context`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>context</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Domain-separation context string.</td></tr><tr><td><code>keyMaterial</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td>Input key material bytes or UTF-8 string.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#blake3options">Blake3Options</a></code></td><td>Optional XOF output length (<code>1..=65_536</code>, default <code>32</code>).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Derived key bytes of length <code>options?.outputLength ?? 32</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types or arity.</li><li><code>RangeError</code> — when <code>outputLength</code> is outside <code>1..=65_536</code>.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_CRYPTO_DETACHED&quot;</code> or <code>&quot;VAEL_CRYPTO_LIMIT&quot;</code>.</li></ul></div>
+
+### blake2b
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> blake2b(data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#blake2options">Blake2Options</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+
+Compute a synchronous BLAKE2b digest or keyed MAC over `data`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td>Input bytes or UTF-8 string.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#blake2options">Blake2Options</a></code></td><td>Optional <code>outputLength</code> (<code>1..=64</code>, default <code>64</code>) and <code>key</code> (<code>0..=64</code> bytes).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Digest bytes of length <code>options?.outputLength ?? 64</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types or arity.</li><li><code>RangeError</code> — when <code>outputLength</code> is outside <code>1..=64</code>.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_CRYPTO_KEY&quot;</code>, <code>&quot;VAEL_CRYPTO_DETACHED&quot;</code>, or <code>&quot;VAEL_CRYPTO_LIMIT&quot;</code>.</li></ul></div>
+
+### blake2s
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> blake2s(data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#blake2options">Blake2Options</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+
+Compute a synchronous BLAKE2s digest or keyed MAC over `data`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td>Input bytes or UTF-8 string.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#blake2options">Blake2Options</a></code></td><td>Optional <code>outputLength</code> (<code>1..=32</code>, default <code>32</code>) and <code>key</code> (<code>0..=32</code> bytes).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Digest bytes of length <code>options?.outputLength ?? 32</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types or arity.</li><li><code>RangeError</code> — when <code>outputLength</code> is outside <code>1..=32</code>.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_CRYPTO_KEY&quot;</code>, <code>&quot;VAEL_CRYPTO_DETACHED&quot;</code>, or <code>&quot;VAEL_CRYPTO_LIMIT&quot;</code>.</li></ul></div>
+
 ## Interfaces
 
 ### CipherOptions
@@ -525,6 +615,29 @@ Options accepted by `createEncryptor` and `createDecryptor` (`aes-256-cbc`
 only; `aes-256-gcm` accepts no options).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>padding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Enable or disable PKCS#7 padding for <code>aes-256-cbc</code> (default: <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+
+### Blake3Options
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> Blake3Options {
+  outputLength?: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Options accepted by `blake3`, `blake3Keyed`, and `blake3DeriveKey`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>outputLength</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Output XOF digest length in bytes (<code>1..=65_536</code>, default: <code>32</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+
+### Blake2Options
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> Blake2Options {
+  outputLength?: <span class="vael-tok-kw">number</span>;
+  key?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+}</code></pre>
+
+Options accepted by `blake2b` and `blake2s`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>outputLength</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Output digest length in bytes (<code>1..=64</code> for <code>blake2b</code>, default <code>64</code>; <code>1..=32</code> for <code>blake2s</code>, default <code>32</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>key</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Optional MAC key bytes (<code>0..=64</code> for <code>blake2b</code>, <code>0..=32</code> for <code>blake2s</code>; an empty <code>Uint8Array</code> behaves as unkeyed per RFC 7693 Section 2.5).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 ### ShamirShare
 

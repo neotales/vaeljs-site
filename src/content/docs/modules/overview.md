@@ -1,13 +1,13 @@
 ---
 title: Modules Overview
-description: Complete index of all 31 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
+description: Complete index of all 74 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
 ---
 
 VaelJS exposes a canonical, explicit module surface across both the full V8 runtime (`vjs`) and the QuickJS runtime (`vjs-lite`). Built-in modules use the `vael:*` scheme, and opt-outable Node.js automation compatibility modules use the `node:*` scheme.
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0` | `vjs` (V8: 31 modules) & `vjs-lite` (QuickJS: 25 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
+| `v0.0.0-alpha.0` | `vjs` (V8: 74 modules) & `vjs-lite` (QuickJS: 54 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
 
 ## Canonical `vael:*` Specifier Rules
 
@@ -43,23 +43,38 @@ vjs-lite types --profile v8 > vjs.d.ts
 vjs types --out-dir ./types
 ```
 
-## `vael:*` Standard Library (20 Modules)
+## `vael:*` Standard Library (35 Modules)
 
 | Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Summary | Since |
 | --- | --- | --- | --- | --- |
 | [`vael:age`](/modules/vael-age/) | Yes | No | X25519 binary age v1 encryption, decryption, and keypair utilities. | `0.0.0-alpha.0` |
+| [`vael:amqp`](/modules/vael-amqp/) | Yes | No | Async AMQP 0-9-1 messaging client (`vael:amqp`). | `0.0.0-alpha.2` |
+| [`vael:ansi`](/modules/vael-ansi/) | Yes | Yes | Terminal ANSI escape sequences, SGR text styling, cursor and screen control, OSC 8 hyperlinks, synchronized output, and ANSI-aware text l... | `0.0.0-alpha.2` |
+| [`vael:archive`](/modules/vael-archive/) | Yes | Yes | Hardened archive creation, listing, reading, and extraction (`tar`, `tar.gz`, `tar.zst`, `zip`). | `0.0.0-alpha.2` |
 | [`vael:assert`](/modules/vael-assert/) | Yes | Yes | Structural equality, identity, error, and rejection assertions. | `0.0.0-alpha.0` |
 | [`vael:chars`](/modules/vael-chars/) | Yes | Yes | Unicode scalar character classification and single-code-point case conversion predicates. | `0.0.0-alpha.0` |
 | [`vael:console`](/modules/vael-console/) | Yes | Yes | Standard console output methods mirroring `globalThis.console`. | `0.0.0-alpha.0` |
 | [`vael:cron`](/modules/vael-cron/) | Yes | No | UTC five-field cron scheduler and next-occurrence calculator. | `0.0.0-alpha.0` |
 | [`vael:crypto`](/modules/vael-crypto/) | Yes | Yes | Symmetric AES-256 encryption, SHA-2 hashes/HMACs, PBKDF2, bcrypt, and Shamir secret sharing. | `0.0.0-alpha.0` |
-| [`vael:db`](/modules/vael-db/) | Yes | No | Bounded SQLite database queries, transactions, and strict JSON configuration. | `0.0.0-alpha.0` |
+| [`vael:db`](/modules/vael-db/) | Yes | No | Bounded SQL database queries, transactions, and strict JSON configuration. | `0.0.0-alpha.0` |
+| [`vael:exec`](/modules/vael-exec/) | Yes | Yes | Argv-only subprocess execution, PATH executable lookup, and OS advisory file locking. | `0.0.0-alpha.2` |
+| [`vael:fetch`](/modules/vael-fetch/) | Yes | Yes | SSRF-hardened HTTP/HTTPS client and streaming atomic file downloader. | `0.0.0-alpha.2` |
+| [`vael:fmt`](/modules/vael-fmt/) | Yes | Yes | Cross-runtime string formatting (`sprintf`, `printf`), value inspection (`inspect`), and ANSI escape code stripping (`stripAnsiCode`). | `0.0.0-alpha.2` |
+| [`vael:fmt/bytes`](/modules/vael-fmt-bytes/) | Yes | Yes | Human-readable byte and bit size formatting. | `0.0.0-alpha.2` |
+| [`vael:fmt/duration`](/modules/vael-fmt-duration/) | Yes | Yes | Human-readable millisecond duration formatting. | `0.0.0-alpha.2` |
+| [`vael:fmt/inspect`](/modules/vael-fmt-inspect/) | Yes | Yes | Human-readable value inspection for debugging and diagnostic output. | `0.0.0-alpha.2` |
+| [`vael:fmt/printf`](/modules/vael-fmt-printf/) | Yes | Yes | POSIX and Go-inspired `sprintf`/`printf` formatting and stdout helpers. | `0.0.0-alpha.2` |
+| [`vael:fmt/strip-ansi-code`](/modules/vael-fmt-strip-ansi-code/) | Yes | Yes | Strip ANSI escape sequences from strings. | `0.0.0-alpha.2` |
 | [`vael:fs`](/modules/vael-fs/) | Yes | Yes | Bounded synchronous filesystem operations and atomic file writes. | `0.0.0-alpha.0` |
+| [`vael:fs/acl`](/modules/vael-fs-acl/) | Yes | Yes | Cross-platform POSIX permission modes, POSIX.1e ACLs, Windows DACLs, and extended attributes (`xattr`). | `0.0.0-alpha.2` |
 | [`vael:http`](/modules/vael-http/) | Yes | No | Go-style HTTP/1.1 server, ServeMux router, middleware, and immutable request/response types. | `0.0.0-alpha.0` |
-| [`vael:os`](/modules/vael-os/) | Yes | Yes | Build-target operating system and CPU architecture constants. | `0.0.0-alpha.0` |
+| [`vael:nats`](/modules/vael-nats/) | Yes | No | Async NATS messaging and JetStream client (`vael:nats`). | `0.0.0-alpha.2` |
+| [`vael:os`](/modules/vael-os/) | Yes | Yes | Operating system target constants and host OS release metadata. | `0.0.0-alpha.0` |
+| [`vael:os/dirs`](/modules/vael-os-dirs/) | Yes | Yes | Cross-platform user directories, XDG Base Directory Specification paths, and `.NET SpecialFolder` resolution. | `0.0.0-alpha.2` |
 | [`vael:path`](/modules/vael-path/) | Yes | Yes | Lexical POSIX and Windows path manipulation utilities. | `0.0.0-alpha.0` |
+| [`vael:redis`](/modules/vael-redis/) | Yes | No | Async Redis client, commands, and Pub/Sub subscriptions (`vael:redis`). | `0.0.0-alpha.2` |
 | [`vael:slices`](/modules/vael-slices/) | Yes | Yes | Mutable and read-only live views over arrays, typed arrays, and Unicode code-point slices. | `0.0.0-alpha.0` |
-| [`vael:ssh`](/modules/vael-ssh/) | Yes | Yes | Synchronous SSH command execution with mandatory host-key verification. | `0.0.0-alpha.0` |
+| [`vael:ssh`](/modules/vael-ssh/) | Yes | Yes | Synchronous SSH command execution and native SFTP (`conn.sftp.*`) with mandatory host-key verification. | `0.0.0-alpha.0` |
 | [`vael:stdio`](/modules/vael-stdio/) | Yes | No | Bounded synchronous byte readers, writers, and standard output streams. | `0.0.0-alpha.0` |
 | [`vael:strings`](/modules/vael-strings/) | Yes | Yes | Unicode 16.0 case-folding string comparisons and code-point trimming. | `0.0.0-alpha.0` |
 | [`vael:template`](/modules/vael-template/) | Yes | Yes | Go `text/template` engine with Sprig helpers, template sets, and HTML escaping. | `0.0.0-alpha.0` |
@@ -68,20 +83,48 @@ vjs types --out-dir ./types
 | [`vael:uuid/v4`](/modules/vael-uuid-v4/) | Yes | Yes | RFC 9562 version 4 (random) UUID generator. | `0.0.0-alpha.0` |
 | [`vael:uuid/v7`](/modules/vael-uuid-v7/) | Yes | Yes | RFC 9562 version 7 (Unix-time-ordered + random) UUID generator. | `0.0.0-alpha.0` |
 
-## `node:*` Compatibility Modules (11 Modules)
+## `node:*` Compatibility Modules (39 Modules)
 
 All `node:*` modules require the `node-compat` Cargo feature (enabled by default) and can be disabled at runtime with `--no-node-compat`.
 
 | Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Summary | Since |
 | --- | --- | --- | --- | --- |
+| [`node:assert`](/modules/node-assert/) | Yes | Yes | Node-compatible assertion utilities (`node:assert`). | `0.0.0-alpha.2` |
+| [`node:assert/strict`](/modules/node-assert-strict/) | Yes | Yes | Node-compatible strict-mode assertion utilities (`node:assert/strict`). | `0.0.0-alpha.2` |
+| [`node:async_hooks`](/modules/node-async-hooks/) | Yes | No | Node-compatible async context propagation (`AsyncLocalStorage`, `AsyncResource`, `executionAsyncId`, `triggerAsyncId`) (`node:async_hooks`). | `0.0.0-alpha.2` |
 | [`node:buffer`](/modules/node-buffer/) | Yes | Yes | Node-compatible `Buffer` implementation backed by `Uint8Array`. | `0.0.0-alpha.0` |
 | [`node:child_process`](/modules/node-child-process/) | Yes | Yes | Node-compatible synchronous and async child process execution without a shell. | `0.0.0-alpha.0` |
+| [`node:console`](/modules/node-console/) | Yes | Yes | Node-compatible `Console` class and formatted console logging utilities (`node:console`). | `0.0.0-alpha.2` |
 | [`node:crypto`](/modules/node-crypto/) | Yes | Yes | Node-compatible cryptographic hashes, HMACs, CSPRNG, PBKDF2, and constant-time comparison. | `0.0.0-alpha.0` |
+| [`node:diagnostics_channel`](/modules/node-diagnostics-channel/) | Yes | Yes | Node-compatible diagnostics channels for publishing and subscribing to named diagnostic message streams (`node:diagnostics_channel`). | `0.0.0-alpha.2` |
+| [`node:dns`](/modules/node-dns/) | Yes | No | Node-compatible DNS name resolution and `Resolver` APIs (`node:dns`). | `0.0.0-alpha.2` |
+| [`node:dns/promises`](/modules/node-dns-promises/) | Yes | No | Node-compatible promise-based DNS resolution and `Resolver` APIs (`node:dns/promises`). | `0.0.0-alpha.2` |
+| [`node:events`](/modules/node-events/) | Yes | Yes | Node-compatible event emitter, async event helpers, and abort listener utilities. | `0.0.0-alpha.2` |
 | [`node:fs`](/modules/node-fs/) | Yes | Yes | Node-compatible synchronous and promise-based filesystem operations. | `0.0.0-alpha.0` |
 | [`node:fs/promises`](/modules/node-fs-promises/) | Yes | No | Node-compatible promise-based filesystem operations. | `0.0.0-alpha.0` |
+| [`node:http`](/modules/node-http/) | Yes | No | Node-compatible HTTP/1.1 client and server APIs (`node:http`). | `0.0.0-alpha.2` |
+| [`node:https`](/modules/node-https/) | Yes | No | Node-compatible HTTPS (HTTP/1.1 over TLS) client and server APIs (`node:https`). | `0.0.0-alpha.2` |
+| [`node:module`](/modules/node-module/) | Yes | Yes | Node-compatible module metadata and CommonJS loader helpers (`node:module`). | `0.0.0-alpha.2` |
+| [`node:net`](/modules/node-net/) | Yes | No | Node-compatible TCP/IPC servers, sockets, and IP address utilities (`node:net`). | `0.0.0-alpha.2` |
 | [`node:os`](/modules/node-os/) | Yes | Yes | Node-compatible operating system metadata utilities. | `0.0.0-alpha.0` |
 | [`node:path`](/modules/node-path/) | Yes | Yes | Node-compatible filesystem path manipulation utilities. | `0.0.0-alpha.0` |
 | [`node:path/posix`](/modules/node-path-posix/) | Yes | Yes | Node-compatible POSIX path manipulation utilities (`node:path/posix`). | `0.0.0-alpha.0` |
 | [`node:path/win32`](/modules/node-path-win32/) | Yes | Yes | Node-compatible Windows path manipulation utilities (`node:path/win32`). | `0.0.0-alpha.0` |
+| [`node:perf_hooks`](/modules/node-perf-hooks/) | Yes | Yes | Node-compatible high-resolution timing and performance measurement utilities (`node:perf_hooks`). | `0.0.0-alpha.2` |
 | [`node:process`](/modules/node-process/) | Yes | Yes | Node-compatible process metadata, environment variables, working directory, and exit control. | `0.0.0-alpha.0` |
+| [`node:querystring`](/modules/node-querystring/) | Yes | Yes | Node-compatible URL query string parsing and serialization (`node:querystring`). | `0.0.0-alpha.2` |
+| [`node:readline`](/modules/node-readline/) | Yes | No | Node-compatible line-by-line readable stream interface and cursor helpers (`node:readline`). | `0.0.0-alpha.2` |
+| [`node:readline/promises`](/modules/node-readline-promises/) | Yes | No | Node-compatible promise-based readline interface and buffered cursor helper (`node:readline/promises`). | `0.0.0-alpha.2` |
+| [`node:stream`](/modules/node-stream/) | Yes | Yes | Node-compatible streaming abstractions (`Stream`, `Readable`, `Writable`, `Duplex`, `Transform`, `PassThrough`, `pipeline`, `finished`... | `0.0.0-alpha.2` |
+| [`node:stream/consumers`](/modules/node-stream-consumers/) | Yes | Yes | Node-compatible stream consumption utilities (`node:stream/consumers`). | `0.0.0-alpha.2` |
+| [`node:stream/promises`](/modules/node-stream-promises/) | Yes | Yes | Node-compatible promise-based stream helpers (`node:stream/promises`). | `0.0.0-alpha.2` |
+| [`node:stream/web`](/modules/node-stream-web/) | Yes | Yes | Node-compatible WHATWG Streams API (`node:stream/web`). | `0.0.0-alpha.2` |
+| [`node:string_decoder`](/modules/node-string-decoder/) | Yes | Yes | Node-compatible incremental multi-byte character decoder (`node:string_decoder`). | `0.0.0-alpha.2` |
+| [`node:timers`](/modules/node-timers/) | Yes | No | Node-compatible callback and promise timer utilities (`node:timers`). | `0.0.0-alpha.2` |
+| [`node:timers/promises`](/modules/node-timers-promises/) | Yes | No | Node-compatible promise-based timer utilities (`node:timers/promises`). | `0.0.0-alpha.2` |
+| [`node:tls`](/modules/node-tls/) | Yes | No | Node-compatible TLS/SSL encrypted sockets, servers, and certificate utilities (`node:tls`). | `0.0.0-alpha.2` |
+| [`node:tty`](/modules/node-tty/) | Yes | Yes | Node-compatible TTY detection and terminal stream classes (`node:tty`). | `0.0.0-alpha.2` |
 | [`node:url`](/modules/node-url/) | Yes | Yes | Node-compatible WHATWG `URL`, `URLSearchParams`, and `file://` path conversion helpers. | `0.0.0-alpha.0` |
+| [`node:util`](/modules/node-util/) | Yes | Yes | Node-compatible formatting, inspection, promisification, CLI argument parsing, VT/ANSI helpers, and UTF-8 text encoding utilities. | `0.0.0-alpha.2` |
+| [`node:util/types`](/modules/node-util-types/) | Yes | Yes | Node-compatible runtime type-checking predicates (`node:util/types`). | `0.0.0-alpha.2` |
+| [`node:zlib`](/modules/node-zlib/) | Yes | Yes | Node-compatible synchronous, callback, and streaming zlib compression (`node:zlib`). | `0.0.0-alpha.2` |

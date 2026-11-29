@@ -2,7 +2,7 @@
  * TypeScript AST-powered Node / JSR-style API Reference Generator for VaelJS.
  *
  * Parses `vaeljs-dts/types/**\/*.d.ts` via the TypeScript Compiler API and emits
- * one Starlight reference page per module (31 modules + globals + overview)
+ * one Starlight reference page per module (all 74 modules + globals + overview)
  * under `src/content/docs/modules/`.
  *
  * Usage:
@@ -167,76 +167,152 @@ const BUILTIN_TYPE_URLS: Record<string, string> = {
 };
 
 const MODULE_META: Record<string, ModuleMeta> = {
+  // vael:* Standard Library (35 modules)
   "vael:age": {
     cargoFeature: "Always enabled in `vaeljs-core` (absent in `vaeljs-lite-core`)",
   },
+  "vael:amqp": {
+    cargoFeature: "`vael-amqp` / `vael-messaging` (opt-in in `vaeljs-core`, disabled by default; absent in `vaeljs-lite-core`)",
+  },
+  "vael:ansi": {
+    cargoFeature: "`vael-ansi` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+  },
+  "vael:archive": {
+    cargoFeature: "`vael-archive` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Worker-thread async APIs (`create`, `extract`, `list`, `readEntry`) are V8-only (`vjs`); `vjs-lite` exposes the 8 synchronous exports (`detectFormat`, `packBytesSync`, `unpackBytesSync`, `listSync`, `readEntrySync`, `extractSync`, `createSync`, `ArchiveError`).",
+  },
   "vael:assert": {
-    cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-assert` (default) in `vaeljs-lite-core`",
   },
   "vael:chars": {
-    cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
+    cargoFeature: "`vael-chars` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
   },
   "vael:console": {
-    cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-console` (default) in `vaeljs-lite-core`",
   },
   "vael:cron": {
     cargoFeature: "Always enabled in `vaeljs-core` (absent in `vaeljs-lite-core`)",
   },
   "vael:crypto": {
-    cargoFeature: "Always enabled in `vaeljs-core` (20 exports) and `vaeljs-lite-core` (13 sync exports)",
-    notes: "Seven `*Async` worker-pool helpers (`hashAsync`, `hmacAsync`, `pbkdf2Async`, `bcryptHashAsync`, `bcryptVerifyAsync`, `shamirSplitAsync`, `shamirCombineAsync`) are V8-only (`vjs`).",
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-crypto` (default) in `vaeljs-lite-core`",
+    notes: "Seven `*Async` worker-pool helpers (`hashAsync`, `hmacAsync`, `pbkdf2Async`, `bcryptHashAsync`, `bcryptVerifyAsync`, `shamirSplitAsync`, `shamirCombineAsync`) are V8-only (`vjs`). Sync exports (including BLAKE2 and BLAKE3) run on both `vjs` and `vjs-lite`.",
   },
   "vael:db": {
-    cargoFeature: "`vael-db` (enabled by default in `vaeljs-core`; absent in `vaeljs-lite-core`)",
+    cargoFeature: "`vael-db` (SQLite enabled by default in `vaeljs-core`; opt-in network drivers `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, `vael-db-all`; absent in `vaeljs-lite-core`)",
+  },
+  "vael:exec": {
+    cargoFeature: "`vael-exec` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Async and streaming APIs (`exec`, `run`, `spawn`, `which`, `whichAll`, `lockFile`, `ChildProcess`, `PathFinder.findExe`) are V8-only (`vjs`). Sync APIs (`Command`, `cmd`, `execSync`, `runSync`, `whichSync`, `whichAllSync`, `lockFileSync`, `PathFinder`, `pathFinder`, `addLogger`, `clearLoggers`) run on both `vjs` and `vjs-lite`.",
+  },
+  "vael:fetch": {
+    cargoFeature: "`vael-fetch` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Async `fetch` and `download` are V8-only (`vjs`). Synchronous `fetchSync` and `downloadSync` run on both `vjs` and `vjs-lite` via blocking `ureq` + `rustls`.",
+  },
+  "vael:fmt": {
+    cargoFeature: "`vael-fmt` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+  },
+  "vael:fmt/bytes": {
+    cargoFeature: "`vael-fmt` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+  },
+  "vael:fmt/duration": {
+    cargoFeature: "`vael-fmt` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+  },
+  "vael:fmt/inspect": {
+    cargoFeature: "`vael-fmt` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+  },
+  "vael:fmt/printf": {
+    cargoFeature: "`vael-fmt` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+  },
+  "vael:fmt/strip-ansi-code": {
+    cargoFeature: "`vael-fmt` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
   },
   "vael:fs": {
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-fs` (default) in `vaeljs-lite-core`",
+  },
+  "vael:fs/acl": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-fs` (default) in `vaeljs-lite-core`",
   },
   "vael:http": {
     cargoFeature: "`vael-http` (enabled by default in `vaeljs-core`; absent in `vaeljs-lite-core`)",
   },
+  "vael:nats": {
+    cargoFeature: "`vael-nats` / `vael-messaging` (opt-in in `vaeljs-core`, disabled by default; absent in `vaeljs-lite-core`)",
+  },
   "vael:os": {
-    cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-os` (default) in `vaeljs-lite-core`",
+  },
+  "vael:os/dirs": {
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-os` (default) in `vaeljs-lite-core`",
   },
   "vael:path": {
-    cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-path` (default) in `vaeljs-lite-core`",
+  },
+  "vael:redis": {
+    cargoFeature: "`vael-redis` / `vael-messaging` (opt-in in `vaeljs-core`, disabled by default; absent in `vaeljs-lite-core`)",
   },
   "vael:slices": {
-    cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
+    cargoFeature: "`vael-slices` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`; requires `vael-chars`)",
   },
   "vael:ssh": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-ssh` (default) in `vaeljs-lite-core`",
+    notes: "Supports synchronous SSH command execution, native SFTP (`conn.sftp`), and `agentSocket` (Unix sockets and Windows OpenSSH named pipes) on both `vjs` and `vjs-lite`.",
   },
   "vael:stdio": {
     cargoFeature: "Always enabled in `vaeljs-core` (absent in `vaeljs-lite-core`)",
   },
   "vael:strings": {
-    cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
+    cargoFeature: "`vael-strings` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
   },
   "vael:template": {
     cargoFeature: "`vael-template` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
   },
   "vael:test": {
-    cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-test` (default) in `vaeljs-lite-core`",
     notes: "The `{ timeout }` test option is supported in `vjs` (V8) only; `vjs-lite` rejects it with `VAEL_TEST_NO_TIMER`.",
   },
   "vael:uuid": {
-    cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-uuid` (default) in `vaeljs-lite-core`",
   },
   "vael:uuid/v4": {
-    cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-uuid` (default) in `vaeljs-lite-core`",
   },
   "vael:uuid/v7": {
-    cargoFeature: "Always enabled in `vaeljs-core` and `vaeljs-lite-core`",
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-uuid` (default) in `vaeljs-lite-core`",
+  },
+  // node:* Compatibility Modules (39 modules)
+  "node:assert": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:assert/strict": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:async_hooks": {
+    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
   },
   "node:buffer": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
   "node:child_process": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    notes: "`execFile` (async) is V8-only (`vjs`). `spawnSync` and `execFileSync` run on both `vjs` and `vjs-lite`.",
+    notes: "Async `execFile` is V8-only (`vjs`). `spawnSync` and `execFileSync` run on both `vjs` and `vjs-lite`.",
+  },
+  "node:console": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
   "node:crypto": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+    notes: "Callback-async `scrypt`, `hkdf`, `pbkdf2`, and `randomFill` are V8-only (`vjs`). Synchronous exports and `webcrypto` run on both `vjs` and `vjs-lite`.",
+  },
+  "node:diagnostics_channel": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:dns": {
+    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+  },
+  "node:dns/promises": {
+    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+  },
+  "node:events": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
   "node:fs": {
@@ -244,7 +320,19 @@ const MODULE_META: Record<string, ModuleMeta> = {
     notes: "`fs.promises` (`FsPromises`) is V8-only (`vjs`). Synchronous `*Sync` APIs work on both `vjs` and `vjs-lite`.",
   },
   "node:fs/promises": {
-    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`)",
+    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+  },
+  "node:http": {
+    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+  },
+  "node:https": {
+    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+  },
+  "node:module": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:net": {
+    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
   },
   "node:os": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
@@ -258,11 +346,62 @@ const MODULE_META: Record<string, ModuleMeta> = {
   "node:path/win32": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
+  "node:perf_hooks": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+    notes: "`monitorEventLoopDelay` is V8-only (`vjs`). `performance`, `PerformanceEntry`, `PerformanceMark`, `PerformanceMeasure`, `PerformanceObserver`, and `constants` run on both `vjs` and `vjs-lite`.",
+  },
   "node:process": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
+  "node:querystring": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:readline": {
+    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+  },
+  "node:readline/promises": {
+    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+  },
+  "node:stream": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:stream/consumers": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:stream/promises": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:stream/web": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:string_decoder": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:timers": {
+    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+  },
+  "node:timers/promises": {
+    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+  },
+  "node:tls": {
+    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+  },
+  "node:tty": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+    notes: "`ReadStream` and `WriteStream` classes are V8-only (`vjs`). `isatty(fd)` runs on both `vjs` and `vjs-lite`.",
+  },
   "node:url": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:util": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:util/types": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:zlib": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+    notes: "Callback-async and streaming zlib APIs are V8-only (`vjs`). Synchronous `*Sync` helpers and `crc32` run on both `vjs` and `vjs-lite`.",
   },
 };
 
@@ -1819,7 +1958,7 @@ function renderOverviewPage(modules: ParsedModule[]): string {
 
   return `---
 title: Modules Overview
-description: Complete index of all 31 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
+description: Complete index of all ${modules.length} built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
 ---
 
 VaelJS exposes a canonical, explicit module surface across both the full V8 runtime (\`vjs\`) and the QuickJS runtime (\`vjs-lite\`). Built-in modules use the \`vael:*\` scheme, and opt-outable Node.js automation compatibility modules use the \`node:*\` scheme.
@@ -1938,20 +2077,24 @@ function main() {
   const parsedModules: ParsedModule[] = [];
   for (const relPath of allRefs) {
     const primaryPath = path.join(dtsDir, relPath);
-    const liteVariantRel = relPath.replace(/\.d\.ts$/, "-lite.d.ts");
-    const liteVariantPath = path.join(dtsDir, liteVariantRel);
+    const liteCandidates = [
+      relPath.replace(/\.d\.ts$/, "-lite.d.ts"),
+      relPath.replace(/\.d\.ts$/, ".lite.d.ts"),
+    ];
+    const liteVariantRel = liteCandidates.find((cand) => fs.existsSync(path.join(dtsDir, cand)));
+    const liteVariantPath = liteVariantRel ? path.join(dtsDir, liteVariantRel) : undefined;
     const specifier = extractSpecifierFromFile(primaryPath);
     const slug = specifier.replace(/[:/_]/g, "-");
     const spec: ModuleSpec = {
       specifier,
       slug,
       relPath,
-      liteRelPath: fs.existsSync(liteVariantPath) ? liteVariantRel : undefined,
+      liteRelPath: liteVariantRel,
       hasV8: v8Refs.has(relPath),
       hasLite: liteRefs.has(relPath),
       isNode: specifier.startsWith("node:"),
     };
-    const parsed = parseModuleFile(spec, primaryPath, spec.liteRelPath ? liteVariantPath : undefined);
+    const parsed = parseModuleFile(spec, primaryPath, liteVariantPath);
     parsedModules.push(parsed);
 
     const outFile = path.join(outDir, `${slug}.md`);

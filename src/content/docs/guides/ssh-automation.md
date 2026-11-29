@@ -1,17 +1,17 @@
 ---
-title: "SSH Automation, Agents & File Transfer"
-description: How to use vael:ssh securely with pinned host keys, ssh-agent or encrypted private keys, persistent connections, and clean file upload/download patterns.
+title: "SSH Automation, Agents & SFTP (vael:ssh)"
+description: Practical guide to vael:ssh v2 — mandatory host-key pinning, Unix/Windows OpenSSH ssh-agent & agentSocket, encrypted private keys, persistent sessions, and native SFTP file & directory transfers.
 ---
 
-[`vael:ssh`](/modules/vael-ssh/) provides synchronous SSH-2 command execution across both **`vjs`** and **`vjs-lite`** without spawning a shell or reading implicit user config files. Every connection enforces explicit host-key pinning, bounded payloads, and deterministic timeouts.
+[`vael:ssh`](/modules/vael-ssh/) provides synchronous SSH-2 command execution and native SFTP v3 (`conn.sftp`) across both **`vjs`** and **`vjs-lite`** without spawning a shell or reading implicit user config files (`~/.ssh/config` or `~/.ssh/known_hosts`).
 
-:::note[Native SFTP & Explicit Agent Sockets Planned]
-Native SFTP (`upload()`, `download()`, `stat()`, `readDir()`, `mkdir()`, `remove()`), explicit `agentSocket` overrides, and Windows OpenSSH named-pipe agent support are tracked in [Proposed Modules & API Contracts (`vael:ssh` v2)](/roadmap/proposed-modules/#vaelssh-v2). Until then, the patterns below work reliably in both `vjs` and `vjs-lite` today.
+:::note[Release Scope (`vael:ssh` v2 on `dev`)]
+`v0.0.0-alpha.1` shipped synchronous `connect()` and `conn.exec()`. Native SFTP (`conn.sftp`: `upload`, `download`, `stat`, `readDir`, `mkdir`, `remove`, `rmdir`), explicit `agentSocket`, `sftpTimeoutMs`, and Windows OpenSSH named-pipe agent support (`\\.\pipe\openssh-ssh-agent`) are landed on `dev` ahead of `v0.0.0-alpha.2`.
 :::
 
-## Mandatory Host-Key Pinning
+## 1. Mandatory Host-Key Pinning
 
-`connect()` **never reads `~/.ssh/known_hosts` or `~/.ssh/config`**. Implicit trust-on-first-use or ambient user config files break reproducibility across CI runners, containers, and service accounts. Instead, you must supply **exactly one** of:
+`connect()` **never reads `~/.ssh/known_hosts` or `~/.ssh/config`**. You must supply **exactly one** of:
 
 - **`knownHosts`:** An in-memory string of `known_hosts` records (commonly loaded explicitly from a repository-pinned file using `readTextFile` from [`vael:fs`](/modules/vael-fs/)).
 - **`hostKey`:** An explicit SSH-format Ed25519 host public-key blob as a `Uint8Array`.
@@ -22,14 +22,11 @@ Omitting both throws `VAEL_SSH_HOST_KEY_REQUIRED`, and providing both throws `Ty
 import { readTextFile } from "vael:fs";
 import { connect } from "vael:ssh";
 
-// Explicitly load a project-pinned known_hosts file (max 64 KiB)
-const pinnedHosts = readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 });
-
 const conn = connect({
   host: "app-01.internal",
   port: 22,
   username: "deploy",
-  knownHosts: pinnedHosts,
+  knownHosts: readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
   agent: true,
 });
 
@@ -41,49 +38,36 @@ try {
 }
 ```
 
-## Authentication: `ssh-agent`, Private Keys, and `vael:age`
+## 2. Authentication: SSH Agents (`agent` / `agentSocket`), Keys & `vael:age`
 
-`connect()` requires **exactly one** authentication method: `agent: true`, `privateKey` (with optional `passphrase`), or `password`.
+`connect()` requires **exactly one** authentication method: SSH agent (`agent: true` and/or `agentSocket`), `privateKey` (with optional `passphrase`), or `password`.
 
-### 1. Unix `ssh-agent` (`agent: true`)
+### Unix `ssh-agent` & Windows OpenSSH Named Pipe (`agent` / `agentSocket`)
 
-Passing `agent: true` connects to the Unix domain socket at `SSH_AUTH_SOCK`:
+`vael:ssh` supports SSH agent authentication on both Unix and Windows:
 
-- **Verified after host-key pinning:** `vael:ssh` completes and verifies the server host key *before* querying `ssh-agent` or offering identities.
-- **Bounded identity sweep:** Tries up to **16 identities** from the agent.
-- **No agent forwarding:** `vael:ssh` never forwards your local agent socket to the remote host.
-- **Unix only:** On Windows or when `SSH_AUTH_SOCK` is unset, `agent: true` fails with `VAEL_SSH_AGENT`.
-
-### 2. Custom Key Files, CI, and Windows (`privateKey`)
-
-When running in CI, on Windows, or with dedicated deploy keys outside an agent, read the key bytes explicitly with [`readFile`](/modules/vael-fs/#readfile) (`vael:fs`) and pass `privateKey`:
+- **Default agent discovery (`agent: true`):** Uses `$SSH_AUTH_SOCK` on Unix, or the Windows OpenSSH agent named pipe (`\\.\pipe\openssh-ssh-agent`) on Windows.
+- **Explicit socket / pipe override (`agentSocket`):** Pass a Unix domain socket path or Windows named pipe (`max 4096 bytes`) to target a specific agent socket without mutating process environment variables (`agent: true` is optional when `agentSocket` is set; `agent: false` is rejected).
+- **Verified before querying identities:** Host-key verification completes *before* `vael:ssh` contacts the agent and tries up to **16 identities** (and never forwards your local agent socket to the remote host).
 
 ```ts
-import { readFile, readTextFile } from "vael:fs";
+import { readTextFile } from "vael:fs";
 import { connect } from "vael:ssh";
-import { env } from "node:process";
 
 const conn = connect({
   host: "app-01.internal",
   username: "deploy",
   knownHosts: readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
-  // Supports unencrypted PKCS#8 DER/PEM or OpenSSH (openssh-key-v1 / PEM) bytes
-  privateKey: readFile(env.DEPLOY_KEY_PATH ?? "./ops/ssh/deploy_ed25519", {
-    maxBytes: 65_536,
-  }),
-  passphrase: env.DEPLOY_KEY_PASSPHRASE,
+  // Explicit Unix socket or Windows named pipe (e.g. "\\\\.\\pipe\\openssh-ssh-agent")
+  agent: true,
+  agentSocket: "/run/user/1000/openssh_agent",
 });
-
-try {
-  console.log(conn.exec("id").status);
-} finally {
-  conn.close();
-}
+conn.close();
 ```
 
-### 3. Age-Encrypted Key Custody (`vael:age`, `vjs` only)
+### Private Key Files (`privateKey`) & `vael:age` Custody
 
-In `vjs`, you can keep deploy private keys encrypted at rest in version control using [`vael:age`](/modules/vael-age/) and decrypt them in memory right before dialing:
+For CI runners or dedicated deploy keys, read the key bytes explicitly with [`readFile`](/modules/vael-fs/#readfile) (`vael:fs`). In `vjs`, you can also store the private key encrypted with [`vael:age`](/modules/vael-age/) and decrypt it in memory right before dialing:
 
 ```ts
 import { decrypt } from "vael:age";
@@ -96,10 +80,10 @@ if (!ageIdentity) {
   throw new Error("VAEL_AGE_IDENTITY is required");
 }
 
-const encryptedKey = readFile("./ops/secrets/deploy_ed25519.age", {
-  maxBytes: 65_536,
-});
-const privateKey = decrypt(ageIdentity, encryptedKey);
+const privateKey = decrypt(
+  ageIdentity,
+  readFile("./ops/secrets/deploy_ed25519.age", { maxBytes: 65_536 }),
+);
 
 const conn = connect({
   host: "app-01.internal",
@@ -115,152 +99,71 @@ try {
 }
 ```
 
-## Managing `SshConnection` Sessions Correctly
+## 3. Managing `SshConnection` Sessions
 
-An `SshConnection` holds one authenticated SSH transport session:
+- **Always close in `finally`:** `close()` is idempotent; subsequent `exec()` or `sftp` calls throw `VAEL_SSH_CLOSED`.
+- **Each `exec()` opens a fresh non-interactive channel:** Shell state such as `cd /srv/app` or `export FOO=bar` does not persist across calls.
+- **Explicit timeouts & bounds:** `connectTimeoutMs` defaults to `15_000` ms (`1..=120_000`), `execTimeoutMs` defaults to `30_000` ms (`1..=600_000`), and `sftpTimeoutMs` defaults to `60_000` ms (`1..=600_000`).
+- **Command & stdout caps:** Commands are capped at `MAX_COMMAND_BYTES` (**64 KiB**) and captured stdout at `MAX_OUTPUT_BYTES` (**8 MiB**). Remote `stderr` is discarded by the exec channel; check `res.status !== 0` (or redirect `2>&1` when needed).
 
-- **Always close in `finally`:** Wrap every session in `try { ... } finally { conn.close(); }`. `close()` is idempotent; subsequent `exec()` calls throw `VAEL_SSH_CLOSED`.
-- **Reuse one connection across commands:** Performing TCP + SSH handshake + authentication once and calling `conn.exec(...)` multiple times avoids repeated key-exchange overhead.
-- **Each `exec()` opens a fresh non-interactive channel:** Shell state such as `cd /srv/app` or `export FOO=bar` **does not persist** from one `conn.exec(...)` call to the next. Pass full paths or combine dependent steps inside one command (`cd /srv/app && ./migrate.sh`).
-- **Configure timeouts explicitly:** `connectTimeoutMs` defaults to `15_000` ms (`1..=120_000`) and `execTimeoutMs` defaults to `30_000` ms (`1..=600_000`). Fatal transport, timeout, or output-limit errors close the connection automatically; pre-flight argument errors leave it open.
-- **Respect payload caps and exit status:** Commands are capped at `MAX_COMMAND_BYTES` (**64 KiB**) and captured stdout at `MAX_OUTPUT_BYTES` (**8 MiB**). Remote `stderr` is discarded by the session channel, so check `res.status !== 0` explicitly (or redirect `2>&1` inside a remote command when diagnostics are needed).
+## 4. Native SFTP (`conn.sftp`) on `dev`
+
+`conn.sftp` exposes a synchronous SFTP v3 client scoped to the authenticated `SshConnection` across both `vjs` and `vjs-lite`:
+
+| Method | Purpose & Options |
+| --- | --- |
+| `conn.sftp.stat(remotePath)` | Query metadata (`size`, `isFile`, `isDir`, `isSymlink`, `permissions`, `uid`, `gid`, `atime`, `mtime`), following symlinks. |
+| `conn.sftp.readDir(remotePath, { maxEntries? })` | List entries (`name`, `longName`, `stat`), excluding `.` and `..` (`maxEntries` default `100_000`). |
+| `conn.sftp.mkdir(remotePath, { mode? })` | Create a remote directory with optional POSIX `mode` (`0..=0o7777`). |
+| `conn.sftp.remove(remotePath)` | Remove a remote file or symlink. |
+| `conn.sftp.rmdir(remotePath)` | Remove an empty remote directory. |
+| `conn.sftp.upload(localPath, remotePath, opts?)` | Stream local file (`maxBytes` default `64 MiB`, max `512 MiB`; `overwrite` default `true`; `mode`; `followSymlinks` default `false`). Returns `{ bytesTransferred }`. |
+| `conn.sftp.download(remotePath, localPath, opts?)` | Stream remote file to a temp file and atomically commit to `localPath` (`maxBytes` default `64 MiB`, max `512 MiB`; `overwrite` default `true`). Returns `{ bytesTransferred }`. |
+
+Pre-flight validation errors and SFTP protocol status errors (`"VAEL_SSH_SFTP"`) leave `conn` open; fatal transport, session, or `sftpTimeoutMs` errors close `conn`.
 
 ```ts
-import { Buffer } from "node:buffer";
 import { readTextFile } from "vael:fs";
-import { connect, MAX_OUTPUT_BYTES } from "vael:ssh";
-
-const conn = connect({
-  host: "app-01.internal",
-  username: "deploy",
-  knownHosts: readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
-  agent: true,
-  connectTimeoutMs: 10_000,
-  execTimeoutMs: 60_000,
-});
-
-function runChecked(command: string): string {
-  const res = conn.exec(command);
-  if (res.status !== 0) {
-    throw new Error(`Remote command exited ${res.status}: ${command}`);
-  }
-  if (res.stdout.byteLength >= MAX_OUTPUT_BYTES) {
-    throw new Error("Remote output reached 8 MiB MAX_OUTPUT_BYTES cap");
-  }
-  return Buffer.from(res.stdout).toString("utf8");
-}
-
-try {
-  const release = runChecked("cat /etc/os-release");
-  const disk = runChecked("df -h /srv/app");
-  console.log(release.trim(), "\n", disk.trim());
-} finally {
-  conn.close();
-}
-```
-
-## Uploading & Downloading Files Cleanly Today
-
-Until native SFTP ships in [`vael:ssh` v2](/roadmap/proposed-modules/#vaelssh-v2), choose between two clean patterns depending on artifact size.
-
-### Pattern A: Small Configs & Artifacts (`<=` a few MiB, zero external binaries)
-
-Use `conn.exec(...)` + [`Buffer`](/modules/node-buffer/) (`node:buffer`) + [`writeFileAtomic`](/modules/vael-fs/#writefileatomic) (`vael:fs`) + SHA-256 verification via [`createHash`](/modules/vael-crypto/#createhash) (`vael:crypto`). This runs purely inside `vjs` and `vjs-lite` with no `scp` binary required.
-
-> **Important:** Stay well under `MAX_OUTPUT_BYTES` (8 MiB) for downloads and `MAX_COMMAND_BYTES` (64 KiB) per command when uploading base64 payloads inline.
-
-```ts
-import { Buffer } from "node:buffer";
-import { createHash } from "vael:crypto";
-import { readFile, readTextFile, writeFileAtomic } from "vael:fs";
 import { connect } from "vael:ssh";
 
-function shQuote(value: string): string {
-  return `'${value.replaceAll("'", `'\\''`)}'`;
-}
-
 const conn = connect({
   host: "app-01.internal",
   username: "deploy",
   knownHosts: readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
   agent: true,
+  sftpTimeoutMs: 120_000,
 });
 
 try {
-  // 1. Download a remote config and verify its SHA-256 digest before atomic write
-  const remotePath = "/etc/myapp/config.json";
-  const digestRes = conn.exec(`sha256sum ${shQuote(remotePath)}`);
-  if (digestRes.status !== 0) {
-    throw new Error(`Failed to hash remote file (${digestRes.status})`);
+  // Ensure remote release directory exists
+  const releaseDir = "/srv/app/releases/2026-11-29";
+  try {
+    conn.sftp.stat(releaseDir);
+  } catch {
+    conn.sftp.mkdir(releaseDir, { mode: 0o755 });
   }
-  const expectedSha = Buffer.from(digestRes.stdout)
-    .toString("utf8")
-    .trim()
-    .split(/\s+/)[0];
 
-  const catRes = conn.exec(`cat ${shQuote(remotePath)}`);
-  if (catRes.status !== 0) {
-    throw new Error(`Failed to read remote file (${catRes.status})`);
+  // Stream upload with explicit byte bound & mode
+  const up = conn.sftp.upload("./dist/server.tar.gz", `${releaseDir}/server.tar.gz`, {
+    overwrite: true,
+    mode: 0o644,
+    maxBytes: 128 * 1024 * 1024,
+  });
+  console.log("Uploaded bytes:", up.bytesTransferred);
+
+  // List remote directory entries
+  for (const entry of conn.sftp.readDir(releaseDir, { maxEntries: 100 })) {
+    console.log(entry.name, entry.stat.size, entry.stat.isFile);
   }
-  const actualSha = createHash("sha256").update(catRes.stdout).digest("hex");
-  if (actualSha !== expectedSha) {
-    throw new Error(`SHA-256 mismatch: expected ${expectedSha}, got ${actualSha}`);
-  }
-  writeFileAtomic("./downloaded-config.json", catRes.stdout, {
-    sync: true,
+
+  // Atomic streaming download
+  const dl = conn.sftp.download(`${releaseDir}/server.tar.gz`, "./tmp/server.tar.gz", {
     overwrite: true,
   });
-
-  // 2. Upload a small local file via base64 + remote sha256sum verification
-  const localBytes = readFile("./nginx.conf", { maxBytes: 32_768 });
-  const localSha = createHash("sha256").update(localBytes).digest("hex");
-  const b64 = Buffer.from(localBytes).toString("base64");
-  const target = "/etc/nginx/conf.d/myapp.conf";
-
-  const uploadCmd = [
-    `printf '%s' ${shQuote(b64)} | base64 -d > ${shQuote(target + ".tmp")}`,
-    `printf '%s  %s\\n' ${shQuote(localSha)} ${shQuote(target + ".tmp")} | sha256sum -c -`,
-    `mv -f ${shQuote(target + ".tmp")} ${shQuote(target)}`,
-  ].join(" && ");
-
-  const upRes = conn.exec(uploadCmd);
-  if (upRes.status !== 0) {
-    throw new Error(`Upload failed with status ${upRes.status}`);
-  }
+  console.log("Downloaded bytes:", dl.bytesTransferred);
 } finally {
   conn.close();
 }
 ```
 
-### Pattern B: Large Files & Directories (System `scp` / `sftp` without a Shell)
-
-For release tarballs, database backups, or directory trees exceeding `MAX_COMMAND_BYTES` / `MAX_OUTPUT_BYTES`, invoke system `scp` or `sftp` via [`execFileSync`](/modules/node-child-process/#execfilesync) (`node:child_process`). Because `execFileSync` executes `scp` directly from an argv array with no shell, filenames cannot trigger shell injection, and passing explicit `-o` flags preserves strict host-key pinning:
-
-```ts
-import { execFileSync } from "node:child_process";
-
-const knownHostsPath = "./ops/ssh/known_hosts";
-
-// Upload a directory recursively with pinned known_hosts and strict host checking
-execFileSync(
-  "scp",
-  [
-    "-r",
-    "-P",
-    "22",
-    "-o",
-    `UserKnownHostsFile=${knownHostsPath}`,
-    "-o",
-    "GlobalKnownHostsFile=/dev/null",
-    "-o",
-    "StrictHostKeyChecking=yes",
-    "-o",
-    "BatchMode=yes",
-    "./dist/",
-    "deploy@app-01.internal:/srv/app/releases/2026-11-26/",
-  ],
-  { encoding: "utf8", timeout: 120_000 },
-);
-```
-
-Set `GlobalKnownHostsFile=/dev/null` and `UserKnownHostsFile=<pinned path>` together with `StrictHostKeyChecking=yes` so `scp` uses the same explicit trust anchor as `vael:ssh` and fails closed on unknown or changed host keys.
+See the full [`vael:ssh` API Reference](/modules/vael-ssh/) for all `SshErrorCode` values and options.

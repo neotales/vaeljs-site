@@ -1,20 +1,23 @@
 ---
 title: "vael:db"
-description: "Bounded SQLite database queries, transactions, and strict JSON configuration."
+description: "Bounded SQL database queries, transactions, and strict JSON configuration."
 ---
 
-Bounded SQLite database queries, transactions, and strict JSON configuration.
+Bounded SQL database queries, transactions, and strict JSON configuration.
 
 Available in the `vjs` (`vaeljs`) runtime only; absent in `vjs-lite`.
-Provides async SQLite queries, parameterized execution, and transactions with
-bounded row limits and automatic `COMMIT`/`ROLLBACK` handling.
+Provides async SQLite queries by default, plus optional feature-gated
+PostgreSQL (`vael-db-postgres`), MySQL (`vael-db-mysql`), MariaDB
+(`vael-db-mariadb`), and Microsoft SQL Server (`vael-db-mssql`) providers
+with parameterized execution, bounded row limits, and automatic
+`COMMIT`/`ROLLBACK` handling.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "vael:db"</code></span>
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span></div>
   </div>
-  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>vael-db</code> (enabled by default in <code>vaeljs-core</code>; absent in <code>vaeljs-lite-core</code>)</div>
+  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>vael-db</code> (SQLite enabled by default in <code>vaeljs-core</code>; opt-in network drivers <code>vael-db-postgres</code>, <code>vael-db-mysql</code>, <code>vael-db-mariadb</code>, <code>vael-db-mssql</code>, <code>vael-db-all</code>; absent in <code>vaeljs-lite-core</code>)</div>
 
 </div>
 
@@ -51,7 +54,7 @@ try {
 <div class="vael-api-toc-cat">Interfaces (4)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#sqlitedbconfig"><div class="vael-api-toc-name"><code>SqliteDbConfig</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Strict SQLite database configuration.</div></a>
-<a class="vael-api-toc-item" href="#networkdbconfig"><div class="vael-api-toc-name"><code>NetworkDbConfig</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Network database configuration (parsed strictly; no network provider is linked in this build).</div></a>
+<a class="vael-api-toc-item" href="#networkdbconfig"><div class="vael-api-toc-name"><code>NetworkDbConfig</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Network database configuration for feature-gated PostgreSQL, MySQL, MariaDB, and Microsoft SQL Server providers.</div></a>
 <a class="vael-api-toc-item" href="#dbexecuteresult"><div class="vael-api-toc-name"><code>DbExecuteResult</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Result returned by <code>Database.execute()</code>.</div></a>
 <a class="vael-api-toc-item" href="#database"><div class="vael-api-toc-name"><code>Database</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Handle to an open database pool or active single-connection transaction.</div></a>
 </div></div>
@@ -151,18 +154,26 @@ Strict SQLite database configuration.
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> NetworkDbConfig {
-  driver: <span class="vael-tok-str">&quot;postgres&quot;</span> | <span class="vael-tok-str">&quot;mysql&quot;</span> | <span class="vael-tok-str">&quot;mssql&quot;</span>;
+  driver: <span class="vael-tok-str">&quot;postgres&quot;</span> | <span class="vael-tok-str">&quot;mysql&quot;</span> | <span class="vael-tok-str">&quot;mariadb&quot;</span> | <span class="vael-tok-str">&quot;mssql&quot;</span>;
   host: <span class="vael-tok-kw">string</span>;
   port?: <span class="vael-tok-kw">number</span>;
   database: <span class="vael-tok-kw">string</span>;
   user: <span class="vael-tok-kw">string</span>;
   password?: <span class="vael-tok-kw">string</span>;
   tls?: <span class="vael-tok-kw">boolean</span>;
+  max_connections?: <span class="vael-tok-kw">number</span>;
+  connect_timeout_ms?: <span class="vael-tok-kw">number</span>;
 }</code></pre>
 
-Network database configuration (parsed strictly; no network provider is linked in this build).
+Network database configuration for feature-gated PostgreSQL, MySQL, MariaDB,
+and Microsoft SQL Server providers.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>driver</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;postgres&quot;</span> | <span class="vael-tok-str">&quot;mysql&quot;</span> | <span class="vael-tok-str">&quot;mssql&quot;</span></code></td><td>Network SQL driver name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>host</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Database server hostname or IP address.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>port</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Database server TCP port.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>database</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Database or catalog name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>user</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Username for authentication.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>password</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional password credential.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>tls</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether to enable TLS for the connection.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+When the build does not enable the requested driver feature (`vael-db-postgres`,
+`vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, or `vael-db-all`),
+`open()` validates the configuration strictly and rejects with
+`DbError` (`code === "DRIVER_UNAVAILABLE"`).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>driver</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;postgres&quot;</span> | <span class="vael-tok-str">&quot;mysql&quot;</span> | <span class="vael-tok-str">&quot;mariadb&quot;</span> | <span class="vael-tok-str">&quot;mssql&quot;</span></code></td><td>Network SQL driver name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>host</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Database server hostname or IP address.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>port</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Database server TCP port (defaults to <code>5432</code>, <code>3306</code>, <code>3306</code>, or <code>1433</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>database</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Database or catalog name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>user</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Username for authentication.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>password</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional password credential.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>tls</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether to enable fail-closed TLS verification for the connection (defaults to <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>max_connections</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum connection pool size (<code>1..=1024</code>, defaults to <code>5</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>connect_timeout_ms</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Connect/acquire timeout in milliseconds (<code>1..=300000</code>, defaults to <code>15000</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 ### DbExecuteResult
 

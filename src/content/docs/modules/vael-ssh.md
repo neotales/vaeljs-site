@@ -1,13 +1,17 @@
 ---
 title: "vael:ssh"
-description: "Synchronous SSH command execution with mandatory host-key verification."
+description: "Synchronous SSH command execution and native SFTP (`conn.sftp.*`) with mandatory host-key verification."
 ---
 
-Synchronous SSH command execution with mandatory host-key verification.
+Synchronous SSH command execution and native SFTP (`conn.sftp.*`) with
+mandatory host-key verification.
 
 Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`) runtimes.
-Enforces explicit host-key pinning via `hostKey` or in-memory `knownHosts`
-and never reads user `~/.ssh/` configuration or identity files.
+Enforces explicit host-key pinning via `hostKey` or in-memory `knownHosts`,
+supports password, in-memory private-key, and explicit SSH agent
+authentication (including `agentSocket` for Unix sockets and Windows OpenSSH
+named pipes such as `\\.\pipe\openssh-ssh-agent`), and never reads user
+`~/.ssh/` configuration or identity files.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
@@ -15,7 +19,7 @@ and never reads user `~/.ssh/` configuration or identity files.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> Always enabled in <code>vaeljs-core</code>; <code>vael-ssh</code> (default) in <code>vaeljs-lite-core</code></div>
-
+  <div class="vael-api-note">Supports synchronous SSH command execution, native SFTP (<code>conn.sftp</code>), and <code>agentSocket</code> (Unix sockets and Windows OpenSSH named pipes) on both <code>vjs</code> and <code>vjs-lite</code>.</div>
 </div>
 
 ## Example
@@ -33,6 +37,8 @@ const conn = connect({
 try {
   const res = conn.exec("uname -a");
   console.log(res.status, res.stdout.byteLength);
+  const entries = conn.sftp.readDir("/tmp");
+  console.log(entries.length);
 } finally {
   conn.close();
 }
@@ -46,17 +52,25 @@ try {
 <a class="vael-api-toc-item" href="#connect"><div class="vael-api-toc-name"><code>connect</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously dial, verify host identity, authenticate, and return an <code>SshConnection</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (2)</div>
+<div class="vael-api-toc-cat">Interfaces (10)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#sshexecresult"><div class="vael-api-toc-name"><code>SshExecResult</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Result returned by <code>SshConnection.exec(command)</code>.</div></a>
-<a class="vael-api-toc-item" href="#sshconnection"><div class="vael-api-toc-name"><code>SshConnection</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronous, authenticated SSH command-execution connection returned by <code>connect(options)</code>.</div></a>
+<a class="vael-api-toc-item" href="#sftpstat"><div class="vael-api-toc-name"><code>SftpStat</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Remote file or directory metadata returned by <code>SshSftp.stat</code> and <code>SshSftp.readDir</code>.</div></a>
+<a class="vael-api-toc-item" href="#sftpdirentry"><div class="vael-api-toc-name"><code>SftpDirEntry</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">One directory entry returned by <code>SshSftp.readDir</code>.</div></a>
+<a class="vael-api-toc-item" href="#sftpreaddiroptions"><div class="vael-api-toc-name"><code>SftpReadDirOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>SshSftp.readDir</code>.</div></a>
+<a class="vael-api-toc-item" href="#sftpmkdiroptions"><div class="vael-api-toc-name"><code>SftpMkdirOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>SshSftp.mkdir</code>.</div></a>
+<a class="vael-api-toc-item" href="#sftpuploadoptions"><div class="vael-api-toc-name"><code>SftpUploadOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>SshSftp.upload</code>.</div></a>
+<a class="vael-api-toc-item" href="#sftpdownloadoptions"><div class="vael-api-toc-name"><code>SftpDownloadOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>SshSftp.download</code>.</div></a>
+<a class="vael-api-toc-item" href="#sftptransferresult"><div class="vael-api-toc-name"><code>SftpTransferResult</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Summary returned by <code>SshSftp.upload</code> and <code>SshSftp.download</code>.</div></a>
+<a class="vael-api-toc-item" href="#sshsftp"><div class="vael-api-toc-name"><code>SshSftp</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronous SFTP v3 client scoped to an authenticated <code>SshConnection</code>.</div></a>
+<a class="vael-api-toc-item" href="#sshconnection"><div class="vael-api-toc-name"><code>SshConnection</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronous, authenticated SSH command-execution and SFTP connection returned by <code>connect(options)</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (4)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#ssherrorcode"><div class="vael-api-toc-name"><code>SshErrorCode</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Error codes reported on <code>SshError.code</code> (<code>name = &quot;SshError&quot;</code>).</div></a>
 <a class="vael-api-toc-item" href="#sshhosttrustoptions"><div class="vael-api-toc-name"><code>SshHostTrustOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Mandatory host-trust pin: supply <strong>exactly one</strong> of <code>hostKey</code> or <code>knownHosts</code>.</div></a>
-<a class="vael-api-toc-item" href="#sshauthoptions"><div class="vael-api-toc-name"><code>SshAuthOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Authentication method: supply <strong>exactly one</strong> of <code>password</code>, <code>privateKey</code>, or <code>agent: true</code>.</div></a>
+<a class="vael-api-toc-item" href="#sshauthoptions"><div class="vael-api-toc-name"><code>SshAuthOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Authentication method: supply <strong>exactly one</strong> of <code>password</code>, <code>privateKey</code>, or SSH agent (<code>agent: true</code> and/or <code>agentSocket</code>).</div></a>
 <a class="vael-api-toc-item" href="#sshconnectoptions"><div class="vael-api-toc-name"><code>SshConnectOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>connect(options)</code>. Unknown keys throw <code>TypeError</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -113,19 +127,240 @@ Result returned by `SshConnection.exec(command)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>stdout</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Captured remote stdout bytes (at most <code>MAX_OUTPUT_BYTES</code>). Remote stderr is discarded.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>status</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Remote exit status code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
+### SftpStat
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SftpStat {
+  <span class="vael-tok-kw">readonly</span> size: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> isFile: <span class="vael-tok-kw">boolean</span>;
+  <span class="vael-tok-kw">readonly</span> isDir: <span class="vael-tok-kw">boolean</span>;
+  <span class="vael-tok-kw">readonly</span> isSymlink: <span class="vael-tok-kw">boolean</span>;
+  <span class="vael-tok-kw">readonly</span> permissions: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>;
+  <span class="vael-tok-kw">readonly</span> uid: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>;
+  <span class="vael-tok-kw">readonly</span> gid: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>;
+  <span class="vael-tok-kw">readonly</span> atime: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>;
+  <span class="vael-tok-kw">readonly</span> mtime: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>;
+}</code></pre>
+
+Remote file or directory metadata returned by `SshSftp.stat` and
+`SshSftp.readDir`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>size</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>File size in bytes (<code>0</code> when omitted by the server).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>isFile</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether POSIX mode bits indicate a regular file.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>isDir</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether POSIX mode bits indicate a directory.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>isSymlink</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether POSIX mode bits indicate a symbolic link.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>permissions</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span></code></td><td>Raw POSIX <code>st_mode</code> permissions word when provided by the server, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>uid</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span></code></td><td>Owning user ID when provided by the server, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>gid</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span></code></td><td>Owning group ID when provided by the server, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>atime</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span></code></td><td>Last access timestamp (Unix seconds) when provided by the server, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>mtime</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span></code></td><td>Last modification timestamp (Unix seconds) when provided by the server, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+
+### SftpDirEntry
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SftpDirEntry {
+  <span class="vael-tok-kw">readonly</span> name: <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">readonly</span> longName: <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">readonly</span> stat: <a class="vael-type-link" href="#sftpstat">SftpStat</a>;
+}</code></pre>
+
+One directory entry returned by `SshSftp.readDir`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Entry name (excluding <code>&quot;.&quot;</code> and <code>&quot;..&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>longName</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Long listing string supplied by the SFTP server.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>stat</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpstat">SftpStat</a></code></td><td>Entry metadata attributes.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+
+### SftpReadDirOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SftpReadDirOptions {
+  maxEntries?: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Options accepted by `SshSftp.readDir`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxEntries</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum number of directory entries to return (<code>1..=100_000</code>, default <code>100_000</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+
+### SftpMkdirOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SftpMkdirOptions {
+  mode?: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Options accepted by `SshSftp.mkdir`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>mode</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>POSIX permission bits (<code>0..=0o7777</code>) applied to the new directory.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+
+### SftpUploadOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SftpUploadOptions {
+  maxBytes?: <span class="vael-tok-kw">number</span>;
+  overwrite?: <span class="vael-tok-kw">boolean</span>;
+  mode?: <span class="vael-tok-kw">number</span>;
+  followSymlinks?: <span class="vael-tok-kw">boolean</span>;
+}</code></pre>
+
+Options accepted by `SshSftp.upload`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum bytes allowed to transfer (<code>1..=536_870_912</code>, default <code>67_108_864</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>overwrite</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether an existing remote file may be overwritten (default <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>mode</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Optional POSIX permission bits (<code>0..=0o7777</code>) applied to the remote file.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>followSymlinks</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether symbolic links are followed on the local source path (default <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+
+### SftpDownloadOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SftpDownloadOptions {
+  maxBytes?: <span class="vael-tok-kw">number</span>;
+  overwrite?: <span class="vael-tok-kw">boolean</span>;
+}</code></pre>
+
+Options accepted by `SshSftp.download`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum bytes allowed to transfer (<code>1..=536_870_912</code>, default <code>67_108_864</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>overwrite</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether an existing local destination file may be overwritten (default <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+
+### SftpTransferResult
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SftpTransferResult {
+  <span class="vael-tok-kw">readonly</span> bytesTransferred: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Summary returned by `SshSftp.upload` and `SshSftp.download`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>bytesTransferred</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Total number of payload bytes transferred.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+
+### SshSftp
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SshSftp {
+  stat(remotePath: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#sftpstat">SftpStat</a>;
+  readDir(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpreaddiroptions">SftpReadDirOptions</a>): <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#sftpdirentry">SftpDirEntry</a>[];
+  mkdir(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpmkdiroptions">SftpMkdirOptions</a>): <span class="vael-tok-kw">void</span>;
+  remove(remotePath: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;
+  rmdir(remotePath: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;
+  upload(
+      localPath: <span class="vael-tok-kw">string</span>,
+      remotePath: <span class="vael-tok-kw">string</span>,
+      options?: <a class="vael-type-link" href="#sftpuploadoptions">SftpUploadOptions</a>,
+    ): <a class="vael-type-link" href="#sftptransferresult">SftpTransferResult</a>;
+  download(
+      remotePath: <span class="vael-tok-kw">string</span>,
+      localPath: <span class="vael-tok-kw">string</span>,
+      options?: <a class="vael-type-link" href="#sftpdownloadoptions">SftpDownloadOptions</a>,
+    ): <a class="vael-type-link" href="#sftptransferresult">SftpTransferResult</a>;
+}</code></pre>
+
+Synchronous SFTP v3 client scoped to an authenticated `SshConnection`.
+
+Pre-flight validation errors and SFTP protocol status errors
+(`"VAEL_SSH_SFTP"`) leave the parent `SshConnection` open. Fatal transport,
+session, or `sftpTimeoutMs` deadline errors close the connection.
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### SshSftp.stat
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>stat(remotePath: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#sftpstat">SftpStat</a>;</code></pre>
+
+Query metadata (following symbolic links) for a remote path.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote file or directory path (non-empty, max 4096 bytes, no NUL bytes).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sftpstat">SftpStat</a></code> — Remote metadata attributes.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument count or non-string <code>remotePath</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
+#### SshSftp.readDir
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>readDir(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpreaddiroptions">SftpReadDirOptions</a>): <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#sftpdirentry">SftpDirEntry</a>[];</code></pre>
+
+List directory entries at `remotePath` (excluding `"."` and `".."`).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote directory path (non-empty, max 4096 bytes, no NUL bytes).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpreaddiroptions">SftpReadDirOptions</a></code></td><td>Optional directory listing limits.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#sftpdirentry">SftpDirEntry</a>[]</code> — Array of directory entries and their metadata.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid arguments or unknown option keys.</li><li><code>RangeError</code> — on out-of-range <code>maxEntries</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
+#### SshSftp.mkdir
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>mkdir(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpmkdiroptions">SftpMkdirOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Create a remote directory at `remotePath`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote directory path (non-empty, max 4096 bytes, no NUL bytes).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpmkdiroptions">SftpMkdirOptions</a></code></td><td>Optional POSIX directory permissions.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid arguments or unknown option keys.</li><li><code>RangeError</code> — on out-of-range <code>mode</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
+#### SshSftp.remove
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>remove(remotePath: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Remove a remote file or symbolic link at `remotePath`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote file or symlink path (non-empty, max 4096 bytes, no NUL bytes).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument count or non-string <code>remotePath</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
+#### SshSftp.rmdir
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>rmdir(remotePath: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Remove an empty remote directory at `remotePath`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote directory path (non-empty, max 4096 bytes, no NUL bytes).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument count or non-string <code>remotePath</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
+#### SshSftp.upload
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>upload(
+  localPath: <span class="vael-tok-kw">string</span>,
+  remotePath: <span class="vael-tok-kw">string</span>,
+  options?: <a class="vael-type-link" href="#sftpuploadoptions">SftpUploadOptions</a>,
+): <a class="vael-type-link" href="#sftptransferresult">SftpTransferResult</a>;</code></pre>
+
+Upload a local file to `remotePath` over SFTP.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>localPath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Local source file path.</td></tr><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote destination file path (non-empty, max 4096 bytes, no NUL bytes).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpuploadoptions">SftpUploadOptions</a></code></td><td>Optional transfer size, overwrite, mode, and symlink settings.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sftptransferresult">SftpTransferResult</a></code> — Transfer summary containing <code>bytesTransferred</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid arguments or unknown option keys.</li><li><code>RangeError</code> — on out-of-range <code>maxBytes</code> or <code>mode</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
+#### SshSftp.download
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>download(
+  remotePath: <span class="vael-tok-kw">string</span>,
+  localPath: <span class="vael-tok-kw">string</span>,
+  options?: <a class="vael-type-link" href="#sftpdownloadoptions">SftpDownloadOptions</a>,
+): <a class="vael-type-link" href="#sftptransferresult">SftpTransferResult</a>;</code></pre>
+
+Download a remote file at `remotePath` to `localPath` over SFTP.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote source file path (non-empty, max 4096 bytes, no NUL bytes).</td></tr><tr><td><code>localPath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Local destination file path.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpdownloadoptions">SftpDownloadOptions</a></code></td><td>Optional transfer size and overwrite settings.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sftptransferresult">SftpTransferResult</a></code> — Transfer summary containing <code>bytesTransferred</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid arguments or unknown option keys.</li><li><code>RangeError</code> — on out-of-range <code>maxBytes</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
 ### SshConnection
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SshConnection {
   <span class="vael-tok-kw">readonly</span> closed: <span class="vael-tok-kw">boolean</span>;
+  <span class="vael-tok-kw">readonly</span> sftp: <a class="vael-type-link" href="#sshsftp">SshSftp</a>;
   exec(command: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>): <a class="vael-type-link" href="#sshexecresult">SshExecResult</a>;
   close(): <span class="vael-tok-kw">void</span>;
 }</code></pre>
 
-Synchronous, authenticated SSH command-execution connection returned by
-`connect(options)`.
+Synchronous, authenticated SSH command-execution and SFTP connection
+returned by `connect(options)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether this connection is closed and can no longer run commands.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether this connection is closed and can no longer run commands or SFTP operations.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>sftp</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sshsftp">SshSftp</a></code></td><td>Synchronous SFTP v3 client bound to this connection.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -166,7 +401,7 @@ conn.close();
 <pre class="vael-sig"><code>close(): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Close the underlying socket. Idempotent; does not send an SSH disconnect
-packet. Subsequent `exec` calls throw `VAEL_SSH_CLOSED`.
+packet. Subsequent `exec` and `sftp` calls throw `VAEL_SSH_CLOSED`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -191,9 +426,13 @@ packet. Subsequent `exec` calls throw `VAEL_SSH_CLOSED`.
   | <span class="vael-tok-str">&quot;VAEL_SSH_LIMIT&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_SSH_CLOSED&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_SSH_IO&quot;</span>
+  <span class="vael-tok-cmt">/** SFTP protocol or remote filesystem error. @since 0.0.0-alpha.2 */</span>
+  | <span class="vael-tok-str">&quot;VAEL_SSH_SFTP&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_SSH_INTERNAL&quot;</span>;</code></pre>
 
 Error codes reported on `SshError.code` (`name = "SshError"`).
+
+`"VAEL_SSH_SFTP"` was added in `0.0.0-alpha.2`.
 
 ### SshHostTrustOptions
 
@@ -227,6 +466,8 @@ Mandatory host-trust pin: supply **exactly one** of `hostKey` or `knownHosts`.
       passphrase?: <span class="vael-tok-kw">undefined</span>;
       <span class="vael-tok-cmt">/** Must be omitted or `false` for password authentication. @since 0.0.0-alpha.0 */</span>
       agent?: <span class="vael-tok-kw">false</span>;
+      <span class="vael-tok-cmt">/** Must be omitted for password authentication. @since 0.0.0-alpha.2 */</span>
+      agentSocket?: <span class="vael-tok-kw">undefined</span>;
     }
   | {
       <span class="vael-tok-cmt">/**
@@ -242,15 +483,54 @@ Mandatory host-trust pin: supply **exactly one** of `hostKey` or `knownHosts`.
       password?: <span class="vael-tok-kw">undefined</span>;
       <span class="vael-tok-cmt">/** Must be omitted or `false` for key authentication. @since 0.0.0-alpha.0 */</span>
       agent?: <span class="vael-tok-kw">false</span>;
+      <span class="vael-tok-cmt">/** Must be omitted for key authentication. @since 0.0.0-alpha.2 */</span>
+      agentSocket?: <span class="vael-tok-kw">undefined</span>;
     }
   | {
       <span class="vael-tok-cmt">/**
-       * Explicit Unix-only opt-in to authenticate via `SSH_AUTH_SOCK` after
+       * Explicit opt-in to authenticate via the platform SSH agent after
        * host-key verification (tries up to 16 identities).
+       *
+       * When `agentSocket` is omitted, uses `SSH_AUTH_SOCK` on Unix or the
+       * Windows OpenSSH agent named pipe (`\\.\pipe\openssh-ssh-agent`).
        *
        * @since 0.0.0-alpha.0
        */</span>
       agent: <span class="vael-tok-kw">true</span>;
+      <span class="vael-tok-cmt">/**
+       * Optional explicit Unix socket path or Windows OpenSSH named pipe
+       * (`\\.\pipe\openssh-ssh-agent`), max 4096 bytes. Overrides
+       * `SSH_AUTH_SOCK` on Unix and the default named pipe on Windows.
+       *
+       * @since 0.0.0-alpha.2
+       */</span>
+      agentSocket?: <span class="vael-tok-kw">string</span>;
+      <span class="vael-tok-cmt">/** Must be omitted for agent authentication. @since 0.0.0-alpha.0 */</span>
+      password?: <span class="vael-tok-kw">undefined</span>;
+      <span class="vael-tok-cmt">/** Must be omitted for agent authentication. @since 0.0.0-alpha.0 */</span>
+      privateKey?: <span class="vael-tok-kw">undefined</span>;
+      <span class="vael-tok-cmt">/** Must be omitted for agent authentication. @since 0.0.0-alpha.0 */</span>
+      passphrase?: <span class="vael-tok-kw">undefined</span>;
+    }
+  | {
+      <span class="vael-tok-cmt">/**
+       * Optional explicit opt-in to authenticate via the platform SSH agent
+       * after host-key verification (tries up to 16 identities).
+       *
+       * When `agentSocket` is supplied, `agent` may be `true` or omitted;
+       * `agent: false` is rejected.
+       *
+       * @since 0.0.0-alpha.0
+       */</span>
+      agent?: <span class="vael-tok-kw">true</span>;
+      <span class="vael-tok-cmt">/**
+       * Explicit Unix socket path or Windows OpenSSH named pipe
+       * (`\\.\pipe\openssh-ssh-agent`), max 4096 bytes. Overrides
+       * `SSH_AUTH_SOCK` on Unix and the default named pipe on Windows.
+       *
+       * @since 0.0.0-alpha.2
+       */</span>
+      agentSocket: <span class="vael-tok-kw">string</span>;
       <span class="vael-tok-cmt">/** Must be omitted for agent authentication. @since 0.0.0-alpha.0 */</span>
       password?: <span class="vael-tok-kw">undefined</span>;
       <span class="vael-tok-cmt">/** Must be omitted for agent authentication. @since 0.0.0-alpha.0 */</span>
@@ -260,7 +540,7 @@ Mandatory host-trust pin: supply **exactly one** of `hostKey` or `knownHosts`.
     };</code></pre>
 
 Authentication method: supply **exactly one** of `password`, `privateKey`,
-or `agent: true`.
+or SSH agent (`agent: true` and/or `agentSocket`).
 
 ### SshConnectOptions
 
@@ -276,6 +556,8 @@ or `agent: true`.
   connectTimeoutMs?: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-cmt">/** Per-command execution timeout in ms (`1..=600_000`, default `30_000`). @since 0.0.0-alpha.0 */</span>
   execTimeoutMs?: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-cmt">/** Per-operation SFTP timeout in ms (`1..=600_000`, default `60_000`). @since 0.0.0-alpha.2 */</span>
+  sftpTimeoutMs?: <span class="vael-tok-kw">number</span>;
 } &amp; <a class="vael-type-link" href="#sshhosttrustoptions">SshHostTrustOptions</a> &amp;
   <a class="vael-type-link" href="#sshauthoptions">SshAuthOptions</a>;</code></pre>
 
