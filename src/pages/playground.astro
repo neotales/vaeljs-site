@@ -1,0 +1,245 @@
+---
+import "../styles/custom.css";
+import "../styles/playground.css";
+
+const themes = [
+  { id: "osaka-jade", label: "Osaka Jade" },
+  { id: "jade-citadel", label: "Jade Citadel" },
+  { id: "jade-scroll", label: "Jade Scroll" },
+  { id: "shades-of-jade", label: "Shades of Jade" },
+] as const;
+---
+
+<!doctype html>
+<html lang="en" data-vael-theme="osaka-jade" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VaelJS Interactive Playground (Wasm)</title>
+    <meta
+      name="description"
+      content="Run erasable TypeScript and 22 vael:* standard library modules 100% client-side in your browser powered by vael-lite (QuickJS-NG compiled to WebAssembly)."
+    />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="128x128" href="/favicon-128.png" />
+    <link rel="icon" type="image/png" sizes="256x256" href="/favicon-256.png" />
+    <link rel="apple-touch-icon" sizes="256x256" href="/favicon-256.png" />
+    <meta property="og:title" content="VaelJS Interactive Playground (Wasm)" />
+    <meta
+      property="og:description"
+      content="Run erasable TypeScript and 22 vael:* modules 100% client-side in your browser via WebAssembly."
+    />
+    <meta property="og:image" content="https://vaeljs.com/images/vaeljs-og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://vaeljs.com/images/vaeljs-og.jpg" />
+    <script is:inline src="/playground/theme-init.js"></script>
+  </head>
+  <body>
+    <a class="pg-skip-link" href="#code-editor">Skip to code editor</a>
+
+    <div class="pg-shell">
+      <header class="pg-header">
+        <div class="pg-brand-group">
+          <a href="/" class="pg-logo-link" aria-label="VaelJS Home">
+            <picture>
+              <source srcset="/images/vaeljs-logo.webp" type="image/webp" />
+              <img
+                src="/images/vaeljs-logo.png"
+                alt="VaelJS Dragon Logo"
+                width="175"
+                height="100"
+                class="pg-logo-img"
+                decoding="async"
+              />
+            </picture>
+          </a>
+          <span class="pg-brand-badge">Playground · Wasm</span>
+        </div>
+
+        <div class="pg-header-right">
+          <nav class="pg-nav" aria-label="Primary documentation links">
+            <a href="/getting-started/quickstart/">Quickstart</a>
+            <a href="/modules/overview/">Modules</a>
+            <a href="/guides/project-setup/">Guides</a>
+            <a href="https://github.com/neotales/vaeljs" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </nav>
+
+          <label class="pg-theme-label">
+            <span class="sr-only">Select Zen Garden theme</span>
+            <span class="pg-theme-swatch" aria-hidden="true"></span>
+            <select id="theme-select" class="pg-theme-select" aria-label="Select Zen Garden theme">
+              {themes.map((t) => <option value={t.id}>{t.label}</option>)}
+            </select>
+            <svg class="pg-theme-caret" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z"
+              />
+            </svg>
+          </label>
+        </div>
+      </header>
+
+      <section class="pg-toolbar" aria-label="Playground controls">
+        <div class="pg-toolbar-left">
+          <div class="pg-preset-group">
+            <label for="preset-select" class="pg-field-label">Preset</label>
+            <select id="preset-select" class="pg-select" aria-describedby="preset-desc"></select>
+            <span id="preset-desc" class="sr-only">Select a runnable TypeScript preset</span>
+          </div>
+
+          <button id="btn-run" type="button" class="pg-btn pg-btn-primary">
+            Run <span class="pg-kbd" aria-hidden="true">Ctrl+Enter</span>
+          </button>
+          <button id="btn-run-tests" type="button" class="pg-btn pg-btn-purple">Run Tests</button>
+          <button id="btn-reset" type="button" class="pg-btn">Reset</button>
+          <button id="btn-share" type="button" class="pg-btn">Share URL</button>
+        </div>
+
+        <div class="pg-toolbar-right">
+          <div class="pg-status-cluster" aria-live="polite" aria-atomic="true">
+            <span id="status-badge" class="pg-status-badge" data-state="idle">Idle</span>
+            <span id="duration-readout" class="pg-duration"></span>
+            <span id="share-notice" class="pg-notice" hidden></span>
+          </div>
+        </div>
+      </section>
+
+      <main class="pg-workspace">
+        <!-- Left Pane: Multi-File Virtual FS Editor -->
+        <section class="pg-pane" aria-label="Virtual filesystem editor">
+          <div class="pg-pane-header">
+            <div id="file-tabs" class="pg-tabs" role="tablist" aria-label="Virtual filesystem files"></div>
+            <div class="pg-file-actions">
+              <button id="btn-add-file" type="button" class="pg-btn pg-btn-sm">+ File</button>
+              <button id="btn-set-entry" type="button" class="pg-btn pg-btn-sm">Set Entry</button>
+              <button id="btn-delete-file" type="button" class="pg-btn pg-btn-sm">Delete</button>
+            </div>
+          </div>
+
+          <form id="new-file-form" class="pg-new-file-bar" hidden novalidate>
+            <label for="new-file-input" class="pg-field-label">New file path</label>
+            <input
+              id="new-file-input"
+              type="text"
+              class="pg-input"
+              placeholder="/helper.ts"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="submit" class="pg-btn pg-btn-primary pg-btn-sm">Add</button>
+            <button id="btn-cancel-file" type="button" class="pg-btn pg-btn-sm">Cancel</button>
+            <p id="new-file-error" class="pg-inline-error" role="alert" hidden></p>
+          </form>
+
+          <div class="pg-editor-wrap">
+            <label for="code-editor" class="sr-only">Source code editor</label>
+            <textarea
+              id="code-editor"
+              class="pg-editor-textarea"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              aria-describedby="editor-help editor-size"
+            ></textarea>
+          </div>
+
+          <div class="pg-editor-footer">
+            <span id="editor-file-info">Entry: /main.ts · Mode: run</span>
+            <span id="editor-help">Tab: 2-space indent · Esc: exit editor · Ctrl/Cmd+Enter: run</span>
+            <span id="editor-size" class="pg-size-readout" data-limit="ok">0 lines · 0 B</span>
+          </div>
+        </section>
+
+        <!-- Right Pane: Output, Test Report & Virtual FS Inspector -->
+        <section class="pg-pane" aria-label="Execution output and inspector">
+          <div class="pg-pane-header">
+            <div id="output-tabs" class="pg-tabs" role="tablist" aria-label="Execution result panels">
+              <button
+                id="tab-output"
+                type="button"
+                class="pg-tab pg-tab-sans"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panel-output"
+              >
+                Output
+              </button>
+              <button
+                id="tab-tests"
+                type="button"
+                class="pg-tab pg-tab-sans"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-tests"
+              >
+                Test Report
+              </button>
+              <button
+                id="tab-vfs"
+                type="button"
+                class="pg-tab pg-tab-sans"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-vfs"
+              >
+                Virtual Files
+              </button>
+            </div>
+          </div>
+
+          <div id="panel-output" class="pg-panel" role="tabpanel" aria-labelledby="tab-output">
+            <div id="error-banner" class="pg-banner-error" role="alert" hidden></div>
+
+            <div id="stderr-wrap" class="pg-stderr-wrap" hidden>
+              <h2 class="pg-section-label">stderr</h2>
+              <pre id="stderr-output" class="pg-stderr-screen"></pre>
+            </div>
+
+            <div>
+              <h2 class="pg-section-label">stdout</h2>
+              <pre id="stdout-output" class="pg-ansi-screen"></pre>
+            </div>
+
+            <p id="output-empty-hint" class="pg-empty-hint" hidden>
+              No console output produced. Use <code>console.log(...)</code> or <code>vael:fmt</code> to print results.
+            </p>
+          </div>
+
+          <div id="panel-tests" class="pg-panel" role="tabpanel" aria-labelledby="tab-tests" hidden>
+            <div id="test-report-summary" class="pg-report-summary"></div>
+            <div id="test-report-list" class="pg-test-list"></div>
+            <p id="test-empty-hint" class="pg-empty-hint">
+              Run a test suite with <strong>Run Tests</strong> (or select Preset 5) to view structured
+              <code>vael:test</code> results.
+            </p>
+          </div>
+
+          <div id="panel-vfs" class="pg-panel" role="tabpanel" aria-labelledby="tab-vfs" hidden>
+            <div id="vfs-list" class="pg-vfs-list"></div>
+            <p id="vfs-empty-hint" class="pg-empty-hint">
+              Run the program to inspect created, modified, and binary files inside the isolated virtual filesystem.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="pg-footer">
+        <div class="pg-footer-top">
+          <span id="runtime-info-summary" class="pg-runtime-summary">
+            vael-lite (QuickJS-NG · wasm32) · 22 modules · 100% client-side ($0/mo)
+          </span>
+          <span class="pg-host-note">
+            Host/V8-only modules (<code>vael:http</code>, <code>vael:db</code>, <code>vael:exec</code>,
+            <code>vael:fetch</code>, <code>vael:ssh</code>, <code>node:*</code>) require native <code>vjs</code> /
+            <code>vjs-lite</code>.
+          </span>
+        </div>
+        <div id="runtime-module-pills" class="pg-module-pills" aria-label="Available Wasm modules"></div>
+      </footer>
+    </div>
+
+    <script is:inline type="module" src="/playground/app.js"></script>
+  </body>
+</html>

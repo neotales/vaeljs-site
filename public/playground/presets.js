@@ -1,0 +1,210 @@
+export const PRESETS = [
+  {
+    id: "hello-fmt-ansi",
+    label: "1. Hello + vael:fmt & vael:ansi",
+    description: "Multi-file TypeScript stripping with vael:fmt formatting and TrueColor vael:ansi output.",
+    entry: "/main.ts",
+    mode: "run",
+    files: {
+      "/main.ts": `import * as ansi from "vael:ansi";
+import { inspect, sprintf } from "vael:fmt";
+import { format as formatBytes } from "vael:fmt/bytes";
+import { format as formatDuration } from "vael:fmt/duration";
+import { formatBanner } from "./greet.ts";
+
+console.log(formatBanner({ target: "wasm32-unknown-unknown", version: "vael-lite" }));
+console.log(ansi.rgb24(182, 147, 247, "TypeScript stripped & executed 100% client-side!"));
+console.log(sprintf("Bundle size: %s (%s)", formatBytes(1_750_000), formatBytes(1_750_000, { binary: true })));
+console.log(sprintf("Cold start:  %s", formatDuration(42, { ignoreZero: true })));
+console.log("Inspect:", inspect({ engine: "QuickJS-NG", sandbox: "WebWorker", modules: 22 }));
+`,
+      "/greet.ts": `import * as ansi from "vael:ansi";
+import { sprintf } from "vael:fmt";
+
+export interface GreetingConfig {
+  target: string;
+  version: string;
+}
+
+export function formatBanner(cfg: GreetingConfig): string {
+  const title = ansi.bold(ansi.rgb24(76, 195, 138, \`VaelJS \${cfg.version}\`));
+  const accent = ansi.rgb24(224, 184, 92, cfg.target);
+  return sprintf("%s · %s", title, accent);
+}
+`,
+    },
+  },
+  {
+    id: "templates",
+    label: "2. Templates (vael:template)",
+    description: "Go text/template + Sprig pipelines reading template and JSON data via virtual vael:fs.",
+    entry: "/main.ts",
+    mode: "run",
+    files: {
+      "/main.ts": `import { readTextFile } from "vael:fs";
+import { render } from "vael:template";
+
+interface ReportData {
+  title: string;
+  engine: string;
+  modules: string[];
+  checks: Array<{ name: string; ok: boolean }>;
+}
+
+const tmpl = readTextFile("/report.tmpl");
+const data: ReportData = JSON.parse(readTextFile("/data.json"));
+
+console.log(render(tmpl, data));
+`,
+      "/report.tmpl": `=== {{ .title | upper }} ===
+Engine: {{ .engine | default "vael-lite" }}
+Modules ({{ len .modules }}): {{ .modules | join ", " }}
+{{- range .checks }}
+- [{{ if .ok }}PASS{{ else }}FAIL{{ end }}] {{ .name }}
+{{- end }}
+`,
+      "/data.json": `{
+  "title": "VaelJS Playground Report",
+  "engine": "vael-lite (wasm32)",
+  "modules": ["vael:template", "vael:fs", "vael:crypto"],
+  "checks": [
+    { "name": "Erasable TypeScript strip", "ok": true },
+    { "name": "Virtual FS template load", "ok": true },
+    { "name": "Sprig pipeline functions", "ok": true }
+  ]
+}
+`,
+    },
+  },
+  {
+    id: "crypto-uuid",
+    label: "3. Crypto & UUID (vael:crypto + vael:uuid)",
+    description: "BLAKE3, SHA-256, AES-256-GCM authenticated encryption, and RFC 9562 v4 & v7 UUIDs.",
+    entry: "/main.ts",
+    mode: "run",
+    files: {
+      "/main.ts": `import { blake3, createHash, decrypt, encrypt, generateEnvelopeKey } from "vael:crypto";
+import { v4, v7 } from "vael:uuid";
+
+function toHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function utf8Bytes(text: string): Uint8Array {
+  return Uint8Array.from(text, (ch) => ch.charCodeAt(0) & 0xff);
+}
+
+const payload = "VaelJS zero-server-risk Wasm crypto";
+const b3 = toHex(blake3(payload));
+const sha = createHash("sha256").update(payload).digest("hex");
+
+const key = generateEnvelopeKey();
+const aad = utf8Bytes("playground-v1");
+const sealed = encrypt(key, utf8Bytes(payload), aad);
+const opened = String.fromCharCode(...decrypt(key, sealed, aad));
+
+console.log("UUID v4:", v4());
+console.log("UUID v7:", v7());
+console.log("BLAKE3: ", b3);
+console.log("SHA-256:", sha);
+console.log("AES-256-GCM envelope bytes:", sealed.byteLength);
+console.log("Decrypted match:", opened === payload);
+`,
+    },
+  },
+  {
+    id: "virtual-fs",
+    label: "4. Virtual FS (vael:fs + vael:path)",
+    description: "Create directories and files inside the in-memory VFS and inspect updated files live.",
+    entry: "/main.ts",
+    mode: "run",
+    files: {
+      "/main.ts": `import { mkdir, readDir, readTextFile, realpath, stat, writeTextFile } from "vael:fs";
+import * as path from "vael:path";
+
+const outDir = "/workspace/notes";
+mkdir(outDir, { recursive: true });
+
+const notePath = path.join(outDir, "manifest.json");
+const summaryPath = path.join(outDir, "summary.txt");
+
+writeTextFile(notePath, JSON.stringify({ runtime: "vael-lite", vfs: true }, null, 2));
+writeTextFile(summaryPath, "Generated inside isolated in-memory VFS.\\n");
+
+const info = stat(notePath);
+console.log("Canonical path:", realpath(notePath));
+console.log("Size (bytes):", info.size, "isFile:", info.isFile);
+console.log("Directory entries in", outDir + ":");
+for (const entry of readDir(outDir)) {
+  console.log(\` - \${entry.name} (file=\${entry.isFile})\`);
+}
+console.log("Contents:\\n" + readTextFile(notePath));
+`,
+    },
+  },
+  {
+    id: "testing",
+    label: "5. Testing (vael:test + vael:assert)",
+    description: "Run an interactive vael:test suite with strictEquals, equals, throws, and async assertions.",
+    entry: "/main.test.ts",
+    mode: "test",
+    files: {
+      "/main.test.ts": `import { test } from "vael:test";
+import * as assert from "vael:assert";
+import { extname, join } from "vael:path";
+import { equalFold } from "vael:strings";
+
+test("strictEquals checks exact identity", () => {
+  assert.strictEquals(join("/src", "app.ts"), "/src/app.ts");
+  assert.strictEquals(extname("/src/app.ts"), ".ts");
+});
+
+test("equals performs structural deep equality", () => {
+  assert.equals(
+    { engine: "vael-lite", modules: [1, 2, 3] },
+    { engine: "vael-lite", modules: [1, 2, 3] },
+  );
+});
+
+test("throws catches invalid JSON parse", () => {
+  assert.throws(() => JSON.parse("{bad"), SyntaxError);
+});
+
+test("async test resolves Unicode case-folding", async () => {
+  const matched = await Promise.resolve(equalFold("Kelvin", "\\u212aelvin"));
+  assert.strictEquals(matched, true);
+});
+`,
+    },
+  },
+  {
+    id: "unicode-slices",
+    label: "6. Unicode & Slices (vael:strings + vael:chars + vael:slices)",
+    description: "Unicode 16.0 case-folding, scalar predicates, CharSlice, and zero-copy Slice views.",
+    entry: "/main.ts",
+    mode: "run",
+    files: {
+      "/main.ts": `import { isLetter, isUpper, toUpper } from "vael:chars";
+import { equalFold, startsWithFold } from "vael:strings";
+import { CharSlice, slice } from "vael:slices";
+
+console.log("Unicode 16.0 equalFold('Kelvin', 'Kelvin'):", equalFold("Kelvin", "\\u212aelvin"));
+console.log("startsWithFold('VaelJS', 'vael'):", startsWithFold("VaelJS", "vael"));
+
+const lambda = "λ".codePointAt(0)!;
+const omega = "Ω".codePointAt(0)!;
+console.log("isLetter('λ'):", isLetter(lambda), "isUpper('Ω'):", isUpper(omega));
+console.log("toUpper('λ'):", String.fromCodePoint(toUpper(lambda)));
+
+const chars = CharSlice.fromString("jade-dragon");
+chars.slice(0, 4).toUpper();
+console.log("CharSlice mutated view:", chars.toString());
+
+const buf = new Uint8Array([10, 20, 30, 40, 50]);
+const mid = slice(buf, 1, 4);
+mid.set(1, 99);
+console.log("Slice zero-copy mutation:", Array.from(buf).join(", "));
+`,
+    },
+  },
+];
