@@ -154,6 +154,8 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .pg-nav {
@@ -194,6 +196,11 @@ body {
 .pg-theme-label:hover,
 .pg-theme-label:focus-within {
   border-color: var(--vael-gold);
+}
+
+.pg-theme-label:has(:focus-visible) {
+  outline: 2px solid var(--vael-gold);
+  outline-offset: 2px;
 }
 
 .pg-theme-swatch {
@@ -253,6 +260,8 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.55rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .pg-preset-group {
@@ -260,6 +269,8 @@ body {
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .pg-field-label {
@@ -272,13 +283,25 @@ body {
 .pg-select {
   padding: 0.42rem 0.7rem;
   border-radius: 0.45rem;
-  border: 1px solid var(--vael-border);
+  border: 1px solid var(--vael-border-ornate);
   background: var(--vael-surface-elevated);
   color: var(--sl-color-white);
   font-size: 0.86rem;
   font-weight: 600;
+  min-width: 0;
   max-width: 100%;
+  text-overflow: ellipsis;
   cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .pg-preset-group {
+    width: 100%;
+  }
+
+  .pg-select {
+    width: 100%;
+  }
 }
 
 .pg-select option {
@@ -546,10 +569,11 @@ body {
 
 .pg-input {
   flex: 1 1 180px;
-  min-width: 140px;
+  min-width: 0;
+  max-width: 100%;
   padding: 0.32rem 0.55rem;
   border-radius: 0.38rem;
-  border: 1px solid var(--vael-border);
+  border: 1px solid var(--vael-border-ornate);
   background: var(--vael-surface-code);
   color: var(--sl-color-white);
   font-family: var(--pg-font-mono);
@@ -705,7 +729,7 @@ body {
 .ansi-underline { text-decoration: underline; }
 .ansi-strike { text-decoration: line-through; }
 
-.ansi-fg-30 { color: #52635a; }
+.ansi-fg-30 { color: #72877c; }
 .ansi-fg-31 { color: #f87171; }
 .ansi-fg-32 { color: #4cc38a; }
 .ansi-fg-33 { color: #e0b85c; }

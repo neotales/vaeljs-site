@@ -275,6 +275,25 @@ header.header {
   letter-spacing: 0.02em;
 }
 
+.hero > .hero-html {
+  width: min(70%, 20rem);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+@media (min-width: 50rem) {
+  .hero > .hero-html {
+    width: min(100%, 25rem);
+  }
+}
+
+.hero .hero-html picture,
+.hero .hero-html img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
 .hero .action.primary {
   background: var(--sl-color-accent);
   color: var(--sl-color-black);
@@ -323,6 +342,10 @@ header.header {
   filter: drop-shadow(0 12px 20px rgba(4, 12, 8, 0.45));
 }
 
+.vael-dragon-hero-copy {
+  min-width: 0;
+}
+
 .vael-dragon-hero-copy p {
   margin: 0.4rem 0 0.75rem;
   color: var(--sl-color-gray-2);
@@ -336,7 +359,7 @@ header.header {
 
 @media (max-width: 720px) {
   .vael-dragon-hero-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     text-align: center;
   }
 

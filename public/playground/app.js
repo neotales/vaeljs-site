@@ -33,6 +33,7 @@ const el = {
   codeEditor: document.getElementById("code-editor"),
   editorFileInfo: document.getElementById("editor-file-info"),
   editorSize: document.getElementById("editor-size"),
+  outputTabs: document.getElementById("output-tabs"),
   tabOutput: document.getElementById("tab-output"),
   tabTests: document.getElementById("tab-tests"),
   tabVfs: document.getElementById("tab-vfs"),
@@ -165,7 +166,7 @@ function tryLoadFromHash() {
 
     const cleanEntry = validateFilePath(parsed.entry);
     state.files = cleanFiles;
-    state.entry = cleanEntry && cleanFiles[cleanEntry] !== undefined ? cleanEntry : fileKeys[0];
+    state.entry = cleanEntry && Object.hasOwn(cleanFiles, cleanEntry) ? cleanEntry : fileKeys[0];
     state.activeFile = state.entry;
     state.mode = parsed.mode === "test" ? "test" : "run";
     return true;
@@ -237,18 +238,22 @@ function updateEditorReadout() {
 // Multi-File Editor UI
 // ============================================================================
 
-function renderFileTabs() {
+function renderFileTabs(options = {}) {
+  const focusTab = Boolean(options.focusTab);
   while (el.fileTabs.firstChild) {
     el.fileTabs.removeChild(el.fileTabs.firstChild);
   }
 
+  let activeBtn = null;
   const paths = Object.keys(state.files);
   paths.forEach((filePath) => {
+    const isSelected = filePath === state.activeFile;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "pg-tab";
     btn.setAttribute("role", "tab");
-    btn.setAttribute("aria-selected", filePath === state.activeFile ? "true" : "false");
+    btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+    btn.tabIndex = isSelected ? 0 : -1;
     btn.dataset.path = filePath;
 
     const nameSpan = document.createElement("span");
@@ -265,18 +270,25 @@ function renderFileTabs() {
     btn.addEventListener("click", () => {
       selectFile(filePath);
     });
+    if (isSelected) {
+      activeBtn = btn;
+    }
     el.fileTabs.appendChild(btn);
   });
+
+  if (focusTab && activeBtn) {
+    activeBtn.focus();
+  }
 
   el.btnSetEntry.disabled = state.activeFile === state.entry;
   el.btnDeleteFile.disabled = state.activeFile === state.entry || paths.length <= 1;
 }
 
-function selectFile(filePath) {
-  if (state.files[filePath] === undefined) return;
+function selectFile(filePath, options = {}) {
+  if (!Object.hasOwn(state.files, filePath)) return;
   state.activeFile = filePath;
   el.codeEditor.value = state.files[filePath];
-  renderFileTabs();
+  renderFileTabs(options);
   updateEditorReadout();
 }
 
@@ -323,18 +335,36 @@ function activateOutputTab(targetTab) {
   for (const pair of OUTPUT_TAB_PAIRS) {
     const selected = pair.tab === targetTab;
     pair.tab.setAttribute("aria-selected", selected ? "true" : "false");
+    pair.tab.tabIndex = selected ? 0 : -1;
     pair.panel.hidden = !selected;
   }
 }
 
 function setupTablistKeyboard(container, onSelect) {
+  if (!container) return;
   container.addEventListener("keydown", (ev) => {
-    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+    if (
+      ev.key !== "ArrowLeft" &&
+      ev.key !== "ArrowRight" &&
+      ev.key !== "Home" &&
+      ev.key !== "End"
+    ) {
+      return;
+    }
     const tabs = Array.from(container.querySelectorAll('[role="tab"]'));
     const idx = tabs.indexOf(document.activeElement);
     if (idx === -1 || tabs.length === 0) return;
     ev.preventDefault();
-    const nextIdx = ev.key === "ArrowRight" ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+    let nextIdx = idx;
+    if (ev.key === "ArrowRight") {
+      nextIdx = (idx + 1) % tabs.length;
+    } else if (ev.key === "ArrowLeft") {
+      nextIdx = (idx - 1 + tabs.length) % tabs.length;
+    } else if (ev.key === "Home") {
+      nextIdx = 0;
+    } else if (ev.key === "End") {
+      nextIdx = tabs.length - 1;
+    }
     tabs[nextIdx].focus();
     onSelect(tabs[nextIdx]);
   });
@@ -452,10 +482,26 @@ function renderTestReport(report, stdout) {
 function renderVirtualFiles(inputFiles, outputFiles, binaryFiles) {
   while (el.vfsList.firstChild) el.vfsList.removeChild(el.vfsList.firstChild);
 
+  const inMap = inputFiles && typeof inputFiles === "object" ? inputFiles : {};
   const outMap = outputFiles && typeof outputFiles === "object" ? outputFiles : {};
-  const binList = Array.isArray(binaryFiles) ? binaryFiles : [];
-  const textPaths = Object.keys(outMap).sort();
-  const totalCount = textPaths.length + binList.length;
+  const rawBinList = Array.isArray(binaryFiles) ? binaryFiles : [];
+
+  const textEntries = [];
+  for (const rawPath of Object.keys(outMap).sort()) {
+    if (!Object.hasOwn(outMap, rawPath)) continue;
+    const cleanPath = validateFilePath(rawPath);
+    if (!cleanPath) continue;
+    textEntries.push({ filePath: cleanPath, content: String(outMap[rawPath]) });
+  }
+
+  const binPaths = [];
+  for (const rawBinPath of rawBinList) {
+    const cleanBinPath = validateFilePath(typeof rawBinPath === "string" ? rawBinPath : "");
+    if (!cleanBinPath) continue;
+    binPaths.push(cleanBinPath);
+  }
+
+  const totalCount = textEntries.length + binPaths.length;
 
   el.tabVfs.textContent = totalCount > 0 ? `Virtual Files (${totalCount})` : "Virtual Files";
 
@@ -465,9 +511,8 @@ function renderVirtualFiles(inputFiles, outputFiles, binaryFiles) {
   }
   el.vfsEmptyHint.hidden = true;
 
-  for (const filePath of textPaths) {
-    const content = String(outMap[filePath]);
-    const prev = inputFiles[filePath];
+  for (const { filePath, content } of textEntries) {
+    const prev = Object.hasOwn(inMap, filePath) ? inMap[filePath] : undefined;
     const changeKind = prev === undefined ? "Created" : prev !== content ? "Modified" : "Unchanged";
     const bytes = textEncoder.encode(content).length;
 
@@ -513,7 +558,7 @@ function renderVirtualFiles(inputFiles, outputFiles, binaryFiles) {
     el.vfsList.appendChild(item);
   }
 
-  for (const binPath of binList) {
+  for (const binPath of binPaths) {
     const item = document.createElement("article");
     item.className = "pg-vfs-item";
 
@@ -522,7 +567,7 @@ function renderVirtualFiles(inputFiles, outputFiles, binaryFiles) {
 
     const pathEl = document.createElement("span");
     pathEl.className = "pg-vfs-path";
-    pathEl.textContent = String(binPath);
+    pathEl.textContent = binPath;
     head.appendChild(pathEl);
 
     const meta = document.createElement("div");
@@ -612,9 +657,11 @@ function terminateWorker() {
 
 function ensureWorker() {
   if (worker) return worker;
-  worker = new Worker("/playground/worker.js", { type: "module" });
+  const w = new Worker("/playground/worker.js", { type: "module" });
+  worker = w;
 
-  worker.addEventListener("message", (event) => {
+  w.addEventListener("message", (event) => {
+    if (w !== worker) return;
     const msg = event.data;
     if (!msg || typeof msg !== "object") return;
     if (!activeRequest || msg.id !== activeRequest.id) return;
@@ -631,7 +678,8 @@ function ensureWorker() {
     req.resolve(msg);
   });
 
-  worker.addEventListener("error", (err) => {
+  w.addEventListener("error", (err) => {
+    if (w !== worker) return;
     const message = err && err.message ? err.message : "Worker crashed unexpectedly";
     terminateWorker();
     if (activeRequest) {
@@ -646,10 +694,9 @@ function ensureWorker() {
         durationMs: 0,
       });
     }
-    ensureWorker();
   });
 
-  return worker;
+  return w;
 }
 
 function postWorkerRequest(type, payload, timeoutMs = 0) {
@@ -825,7 +872,7 @@ function initEditorControls() {
       el.newFileInput.focus();
       return;
     }
-    if (state.files[validPath] !== undefined) {
+    if (Object.hasOwn(state.files, validPath)) {
       el.newFileError.textContent = `File ${validPath} already exists.`;
       el.newFileError.hidden = false;
       el.newFileInput.focus();
@@ -909,9 +956,9 @@ function initOutputTabs() {
   el.tabTests.addEventListener("click", () => activateOutputTab(el.tabTests));
   el.tabVfs.addEventListener("click", () => activateOutputTab(el.tabVfs));
 
-  setupTablistKeyboard(el.tabOutput.parentElement, (tab) => activateOutputTab(tab));
+  setupTablistKeyboard(el.outputTabs, (tab) => activateOutputTab(tab));
   setupTablistKeyboard(el.fileTabs, (tab) => {
-    if (tab.dataset.path) selectFile(tab.dataset.path);
+    if (tab.dataset.path) selectFile(tab.dataset.path, { focusTab: true });
   });
 }
 

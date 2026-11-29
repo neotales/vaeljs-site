@@ -11,7 +11,6 @@ const themes = [
   <a class="vael-blog-nav-link" href="/blog/">VaelJS Blog</a>
   <vael-theme-select class="vael-theme-select">
     <label class="vael-theme-label">
-      <span class="sr-only">Select Zen Garden theme</span>
       <span class="vael-theme-swatch" aria-hidden="true"></span>
       <select aria-label="Select Zen Garden theme" class="vael-theme-dropdown">
         {themes.map((t) => (
@@ -135,6 +134,11 @@ const themes = [
   .vael-theme-label:focus-within {
     border-color: var(--vael-gold, #e0b85c);
     box-shadow: 0 0 0 1px var(--vael-gold-tint, rgba(224, 184, 92, 0.25));
+  }
+
+  .vael-theme-label:has(:focus-visible) {
+    outline: 2px solid var(--vael-gold, #e0b85c);
+    outline-offset: 2px;
   }
 
   .vael-theme-swatch {
