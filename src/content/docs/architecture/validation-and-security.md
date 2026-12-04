@@ -7,7 +7,7 @@ VaelJS is built around fail-closed validation, strict bounds, and dual-engine pa
 
 ## Current Baseline & Safety Posture
 
-- **Engine-neutral core crates:** Core parsers and protocol logic live in pure-Rust workspace crates (`vaeljs-crypto-core`, `vaeljs-fs-core`, `vaeljs-http-core`, `vaeljs-dbapi`, `vaeljs-ssh-core`, `vaeljs-node-core`, `vaeljs-template-core`, `vaeljs-npm`, `vaeljs-dts`, `vaeljs-manifest`, `vaeljs-remote`, `vaeljs-module-policy`, `vaeljs-builtins`).
+- **Engine-neutral core crates:** Core parsers and protocol logic live in pure-Rust workspace crates (`vaeljs-std` with `default = []` and 9 feature flags — `archive`, `crypto`, `exec`, `fetch`, `fs`, `http`, `os`, `ssh`, `template` — alongside `vaeljs-dbapi`, `vaeljs-node-core`, `vaeljs-npm`, `vaeljs-dts`, `vaeljs-manifest`, `vaeljs-remote`, `vaeljs-module-policy`, `vaeljs-builtins`).
 - **Explicit `unsafe` isolation:** Core logic enforces `#![forbid(unsafe_code)]`, avoiding `unsafe` across tar/gzip extraction, SQL placeholder scanning, JSONC parsing, HTTP routing, SSH transport, and `node:*` shims. `unsafe` is isolated strictly to V8 zeroizing `ArrayBuffer` backing-store cleanup (`vaeljs-core/src/crypto_shamir.rs`) and `rquickjs` C FFI bindings (`vaeljs-lite-core`), with `#![forbid(unsafe_code)]` enforced on all pure-Rust crates.
 - **Zero-`node_modules` supply-chain hygiene:** `npm:` extraction uses a custom zero-`unsafe` bounded tar/gzip parser (`vaeljs-npm`), verifies `sha512` SRI digests and read-only (`0444`) SHA-256 CAS objects, never executes lifecycle scripts (`preinstall`/`install`/`postinstall`), and excludes native `.node`/shared-library binaries.
 - **1:1 `.d.ts` runtime parity:** `dts_drift` integration tests boot both `vjs` and `vjs-lite` and verify exported module names and symbols match `vaeljs-dts/types/` on every build.
@@ -42,14 +42,14 @@ Every cryptographic, encoding, and text-processing primitive is pinned to author
 Untrusted-input parsers are covered by **9 deterministic fuzz/property test harnesses** running on every PR and push in the `Deterministic Fuzz and LSP Smoke` (`fuzz-smoke`) job of `.github/workflows/ci.yml`, paired with 9 matching standalone `libfuzzer-sys` targets in the workspace-excluded `fuzz/` crate (keeping release builds free of fuzzer dependencies; nightly ASan `cargo-fuzz` runs are planned post-alpha):
 
 1. **`jsonc` (`vaeljs-manifest` / `--test fuzz_jsonc`):** BOM accounting, 1 MiB / 128-depth limits, unterminated comments, trailing commas, `Manifest::parse`, and duplicate-key rejection.
-2. **`archives` (`vaeljs-archive-core` / `--test fuzz_archives`):** Format detection and bounded `unpack_bytes` (`tar`, `tar.gz`, `tar.zst`, `zip`) under `ArchiveLimits`.
+2. **`archives` (`vaeljs-std` `archive` / `--test fuzz_archives`):** Format detection and bounded `unpack_bytes` (`tar`, `tar.gz`, `tar.zst`, `zip`) under `ArchiveLimits`.
 3. **`semver_exports` (`vaeljs-npm` / `--test fuzz_semver_exports`):** SemVer (`NpmVersion`, `NpmRange`, `VersionConstraint`, `NpmSpecifier`) and `package.json` `exports` resolution.
 4. **`npmrc` (`vaeljs-npm` / `--test fuzz_npmrc`):** `.npmrc` parsing (`parse` and untrusted `parse_project` auth isolation).
 5. **`jsr_url` (`vaeljs-remote` / `--test fuzz_jsr_url`):** JSR specifiers/metadata, `github_url`, and HTTPS URL validation.
-6. **`http_router_cookies` (`vaeljs-http-core` / `--test fuzz_http_router_cookies`):** `Router` precedence (`literal > {param} > {wildcard...}`), `Cookie` parsing, and `Set-Cookie` validation/CRLF rejection.
+6. **`http_router_cookies` (`vaeljs-std` `http` / `--test fuzz_http_router_cookies`):** `Router` precedence (`literal > {param} > {wildcard...}`), `Cookie` parsing, and `Set-Cookie` validation/CRLF rejection.
 7. **`sql_rewriter` (`vaeljs-dbapi` / `--test fuzz_sql_rewriter`):** Lexical `@name` / `?` `compile` across SQLite, PostgreSQL, MySQL, and MSSQL dialects, ensuring multi-statement smuggling and mixed placeholders fail closed.
-8. **`templates` (`vaeljs-template-core` / `--test fuzz_templates`):** Template compilation/rendering, HTML5 contextual auto-escaping, and deterministic `TemplateOptions` resource bounds.
-9. **`crypto_envelopes` (`vaeljs-crypto-core` / `--test fuzz_crypto_envelopes`):** `NEO1` envelopes, AES-GCM/CBC ciphers, Shamir split/combine, BLAKE, HKDF, scrypt, and bcrypt validation.
+8. **`templates` (`vaeljs-std` `template` / `--test fuzz_templates`):** Template compilation/rendering, HTML5 contextual auto-escaping, and deterministic `TemplateOptions` resource bounds.
+9. **`crypto_envelopes` (`vaeljs-std` `crypto` / `--test fuzz_crypto_envelopes`):** `NEO1` envelopes, AES-GCM/CBC ciphers, Shamir split/combine, BLAKE, HKDF, scrypt, and bcrypt validation.
 
 ## Security Scans, SBOMs & Release Provenance
 

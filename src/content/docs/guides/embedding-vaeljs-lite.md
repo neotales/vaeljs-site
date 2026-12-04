@@ -119,26 +119,26 @@ fn main() -> Result<(), vaeljs_lite_core::Error> {
 
 ## Granular Cargo Feature Flags
 
-With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`, `vaeljs-archive-core`, `vaeljs-crypto-core`, `vaeljs-exec-core`, `vaeljs-fetch-core`, `vaeljs-fs-core`, `vaeljs-os-core`, `vaeljs-ssh-core`, `vaeljs-template-core`, `vaeljs-node-core`, `vaeljs-remote`, `vaeljs-npm`, and `deno_ast` (`typescript`) dependencies—leaving `Vael.getBuiltInModulesList()` as an empty frozen array and keeping only a minimal `console.{log,error}` shim.
+With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`, `vaeljs-std`, `vaeljs-node-core`, `vaeljs-remote`, `vaeljs-npm`, and `deno_ast` (`typescript`) dependencies—leaving `Vael.getBuiltInModulesList()` as an empty frozen array and keeping only a minimal `console.{log,error}` shim (`vaeljs-std` itself has `default = []` and 9 opt-in features: `archive`, `crypto`, `exec`, `fetch`, `fs`, `http`, `os`, `ssh`, `template`).
 
 | Feature | Default | Enables |
 | --- | --- | --- |
 | `vael-ansi` | Yes | `vael:ansi` terminal ANSI escape codes, styling, and color detection (`vaeljs-builtins/ansi`) |
-| `vael-archive` | Yes | `vael:archive` hardened synchronous `tar`, `tar.gz`, `tar.zst`, `zip` ops (`vaeljs-archive-core`) |
+| `vael-archive` | Yes | `vael:archive` hardened synchronous `tar`, `tar.gz`, `tar.zst`, `zip` ops (`vaeljs-std/archive`) |
 | `vael-assert` | Yes | `vael:assert` + Promise observation hooks |
 | `vael-chars` | Yes | `vael:chars` Unicode character predicates |
 | `vael-console` | Yes | `vael:console` and formatted `console.{log,debug,info,warn,error}` |
-| `vael-crypto` | Yes | `vael:crypto` synchronous cryptographic exports (`vaeljs-crypto-core`) |
-| `vael-exec` | Yes | `vael:exec` synchronous process execution, `PATH` lookup, and advisory file locking (`vaeljs-exec-core`) |
-| `vael-fetch` | Yes | `vael:fetch` synchronous SSRF-guarded HTTP `fetchSync` and `downloadSync` (`vaeljs-fetch-core`) |
+| `vael-crypto` | Yes | `vael:crypto` synchronous cryptographic exports (`vaeljs-std/crypto`) |
+| `vael-exec` | Yes | `vael:exec` synchronous process execution, `PATH` lookup, and advisory file locking (`vaeljs-std/exec`) |
+| `vael-fetch` | Yes | `vael:fetch` synchronous SSRF-guarded HTTP `fetchSync` and `downloadSync` (`vaeljs-std/fetch`) |
 | `vael-fmt` | Yes | `vael:fmt` (`vael:fmt`, `vael:fmt/bytes`, `vael:fmt/duration`, `vael:fmt/inspect`, `vael:fmt/printf`, `vael:fmt/strip-ansi-code`) |
-| `vael-fs` | Yes | `vael:fs` synchronous filesystem ops (`vaeljs-fs-core`) |
-| `vael-os` | Yes | `vael:os` and `vael:os/dirs` (`vaeljs-builtins/os`, `vaeljs-os-core`) |
+| `vael-fs` | Yes | `vael:fs` synchronous filesystem ops (`vaeljs-std/fs`) |
+| `vael-os` | Yes | `vael:os` and `vael:os/dirs` (`vaeljs-builtins/os`, `vaeljs-std/os`) |
 | `vael-path` | Yes | `vael:path` lexical path helpers |
 | `vael-slices` | Yes | `vael:slices` (`Slice`, `CharSlice`; implies `vael-chars`) |
-| `vael-ssh` | Yes | `vael:ssh` synchronous SSH client (`vaeljs-ssh-core`) |
+| `vael-ssh` | Yes | `vael:ssh` synchronous SSH client (`connectSync`, `execSync`, `closeSync`, `sftp.*Sync`, `[Symbol.dispose]`; `vaeljs-std/ssh`) |
 | `vael-strings` | Yes | `vael:strings` Unicode 16.0 case-folding & trimming |
-| `vael-template` | Yes | `vael:template` Go `text/template` + Sprig (`vaeljs-template-core`) |
+| `vael-template` | Yes | `vael:template` Go `text/template` + Sprig (`vaeljs-std/template`) |
 | `vael-test` | Yes | `vael:test` + `Runtime::run_tests()` |
 | `vael-uuid` | Yes | `vael:uuid`, `vael:uuid/v4`, `vael:uuid/v7` |
 | `node-compat` | Yes | 27 sync/pure-JS `node:*` compatibility modules (`vaeljs-node-core`) |
@@ -168,6 +168,6 @@ Cargo features control which modules and dependencies are linked into your binar
 
 Choose **`vaeljs-core`** (V8 + Tokio + Hyper) over `vaeljs-lite-core` when your host application needs:
 
-- Async host I/O, timers, or servers (`vael:http`, `vael:db`, `vael:cron`, `vael:age`, `vael:stdio`, `*Async` crypto, `node:fs/promises`, `node:child_process.execFile`).
+- Async host I/O, timers, or servers (`vael:http`, `vael:db`, `vael:cron`, `vael:age`, `vael:stdio`, async `vael:ssh`, `*Async` crypto, `node:fs/promises`, `node:child_process.execFile`).
 - `Runtime::run_file_async` polled on an async executor.
 - V8 JIT throughput for CPU-heavy JavaScript workloads.

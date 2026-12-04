@@ -75,7 +75,7 @@ vjs types --out-dir ./types
 | [`vael:path`](/modules/vael-path/) | Yes | Yes | Lexical POSIX and Windows path manipulation utilities. | `0.0.0-alpha.0` |
 | [`vael:redis`](/modules/vael-redis/) | Yes | No | Async Redis client, commands, and Pub/Sub subscriptions (`vael:redis`). | `0.0.0-alpha.2` |
 | [`vael:slices`](/modules/vael-slices/) | Yes | Yes | Mutable and read-only live views over arrays, typed arrays, and Unicode code-point slices. | `0.0.0-alpha.0` |
-| [`vael:ssh`](/modules/vael-ssh/) | Yes | Yes | Synchronous SSH command execution and native SFTP (`conn.sftp.*`) with mandatory host-key verification. | `0.0.0-alpha.0` |
+| [`vael:ssh`](/modules/vael-ssh/) | Yes | Yes | Async-first (`vjs`) and synchronous (`vjs` & `vjs-lite`) SSH command execution and native SFTP (`conn.sftp.*`) with mandatory host-key verification. | `0.0.0-alpha.0` |
 | [`vael:stdio`](/modules/vael-stdio/) | Yes | No | Bounded synchronous byte readers, writers, and standard output streams. | `0.0.0-alpha.0` |
 | [`vael:strings`](/modules/vael-strings/) | Yes | Yes | Unicode 16.0 case-folding string comparisons and code-point trimming. | `0.0.0-alpha.0` |
 | [`vael:template`](/modules/vael-template/) | Yes | Yes | Go `text/template` engine with Sprig helpers, template sets, and HTML escaping. | `0.0.0-alpha.0` |

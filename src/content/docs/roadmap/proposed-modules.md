@@ -34,7 +34,7 @@ This page tracks the status of VaelJS `vael:*` standard-library contracts and ec
 | **`vael:fetch`** | `vjs` (sync + async) · `vjs-lite` (sync) | `vael-fetch` (default) | [`vael:fetch` API](/modules/vael-fetch/) · [Guide](/guides/fetch-and-downloads/) |
 | **`vael:exec`** | `vjs` (sync + async + `spawn`) · `vjs-lite` (sync) | `vael-exec` (default) | [`vael:exec` API](/modules/vael-exec/) · [Guide](/guides/exec-and-processes/) |
 | **`vael:archive`** | `vjs` (sync + async) · `vjs-lite` (sync) | `vael-archive` (default) | [`vael:archive` API](/modules/vael-archive/) |
-| **`vael:ssh` v2 (SFTP + `agentSocket`)** | `vjs` & `vjs-lite` | Always in `vjs`; `vael-ssh` in Lite | [`vael:ssh` API](/modules/vael-ssh/) · [Guide](/guides/ssh-automation/) |
+| **`vael:ssh` v2 (Async + `*Sync`, SFTP + `agentSocket`)** | `vjs` (async + `*Sync`) · `vjs-lite` (`*Sync`) | Always in `vjs`; `vael-ssh` in Lite (`vaeljs-std/ssh`) | [`vael:ssh` API](/modules/vael-ssh/) · [Guide](/guides/ssh-automation/) |
 | **`vael:crypto` v2 (BLAKE2/BLAKE3)** | `vjs` (sync + `*Async`) · `vjs-lite` (sync) | Always in `vjs`; `vael-crypto` in Lite | [`vael:crypto` API](/modules/vael-crypto/) |
 
 ## Shipped in `v0.0.0-alpha.3` — Multi-Driver SQL, Messaging & LSP

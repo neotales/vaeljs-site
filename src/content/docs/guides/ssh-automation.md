@@ -1,28 +1,31 @@
 ---
 title: "SSH Automation, Agents & SFTP (vael:ssh)"
-description: Practical guide to vael:ssh v2 — mandatory host-key pinning, Unix/Windows OpenSSH ssh-agent & agentSocket, encrypted private keys, persistent sessions, and native SFTP file & directory transfers.
+description: Practical guide to vael:ssh — async-first vjs and synchronous vjs-lite profiles, mandatory host-key pinning, Unix/Windows OpenSSH ssh-agent & agentSocket, encrypted private keys, VAEL_SSH_BUSY concurrency, and native SFTP transfers.
 ---
 
-[`vael:ssh`](/modules/vael-ssh/) provides synchronous SSH-2 command execution and native SFTP v3 (`conn.sftp`) across both **`vjs`** and **`vjs-lite`** without spawning a shell or reading implicit user config files (`~/.ssh/config` or `~/.ssh/known_hosts`).
+[`vael:ssh`](/modules/vael-ssh/) provides async-first (`vjs`) and synchronous (`vjs` & `vjs-lite`) SSH-2 command execution and native SFTP v3 (`conn.sftp`) without spawning a shell or reading implicit user config files (`~/.ssh/config` or `~/.ssh/known_hosts`).
 
-:::note[Release Scope (`vael:ssh` v2 in `v0.0.0-alpha.3`)]
-`v0.0.0-alpha.1` shipped synchronous `connect()` and `conn.exec()`. Native SFTP (`conn.sftp`: `upload`, `download`, `stat`, `readDir`, `mkdir`, `remove`, `rmdir`), explicit `agentSocket`, `sftpTimeoutMs`, and Windows OpenSSH named-pipe agent support (`\\.\pipe\openssh-ssh-agent`) are live in **`v0.0.0-alpha.3`**.
+:::note[Runtime Profiles (`vjs` vs `vjs-lite`)]
+- **`vjs` (V8):** Async worker-pool defaults (`connect`, `conn.exec`, `conn.close`, `conn.sftp.*`, `[Symbol.asyncDispose]()`) plus `*Sync` counterparts (`connectSync`, `conn.execSync`, `conn.closeSync`, `conn.sftp.*Sync`, `[Symbol.dispose]()`).
+- **`vjs-lite` (QuickJS):** Strict synchronous subset only (`connectSync`, `conn.execSync`, `conn.closeSync`, `conn.sftp.*Sync`, `[Symbol.dispose]()`, and constants). Async methods (`connect`, `exec`, `close`, `conn.sftp.stat`, etc.) are omitted in `vjs-lite`.
 :::
 
 ## 1. Mandatory Host-Key Pinning
 
-`connect()` **never reads `~/.ssh/known_hosts` or `~/.ssh/config`**. You must supply **exactly one** of:
+`connect()` and `connectSync()` **never read `~/.ssh/known_hosts` or `~/.ssh/config`**. You must supply **exactly one** of:
 
 - **`knownHosts`:** An in-memory string of `known_hosts` records (commonly loaded explicitly from a repository-pinned file using `readTextFile` from [`vael:fs`](/modules/vael-fs/)).
 - **`hostKey`:** An explicit SSH-format Ed25519 host public-key blob as a `Uint8Array`.
 
 Omitting both throws `VAEL_SSH_HOST_KEY_REQUIRED`, and providing both throws `TypeError`.
 
+### Async-First (`vjs` with `await using`)
+
 ```ts
 import { readTextFile } from "vael:fs";
 import { connect } from "vael:ssh";
 
-const conn = connect({
+await using conn = await connect({
   host: "app-01.internal",
   port: 22,
   username: "deploy",
@@ -30,17 +33,36 @@ const conn = connect({
   agent: true,
 });
 
-try {
-  const res = conn.exec("uname -srm");
-  console.log("Exit status:", res.status);
-} finally {
-  conn.close();
-}
+const res = await conn.exec("uname -srm");
+console.log("Exit status:", res.status);
+```
+
+### Synchronous (`vjs-lite` & `vjs` with `using`)
+
+```ts
+import { readTextFile } from "vael:fs";
+import { connectSync } from "vael:ssh";
+
+using conn = connectSync({
+  host: "app-01.internal",
+  port: 22,
+  username: "deploy",
+  knownHosts: readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
+  agent: true,
+});
+
+const res = conn.execSync("uname -srm");
+console.log("Exit status:", res.status);
+
+const up = conn.sftp.uploadSync("./dist/app.tar.gz", "/tmp/app.tar.gz", {
+  overwrite: true,
+});
+console.log("Uploaded bytes:", up.bytesTransferred);
 ```
 
 ## 2. Authentication: SSH Agents (`agent` / `agentSocket`), Keys & `vael:age`
 
-`connect()` requires **exactly one** authentication method: SSH agent (`agent: true` and/or `agentSocket`), `privateKey` (with optional `passphrase`), or `password`.
+`connect()` / `connectSync()` require **exactly one** authentication method: SSH agent (`agent: true` and/or `agentSocket`), `privateKey` (with optional `passphrase`), or `password`.
 
 ### Unix `ssh-agent` & Windows OpenSSH Named Pipe (`agent` / `agentSocket`)
 
@@ -54,7 +76,7 @@ try {
 import { readTextFile } from "vael:fs";
 import { connect } from "vael:ssh";
 
-const conn = connect({
+await using conn = await connect({
   host: "app-01.internal",
   username: "deploy",
   knownHosts: readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
@@ -62,7 +84,7 @@ const conn = connect({
   agent: true,
   agentSocket: "/run/user/1000/openssh_agent",
 });
-conn.close();
+console.log((await conn.exec("id -un")).status);
 ```
 
 ### Private Key Files (`privateKey`) & `vael:age` Custody
@@ -85,48 +107,70 @@ const privateKey = decrypt(
   readFile("./ops/secrets/deploy_ed25519.age", { maxBytes: 65_536 }),
 );
 
-const conn = connect({
+await using conn = await connect({
   host: "app-01.internal",
   username: "deploy",
   knownHosts: readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
   privateKey,
 });
 
-try {
-  console.log(conn.exec("systemctl is-active myapp").status);
-} finally {
-  conn.close();
-}
+console.log((await conn.exec("systemctl is-active myapp")).status);
 ```
 
-## 3. Managing `SshConnection` Sessions
+## 3. Managing `SshConnection` Sessions, Concurrency & Disposal
 
-- **Always close in `finally`:** `close()` is idempotent; subsequent `exec()` or `sftp` calls throw `VAEL_SSH_CLOSED`.
-- **Each `exec()` opens a fresh non-interactive channel:** Shell state such as `cd /srv/app` or `export FOO=bar` does not persist across calls.
+- **Dispose explicitly with `await using` / `using` or `close()` / `closeSync()`:** Closing is idempotent and does not send a graceful SSH disconnect packet. Calling `close()`, `closeSync()`, or exiting an `await using` / `using` block **immediately aborts any in-flight operation** on that connection with `VAEL_SSH_CLOSED`. Subsequent calls also fail with `VAEL_SSH_CLOSED`.
+- **Per-connection serialization (`VAEL_SSH_BUSY`):** A single `SshConnection` executes one operation at a time. Starting a concurrent operation on the same connection — either async+async or a `*Sync` call while an async operation is still in flight — fails closed with non-fatal **`VAEL_SSH_BUSY`** while keeping `conn.closed === false`.
+- **Concurrent multi-host fan-out (`vjs`):** Independent `SshConnection` instances run concurrently on a dedicated bounded blocking pool without stalling the V8 event loop:
+
+```ts
+import { readTextFile } from "vael:fs";
+import { connect } from "vael:ssh";
+import { Buffer } from "node:buffer";
+
+const knownHosts = readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 });
+const hosts = ["app-01.internal", "app-02.internal", "app-03.internal"];
+
+const results = await Promise.all(
+  hosts.map(async (host) => {
+    await using conn = await connect({
+      host,
+      username: "deploy",
+      knownHosts,
+      agent: true,
+    });
+    const res = await conn.exec("uname -n");
+    return { host, status: res.status, out: Buffer.from(res.stdout).toString("utf8").trim() };
+  }),
+);
+console.log(results);
+```
+
+- **Each `exec()` / `execSync()` opens a fresh non-interactive channel:** Shell state such as `cd /srv/app` or `export FOO=bar` does not persist across calls.
 - **Explicit timeouts & bounds:** `connectTimeoutMs` defaults to `15_000` ms (`1..=120_000`), `execTimeoutMs` defaults to `30_000` ms (`1..=600_000`), and `sftpTimeoutMs` defaults to `60_000` ms (`1..=600_000`).
 - **Command & stdout caps:** Commands are capped at `MAX_COMMAND_BYTES` (**64 KiB**) and captured stdout at `MAX_OUTPUT_BYTES` (**8 MiB**). Remote `stderr` is discarded by the exec channel; check `res.status !== 0` (or redirect `2>&1` when needed).
 
 ## 4. Native SFTP (`conn.sftp`)
 
-`conn.sftp` exposes a synchronous SFTP v3 client scoped to the authenticated `SshConnection` across both `vjs` and `vjs-lite`:
+`conn.sftp` exposes an SFTP v3 client scoped to the authenticated `SshConnection` — async methods plus `*Sync` counterparts in `vjs`, and `*Sync` methods only in `vjs-lite`:
 
-| Method | Purpose & Options |
-| --- | --- |
-| `conn.sftp.stat(remotePath)` | Query metadata (`size`, `isFile`, `isDir`, `isSymlink`, `permissions`, `uid`, `gid`, `atime`, `mtime`), following symlinks. |
-| `conn.sftp.readDir(remotePath, { maxEntries? })` | List entries (`name`, `longName`, `stat`), excluding `.` and `..` (`maxEntries` default `100_000`). |
-| `conn.sftp.mkdir(remotePath, { mode? })` | Create a remote directory with optional POSIX `mode` (`0..=0o7777`). |
-| `conn.sftp.remove(remotePath)` | Remove a remote file or symlink. |
-| `conn.sftp.rmdir(remotePath)` | Remove an empty remote directory. |
-| `conn.sftp.upload(localPath, remotePath, opts?)` | Stream local file (`maxBytes` default `64 MiB`, max `512 MiB`; `overwrite` default `true`; `mode`; `followSymlinks` default `false`). Returns `{ bytesTransferred }`. |
-| `conn.sftp.download(remotePath, localPath, opts?)` | Stream remote file to a temp file and atomically commit to `localPath` (`maxBytes` default `64 MiB`, max `512 MiB`; `overwrite` default `true`). Returns `{ bytesTransferred }`. |
+| Async (`vjs`) | Sync (`vjs` & `vjs-lite`) | Purpose & Options |
+| --- | --- | --- |
+| `conn.sftp.stat(remotePath)` | `conn.sftp.statSync(remotePath)` | Query metadata (`size`, `isFile`, `isDir`, `isSymlink`, `permissions`, `uid`, `gid`, `atime`, `mtime`), following symlinks. |
+| `conn.sftp.readDir(remotePath, opts?)` | `conn.sftp.readDirSync(remotePath, opts?)` | List entries (`name`, `longName`, `stat`), excluding `.` and `..` (`maxEntries` default `100_000`). |
+| `conn.sftp.mkdir(remotePath, opts?)` | `conn.sftp.mkdirSync(remotePath, opts?)` | Create a remote directory with optional POSIX `mode` (`0..=0o7777`). |
+| `conn.sftp.remove(remotePath)` | `conn.sftp.removeSync(remotePath)` | Remove a remote file or symlink. |
+| `conn.sftp.rmdir(remotePath)` | `conn.sftp.rmdirSync(remotePath)` | Remove an empty remote directory. |
+| `conn.sftp.upload(localPath, remotePath, opts?)` | `conn.sftp.uploadSync(localPath, remotePath, opts?)` | Stream local file (`maxBytes` default `64 MiB`, max `512 MiB`; `overwrite` default `true`; `mode`; `followSymlinks` default `false`). Returns `{ bytesTransferred }`. |
+| `conn.sftp.download(remotePath, localPath, opts?)` | `conn.sftp.downloadSync(remotePath, localPath, opts?)` | Stream remote file to a temp file and atomically commit to `localPath` (`maxBytes` default `64 MiB`, max `512 MiB`; `overwrite` default `true`). Returns `{ bytesTransferred }`. |
 
-Pre-flight validation errors and SFTP protocol status errors (`"VAEL_SSH_SFTP"`) leave `conn` open; fatal transport, session, or `sftpTimeoutMs` errors close `conn`.
+Pre-flight validation errors, `"VAEL_SSH_BUSY"`, and SFTP protocol status errors (`"VAEL_SSH_SFTP"`) leave `conn` open; fatal transport, session, or `sftpTimeoutMs` errors close `conn`.
 
 ```ts
 import { readTextFile } from "vael:fs";
 import { connect } from "vael:ssh";
 
-const conn = connect({
+await using conn = await connect({
   host: "app-01.internal",
   username: "deploy",
   knownHosts: readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
@@ -134,36 +178,32 @@ const conn = connect({
   sftpTimeoutMs: 120_000,
 });
 
+// Ensure remote release directory exists
+const releaseDir = "/srv/app/releases/2026-11-29";
 try {
-  // Ensure remote release directory exists
-  const releaseDir = "/srv/app/releases/2026-11-29";
-  try {
-    conn.sftp.stat(releaseDir);
-  } catch {
-    conn.sftp.mkdir(releaseDir, { mode: 0o755 });
-  }
-
-  // Stream upload with explicit byte bound & mode
-  const up = conn.sftp.upload("./dist/server.tar.gz", `${releaseDir}/server.tar.gz`, {
-    overwrite: true,
-    mode: 0o644,
-    maxBytes: 128 * 1024 * 1024,
-  });
-  console.log("Uploaded bytes:", up.bytesTransferred);
-
-  // List remote directory entries
-  for (const entry of conn.sftp.readDir(releaseDir, { maxEntries: 100 })) {
-    console.log(entry.name, entry.stat.size, entry.stat.isFile);
-  }
-
-  // Atomic streaming download
-  const dl = conn.sftp.download(`${releaseDir}/server.tar.gz`, "./tmp/server.tar.gz", {
-    overwrite: true,
-  });
-  console.log("Downloaded bytes:", dl.bytesTransferred);
-} finally {
-  conn.close();
+  await conn.sftp.stat(releaseDir);
+} catch {
+  await conn.sftp.mkdir(releaseDir, { mode: 0o755 });
 }
+
+// Stream upload with explicit byte bound & mode
+const up = await conn.sftp.upload("./dist/server.tar.gz", `${releaseDir}/server.tar.gz`, {
+  overwrite: true,
+  mode: 0o644,
+  maxBytes: 128 * 1024 * 1024,
+});
+console.log("Uploaded bytes:", up.bytesTransferred);
+
+// List remote directory entries
+for (const entry of await conn.sftp.readDir(releaseDir, { maxEntries: 100 })) {
+  console.log(entry.name, entry.stat.size, entry.stat.isFile);
+}
+
+// Atomic streaming download
+const dl = await conn.sftp.download(`${releaseDir}/server.tar.gz`, "./tmp/server.tar.gz", {
+  overwrite: true,
+});
+console.log("Downloaded bytes:", dl.bytesTransferred);
 ```
 
 See the full [`vael:ssh` API Reference](/modules/vael-ssh/) for all `SshErrorCode` values and options.
