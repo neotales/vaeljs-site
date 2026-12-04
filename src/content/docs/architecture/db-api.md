@@ -18,7 +18,7 @@ The crate is asynchronous and does not create a Tokio runtime; callers execute i
 
 ## Why `neotales-dbapi` Is Reused
 
-`neotales-dbapi` (`0.0.0-alpha.0`) and `neotales-dbapi-sqlite` (`0.0.0-alpha.0`) are published from `neotales/rs-db` under MIT. Reusing them provides sanitized errors, bounded row access (`RowLimit::default()`: 1,000 rows / 1 MiB), transaction lifecycle guards, and a pooled SQLite backend without duplicating row/value models. `vaeljs-dbapi` layers the portable binding compiler and strict configuration facade on top.
+`neotales-dbapi` (`0.0.0-alpha.1`), `neotales-migration` (`0.0.0-alpha.1`), and the driver provider crates (`neotales-dbapi-*` and `neotales-migration-*`, all pinned at `=0.0.0-alpha.1`) are published from `neotales/rs-db` under MIT. Reusing them provides sanitized errors, bounded row access (`RowLimit::default()`: 1,000 rows / 1 MiB), transaction lifecycle guards, pooled/network backends, and deterministic migration execution without duplicating row/value models. `vaeljs-dbapi` layers the portable binding compiler, query AST, and strict configuration facade on top.
 
 ## Security Model
 
