@@ -3,7 +3,7 @@ title: Embedding vaeljs-lite
 description: Embed QuickJS-NG in Rust with vaeljs-lite-core, granular Cargo feature flags, RuntimeOptions, and zero V8/Tokio/Hyper dependencies.
 ---
 
-**`vaeljs-lite-core`** is the primary interface for VaelJS Lite: a compact, embeddable QuickJS-NG (`rquickjs 0.14.0`) runtime for ECMAScript modules and erasable TypeScript with **zero V8, Tokio, or Hyper dependencies**.
+**`vaeljs-lite-core`** is the primary interface for VaelJS Lite: a compact, embeddable QuickJS-NG (`rquickjs 0.15.0`) runtime for ECMAScript modules and erasable TypeScript with **zero V8, Tokio, or Hyper dependencies**.
 
 `vaeljs-lite-core` is isolated from the workspace's default V8 members, so normal workspace builds (`cargo build`) never pull QuickJS into the V8 dependency graph.
 

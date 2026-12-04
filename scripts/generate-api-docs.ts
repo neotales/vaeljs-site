@@ -2,7 +2,7 @@
  * TypeScript AST-powered Node / JSR-style API Reference Generator for VaelJS.
  *
  * Parses `vaeljs-dts/types/**\/*.d.ts` via the TypeScript Compiler API and emits
- * one Starlight reference page per module (all 74 modules + globals + overview)
+ * one Starlight reference page per module (all 75 modules + globals + overview)
  * under `src/content/docs/modules/`.
  *
  * Usage:
@@ -167,7 +167,7 @@ const BUILTIN_TYPE_URLS: Record<string, string> = {
 };
 
 const MODULE_META: Record<string, ModuleMeta> = {
-  // vael:* Standard Library (35 modules)
+  // vael:* Standard Library (36 modules)
   "vael:age": {
     cargoFeature: "Always enabled in `vaeljs-core` (absent in `vaeljs-lite-core`)",
   },
@@ -198,6 +198,9 @@ const MODULE_META: Record<string, ModuleMeta> = {
     notes: "Seven `*Async` worker-pool helpers (`hashAsync`, `hmacAsync`, `pbkdf2Async`, `bcryptHashAsync`, `bcryptVerifyAsync`, `shamirSplitAsync`, `shamirCombineAsync`) are V8-only (`vjs`). Sync exports (including BLAKE2 and BLAKE3) run on both `vjs` and `vjs-lite`.",
   },
   "vael:db": {
+    cargoFeature: "`vael-db` (SQLite enabled by default in `vaeljs-core`; opt-in network drivers `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, `vael-db-all`; absent in `vaeljs-lite-core`)",
+  },
+  "vael:db/migrate": {
     cargoFeature: "`vael-db` (SQLite enabled by default in `vaeljs-core`; opt-in network drivers `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, `vael-db-all`; absent in `vaeljs-lite-core`)",
   },
   "vael:exec": {

@@ -6,17 +6,18 @@ description: How to configure vael.jsonc manifests and workspaces, emit .d.ts de
 This guide walks through setting up a new VaelJS TypeScript project from scratch — covering `vael.jsonc` manifests, monorepo workspaces, `.d.ts` declaration emission, `tsconfig.json`, `vjs lsp` editor integration, `vael.lock` + `.npmrc`, and test directory layout.
 
 :::note[Release Scope]
-The latest tagged GitHub release is `v0.0.0-alpha.1`. Features such as `vjs lsp`, the expanded 74-module `vjs` / 54-module `vjs-lite` standard library, and `vaeljs-lsp` are landed on `dev` ahead of the next tagged release (`v0.0.0-alpha.2`).
+The latest tagged GitHub release is `v0.0.0-alpha.1`. Features such as `vjs lsp`, `vjs db migrate`, `vael:db/migrate`, the expanded 75-module `vjs` / 54-module `vjs-lite` standard library, and `vaeljs-lsp` are landed on `dev` ahead of the next tagged release (`v0.0.0-alpha.2`).
 :::
 
 ## 1. Recommended Project Layout
 
 ```text
 my-service/
-├── vael.jsonc          # Required @scope/name, exports, imports, and optional workspaces
+├── vael.jsonc          # Required @scope/name, exports, imports, optional workspaces & db
 ├── vael.lock           # Generated canonical v1 lockfile for npm: / package.json deps
 ├── .npmrc              # Optional non-secret scoped HTTPS routing (registry= / @scope:registry= only)
 ├── tsconfig.json       # Editor / tsc type checking (noEmit + erasableSyntaxOnly)
+├── migrations/         # Optional SQL migrations managed by `vjs db migrate` / `vael:db/migrate`
 ├── types/              # Generated via `vjs types --out-dir ./types` (gitignored or committed)
 │   ├── index.d.ts
 │   ├── globals.d.ts
@@ -63,6 +64,33 @@ Key manifest rules (see [vael.jsonc & Workspaces](/cli/vael-jsonc/) for full bou
 - **Remote targets in `imports`** (`https:`, `gh:`, `jsr:`) and online `npm:` packument/tarball fetches still require `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` at runtime.
 - Pass `--config <path>` to target an explicit manifest, or `--no-config` to disable discovery.
 
+### Non-Secret Database & Migration Defaults (`db`)
+
+If your project uses [`vael:db/migrate`](/modules/vael-db-migrate/) and [`vjs db migrate`](/cli/commands/#database-migrations-db-migrate), you can declare non-secret connection and migration settings under `"db"` in `vael.jsonc`. Plaintext `"password"`, `"url"`, and `://user:pass@` strings are rejected (`SecretInManifest`) — reference an environment variable name via `"passwordEnv"` instead:
+
+```jsonc
+// vael.jsonc
+{
+  "name": "@acme/ops-cli",
+  "exports": { ".": "./src/main.ts" },
+  "db": {
+    "driver": "postgres",
+    "host": "db.internal.example",
+    "port": 5432,
+    "database": "ops",
+    "user": "migrator",
+    "passwordEnv": "VAELJS_DB_PASSWORD",
+    "tlsMode": "verifyFull",
+    "migrationsDir": "./migrations",
+    "table": "_vael_migrations",
+    "schema": "public",
+    "module": "ops"
+  }
+}
+```
+
+See [Databases with `vael:db`](/guides/databases/#7-cli-migrations-vjs-db-migrate--vaeljsonc-db-config) for the full `vjs db migrate` workflow and [vael.jsonc Manifest Spec](/architecture/vael-jsonc-spec/#db-non-secret-database--migration-metadata) for field bounds.
+
 ### Monorepo Workspaces
 
 To link multiple packages in one repository, add `"workspaces"` to the root `vael.jsonc` and give each member directory its own `vael.jsonc` with `"name"` and `"exports"`:
@@ -93,7 +121,7 @@ Any file inside a workspace member (or at the workspace root) can then import `@
 Both `vjs` and `vjs-lite` embed profile-accurate TypeScript declarations (`vaeljs-dts`). Materialize them into `./types` so external `tsc` checks and editors have exact signatures for `Vael`, `console`, `vael:*`, and `node:*`:
 
 ```sh
-# Emit the full vjs (V8, 74 modules) declaration tree into ./types
+# Emit the full vjs (V8, 75 modules) declaration tree into ./types
 vjs types --out-dir ./types
 
 # Or emit the vjs-lite (QuickJS, 54 modules) profile if targeting portable scripts

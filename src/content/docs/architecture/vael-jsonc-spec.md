@@ -82,6 +82,13 @@ Only `name` is required. Absent optional fields must be omitted; explicit `null`
 - `Workspace::load` expands globs deterministically, checks canonical workspace-root containment on symlinks before descending, rejects missing member manifests, duplicate `@scope/name` names, and nested workspaces, and indexes members for `ImportResolver`.
 - Singular `"workspace"` is explicitly rejected (deliberate incompatibility with `deno.json`).
 
+### `db` (Non-Secret Database & Migration Metadata)
+
+- Optional object consumed by `vjs db migrate` (`vaeljs-manifest::DbConfig`). Unknown keys inside `db` are rejected.
+- **Secret hygiene (`Error::SecretInManifest`):** `"password"`, `"url"`, and any string field containing inline URL credentials (`://user:pass@`) are strictly rejected so secrets are never committed in `vael.jsonc`. Use `"passwordEnv"` (an environment variable name matching `[A-Za-z_][A-Za-z0-9_]*`), `VAELJS_DB_PASSWORD`, or `--password-file`.
+- **Connection fields:** `driver` (`"sqlite" | "postgres" | "mysql" | "mariadb" | "mssql"`), `host`, `port` (`1..=65535`), `database`, `user`, `passwordEnv`, `tls` (`boolean`), `tlsMode` (`"verifyFull" | "insecure" | "plaintext"`), and `caFile` (requires `verifyFull` TLS mode; `tls` and `tlsMode` must not conflict).
+- **Migration fields:** `migrationsDir`, `table` (`[a-z_][a-z0-9_]*`, `<= 55` bytes), `schema` (`[a-z_][a-z0-9_]*`, `<= 63` bytes), `module`, `managedObjects` (up to `1,024` `table` or `schema.table` entries), `lockTimeoutMs` (`1..=i32::MAX`), `baselineVersion` (`1..=i64::MAX`), and `bindings` (up to `256` unique `key -> [a-z_][a-z0-9_]*` identifier mappings).
+
 ## Reserved Keys
 
 | Key | Rejection Reason |

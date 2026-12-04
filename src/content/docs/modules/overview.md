@@ -1,13 +1,13 @@
 ---
 title: Modules Overview
-description: Complete index of all 74 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
+description: Complete index of all 75 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
 ---
 
 VaelJS exposes a canonical, explicit module surface across both the full V8 runtime (`vjs`) and the QuickJS runtime (`vjs-lite`). Built-in modules use the `vael:*` scheme, and opt-outable Node.js automation compatibility modules use the `node:*` scheme.
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0` | `vjs` (V8: 74 modules) & `vjs-lite` (QuickJS: 54 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
+| `v0.0.0-alpha.0` | `vjs` (V8: 75 modules) & `vjs-lite` (QuickJS: 54 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
 
 ## Canonical `vael:*` Specifier Rules
 
@@ -43,7 +43,7 @@ vjs-lite types --profile v8 > vjs.d.ts
 vjs types --out-dir ./types
 ```
 
-## `vael:*` Standard Library (35 Modules)
+## `vael:*` Standard Library (36 Modules)
 
 | Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Summary | Since |
 | --- | --- | --- | --- | --- |
@@ -56,7 +56,8 @@ vjs types --out-dir ./types
 | [`vael:console`](/modules/vael-console/) | Yes | Yes | Standard console output methods mirroring `globalThis.console`. | `0.0.0-alpha.0` |
 | [`vael:cron`](/modules/vael-cron/) | Yes | No | UTC five-field cron scheduler and next-occurrence calculator. | `0.0.0-alpha.0` |
 | [`vael:crypto`](/modules/vael-crypto/) | Yes | Yes | Symmetric AES-256 encryption, SHA-2 hashes/HMACs, PBKDF2, bcrypt, and Shamir secret sharing. | `0.0.0-alpha.0` |
-| [`vael:db`](/modules/vael-db/) | Yes | No | Bounded SQL database queries, transactions, and strict JSON configuration. | `0.0.0-alpha.0` |
+| [`vael:db`](/modules/vael-db/) | Yes | No | Zero-ORM fluent SQL query builder, safe tagged templates, savepoints, rich SQL types, and strict JSON configuration for `vael:db`. | `0.0.0-alpha.0` |
+| [`vael:db/migrate`](/modules/vael-db-migrate/) | Yes | No | Deterministic SQL migration loader, dry-run planner, multi-driver runner, and reconciliation API for `vael:db/migrate`. | `0.0.0-alpha.2` |
 | [`vael:exec`](/modules/vael-exec/) | Yes | Yes | Argv-only subprocess execution, PATH executable lookup, and OS advisory file locking. | `0.0.0-alpha.2` |
 | [`vael:fetch`](/modules/vael-fetch/) | Yes | Yes | SSRF-hardened HTTP/HTTPS client and streaming atomic file downloader. | `0.0.0-alpha.2` |
 | [`vael:fmt`](/modules/vael-fmt/) | Yes | Yes | Cross-runtime string formatting (`sprintf`, `printf`), value inspection (`inspect`), and ANSI escape code stripping (`stripAnsiCode`). | `0.0.0-alpha.2` |

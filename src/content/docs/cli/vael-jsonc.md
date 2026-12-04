@@ -44,6 +44,7 @@ VaelJS projects use **`vael.jsonc`** for package metadata, `imports` maps, and m
 | `imports` | No | Object mapping exact keys or trailing-`/` prefixes to local paths or canonical schemes, max 1,024 entries. Bare targets are rejected. |
 | `workspaces` | No | Array of member directory patterns expanded deterministically by `Workspace::load`. |
 | `include` / `exclude` | No | Arrays of up to 256 relative glob strings (syntax-checked only; not applied at runtime). |
+| `db` | No | Non-secret database and migration metadata (`driver`, `host`, `port`, `database`, `user`, `passwordEnv`, `tls`, `tlsMode`, `caFile`, `migrationsDir`, `table`, `schema`, `module`, `managedObjects`, `lockTimeoutMs`, `baselineVersion`, `bindings`). Plaintext `password`, `url`, and inline URL credentials are rejected (`SecretInManifest`). |
 
 ### JSONC Dialect Bounds
 

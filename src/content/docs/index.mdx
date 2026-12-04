@@ -41,10 +41,10 @@ import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
       />
     </picture>
     <p>
-      <span class="vael-badge-gold">v0.0.0-alpha.1 (latest release) · 74/54 modules on dev</span> &nbsp; MIT-licensed, open source, and built in Rust across 6 prebuilt binary targets.
+      <span class="vael-badge-gold">v0.0.0-alpha.1 (latest release) · 75/54 modules on dev</span> &nbsp; MIT-licensed, open source, and built in Rust across 6 prebuilt binary targets.
     </p>
     <div class="vael-dragon-pills">
-      <span class="vael-pill vael-pill-v8">vjs · V8 (74 modules)</span>
+      <span class="vael-pill vael-pill-v8">vjs · V8 (75 modules)</span>
       <span class="vael-pill vael-pill-lite">vjs-lite · QuickJS (54 modules)</span>
       <span class="vael-pill vael-pill-kind">Zero node_modules · vjs lsp</span>
     </div>
@@ -67,8 +67,8 @@ import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
 ## Why Two Engines?
 
 <CardGrid stagger>
-  <Card title="Built-in vael:* Standard Library (35 V8 / 27 Lite)" icon="rocket">
-    Canonical <code>vael:*</code> modules on <code>dev</code> cover SSRF-hardened <code>vael:fetch</code>, argv-only <code>vael:exec</code> &amp; file locks, <code>vael:ansi</code> / <code>vael:fmt</code>, hardened <code>vael:archive</code>, <code>vael:ssh</code> SFTP, multi-driver <code>vael:db</code> (SQLite + opt-in Postgres/MySQL/MariaDB/MSSQL), <code>vael:http</code>, <code>vael:fs/acl</code>, <code>vael:os/dirs</code>, <code>vael:crypto</code> (AES-256/SHA-2/BLAKE3), <code>vael:age</code>, <code>vael:template</code>, and <code>vael:test</code> — plus 39 <code>node:*</code> modules on <code>vjs</code> (27 on <code>vjs-lite</code>).
+  <Card title="Built-in vael:* Standard Library (36 V8 / 27 Lite)" icon="rocket">
+    Canonical <code>vael:*</code> modules on <code>dev</code> cover SSRF-hardened <code>vael:fetch</code>, argv-only <code>vael:exec</code> &amp; file locks, <code>vael:ansi</code> / <code>vael:fmt</code>, hardened <code>vael:archive</code>, <code>vael:ssh</code> SFTP, multi-driver <code>vael:db</code> (zero-ORM fluent query builder, <code>sql</code> templates, savepoints, rich types) + <code>vael:db/migrate</code>, <code>vael:http</code>, <code>vael:fs/acl</code>, <code>vael:os/dirs</code>, <code>vael:crypto</code> (AES-256/SHA-2/BLAKE3), <code>vael:age</code>, <code>vael:template</code>, and <code>vael:test</code> — plus 39 <code>node:*</code> modules on <code>vjs</code> (27 on <code>vjs-lite</code>).
   </Card>
   <Card title="Zero-node_modules npm: & vjs lsp" icon="approve-check">
     Import strict ESM <code>npm:</code> packages without creating <code>node_modules</code> or running install scripts, pinned in <code>vael.lock</code> v1 via a verified CAS cache. Pair with pure-Rust <code>vjs lsp --stdio</code> (on <code>dev</code>) for 1:1 manifest and <code>.d.ts</code> editor diagnostics.
@@ -87,7 +87,7 @@ VaelJS is the open-source runtime foundation of the Vael ecosystem:
 
 | Project | Domain | Role | Status (`2026-11`) |
 | --- | --- | --- | --- |
-| **VaelJS** | [vaeljs.com](https://vaeljs.com) | Dual-engine JS/TS runtimes (`vjs` + `vjs-lite`), stdlib, LSP, and Rust embedding | **`v0.0.0-alpha.1` released · 74/54 modules on `dev`** |
+| **VaelJS** | [vaeljs.com](https://vaeljs.com) | Dual-engine JS/TS runtimes (`vjs` + `vjs-lite`), stdlib, LSP, and Rust embedding | **`v0.0.0-alpha.1` released · 75/54 modules on `dev`** |
 | **Vaelspire** | [vaelspire.com](https://vaelspire.com) | Identity & access foundation (OIDC, OAuth2, RBAC, workload identity) | In development |
 | **Vaelguard** | [vaelguard.com](https://vaelguard.com) | Secrets management, envelope encryption, and key custody | In development |
 | **Vaelhoard** | [vaelhoard.com](https://vaelhoard.com) | Private & self-hosted artifact registry (`vael:@`, `jsr:@`, `npm:`, OCI, binaries) | Planned (gated on Vaelspire + Vaelguard) |
@@ -107,8 +107,8 @@ VaelJS is the open-source runtime foundation of the Vael ecosystem:
     href="/guides/project-setup/"
   />
   <LinkCard
-    title="vjs vs vjs-lite (74 vs 54 Modules)"
-    description="Compare all 74 V8 modules vs 54 QuickJS modules, async event loop support, and Rust embedding footprint."
+    title="vjs vs vjs-lite (75 vs 54 Modules)"
+    description="Compare all 75 V8 modules vs 54 QuickJS modules, async event loop support, and Rust embedding footprint."
     href="/getting-started/vjs-vs-vjs-lite/"
   />
   <LinkCard

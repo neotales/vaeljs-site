@@ -1,34 +1,34 @@
 ---
 title: vjs vs vjs-lite
-description: Complete technical comparison of vjs (V8) and vjs-lite (QuickJS), including the 74 vs 54 module matrix on dev and decision guide.
+description: Complete technical comparison of vjs (V8) and vjs-lite (QuickJS), including the 75 vs 54 module matrix on dev and decision guide.
 ---
 
 VaelJS provides two compatible runtimes built on shared module policy, TypeScript stripping, and core Rust crates: **`vjs`** (V8) and **`vjs-lite`** (QuickJS).
 
 :::note[Release Scope (`v0.0.0-alpha.1` vs `dev`)]
-`v0.0.0-alpha.1` is the latest tagged GitHub release. The full **74-module `vjs` / 54-module `vjs-lite`** matrix and `vjs lsp` documented below are landed on `dev` ahead of `v0.0.0-alpha.2`.
+`v0.0.0-alpha.1` is the latest tagged GitHub release. The full **75-module `vjs` / 54-module `vjs-lite`** matrix, `vjs lsp`, and `vjs db migrate` documented below are landed on `dev` ahead of `v0.0.0-alpha.2`.
 :::
 
 ## Runtime Comparison
 
 | Dimension | `vjs` (`vaeljs` / `vaeljs-core`) | `vjs-lite` (`vaeljs-lite` / `vaeljs-lite-core`) |
 | --- | --- | --- |
-| **JS Engine** | V8 via vendored `deno_core 0.413.0` | QuickJS-NG via `rquickjs 0.14.0` |
+| **JS Engine** | V8 via vendored `deno_core 0.413.0` | QuickJS-NG via `rquickjs 0.15.0` |
 | **`Vael.engine`** | `"vael"` | `"vael-lite"` |
 | **Async / Event Loop** | Full Tokio multi-thread + current-thread event loop (`hyper` HTTP, `vael:db`, `vael:fetch`, `vael:exec`, `vael:archive`, `vael:cron`, `*Async` crypto) | QuickJS job queue only (max 100,000 jobs; no host timers or external async I/O event loop) |
 | **TypeScript Stripping** | `.ts` and `.mts` via `deno_ast` (always enabled) | `.ts` and `.mts` via `deno_ast` (opt-outable in Rust via `--no-default-features`) |
-| **Built-in Modules (`dev`)** | **74 total**: 35 `vael:*` (32 default + 3 opt-in messaging) + 39 `node:*` | **54 total**: 27 sync `vael:*` + 27 sync/pure-JS `node:*` |
+| **Built-in Modules (`dev`)** | **75 total**: 36 `vael:*` (33 default + 3 opt-in messaging) + 39 `node:*` | **54 total**: 27 sync `vael:*` + 27 sync/pure-JS `node:*` |
 | **`vael.jsonc` & Workspaces** | Built-in discovery + `--config` / `--no-config` | Built-in discovery + `--config` / `--no-config` (opt-in `manifest` feature in core crate) |
 | **`npm:` & `package.json`** | Yes (offline-first CAS cache, `vael.lock` v1, `.npmrc`) | Yes (offline-first CAS cache, `vael.lock` v1, `.npmrc`, zero Tokio/hyper via blocking `ureq` + `rustls`) |
 | **Remote (`https:`, `gh:`, `jsr:`)** | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (blocking `ureq` + `rustls`) |
 | **Test Timeouts** | Default `30_000` ms (`test(name, fn, { timeout })`) | Rejected with `VAEL_TEST_NO_TIMER` |
 | **Rust Embedding Footprint** | Full V8 + Tokio + Hyper | Compact QuickJS-only; zero V8, Tokio, or Hyper |
 
-## Complete Module Matrix (74 vs 54)
+## Complete Module Matrix (75 vs 54)
 
 Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile::Lite`). Bare names never resolve to built-ins unless mapped explicitly in `vael.jsonc`.
 
-### `vael:*` Standard Library (35 vs 27)
+### `vael:*` Standard Library (36 vs 27)
 
 | Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Notes |
 | --- | --- | --- | --- |
@@ -41,7 +41,8 @@ Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile:
 | [`vael:console`](/modules/vael-console/) | Yes | Yes | `log`, `debug`, `info`, `warn`, `error` |
 | [`vael:cron`](/modules/vael-cron/) | Yes | — | UTC five-field `cron()` scheduler and `next()` |
 | [`vael:crypto`](/modules/vael-crypto/) | Sync + `*Async` | Sync only | AES-256, SHA-2, BLAKE2/BLAKE3, HMAC, PBKDF2, bcrypt, Shamir (`*Async` helpers V8-only) |
-| [`vael:db`](/modules/vael-db/) | Yes | — | Async SQLite + opt-in PostgreSQL/MySQL/MariaDB/MSSQL (`vael-db-*`), `@name`/`?` binding, `transaction()` |
+| [`vael:db`](/modules/vael-db/) | Yes | — | Zero-ORM fluent SQL builder, `sql` templates, savepoints, rich types, SQLite + opt-in PostgreSQL/MySQL/MariaDB/MSSQL (`vael-db-*`) |
+| [`vael:db/migrate`](/modules/vael-db-migrate/) | Yes | — | Deterministic SQL migration loader, dry-run `plan()`, `up()`/`down()`, `verify()`, `flatten()`, and MySQL/MariaDB `reconcile()` |
 | [`vael:exec`](/modules/vael-exec/) | Sync + Async/Stream | Sync only | Argv-only `Command`/`cmd`, `which*`, `PathFinder`/`pathFinder`, `addLogger`, `lockFile*` |
 | [`vael:fetch`](/modules/vael-fetch/) | Sync + Async | Sync only | SSRF-hardened `fetch`/`fetchSync` and SHA-256 atomic `download`/`downloadSync` |
 | [`vael:fmt`](/modules/vael-fmt/) | Yes | Yes | `sprintf`, `printf`, `print`, `echo`, `echof`, `errorf`, `inspect`, `stripAnsiCode`, `setNoColor` |
@@ -118,6 +119,7 @@ Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile:
 | --- | --- | --- |
 | `<file>`, `test <glob>...`, `types` | Yes | Yes |
 | `lsp [--stdio]` | Yes (`dev`) | — |
+| `db migrate <subcommand>` | Yes (`dev`) | — |
 | `<url>` entrypoint (`https:`, `gh:`/`github:`, `jsr:`) | Yes | Yes |
 | `--config <path>`, `--no-config` | Yes | Yes |
 | `--no-node-compat` | Yes | Yes |

@@ -128,7 +128,7 @@ export default defineConfig({
             { label: "Overview", slug: "modules/overview" },
             { label: "Globals (Vael & console)", slug: "modules/globals" },
             {
-              label: "vael:* Standard Library (35)",
+              label: "vael:* Standard Library (36)",
               collapsed: false,
               items: [
                 { label: "vael:age", slug: "modules/vael-age" },
@@ -141,6 +141,7 @@ export default defineConfig({
                 { label: "vael:cron", slug: "modules/vael-cron" },
                 { label: "vael:crypto", slug: "modules/vael-crypto" },
                 { label: "vael:db", slug: "modules/vael-db" },
+                { label: "vael:db/migrate", slug: "modules/vael-db-migrate" },
                 { label: "vael:exec", slug: "modules/vael-exec" },
                 { label: "vael:fetch", slug: "modules/vael-fetch" },
                 { label: "vael:fmt", slug: "modules/vael-fmt" },

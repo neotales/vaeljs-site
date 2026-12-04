@@ -42,6 +42,7 @@ This page tracks the status of VaelJS `vael:*` standard-library contracts and ec
 | Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
 | --- | --- | --- | --- |
 | **`vael:db` (SQLite + Network SQL)** | `vjs` only | `vael-db` (default SQLite) + opt-in `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, `vael-db-all` | [`vael:db` API](/modules/vael-db/) · [Guide](/guides/databases/) |
+| **`vael:db/migrate` & `vjs db migrate`** | `vjs` only | `vael-db` (default SQLite) + opt-in `vael-db-*` | [`vael:db/migrate` API](/modules/vael-db-migrate/) · [Guide](/guides/databases/) · [CLI Docs](/cli/commands/#database-migrations-db-migrate) |
 | **`vael:redis`** | `vjs` only | `vael-redis` / `vael-messaging` (opt-in) | [`vael:redis` API](/modules/vael-redis/) |
 | **`vael:nats`** | `vjs` only | `vael-nats` / `vael-messaging` (opt-in) | [`vael:nats` API](/modules/vael-nats/) |
 | **`vael:amqp`** | `vjs` only | `vael-amqp` / `vael-messaging` (opt-in) | [`vael:amqp` API](/modules/vael-amqp/) |
