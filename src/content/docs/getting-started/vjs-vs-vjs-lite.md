@@ -1,12 +1,12 @@
 ---
 title: vjs vs vjs-lite
-description: Complete technical comparison of vjs (V8) and vjs-lite (QuickJS), including the 75 vs 54 module matrix on dev and decision guide.
+description: Complete technical comparison of vjs (V8) and vjs-lite (QuickJS), including the 75 vs 54 module matrix and decision guide.
 ---
 
 VaelJS provides two compatible runtimes built on shared module policy, TypeScript stripping, and core Rust crates: **`vjs`** (V8) and **`vjs-lite`** (QuickJS).
 
-:::note[Release Scope (`v0.0.0-alpha.1` vs `dev`)]
-`v0.0.0-alpha.1` is the latest tagged GitHub release. The full **75-module `vjs` / 54-module `vjs-lite`** matrix, `vjs lsp`, and `vjs db migrate` documented below are landed on `dev` ahead of `v0.0.0-alpha.2`.
+:::note[Release Scope (`v0.0.0-alpha.3`)]
+The full **75-module `vjs` / 54-module `vjs-lite`** matrix, `vjs lsp`, and `vjs db migrate` documented below are live in the latest GitHub release (**`v0.0.0-alpha.3`**).
 :::
 
 ## Runtime Comparison
@@ -17,7 +17,7 @@ VaelJS provides two compatible runtimes built on shared module policy, TypeScrip
 | **`Vael.engine`** | `"vael"` | `"vael-lite"` |
 | **Async / Event Loop** | Full Tokio multi-thread + current-thread event loop (`hyper` HTTP, `vael:db`, `vael:fetch`, `vael:exec`, `vael:archive`, `vael:cron`, `*Async` crypto) | QuickJS job queue only (max 100,000 jobs; no host timers or external async I/O event loop) |
 | **TypeScript Stripping** | `.ts` and `.mts` via `deno_ast` (always enabled) | `.ts` and `.mts` via `deno_ast` (opt-outable in Rust via `--no-default-features`) |
-| **Built-in Modules (`dev`)** | **75 total**: 36 `vael:*` (33 default + 3 opt-in messaging) + 39 `node:*` | **54 total**: 27 sync `vael:*` + 27 sync/pure-JS `node:*` |
+| **Built-in Modules** | **75 total**: 36 `vael:*` (33 default + 3 opt-in messaging) + 39 `node:*` | **54 total**: 27 sync `vael:*` + 27 sync/pure-JS `node:*` |
 | **`vael.jsonc` & Workspaces** | Built-in discovery + `--config` / `--no-config` | Built-in discovery + `--config` / `--no-config` (opt-in `manifest` feature in core crate) |
 | **`npm:` & `package.json`** | Yes (offline-first CAS cache, `vael.lock` v1, `.npmrc`) | Yes (offline-first CAS cache, `vael.lock` v1, `.npmrc`, zero Tokio/hyper via blocking `ureq` + `rustls`) |
 | **Remote (`https:`, `gh:`, `jsr:`)** | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (blocking `ureq` + `rustls`) |
@@ -118,8 +118,8 @@ Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile:
 | Flag / Setting | `vjs` | `vjs-lite` |
 | --- | --- | --- |
 | `<file>`, `test <glob>...`, `types` | Yes | Yes |
-| `lsp [--stdio]` | Yes (`dev`) | — |
-| `db migrate <subcommand>` | Yes (`dev`) | — |
+| `lsp [--stdio]` | Yes | — |
+| `db migrate <subcommand>` | Yes | — |
 | `<url>` entrypoint (`https:`, `gh:`/`github:`, `jsr:`) | Yes | Yes |
 | `--config <path>`, `--no-config` | Yes | Yes |
 | `--no-node-compat` | Yes | Yes |

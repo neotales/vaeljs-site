@@ -1,9 +1,9 @@
 ---
 title: Commands & Flags
-description: Exact CLI reference for vjs and vjs-lite subcommands (including vjs lsp and vjs db migrate on dev), flags, environment variables, secret hygiene, exit codes, and argv[0] behavior.
+description: Exact CLI reference for vjs and vjs-lite subcommands (including vjs lsp and vjs db migrate), flags, environment variables, secret hygiene, exit codes, and argv[0] behavior.
 ---
 
-Both **`vjs`** and **`vjs-lite`** execute ECMAScript modules (`.js`, `.mjs`, extensionless) and erasable TypeScript (`.ts`, `.mts`), run isolated test suites, and emit `.d.ts` declarations. `vjs` also provides the **`lsp`** Language Server Protocol subcommand and **`db migrate`** SQL migration CLI on `dev`.
+Both **`vjs`** and **`vjs-lite`** execute ECMAScript modules (`.js`, `.mjs`, extensionless) and erasable TypeScript (`.ts`, `.mts`), run isolated test suites, and emit `.d.ts` declarations. `vjs` also provides the **`lsp`** Language Server Protocol subcommand and **`db migrate`** SQL migration CLI.
 
 ## Subcommands
 
@@ -45,8 +45,8 @@ vjs-lite types [--profile <lite|v8>] [--out-dir <dir>]
 
 ### Language Server (`lsp`)
 
-:::note[Landed on `dev`]
-`vjs lsp` (`vaeljs-lsp`) is landed on `dev` ahead of `v0.0.0-alpha.2`.
+:::note[`vjs` Only (`v0.0.0-alpha.3`)]
+`vjs lsp` (`vaeljs-lsp`) is included in `vjs` (`v0.0.0-alpha.3` and later).
 :::
 
 ```sh
@@ -69,8 +69,8 @@ Starts the pure-Rust JSON-RPC 2.0 Language Server Protocol server over standard 
 
 ### Database Migrations (`db migrate`)
 
-:::note[Landed on `dev` (`vjs` Only)]
-`vjs db migrate` is landed on `dev` ahead of `v0.0.0-alpha.2` and is available in `vjs` only.
+:::note[`vjs` Only (`v0.0.0-alpha.3`)]
+`vjs db migrate` is included in `vjs` (`v0.0.0-alpha.3` and later) and is available in `vjs` only.
 :::
 
 ```sh
@@ -127,7 +127,7 @@ vjs db migrate <subcommand> [options]
 | `--offline` | Both | Refuse network fetches for npm packages; resolve strictly from the verified CAS cache. |
 | `--no-npm` | Both | Disable `npm:` specifiers and `package.json` dependency/`#imports` resolution. |
 | `-h`, `--help` | Both | Print help (alone, after `test`, after `types`, after `lsp` in `vjs`, or after `--allow-remote` in `vjs`). |
-| `-V`, `--version` | Both | Print `<name> <version>` (e.g., `vjs 0.0.0-alpha.1`). |
+| `-V`, `--version` | Both | Print `<name> <version>` (e.g., `vjs 0.0.0-alpha.3`). |
 | `--` | Both | End option parsing so a file or glob starting with `-` can be passed. |
 
 ## Environment Variables

@@ -70,8 +70,8 @@ fn main() -> Result<(), vaeljs_lite_core::Error> {
 
 `Runtime::new()` keeps **remote fetches disabled (`remote = None`)**, performs **zero implicit `vael.jsonc` discovery**, and enables `node:*` modules when `node-compat` is compiled in (and local/CAS `npm:` resolution when `npm` is compiled in). Customize behavior with `RuntimeOptions`:
 
-- **Remote & JSR (`remote` feature, `0.0.0-alpha.1` on `dev`):** Opt in with `Runtime::with_remote(RemoteOptions::new())` or `RuntimeOptions::with_remote(...)`, and execute remote entrypoints via `Runtime::run_url(url)` (`https:`, `gh:`/`github:`, `jsr:`) using blocking `vaeljs-remote` (`ureq` + `rustls`, zero Tokio/hyper). Calling `run_url` without `with_remote` fails closed with `Error::RemoteDisabled`.
-- **`npm:` & `package.json` (`npm` feature, `0.0.0-alpha.1` on `dev`):** Configure `NpmOptions` (`with_enabled`, `with_frozen_lockfile`, `with_offline`, `with_cache_dir`, `with_registry_origin`) via `RuntimeOptions::with_npm(...)` or the `RuntimeOptions` shortcuts `without_npm()`, `with_frozen_lockfile(...)`, `with_offline(...)`, and `with_npm_cache_dir(...)`. Online registry fetches require `with_remote(...)` as well.
+- **Remote & JSR (`remote` feature, since `0.0.0-alpha.1`):** Opt in with `Runtime::with_remote(RemoteOptions::new())` or `RuntimeOptions::with_remote(...)`, and execute remote entrypoints via `Runtime::run_url(url)` (`https:`, `gh:`/`github:`, `jsr:`) using blocking `vaeljs-remote` (`ureq` + `rustls`, zero Tokio/hyper). Calling `run_url` without `with_remote` fails closed with `Error::RemoteDisabled`.
+- **`npm:` & `package.json` (`npm` feature, since `0.0.0-alpha.1`):** Configure `NpmOptions` (`with_enabled`, `with_frozen_lockfile`, `with_offline`, `with_cache_dir`, `with_registry_origin`) via `RuntimeOptions::with_npm(...)` or the `RuntimeOptions` shortcuts `without_npm()`, `with_frozen_lockfile(...)`, `with_offline(...)`, and `with_npm_cache_dir(...)`. Online registry fetches require `with_remote(...)` as well.
 - **`vael.jsonc` & Workspaces (`manifest` feature):** Opt in with `RuntimeOptions::with_import_resolver(...)` (or `Runtime::with_import_resolver(...)`).
 
 ```rust
@@ -143,8 +143,8 @@ With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`,
 | `vael-uuid` | Yes | `vael:uuid`, `vael:uuid/v4`, `vael:uuid/v7` |
 | `node-compat` | Yes | 27 sync/pure-JS `node:*` compatibility modules (`vaeljs-node-core`) |
 | `typescript` | Yes | Erasable `.ts`/`.mts` stripping (`vaeljs-module-policy/typescript` / `deno_ast`) |
-| `remote` | Yes (`0.0.0-alpha.1` on `dev`) | `https:`, `gh:`/`github:`, `jsr:` loading via `vaeljs-remote` (`ureq` + `rustls`, zero Tokio/hyper), `RemoteOptions`, `Runtime::with_remote`, `Runtime::run_url` |
-| `npm` | Yes (`0.0.0-alpha.1` on `dev`) | `npm:`, `package.json`, `vael.lock`, `.npmrc` CAS resolution (`vaeljs-npm`, implies `remote`), `NpmOptions`, `RuntimeOptions::with_npm` |
+| `remote` | Yes (since `0.0.0-alpha.1`) | `https:`, `gh:`/`github:`, `jsr:` loading via `vaeljs-remote` (`ureq` + `rustls`, zero Tokio/hyper), `RemoteOptions`, `Runtime::with_remote`, `Runtime::run_url` |
+| `npm` | Yes (since `0.0.0-alpha.1`) | `npm:`, `package.json`, `vael.lock`, `.npmrc` CAS resolution (`vaeljs-npm`, implies `remote`), `NpmOptions`, `RuntimeOptions::with_npm` |
 | `manifest` | No | `vaeljs-manifest` `ImportResolver` + `Runtime::with_import_resolver` |
 | `virtual-fs` | No | Bounded in-memory virtual filesystem for module loading and (when configured on `RuntimeOptions`) a safe synchronous `vael:fs` virtual surface |
 

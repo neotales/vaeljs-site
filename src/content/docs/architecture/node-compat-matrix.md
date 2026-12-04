@@ -1,21 +1,21 @@
 ---
 title: "Node.js Compatibility Matrix"
-description: Live audit of all 72 Node.js 22/24 LTS built-in modules in VaelJS (39 shipped in vjs and 27 in vjs-lite on dev), architectural divergences, and live Node v22.14.0 + WPT conformance scorecard.
+description: Live audit of all 72 Node.js 22/24 LTS built-in modules in VaelJS (39 shipped in vjs and 27 in vjs-lite in v0.0.0-alpha.3), architectural divergences, and live Node v22.14.0 + WPT conformance scorecard.
 ---
 
 VaelJS treats `node:*` compatibility as an **opt-outable automation and npm-ESM interoperability layer** rather than a drop-in Node.js clone. This reference audits every built-in specifier in **Node.js 22 LTS (*Jod*)** and **Node.js 24 LTS (*Krypton*)** against **`vjs`** (V8) and **`vjs-lite`** (QuickJS), backed by our pinned upstream conformance harness.
 
-:::note[Release Scope (`v0.0.0-alpha.1` vs `dev`)]
-The latest tagged GitHub release (`v0.0.0-alpha.1`) shipped the initial **11 `vjs` / 10 `vjs-lite`** `node:*` subset. All **39 `vjs` / 27 `vjs-lite`** `node:*` modules below (both Tier 1 and Tier 2) are landed on `dev` ahead of `v0.0.0-alpha.2`.
+:::note[Release Scope (`v0.0.0-alpha.3`)]
+All **39 `vjs` / 27 `vjs-lite`** `node:*` modules below (Initial Core, Tier 1, and Tier 2) are live in **`v0.0.0-alpha.3`**.
 :::
 
 ## Summary Across 72 Node.js 22/24 Built-in Modules
 
 | Classification | Count | `vjs` (V8) | `vjs-lite` (QuickJS) | Scope |
 | --- | --- | --- | --- | --- |
-| **Shipped on `dev` (Initial Core)** | **11** | 11 | 10 (sync) | Core automation & npm ESM primitives (`node:fs/promises` is V8-only) |
-| **Shipped on `dev` (Tier 1 — CLI & ESM Core)** | **14** | 14 | 12 (sync / pure JS) | `assert`, `assert/strict`, `events`, `querystring`, `stream*`, `string_decoder`, `timers*` (V8-only), `util*`, `zlib` |
-| **Shipped on `dev` (Tier 2 — Networking & Diagnostics)** | **14** | 14 | 5 (metadata / sync) | `async_hooks`, `console`, `diagnostics_channel`, `dns*`, `http`, `https`, `module`, `net`, `perf_hooks`, `readline*`, `tls`, `tty` |
+| **Shipped (Initial Core)** | **11** | 11 | 10 (sync) | Core automation & npm ESM primitives (`node:fs/promises` is V8-only) |
+| **Shipped (Tier 1 — CLI & ESM Core)** | **14** | 14 | 12 (sync / pure JS) | `assert`, `assert/strict`, `events`, `querystring`, `stream*`, `string_decoder`, `timers*` (V8-only), `util*`, `zlib` |
+| **Shipped (Tier 2 — Networking & Diagnostics)** | **14** | 14 | 5 (metadata / sync) | `async_hooks`, `console`, `diagnostics_channel`, `dns*`, `http`, `https`, `module`, `net`, `perf_hooks`, `readline*`, `tls`, `tty` |
 | **Not Planned (Public)** | **19** | 0 | 0 | Out of scope or replaced by `vael:*` / Rust embedding |
 | **Not Planned (Internal `node:_*`)** | **14** | 0 | 0 | Private Node internals coupled to `libuv` / OpenSSL / `http_parser` |
 | **Total (`module.builtinModules`)** | **72** | **39 shipped** | **27 shipped** | Plus 2 post-Node-24 experimental modules (`node:quic`, `node:ffi`) out of scope |
@@ -78,7 +78,7 @@ Every skipped upstream Node test in `node-compat-tests.jsonc` is explicitly cate
 
 ---
 
-## Shipped `node:*` Modules on `dev` (39 `vjs` / 27 `vjs-lite`)
+## Shipped `node:*` Modules in `v0.0.0-alpha.3` (39 `vjs` / 27 `vjs-lite`)
 
 ### Initial Core (11 `vjs` / 10 `vjs-lite`)
 

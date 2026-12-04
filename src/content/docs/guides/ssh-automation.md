@@ -5,8 +5,8 @@ description: Practical guide to vael:ssh v2 — mandatory host-key pinning, Unix
 
 [`vael:ssh`](/modules/vael-ssh/) provides synchronous SSH-2 command execution and native SFTP v3 (`conn.sftp`) across both **`vjs`** and **`vjs-lite`** without spawning a shell or reading implicit user config files (`~/.ssh/config` or `~/.ssh/known_hosts`).
 
-:::note[Release Scope (`vael:ssh` v2 on `dev`)]
-`v0.0.0-alpha.1` shipped synchronous `connect()` and `conn.exec()`. Native SFTP (`conn.sftp`: `upload`, `download`, `stat`, `readDir`, `mkdir`, `remove`, `rmdir`), explicit `agentSocket`, `sftpTimeoutMs`, and Windows OpenSSH named-pipe agent support (`\\.\pipe\openssh-ssh-agent`) are landed on `dev` ahead of `v0.0.0-alpha.2`.
+:::note[Release Scope (`vael:ssh` v2 in `v0.0.0-alpha.3`)]
+`v0.0.0-alpha.1` shipped synchronous `connect()` and `conn.exec()`. Native SFTP (`conn.sftp`: `upload`, `download`, `stat`, `readDir`, `mkdir`, `remove`, `rmdir`), explicit `agentSocket`, `sftpTimeoutMs`, and Windows OpenSSH named-pipe agent support (`\\.\pipe\openssh-ssh-agent`) are live in **`v0.0.0-alpha.3`**.
 :::
 
 ## 1. Mandatory Host-Key Pinning
@@ -106,7 +106,7 @@ try {
 - **Explicit timeouts & bounds:** `connectTimeoutMs` defaults to `15_000` ms (`1..=120_000`), `execTimeoutMs` defaults to `30_000` ms (`1..=600_000`), and `sftpTimeoutMs` defaults to `60_000` ms (`1..=600_000`).
 - **Command & stdout caps:** Commands are capped at `MAX_COMMAND_BYTES` (**64 KiB**) and captured stdout at `MAX_OUTPUT_BYTES` (**8 MiB**). Remote `stderr` is discarded by the exec channel; check `res.status !== 0` (or redirect `2>&1` when needed).
 
-## 4. Native SFTP (`conn.sftp`) on `dev`
+## 4. Native SFTP (`conn.sftp`)
 
 `conn.sftp` exposes a synchronous SFTP v3 client scoped to the authenticated `SshConnection` across both `vjs` and `vjs-lite`:
 

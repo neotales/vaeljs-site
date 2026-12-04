@@ -6,7 +6,7 @@ description: Practical guide to vael:ansi SGR styling, 256/TrueColor RGB, cursor
 VaelJS ships zero-dependency terminal styling and formatting in both **`vjs`** and **`vjs-lite`** through [`vael:ansi`](/modules/vael-ansi/) and [`vael:fmt`](/modules/vael-fmt/) (plus focused subpaths `vael:fmt/printf`, `vael:fmt/inspect`, `vael:fmt/strip-ansi-code`, `vael:fmt/bytes`, and `vael:fmt/duration`).
 
 :::note[Release Scope]
-`vael:ansi` and `vael:fmt` (and its 5 subpaths) are landed on `dev` ahead of `v0.0.0-alpha.2`, gated by the default `vael-ansi` and `vael-fmt` Cargo features across both `vjs` and `vjs-lite`.
+`vael:ansi` and `vael:fmt` (and its 5 subpaths) are live in `v0.0.0-alpha.3`, gated by the default `vael-ansi` and `vael-fmt` Cargo features across both `vjs` and `vjs-lite`.
 :::
 
 ## 1. Respecting Color Environment & `detectColorLevel()`

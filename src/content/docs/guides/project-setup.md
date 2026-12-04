@@ -5,8 +5,8 @@ description: How to configure vael.jsonc manifests and workspaces, emit .d.ts de
 
 This guide walks through setting up a new VaelJS TypeScript project from scratch — covering `vael.jsonc` manifests, monorepo workspaces, `.d.ts` declaration emission, `tsconfig.json`, `vjs lsp` editor integration, `vael.lock` + `.npmrc`, and test directory layout.
 
-:::note[Release Scope]
-The latest tagged GitHub release is `v0.0.0-alpha.1`. Features such as `vjs lsp`, `vjs db migrate`, `vael:db/migrate`, the expanded 75-module `vjs` / 54-module `vjs-lite` standard library, and `vaeljs-lsp` are landed on `dev` ahead of the next tagged release (`v0.0.0-alpha.2`).
+:::note[Release Scope (`v0.0.0-alpha.3`)]
+All features documented in this guide — including `vjs lsp` (`vaeljs-lsp`), `vjs db migrate`, `vael:db/migrate`, and the full 75-module `vjs` / 54-module `vjs-lite` standard library — are live in **`v0.0.0-alpha.3`**.
 :::
 
 ## 1. Recommended Project Layout
@@ -154,7 +154,7 @@ Configure `tsconfig.json` for **erasable TypeScript** (`noEmit: true` + `erasabl
 VaelJS strips TypeScript syntax in-process via `deno_ast` without emitting JavaScript or transforming runtime semantics. Setting `"erasableSyntaxOnly": true` catches `enum`, `namespace` with runtime values, and parameter properties (`constructor(public x: number)`) at edit time.
 :::
 
-## 4. Editor Support with `vjs lsp` (on `dev`)
+## 4. Editor Support with `vjs lsp`
 
 `vjs lsp` runs a pure-Rust Language Server Protocol server (`vaeljs-lsp`) over standard I/O. It shares `vaeljs-manifest`, `vaeljs-module-policy`, and `vaeljs-dts` with the runtime — so hover docs, specifier completion, and diagnostics match runtime resolution 1:1 without booting V8 or executing guest code. Syntax parsing runs in an isolated `--parse-worker` subprocess so malformed edits cannot crash the LSP session.
 

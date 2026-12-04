@@ -1,15 +1,15 @@
 ---
 title: "Module Contracts & Roadmap Status"
-description: Live shipping status for vael:* modules landed on dev (vael:os v2, vael:os/dirs, vael:ansi, vael:fmt, vael:ssh v2, vael:fs/acl, vael:exec, vael:archive, vael:fetch, vael:crypto v2, vael:db multi-driver, messaging clients, vjs lsp) and gated Vaelhoard contracts.
+description: Live shipping status for vael:* modules in v0.0.0-alpha.3 (vael:os v2, vael:os/dirs, vael:ansi, vael:fmt, vael:ssh v2, vael:fs/acl, vael:exec, vael:archive, vael:fetch, vael:crypto v2, vael:db multi-driver, messaging clients, vjs lsp) and gated Vaelhoard contracts.
 ---
 
-This page tracks the status of VaelJS `vael:*` standard-library contracts and ecosystem tooling. Modules marked **Shipped on `dev`** are implemented in `vaeljs-core` / `vaeljs-lite-core` and verified against `vaeljs-dts` ahead of `v0.0.0-alpha.2` (the latest tagged release on GitHub remains `v0.0.0-alpha.1`). Links below point directly to the live generated API reference for each module.
+This page tracks the status of VaelJS `vael:*` standard-library contracts and ecosystem tooling. Modules marked **Shipped (`v0.0.0-alpha.3`)** are implemented in `vaeljs-core` / `vaeljs-lite-core`, verified against `vaeljs-dts`, and live in the **`v0.0.0-alpha.3`** GitHub Release. Links below point directly to the live generated API reference for each module.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>Roadmap Status Key</code></span>
     <div class="vael-api-pills">
-      <span class="vael-pill vael-pill-both">Shipped on dev</span>
+      <span class="vael-pill vael-pill-both">Shipped (v0.0.0-alpha.3)</span>
       <span class="vael-pill vael-pill-since">Opt-in Cargo feature</span>
       <span class="vael-pill vael-pill-kind">Gated / Deferred</span>
     </div>
@@ -17,7 +17,7 @@ This page tracks the status of VaelJS `vael:*` standard-library contracts and ec
   <div class="vael-api-feature">Every heavier module remains compile-time opt-outable via Cargo features so minimal <code>vjs</code> and <code>vjs-lite</code> embeddings stay lean.</div>
 </div>
 
-## Shipped on `dev` — OS, Terminal, Formatting & Filesystem
+## Shipped in `v0.0.0-alpha.3` — OS, Terminal, Formatting & Filesystem
 
 | Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
 | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ This page tracks the status of VaelJS `vael:*` standard-library contracts and ec
 | **`vael:fmt` (+ 5 subpaths)** | `vjs` & `vjs-lite` | `vael-fmt` (default) | [`vael:fmt` API](/modules/vael-fmt/) · [Guide](/guides/ansi-and-terminal/) |
 | **`vael:fs/acl`** | `vjs` & `vjs-lite` | Always in `vjs`; `vael-fs` in Lite | [`vael:fs/acl` API](/modules/vael-fs-acl/) |
 
-## Shipped on `dev` — Networking, Subprocesses, Archives, SSH & Crypto
+## Shipped in `v0.0.0-alpha.3` — Networking, Subprocesses, Archives, SSH & Crypto
 
 | Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ This page tracks the status of VaelJS `vael:*` standard-library contracts and ec
 | **`vael:ssh` v2 (SFTP + `agentSocket`)** | `vjs` & `vjs-lite` | Always in `vjs`; `vael-ssh` in Lite | [`vael:ssh` API](/modules/vael-ssh/) · [Guide](/guides/ssh-automation/) |
 | **`vael:crypto` v2 (BLAKE2/BLAKE3)** | `vjs` (sync + `*Async`) · `vjs-lite` (sync) | Always in `vjs`; `vael-crypto` in Lite | [`vael:crypto` API](/modules/vael-crypto/) |
 
-## Shipped on `dev` — Multi-Driver SQL, Messaging & LSP
+## Shipped in `v0.0.0-alpha.3` — Multi-Driver SQL, Messaging & LSP
 
 | Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
 | --- | --- | --- | --- |

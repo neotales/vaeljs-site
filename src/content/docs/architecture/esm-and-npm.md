@@ -3,10 +3,10 @@ title: ESM & npm Resolution
 description: "Design and implemented architecture of zero-node_modules ESM npm: resolution, CAS caching, vael.lock v1, .npmrc auth, and CommonJS rejection in vjs and vjs-lite."
 ---
 
-This document captures the resolution contract behind `vaeljs-npm` and `vaeljs-remote` in `vjs` (`v0.0.0-alpha.0`) and `vjs-lite` (`0.0.0-alpha.1` on `dev`), explaining why VaelJS resolves `npm:` packages without `node_modules`, lifecycle scripts, or CommonJS.
+This document captures the resolution contract behind `vaeljs-npm` and `vaeljs-remote` in `vjs` (`v0.0.0-alpha.0`) and `vjs-lite` (`0.0.0-alpha.1`), explaining why VaelJS resolves `npm:` packages without `node_modules`, lifecycle scripts, or CommonJS.
 
 :::note[Implementation Status]
-Core zero-`node_modules` ESM `npm:` loading, SHA-256/512 CAS caching, `vael.lock` v1, `.npmrc` scoped registry auth, `package.json` `dependencies` / `#imports`, opt-outable `node:*` compatibility modules, and opt-in `jsr:` / `gh:` / `https:` imports shipped in **`vjs`** in `v0.0.0-alpha.0` and landed in **`vjs-lite`** for **`0.0.0-alpha.1` (on `dev`)** with zero Tokio/hyper via blocking `ureq` + `rustls`.
+Core zero-`node_modules` ESM `npm:` loading, SHA-256/512 CAS caching, `vael.lock` v1, `.npmrc` scoped registry auth, `package.json` `dependencies` / `#imports`, opt-outable `node:*` compatibility modules, and opt-in `jsr:` / `gh:` / `https:` imports shipped in **`vjs`** in `v0.0.0-alpha.0` and in **`vjs-lite`** in **`0.0.0-alpha.1`** with zero Tokio/hyper via blocking `ureq` + `rustls`.
 :::
 
 ## Scope & Design Boundaries
@@ -14,7 +14,7 @@ Core zero-`node_modules` ESM `npm:` loading, SHA-256/512 CAS caching, `vael.lock
 Three capabilities are kept strictly separate so enabling one does not silently pull in the others:
 
 1. **ESM `npm:` packages (`vaeljs-npm`):** Resolution, verified CAS extraction, and execution of strict ESM package graphs.
-2. **`node:*` compatibility (`vaeljs-node-core`):** Separately opt-outable (`--no-node-compat`) Node.js compatibility modules (**39** modules in `vjs` / **27** synchronous/pure-JS modules in `vjs-lite` shipped on `dev`, including `node:fs`, `node:child_process`, `node:crypto`, `node:buffer`, `node:os`, `node:path`, `node:process`, `node:url`, and more; see [Node Compatibility Matrix](/architecture/node-compat-matrix/)).
+2. **`node:*` compatibility (`vaeljs-node-core`):** Separately opt-outable (`--no-node-compat`) Node.js compatibility modules (**39** modules in `vjs` / **27** synchronous/pure-JS modules in `vjs-lite` in `v0.0.0-alpha.3`, including `node:fs`, `node:child_process`, `node:crypto`, `node:buffer`, `node:os`, `node:path`, `node:process`, `node:url`, and more; see [Node Compatibility Matrix](/architecture/node-compat-matrix/)).
 3. **Project `package.json` & `vael.jsonc`:** Local projects can consume `package.json` `dependencies` and `#imports` alongside `vael.jsonc` `imports` and `workspaces`, without creating a `node_modules` tree.
 
 **Deliberate non-goals (fail closed):**

@@ -11,25 +11,25 @@ Release archives are built for 6 targets across Linux, macOS, and Windows:
 
 | Target Slug | Rust Target Triple | `vjs` Archive | `vjs-lite` Archive |
 | --- | --- | --- | --- |
-| `linux-amd64` | `x86_64-unknown-linux-gnu` | `vjs-<tag>-linux-amd64.tar.gz` (+ `.tar.zst` on `dev`) | `vjs-lite-<tag>-linux-amd64.tar.gz` (+ `.tar.zst` on `dev`) |
-| `linux-arm64` | `aarch64-unknown-linux-gnu` | `vjs-<tag>-linux-arm64.tar.gz` (+ `.tar.zst` on `dev`) | `vjs-lite-<tag>-linux-arm64.tar.gz` (+ `.tar.zst` on `dev`) |
-| `macos-arm64` | `aarch64-apple-darwin` | `vjs-<tag>-macos-arm64.tar.gz` (+ `.tar.zst` on `dev`) | `vjs-lite-<tag>-macos-arm64.tar.gz` (+ `.tar.zst` on `dev`) |
-| `macos-amd64` | `x86_64-apple-darwin` | `vjs-<tag>-macos-amd64.tar.gz` (+ `.tar.zst` on `dev`) | `vjs-lite-<tag>-macos-amd64.tar.gz` (+ `.tar.zst` on `dev`) |
+| `linux-amd64` | `x86_64-unknown-linux-gnu` | `vjs-<tag>-linux-amd64.tar.gz` / `.tar.zst` | `vjs-lite-<tag>-linux-amd64.tar.gz` / `.tar.zst` |
+| `linux-arm64` | `aarch64-unknown-linux-gnu` | `vjs-<tag>-linux-arm64.tar.gz` / `.tar.zst` | `vjs-lite-<tag>-linux-arm64.tar.gz` / `.tar.zst` |
+| `macos-arm64` | `aarch64-apple-darwin` | `vjs-<tag>-macos-arm64.tar.gz` / `.tar.zst` | `vjs-lite-<tag>-macos-arm64.tar.gz` / `.tar.zst` |
+| `macos-amd64` | `x86_64-apple-darwin` | `vjs-<tag>-macos-amd64.tar.gz` / `.tar.zst` | `vjs-lite-<tag>-macos-amd64.tar.gz` / `.tar.zst` |
 | `windows-amd64` | `x86_64-pc-windows-msvc` | `vjs-<tag>-windows-amd64.zip` | `vjs-lite-<tag>-windows-amd64.zip` |
 | `windows-arm64` | `aarch64-pc-windows-msvc` | `vjs-<tag>-windows-arm64.zip` | `vjs-lite-<tag>-windows-arm64.zip` |
 
 :::note[Release Archive Count]
-`v0.0.0-alpha.1` shipped **12 archives** (`.tar.gz` on Linux/macOS and `.zip` on Windows). Upcoming releases built from `dev` (`.github/workflows/release.yml`) add `.tar.zst` archives for the 4 Unix targets (**20 archives** + 3 SBOMs + `SHA256SUMS.txt` = **24 release assets**).
+`v0.0.0-alpha.3` (`.github/workflows/release.yml`) ships **24 release assets**: **20 archives** (`.tar.gz` and `.tar.zst` on Linux/macOS, `.zip` on Windows for both `vjs` and `vjs-lite`), **3 SBOMs** (CycloneDX for `vjs` and `vjs-lite` plus workspace SPDX), and **`SHA256SUMS.txt`**, alongside GitHub SLSA build provenance and SPDX SBOM attestations.
 :::
 
 ## Verify Checksums (`SHA256SUMS.txt`)
 
-Every GitHub Release includes `SHA256SUMS.txt` covering all release archives (12 archives in `v0.0.0-alpha.1`; 20 archives + 3 SBOMs in upcoming releases from `dev`). Always verify the download before extracting it onto your `PATH`.
+Every GitHub Release includes `SHA256SUMS.txt` covering all release archives and SBOMs (20 archives + 3 SBOMs in `v0.0.0-alpha.3`). Always verify the download before extracting it onto your `PATH`.
 
 ```sh
-# Example for v0.0.0-alpha.1 (latest release) on Linux amd64
-curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.1/vjs-v0.0.0-alpha.1-linux-amd64.tar.gz
-curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.1/SHA256SUMS.txt
+# Example for v0.0.0-alpha.3 (latest release) on Linux amd64
+curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.3/vjs-v0.0.0-alpha.3-linux-amd64.tar.gz
+curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.3/SHA256SUMS.txt
 
 sha256sum --ignore-missing -c SHA256SUMS.txt
 ```

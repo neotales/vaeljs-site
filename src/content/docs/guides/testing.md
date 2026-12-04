@@ -134,7 +134,7 @@ test("GET /items/{id} returns route param and request ID", async () => {
 
 ## 5. Temporary Directory Fixtures (`vael:fs` + `vael:os/dirs`)
 
-Build isolated per-test temp directories using [`tempDir`](/modules/vael-os-dirs/#tempdir) (`vael:os/dirs`, landed on `dev`), [`v7`](/modules/vael-uuid-v7/) (`vael:uuid/v7`), [`join`](/modules/vael-path/#join) (`vael:path`), and [`mkdir` / `remove`](/modules/vael-fs/) (`vael:fs`). This pattern works identically in both `vjs` and `vjs-lite`:
+Build isolated per-test temp directories using [`tempDir`](/modules/vael-os-dirs/#tempdir) (`vael:os/dirs`), [`v7`](/modules/vael-uuid-v7/) (`vael:uuid/v7`), [`join`](/modules/vael-path/#join) (`vael:path`), and [`mkdir` / `remove`](/modules/vael-fs/) (`vael:fs`). This pattern works identically in both `vjs` and `vjs-lite`:
 
 ```ts
 import assert from "vael:assert";

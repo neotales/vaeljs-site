@@ -3,7 +3,7 @@ title: npm & Remote Loading
 description: "Zero-node_modules npm package loading via CAS and vael.lock, .npmrc scoped registries, and opt-in jsr:, gh:, and https: imports in vjs and vjs-lite."
 ---
 
-Both **`vjs`** (since `v0.0.0-alpha.0`) and **`vjs-lite`** (since `0.0.0-alpha.1` on `dev`) support `npm:` packages, project `package.json` dependencies, ancestor `vael.jsonc` bare import maps, and remote `jsr:`, `gh:`/`github:`, and `https:` imports—without creating `node_modules` or running lifecycle scripts. `vjs-lite` implements remote and registry transport synchronously with zero Tokio or hyper via blocking `ureq` + `rustls` (unless built with `--no-default-features` to omit `remote` and `npm`).
+Both **`vjs`** (since `v0.0.0-alpha.0`) and **`vjs-lite`** (since `v0.0.0-alpha.1`) support `npm:` packages, project `package.json` dependencies, ancestor `vael.jsonc` bare import maps, and remote `jsr:`, `gh:`/`github:`, and `https:` imports—without creating `node_modules` or running lifecycle scripts. `vjs-lite` implements remote and registry transport synchronously with zero Tokio or hyper via blocking `ureq` + `rustls` (unless built with `--no-default-features` to omit `remote` and `npm`).
 
 ## Zero-`node_modules` `npm:` Packages
 
@@ -33,7 +33,7 @@ Key architectural guarantees in `vjs` and `vjs-lite` (`vaeljs-npm`):
 
 ## `.npmrc` Scoped Registries & Auth
 
-Both `vjs` and `vjs-lite` (`0.0.0-alpha.1` on `dev`) load user-level **`~/.npmrc`** alongside project-local `.npmrc` discovered upward from the referrer or project directory (max **256 KiB**, opened with `O_NOFOLLOW` on Unix so symlinks fail closed):
+Both `vjs` and `vjs-lite` (since `0.0.0-alpha.1`) load user-level **`~/.npmrc`** alongside project-local `.npmrc` discovered upward from the referrer or project directory (max **256 KiB**, opened with `O_NOFOLLOW` on Unix so symlinks fail closed):
 
 ```ini
 # Project .npmrc — non-secret registry routing ONLY
@@ -53,7 +53,7 @@ registry=https://registry.npmjs.org
 
 ## Remote `jsr:`, `gh:`, and `https:` Imports
 
-Remote module loading is **disabled by default** in both `vjs` and `vjs-lite` (`0.0.0-alpha.1` on `dev`). Enable it explicitly per invocation with `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (and override it off with `--no-allow-remote`):
+Remote module loading is **disabled by default** in both `vjs` and `vjs-lite` (since `0.0.0-alpha.1`). Enable it explicitly per invocation with `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (and override it off with `--no-allow-remote`):
 
 ```sh
 vjs --allow-remote https://example.com/script.ts

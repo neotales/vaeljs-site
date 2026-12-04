@@ -1,6 +1,6 @@
 ---
 title: Public Roadmap
-description: Transparent release status for VaelJS v0.0.0-alpha.1 (latest tagged release), M2–M9 deliverables landed on dev ahead of alpha.2, M10 Playground launch, and gated future milestones.
+description: Transparent release status for VaelJS v0.0.0-alpha.3 (latest tagged release), M1–M9 shipped deliverables, M10 Playground launch, and gated future milestones.
 ---
 
 VaelJS is developed openly with an explicit contract: ship verified features cleanly, document limits honestly, and avoid promising unbuilt integrations before their foundations exist.
@@ -9,38 +9,38 @@ VaelJS is developed openly with an explicit contract: ship verified features cle
 VaelJS is **MIT-licensed and open source**. No paid support tiers are offered right now; community sponsorships and Bitcoin funding options will be considered after a few releases.
 :::
 
-## Shipped in `v0.0.0-alpha.1` (Latest Tagged Release)
+## Shipped in `v0.0.0-alpha.3` (Latest Tagged Release)
 
-`v0.0.0-alpha.1` is live on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.1) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with `SHA256SUMS.txt`.
+`v0.0.0-alpha.3` is live on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.3) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets** (20 archives including `.tar.zst`, 3 SBOMs, and `SHA256SUMS.txt`) plus SLSA build provenance and SPDX SBOM attestations.
 
-| Area | What Shipped in `v0.0.0-alpha.1` |
+| Area | What Shipped in `v0.0.0-alpha.3` |
 | --- | --- |
-| **Dual Runtimes** | `vjs` (V8 via `deno_core 0.413.0`) and `vjs-lite` (QuickJS-NG via `rquickjs 0.15.0`), prebuilt across 6 targets with `SHA256SUMS.txt` and profile-matched `types/`. |
+| **Dual Runtimes** | `vjs` (V8 via `deno_core 0.413.0`) and `vjs-lite` (QuickJS-NG via `rquickjs 0.15.0`), prebuilt across 6 targets (`.tar.gz` / `.tar.zst` / `.zip`) with 3 SBOMs, `SHA256SUMS.txt`, SLSA provenance/SPDX attestations, and profile-matched `types/`. |
 | **`vjs-lite` Remote & `npm:` Parity** | Full `npm:`, `jsr:`, `gh:`/`github:`, `https:`, `vael.lock` v1, `.npmrc`, URL entrypoints, and ancestor `vael.jsonc` bare import maps in `vjs-lite` and `vaeljs-lite-core` with zero Tokio or hyper via blocking `ureq` + `rustls` (opt-outable via `remote` and `npm` Cargo features). |
 | **Normalized `vael:os` Targets** | `vael:os` uses standard cross-platform OS names (`"darwin"`, `"linux"`, `"windows"`) and OCI/Go-style short `arch` names (`"amd64"`, `"arm64"`, `"386"`, `"arm"`, `"riscv64"`, `"ppc64le"`, `"ppc64"`, `"s390x"`, `"loong64"`). |
-| **Core `vael:*` & Initial `node:*`** | 20 `vael:*` + 11 `node:*` modules in `vjs` (15 sync `vael:*` + 10 sync `node:*` in `vjs-lite`), `.ts`/`.mts` stripping via `deno_ast`, `vael.jsonc` workspaces, and `vjs types`. |
+| **Full `vael:*` & `node:*` Surface + Tooling** | 75 modules in `vjs` (36 `vael:*` + 39 `node:*`) and 54 modules in `vjs-lite` (27 sync `vael:*` + 27 sync/pure-JS `node:*`), `.ts`/`.mts` stripping via `deno_ast`, `vael.jsonc` workspaces, `vjs types`, `vjs lsp`, and `vjs db migrate`. |
 
-## Landed on `dev` (M1–M9 Ahead of Next Tagged Release)
+## Shipped Milestones (M1–M9 in `v0.0.0-alpha.3`)
 
-All M1–M9 standard-library, Node.js compatibility, multi-driver SQL, messaging, and LSP deliverables are landed on `dev` ahead of tagging `v0.0.0-alpha.2`:
+All M1–M9 standard-library, Node.js compatibility, multi-driver SQL, messaging, and LSP deliverables are live in `v0.0.0-alpha.3`:
 
-| Milestone | Status | Delivered on `dev` |
+| Milestone | Status | Delivered |
 | --- | --- | --- |
-| **M1 — Hardening & Size** | **Shipped on `dev`** | Release stripping, LTO, symbol-visibility pruning, `cargo-deny` / `gitleaks` / security gates, and fuzz harnesses (`eng/size`, `fuzz/`). |
-| **M2 — OS, Formatting & Crypto v2** | **Shipped on `dev`** | [`vael:os`](/modules/vael-os/) (`release()`), [`vael:os/dirs`](/modules/vael-os-dirs/), [`vael:ansi`](/modules/vael-ansi/), [`vael:fmt`](/modules/vael-fmt/) (+ 5 subpaths), and [`vael:crypto`](/modules/vael-crypto/) BLAKE2/BLAKE3. |
-| **M3 — Archives, Fetch, Exec, ACL & SSH v2** | **Shipped on `dev`** | [`vael:archive`](/modules/vael-archive/), [`vael:fetch`](/modules/vael-fetch/), [`vael:exec`](/modules/vael-exec/) (`Command`, `PathFinder`, `addLogger`, `lockFile*`), [`vael:fs/acl`](/modules/vael-fs-acl/), and [`vael:ssh`](/modules/vael-ssh/) native SFTP + `agentSocket` + Windows named pipe. |
-| **M4 — Node.js Tier 1 (14 Modules)** | **Shipped on `dev`** | [`node:assert`](/modules/node-assert/), [`node:assert/strict`](/modules/node-assert-strict/), [`node:events`](/modules/node-events/), [`node:querystring`](/modules/node-querystring/), [`node:stream`](/modules/node-stream/) (+ `consumers`, `promises`, `web`), [`node:string_decoder`](/modules/node-string-decoder/), [`node:timers`](/modules/node-timers/), [`node:timers/promises`](/modules/node-timers-promises/), [`node:util`](/modules/node-util/), [`node:util/types`](/modules/node-util-types/), [`node:zlib`](/modules/node-zlib/). |
-| **M5 — Node.js Tier 2 (14 Modules) & Conformance** | **Shipped on `dev`** | [`node:async_hooks`](/modules/node-async-hooks/), [`node:console`](/modules/node-console/), [`node:diagnostics_channel`](/modules/node-diagnostics-channel/), [`node:dns`](/modules/node-dns/), [`node:dns/promises`](/modules/node-dns-promises/), [`node:http`](/modules/node-http/), [`node:https`](/modules/node-https/), [`node:module`](/modules/node-module/), [`node:net`](/modules/node-net/), [`node:perf_hooks`](/modules/node-perf-hooks/), [`node:readline`](/modules/node-readline/), [`node:readline/promises`](/modules/node-readline-promises/), [`node:tls`](/modules/node-tls/), [`node:tty`](/modules/node-tty/) + Node `v22.14.0` / WPT conformance suite. |
-| **M6 — Multi-Driver `vael:db` & Migrations** | **Shipped on `dev`** | Opt-in Cargo driver features `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, `vael-db-all`, zero-ORM fluent query builder, `sql` tagged templates, savepoints, rich types in [`vael:db`](/modules/vael-db/), [`vael:db/migrate`](/modules/vael-db-migrate/), and `vjs db migrate`. |
-| **M7 — Opt-In Messaging Clients** | **Shipped on `dev`** | Feature-gated Tokio clients [`vael:redis`](/modules/vael-redis/), [`vael:nats`](/modules/vael-nats/), and [`vael:amqp`](/modules/vael-amqp/) (`vael-messaging`). |
-| **M8 — Language Server (`vjs lsp`)** | **Shipped on `dev`** | Pure-Rust `vaeljs-lsp` with subprocess `--parse-worker` crash isolation, `vael.jsonc`/`vael.lock` resolution, and embedded `vaeljs-dts` diagnostics ([CLI Docs](/cli/commands/#language-server-lsp)). |
-| **M9 — Expanded `vaeljs-dts` & Drift Gates** | **Shipped on `dev`** | Full 75-module `Profile::V8` and 54-module `Profile::Lite` declarations verified 1:1 against runtime exports. |
+| **M1 — Hardening & Size** | **Shipped** | Release stripping, LTO, symbol-visibility pruning, `cargo-deny` / `gitleaks` / security gates, and fuzz harnesses (`eng/size`, `fuzz/`). |
+| **M2 — OS, Formatting & Crypto v2** | **Shipped** | [`vael:os`](/modules/vael-os/) (`release()`), [`vael:os/dirs`](/modules/vael-os-dirs/), [`vael:ansi`](/modules/vael-ansi/), [`vael:fmt`](/modules/vael-fmt/) (+ 5 subpaths), and [`vael:crypto`](/modules/vael-crypto/) BLAKE2/BLAKE3. |
+| **M3 — Archives, Fetch, Exec, ACL & SSH v2** | **Shipped** | [`vael:archive`](/modules/vael-archive/), [`vael:fetch`](/modules/vael-fetch/), [`vael:exec`](/modules/vael-exec/) (`Command`, `PathFinder`, `addLogger`, `lockFile*`), [`vael:fs/acl`](/modules/vael-fs-acl/), and [`vael:ssh`](/modules/vael-ssh/) native SFTP + `agentSocket` + Windows named pipe. |
+| **M4 — Node.js Tier 1 (14 Modules)** | **Shipped** | [`node:assert`](/modules/node-assert/), [`node:assert/strict`](/modules/node-assert-strict/), [`node:events`](/modules/node-events/), [`node:querystring`](/modules/node-querystring/), [`node:stream`](/modules/node-stream/) (+ `consumers`, `promises`, `web`), [`node:string_decoder`](/modules/node-string-decoder/), [`node:timers`](/modules/node-timers/), [`node:timers/promises`](/modules/node-timers-promises/), [`node:util`](/modules/node-util/), [`node:util/types`](/modules/node-util-types/), [`node:zlib`](/modules/node-zlib/). |
+| **M5 — Node.js Tier 2 (14 Modules) & Conformance** | **Shipped** | [`node:async_hooks`](/modules/node-async-hooks/), [`node:console`](/modules/node-console/), [`node:diagnostics_channel`](/modules/node-diagnostics-channel/), [`node:dns`](/modules/node-dns/), [`node:dns/promises`](/modules/node-dns-promises/), [`node:http`](/modules/node-http/), [`node:https`](/modules/node-https/), [`node:module`](/modules/node-module/), [`node:net`](/modules/node-net/), [`node:perf_hooks`](/modules/node-perf-hooks/), [`node:readline`](/modules/node-readline/), [`node:readline/promises`](/modules/node-readline-promises/), [`node:tls`](/modules/node-tls/), [`node:tty`](/modules/node-tty/) + Node `v22.14.0` / WPT conformance suite. |
+| **M6 — Multi-Driver `vael:db` & Migrations** | **Shipped** | Opt-in Cargo driver features `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, `vael-db-all`, zero-ORM fluent query builder, `sql` tagged templates, savepoints, rich types in [`vael:db`](/modules/vael-db/), [`vael:db/migrate`](/modules/vael-db-migrate/), and `vjs db migrate`. |
+| **M7 — Opt-In Messaging Clients** | **Shipped** | Feature-gated Tokio clients [`vael:redis`](/modules/vael-redis/), [`vael:nats`](/modules/vael-nats/), and [`vael:amqp`](/modules/vael-amqp/) (`vael-messaging`). |
+| **M8 — Language Server (`vjs lsp`)** | **Shipped** | Pure-Rust `vaeljs-lsp` with subprocess `--parse-worker` crash isolation, `vael.jsonc`/`vael.lock` resolution, and embedded `vaeljs-dts` diagnostics ([CLI Docs](/cli/commands/#language-server-lsp)). |
+| **M9 — Expanded `vaeljs-dts` & Drift Gates** | **Shipped** | Full 75-module `Profile::V8` and 54-module `Profile::Lite` declarations verified 1:1 against runtime exports. |
 
-## In Progress / Launching (M10)
+## Launched (M10)
 
 - **M10 — `vaeljs.com` Docs Sync & Interactive Playground (`/playground/`):**
   - **Docs & Scorecard Sync (Done):** Complete 75-module API reference, live Node.js `v22.14.0` + WPT conformance scorecard, and practical How-To guides.
-  - **Interactive Wasm Playground (In Progress / Launching):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` compiled to `wasm32` against a virtual in-memory filesystem at **$0/mo** on Cloudflare Static Assets. See the [Interactive Playground Design](/architecture/playground/).
+  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` compiled to `wasm32` against a virtual in-memory filesystem at **$0/mo** on Cloudflare Static Assets. See the [Interactive Playground Design](/architecture/playground/).
 
 ## Deferred & Gated Future Milestones
 
