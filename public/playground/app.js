@@ -1,8 +1,11 @@
 import { renderAnsiToDom } from "/playground/ansi.js";
+import { renderHighlightedCode } from "/playground/highlight.js";
 import { PRESETS } from "/playground/presets.js";
 
-const VALID_THEMES = ["osaka-jade", "jade-citadel", "jade-scroll", "shades-of-jade"];
-const THEME_STORAGE_KEY = "vael-theme";
+const VALID_THEMES = ["shades-of-jade", "osaka-jade", "jade-citadel", "jade-scroll"];
+const THEME_STORAGE_KEY = "vael-theme-v2";
+const LEGACY_THEME_STORAGE_KEY = "vael-theme";
+const DEFAULT_THEME = "shades-of-jade";
 const WATCHDOG_MS = 5000;
 const SHARE_MAX_BYTES = 48 * 1024;
 const TS_WARN_BYTES = 56 * 1024;
@@ -30,6 +33,8 @@ const el = {
   newFileInput: document.getElementById("new-file-input"),
   newFileError: document.getElementById("new-file-error"),
   btnCancelFile: document.getElementById("btn-cancel-file"),
+  codeHighlightPre: document.querySelector(".pg-editor-highlight"),
+  codeHighlight: document.getElementById("code-highlight"),
   codeEditor: document.getElementById("code-editor"),
   editorFileInfo: document.getElementById("editor-file-info"),
   editorSize: document.getElementById("editor-size"),
@@ -73,10 +78,26 @@ let activeRequest = null;
 // ============================================================================
 
 function parseTheme(val) {
-  return typeof val === "string" && VALID_THEMES.includes(val) ? val : "osaka-jade";
+  return typeof val === "string" && VALID_THEMES.includes(val) ? val : DEFAULT_THEME;
 }
 
-function applyTheme(theme) {
+function resolveSavedTheme() {
+  try {
+    const v2 = localStorage.getItem(THEME_STORAGE_KEY);
+    if (v2 && VALID_THEMES.includes(v2)) {
+      return v2;
+    }
+    const legacy = localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+    if (legacy === "jade-citadel" || legacy === "jade-scroll") {
+      return legacy;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return DEFAULT_THEME;
+}
+
+function applyTheme(theme, persist = false) {
   const safeTheme = parseTheme(theme);
   const mode = safeTheme === "jade-scroll" ? "light" : "dark";
   document.documentElement.dataset.vaelTheme = safeTheme;
@@ -85,7 +106,9 @@ function applyTheme(theme) {
     el.themeSelect.value = safeTheme;
   }
   try {
-    localStorage.setItem(THEME_STORAGE_KEY, safeTheme);
+    if (persist) {
+      localStorage.setItem(THEME_STORAGE_KEY, safeTheme);
+    }
     localStorage.setItem("starlight-theme", mode);
   } catch {
     // Ignore storage errors
@@ -93,15 +116,9 @@ function applyTheme(theme) {
 }
 
 function initTheme() {
-  let saved = "osaka-jade";
-  try {
-    saved = parseTheme(localStorage.getItem(THEME_STORAGE_KEY));
-  } catch {
-    // Default theme
-  }
-  applyTheme(saved);
+  applyTheme(resolveSavedTheme(), false);
   el.themeSelect.addEventListener("change", (ev) => {
-    applyTheme(ev.currentTarget.value);
+    applyTheme(ev.currentTarget.value, true);
   });
 }
 
@@ -284,10 +301,26 @@ function renderFileTabs(options = {}) {
   el.btnDeleteFile.disabled = state.activeFile === state.entry || paths.length <= 1;
 }
 
+function syncEditorScroll() {
+  if (!el.codeHighlightPre || !el.codeEditor) return;
+  el.codeHighlightPre.scrollTop = el.codeEditor.scrollTop;
+  el.codeHighlightPre.scrollLeft = el.codeEditor.scrollLeft;
+}
+
+function syncEditorHighlight() {
+  if (el.codeHighlight && el.codeEditor) {
+    renderHighlightedCode(el.codeHighlight, el.codeEditor.value, state.activeFile);
+  }
+  syncEditorScroll();
+}
+
 function selectFile(filePath, options = {}) {
   if (!Object.hasOwn(state.files, filePath)) return;
   state.activeFile = filePath;
   el.codeEditor.value = state.files[filePath];
+  el.codeEditor.scrollTop = 0;
+  el.codeEditor.scrollLeft = 0;
+  syncEditorHighlight();
   renderFileTabs(options);
   updateEditorReadout();
 }
@@ -301,6 +334,9 @@ function loadPreset(presetId) {
   state.activeFile = preset.entry;
   el.presetSelect.value = preset.id;
   el.codeEditor.value = state.files[state.activeFile];
+  el.codeEditor.scrollTop = 0;
+  el.codeEditor.scrollLeft = 0;
+  syncEditorHighlight();
   renderFileTabs();
   updateEditorReadout();
 }
@@ -821,7 +857,12 @@ function initPresets() {
 function initEditorControls() {
   el.codeEditor.addEventListener("input", () => {
     state.files[state.activeFile] = el.codeEditor.value;
+    syncEditorHighlight();
     updateEditorReadout();
+  });
+
+  el.codeEditor.addEventListener("scroll", () => {
+    syncEditorScroll();
   });
 
   el.codeEditor.addEventListener("keydown", (ev) => {
@@ -844,6 +885,7 @@ function initEditorControls() {
       el.codeEditor.selectionStart = start + 2;
       el.codeEditor.selectionEnd = start + 2;
       state.files[state.activeFile] = el.codeEditor.value;
+      syncEditorHighlight();
       updateEditorReadout();
     }
   });
@@ -974,6 +1016,7 @@ async function boot() {
     loadPreset(PRESETS[0].id);
   } else {
     el.codeEditor.value = state.files[state.activeFile];
+    syncEditorHighlight();
     renderFileTabs();
     updateEditorReadout();
   }

@@ -2,9 +2,43 @@
 /* STRICTLY ZERO CYAN ANYWHERE IN THIS STYLESHEET. */
 
 /* ============================================================================
-   1. Default Theme: osaka-jade (Omarchy Osaka Jade & Jade Crane Dark)
+   1. Default Theme: shades-of-jade (Deep Forest Minimal — Omarchy Shades of Jade)
    ============================================================================ */
 :root,
+:root[data-vael-theme="shades-of-jade"] {
+  --sl-color-black: #040c08;
+  --sl-color-gray-6: #0a1912;
+  --sl-color-gray-5: #122a1e;
+  --sl-color-gray-4: #3e614e;
+  --sl-color-gray-3: #92b49f;
+  --sl-color-gray-2: #bfd6c8;
+  --sl-color-gray-1: #d9eadf;
+  --sl-color-white: #e7f4ec;
+
+  --sl-color-accent-low: #0c2b1c;
+  --sl-color-accent: #6ce8a5;
+  --sl-color-accent-high: #9ef4c4;
+
+  --vael-surface-elevated: #0e2218;
+  --vael-surface-code: #030906;
+  --vael-border: #1e4230;
+  --vael-border-ornate: #b68e32;
+  --vael-gold: #d4a843;
+  --vael-gold-deep: #9e7924;
+  --vael-gold-soft: #edd082;
+  --vael-gold-tint: rgba(212, 168, 67, 0.12);
+  --vael-emerald-tint: rgba(108, 232, 165, 0.12);
+  --vael-purple: #b896f5;
+  --vael-purple-deep: #895de0;
+  --vael-purple-tint: rgba(155, 109, 240, 0.14);
+  --vael-text-muted: #92b49f;
+  --vael-frame-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.88);
+  --vael-header-pattern: none;
+}
+
+/* ============================================================================
+   2. Theme: osaka-jade (Omarchy Osaka Jade & Jade Crane Dark)
+   ============================================================================ */
 :root[data-vael-theme="osaka-jade"] {
   --sl-color-black: #0b1914;
   --sl-color-gray-6: #13261f;
@@ -50,7 +84,7 @@
 }
 
 /* ============================================================================
-   2. Theme: jade-citadel (Guildhall Dark — Burnished Gold & Plum Obsidian)
+   3. Theme: jade-citadel (Guildhall Dark — Burnished Gold & Plum Obsidian)
    ============================================================================ */
 :root[data-vael-theme="jade-citadel"] {
   --sl-color-black: #120e18;
@@ -90,7 +124,7 @@
 }
 
 /* ============================================================================
-   3. Theme: jade-scroll (Zen Light — Washi Paper & Carved Jade Ink)
+   4. Theme: jade-scroll (Zen Light — Washi Paper & Carved Jade Ink)
    ============================================================================ */
 :root[data-vael-theme="jade-scroll"],
 :root[data-vael-theme="jade-scroll"][data-theme="light"] {
@@ -129,40 +163,6 @@
     transparent 1px,
     transparent 20px
   );
-}
-
-/* ============================================================================
-   4. Theme: shades-of-jade (Deep Forest Minimal — Omarchy Shades of Jade)
-   ============================================================================ */
-:root[data-vael-theme="shades-of-jade"] {
-  --sl-color-black: #040c08;
-  --sl-color-gray-6: #0a1912;
-  --sl-color-gray-5: #122a1e;
-  --sl-color-gray-4: #3e614e;
-  --sl-color-gray-3: #92b49f;
-  --sl-color-gray-2: #bfd6c8;
-  --sl-color-gray-1: #d9eadf;
-  --sl-color-white: #e7f4ec;
-
-  --sl-color-accent-low: #0c2b1c;
-  --sl-color-accent: #6ce8a5;
-  --sl-color-accent-high: #9ef4c4;
-
-  --vael-surface-elevated: #0e2218;
-  --vael-surface-code: #030906;
-  --vael-border: #1e4230;
-  --vael-border-ornate: #b68e32;
-  --vael-gold: #d4a843;
-  --vael-gold-deep: #9e7924;
-  --vael-gold-soft: #edd082;
-  --vael-gold-tint: rgba(212, 168, 67, 0.12);
-  --vael-emerald-tint: rgba(108, 232, 165, 0.12);
-  --vael-purple: #b896f5;
-  --vael-purple-deep: #895de0;
-  --vael-purple-tint: rgba(155, 109, 240, 0.14);
-  --vael-text-muted: #92b49f;
-  --vael-frame-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.88);
-  --vael-header-pattern: none;
 }
 
 /* ============================================================================

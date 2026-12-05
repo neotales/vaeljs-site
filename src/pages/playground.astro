@@ -3,15 +3,15 @@ import "../styles/custom.css";
 import "../styles/playground.css";
 
 const themes = [
+  { id: "shades-of-jade", label: "Shades of Jade" },
   { id: "osaka-jade", label: "Osaka Jade" },
   { id: "jade-citadel", label: "Jade Citadel" },
   { id: "jade-scroll", label: "Jade Scroll" },
-  { id: "shades-of-jade", label: "Shades of Jade" },
 ] as const;
 ---
 
 <!doctype html>
-<html lang="en" data-vael-theme="osaka-jade" data-theme="dark">
+<html lang="en" data-vael-theme="shades-of-jade" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -58,10 +58,12 @@ const themes = [
         </div>
 
         <div class="pg-header-right">
-          <nav class="pg-nav" aria-label="Primary documentation links">
-            <a href="/getting-started/quickstart/">Quickstart</a>
-            <a href="/modules/overview/">Modules</a>
+          <nav class="pg-nav" aria-label="Primary navigation">
+            <a href="/getting-started/quickstart/">Docs</a>
             <a href="/guides/project-setup/">Guides</a>
+            <a href="/modules/overview/">Modules</a>
+            <a href="/playground/" class="pg-nav-playground" aria-current="page">Playground</a>
+            <a href="/blog/">Blog</a>
             <a href="https://github.com/neotales/vaeljs" target="_blank" rel="noopener noreferrer">GitHub</a>
           </nav>
 
@@ -134,6 +136,7 @@ const themes = [
 
           <div class="pg-editor-wrap">
             <label for="code-editor" class="sr-only">Source code editor</label>
+            <pre class="pg-editor-highlight" aria-hidden="true"><code id="code-highlight"></code></pre>
             <textarea
               id="code-editor"
               class="pg-editor-textarea"

@@ -4,9 +4,15 @@ import starlightBlog from "starlight-blog";
 
 const themeInitScript = `(() => {
   try {
-    var valid = ['osaka-jade', 'jade-citadel', 'jade-scroll', 'shades-of-jade'];
-    var saved = localStorage.getItem('vael-theme');
-    var theme = saved && valid.indexOf(saved) !== -1 ? saved : 'osaka-jade';
+    var valid = ['shades-of-jade', 'osaka-jade', 'jade-citadel', 'jade-scroll'];
+    var v2 = localStorage.getItem('vael-theme-v2');
+    var theme;
+    if (v2 && valid.indexOf(v2) !== -1) {
+      theme = v2;
+    } else {
+      var legacy = localStorage.getItem('vael-theme');
+      theme = legacy === 'jade-citadel' || legacy === 'jade-scroll' ? legacy : 'shades-of-jade';
+    }
     var mode = theme === 'jade-scroll' ? 'light' : 'dark';
     document.documentElement.dataset.vaelTheme = theme;
     document.documentElement.dataset.theme = mode;
@@ -61,6 +67,7 @@ export default defineConfig({
         },
       ],
       components: {
+        Header: "./src/components/Header.astro",
         SiteTitle: "./src/components/SiteTitle.astro",
         ThemeSelect: "./src/components/ThemeSelect.astro",
       },

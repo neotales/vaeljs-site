@@ -1,8 +1,14 @@
 (() => {
   try {
-    const valid = ["osaka-jade", "jade-citadel", "jade-scroll", "shades-of-jade"];
-    const saved = localStorage.getItem("vael-theme");
-    const theme = saved && valid.indexOf(saved) !== -1 ? saved : "osaka-jade";
+    const valid = ["shades-of-jade", "osaka-jade", "jade-citadel", "jade-scroll"];
+    const v2 = localStorage.getItem("vael-theme-v2");
+    let theme;
+    if (v2 && valid.indexOf(v2) !== -1) {
+      theme = v2;
+    } else {
+      const legacy = localStorage.getItem("vael-theme");
+      theme = legacy === "jade-citadel" || legacy === "jade-scroll" ? legacy : "shades-of-jade";
+    }
     const mode = theme === "jade-scroll" ? "light" : "dark";
     document.documentElement.dataset.vaelTheme = theme;
     document.documentElement.dataset.theme = mode;

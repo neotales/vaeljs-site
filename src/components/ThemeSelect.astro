@@ -1,56 +1,81 @@
 ---
 const themes = [
+  { id: "shades-of-jade", label: "Shades of Jade", swatch: "#6ce8a5" },
   { id: "osaka-jade", label: "Osaka Jade", swatch: "#4cc38a" },
   { id: "jade-citadel", label: "Jade Citadel", swatch: "#d4a64a" },
   { id: "jade-scroll", label: "Jade Scroll", swatch: "#0c6b4a" },
-  { id: "shades-of-jade", label: "Shades of Jade", swatch: "#6ce8a5" },
 ] as const;
 ---
 
-<div class="vael-header-controls">
-  <a class="vael-blog-nav-link" href="/blog/">VaelJS Blog</a>
-  <vael-theme-select class="vael-theme-select">
-    <label class="vael-theme-label">
-      <span class="vael-theme-swatch" aria-hidden="true"></span>
-      <select aria-label="Select Zen Garden theme" class="vael-theme-dropdown">
-        {themes.map((t) => (
-          <option value={t.id} data-swatch={t.swatch}>{t.label}</option>
-        ))}
-      </select>
-      <svg class="vael-theme-caret" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-        <path fill="currentColor" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" />
-      </svg>
-    </label>
-  </vael-theme-select>
-</div>
+<vael-theme-select class="vael-theme-select">
+  <label class="vael-theme-label">
+    <span class="vael-theme-swatch" aria-hidden="true"></span>
+    <select aria-label="Select Zen Garden theme" class="vael-theme-dropdown">
+      {themes.map((t) => (
+        <option value={t.id} data-swatch={t.swatch}>{t.label}</option>
+      ))}
+    </select>
+    <svg class="vael-theme-caret" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path fill="currentColor" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" />
+    </svg>
+  </label>
+</vael-theme-select>
 
 <script
   is:inline
   set:html={`(() => {
-    const valid = ['osaka-jade', 'jade-citadel', 'jade-scroll', 'shades-of-jade'];
-    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('vael-theme') : null;
-    const theme = raw && valid.indexOf(raw) !== -1 ? raw : 'osaka-jade';
-    document.querySelectorAll('vael-theme-select select').forEach((s) => { s.value = theme; });
+    try {
+      const valid = ['shades-of-jade', 'osaka-jade', 'jade-citadel', 'jade-scroll'];
+      const v2 = localStorage.getItem('vael-theme-v2');
+      let theme;
+      if (v2 && valid.indexOf(v2) !== -1) {
+        theme = v2;
+      } else {
+        const legacy = localStorage.getItem('vael-theme');
+        theme = legacy === 'jade-citadel' || legacy === 'jade-scroll' ? legacy : 'shades-of-jade';
+      }
+      document.querySelectorAll('vael-theme-select select').forEach((s) => { s.value = theme; });
+    } catch (_) {}
   })();`}
 ></script>
 
 <script>
-  type VaelTheme = "osaka-jade" | "jade-citadel" | "jade-scroll" | "shades-of-jade";
-  const VALID: readonly VaelTheme[] = ["osaka-jade", "jade-citadel", "jade-scroll", "shades-of-jade"];
-  const STORAGE_KEY = "vael-theme";
+  type VaelTheme = "shades-of-jade" | "osaka-jade" | "jade-citadel" | "jade-scroll";
+  const VALID: readonly VaelTheme[] = ["shades-of-jade", "osaka-jade", "jade-citadel", "jade-scroll"];
+  const STORAGE_KEY = "vael-theme-v2";
+  const LEGACY_STORAGE_KEY = "vael-theme";
+  const DEFAULT_THEME: VaelTheme = "shades-of-jade";
 
   function parseTheme(val: unknown): VaelTheme {
     return typeof val === "string" && (VALID as readonly string[]).includes(val)
       ? (val as VaelTheme)
-      : "osaka-jade";
+      : DEFAULT_THEME;
   }
 
-  function applyTheme(theme: VaelTheme): void {
+  function resolveSavedTheme(): VaelTheme {
+    try {
+      const v2 = localStorage.getItem(STORAGE_KEY);
+      if (v2 && (VALID as readonly string[]).includes(v2)) {
+        return v2 as VaelTheme;
+      }
+      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacy === "jade-citadel" || legacy === "jade-scroll") {
+        return legacy;
+      }
+    } catch {
+      // ignore storage errors in restricted contexts
+    }
+    return DEFAULT_THEME;
+  }
+
+  function applyTheme(theme: VaelTheme, persist: boolean): void {
     const slMode = theme === "jade-scroll" ? "light" : "dark";
     document.documentElement.dataset.vaelTheme = theme;
     document.documentElement.dataset.theme = slMode;
     try {
-      localStorage.setItem(STORAGE_KEY, theme);
+      if (persist) {
+        localStorage.setItem(STORAGE_KEY, theme);
+      }
       localStorage.setItem("starlight-theme", slMode);
     } catch {
       // ignore storage errors in restricted contexts
@@ -63,16 +88,11 @@ const themes = [
   class VaelThemeSelect extends HTMLElement {
     constructor() {
       super();
-      let initial: VaelTheme = "osaka-jade";
-      try {
-        initial = parseTheme(localStorage.getItem(STORAGE_KEY));
-      } catch {
-        // default
-      }
-      applyTheme(initial);
+      const initial = resolveSavedTheme();
+      applyTheme(initial, false);
       this.querySelector("select")?.addEventListener("change", (ev) => {
         if (ev.currentTarget instanceof HTMLSelectElement) {
-          applyTheme(parseTheme(ev.currentTarget.value));
+          applyTheme(parseTheme(ev.currentTarget.value), true);
         }
       });
     }
@@ -84,33 +104,6 @@ const themes = [
 </script>
 
 <style>
-  .vael-header-controls {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .vael-blog-nav-link {
-    display: none;
-    color: var(--sl-color-text-accent);
-    font-weight: 600;
-    font-size: 0.9rem;
-    text-decoration: none;
-    white-space: nowrap;
-    padding-inline-end: 0.75rem;
-    border-inline-end: 1px solid var(--vael-border, var(--sl-color-gray-5));
-  }
-
-  .vael-blog-nav-link:hover {
-    color: var(--vael-gold, #e0b85c);
-  }
-
-  @media (min-width: 50rem) {
-    .vael-blog-nav-link {
-      display: inline-block;
-    }
-  }
-
   .vael-theme-select {
     display: inline-flex;
     align-items: center;

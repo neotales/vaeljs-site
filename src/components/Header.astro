@@ -1,0 +1,383 @@
+---
+import LanguageSelect from "@astrojs/starlight/components/LanguageSelect.astro";
+import Search from "@astrojs/starlight/components/Search.astro";
+import SocialIcons from "@astrojs/starlight/components/SocialIcons.astro";
+import SiteTitle from "./SiteTitle.astro";
+import ThemeSelect from "./ThemeSelect.astro";
+
+const shouldRenderSearch = true;
+
+const pathname = Astro.url.pathname;
+
+const navLinks = [
+  {
+    label: "Docs",
+    href: "/getting-started/quickstart/",
+    active:
+      pathname.startsWith("/getting-started") ||
+      pathname.startsWith("/cli") ||
+      pathname.startsWith("/roadmap") ||
+      pathname.startsWith("/architecture"),
+    secondaryOnMobile: true,
+    isPlayground: false,
+  },
+  {
+    label: "Guides",
+    href: "/guides/project-setup/",
+    active: pathname.startsWith("/guides"),
+    secondaryOnMobile: true,
+    isPlayground: false,
+  },
+  {
+    label: "Modules",
+    href: "/modules/overview/",
+    active: pathname.startsWith("/modules"),
+    secondaryOnMobile: false,
+    isPlayground: false,
+  },
+  {
+    label: "Playground",
+    href: "/playground/",
+    active: pathname.startsWith("/playground"),
+    secondaryOnMobile: false,
+    isPlayground: true,
+  },
+  {
+    label: "Blog",
+    href: "/blog/",
+    active: pathname.startsWith("/blog"),
+    secondaryOnMobile: true,
+    isPlayground: false,
+  },
+] as const;
+---
+
+<div class="header">
+  <div class="title-wrapper sl-flex"><SiteTitle /></div>
+
+  <div class="vael-nav-cluster print:hidden">
+    <nav class="vael-top-nav" aria-label="Primary navigation">
+      {navLinks.map((item) => (
+        <a
+          href={item.href}
+          class:list={[
+            "vael-nav-link",
+            item.isPlayground && "vael-nav-playground",
+            item.secondaryOnMobile && "vael-nav-secondary",
+          ]}
+          aria-current={item.active ? "page" : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <details class="vael-mobile-more">
+      <summary class="vael-mobile-more-btn" aria-label="More navigation links">
+        <span aria-hidden="true">More</span>
+        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z"
+          />
+        </svg>
+      </summary>
+      <div class="vael-mobile-more-menu" role="menu">
+        {navLinks.map((item) => (
+          <a
+            href={item.href}
+            role="menuitem"
+            class:list={["vael-mobile-more-link", item.isPlayground && "vael-nav-playground"]}
+            aria-current={item.active ? "page" : undefined}
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
+    </details>
+  </div>
+
+  <div class="sl-flex print:hidden vael-search-wrap">{shouldRenderSearch && <Search />}</div>
+
+  <div class="sl-hidden md:sl-flex print:hidden right-group">
+    <div class="sl-flex social-icons"><SocialIcons /></div>
+    <ThemeSelect />
+    <LanguageSelect />
+  </div>
+</div>
+
+<script>
+  document.addEventListener("click", (ev) => {
+    const target = ev.target as Node | null;
+    document.querySelectorAll<HTMLDetailsElement>("details.vael-mobile-more[open]").forEach((el) => {
+      if (!target || !el.contains(target)) {
+        el.open = false;
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      document.querySelectorAll<HTMLDetailsElement>("details.vael-mobile-more[open]").forEach((el) => {
+        el.open = false;
+      });
+    }
+  });
+</script>
+
+<style>
+  @layer starlight.core {
+    .header {
+      display: flex;
+      gap: 0.45rem;
+      justify-content: space-between;
+      align-items: center;
+      height: 100%;
+      min-width: 0;
+    }
+
+    .title-wrapper {
+      overflow: clip;
+      padding: 0.25rem;
+      margin: -0.25rem;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .title-wrapper :global(.vael-nav-logo) {
+      max-height: 1.95rem;
+    }
+
+    .vael-nav-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      min-width: 0;
+    }
+
+    .vael-top-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      min-width: 0;
+    }
+
+    .vael-nav-link {
+      display: inline-flex;
+      align-items: center;
+      color: var(--sl-color-gray-1);
+      text-decoration: none;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: 0.28rem 0.48rem;
+      border-radius: 0.4rem;
+      white-space: nowrap;
+      transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .vael-nav-link:hover {
+      color: var(--sl-color-accent-high);
+      background: var(--vael-emerald-tint, rgba(108, 232, 165, 0.12));
+    }
+
+    .vael-nav-link[aria-current="page"] {
+      color: var(--sl-color-accent-high);
+      background: var(--sl-color-accent-low);
+      box-shadow: inset 0 0 0 1px var(--vael-border, var(--sl-color-gray-5));
+    }
+
+    .vael-nav-playground {
+      border: 1px solid var(--sl-color-accent);
+      background: var(--vael-emerald-tint, rgba(108, 232, 165, 0.12));
+      color: var(--sl-color-accent-high);
+      border-radius: 999px;
+      padding: 0.22rem 0.62rem;
+    }
+
+    .vael-nav-playground:hover {
+      background: var(--sl-color-accent-low);
+      border-color: var(--sl-color-accent-high);
+    }
+
+    .vael-nav-playground[aria-current="page"] {
+      background: var(--sl-color-accent);
+      border-color: var(--sl-color-accent-high);
+      color: var(--sl-color-black);
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    :global(:root[data-vael-theme="jade-scroll"]) .vael-nav-playground[aria-current="page"] {
+      color: #ffffff;
+    }
+
+    .vael-nav-secondary {
+      display: none;
+    }
+
+    /* Compact mobile overflow menu (< 42rem) so all 5 links stay reachable on docs & splash */
+    .vael-mobile-more {
+      position: relative;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .vael-mobile-more-btn {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.18rem;
+      padding: 0.24rem 0.42rem;
+      border-radius: 0.4rem;
+      border: 1px solid var(--vael-border, var(--sl-color-gray-5));
+      background: var(--vael-surface-elevated, var(--sl-color-gray-6));
+      color: var(--sl-color-gray-1);
+      font-size: 0.76rem;
+      font-weight: 600;
+      line-height: 1.25;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .vael-mobile-more-btn::-webkit-details-marker {
+      display: none;
+    }
+
+    .vael-mobile-more-menu {
+      position: absolute;
+      top: calc(100% + 0.45rem);
+      inset-inline-end: 0;
+      z-index: 30;
+      min-width: 10.5rem;
+      padding: 0.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      border-radius: 0.55rem;
+      border: 1px solid var(--vael-border, var(--sl-color-gray-5));
+      background: var(--sl-color-gray-6);
+      box-shadow: var(--vael-frame-shadow, var(--sl-shadow-md));
+    }
+
+    .vael-mobile-more-link {
+      display: flex;
+      align-items: center;
+      padding: 0.4rem 0.65rem;
+      border-radius: 0.4rem;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--sl-color-gray-1);
+    }
+
+    .vael-mobile-more-link:hover {
+      color: var(--sl-color-accent-high);
+      background: var(--vael-emerald-tint, rgba(108, 232, 165, 0.12));
+    }
+
+    .vael-mobile-more-link[aria-current="page"] {
+      color: var(--sl-color-accent-high);
+      background: var(--sl-color-accent-low);
+    }
+
+    .vael-search-wrap {
+      flex-shrink: 0;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .right-group,
+    .social-icons {
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .social-icons::after {
+      content: "";
+      height: 1.75rem;
+      border-inline-end: 1px solid var(--sl-color-gray-5);
+    }
+
+    @media (min-width: 42rem) {
+      .header {
+        gap: 0.75rem;
+      }
+
+      .title-wrapper :global(.vael-nav-logo) {
+        max-height: 2.35rem;
+      }
+
+      .vael-nav-secondary {
+        display: inline-flex;
+      }
+
+      .vael-mobile-more {
+        display: none;
+      }
+
+      .vael-top-nav {
+        gap: 0.25rem;
+      }
+
+      .vael-nav-link {
+        font-size: 0.85rem;
+        padding: 0.3rem 0.55rem;
+      }
+
+      .vael-nav-playground {
+        padding: 0.24rem 0.7rem;
+      }
+    }
+
+    @media (min-width: 50rem) {
+      .header {
+        display: grid;
+        grid-template-columns: auto auto minmax(6.5rem, 1fr) auto;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .title-wrapper :global(.vael-nav-logo) {
+        max-height: 2.5rem;
+      }
+
+      .vael-top-nav {
+        gap: 0.2rem;
+      }
+
+      .vael-nav-link {
+        font-size: 0.84rem;
+        padding: 0.28rem 0.5rem;
+      }
+
+      .vael-nav-playground {
+        padding: 0.22rem 0.68rem;
+      }
+
+      .vael-search-wrap {
+        flex-shrink: 1;
+        justify-content: flex-end;
+      }
+    }
+
+    @media (min-width: 64rem) {
+      .header {
+        gap: 1.1rem;
+      }
+
+      .vael-top-nav {
+        gap: 0.35rem;
+      }
+
+      .vael-nav-link {
+        font-size: 0.875rem;
+        padding: 0.3rem 0.6rem;
+      }
+
+      .vael-nav-playground {
+        padding: 0.24rem 0.74rem;
+      }
+    }
+  }
+</style>

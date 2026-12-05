@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import init, { playground_info, run_playground } from "../public/playground/wasm/vaeljs_playground_wasm.js";
 import { PRESETS } from "../public/playground/presets.js";
 import { renderAnsiToDom } from "../public/playground/ansi.js";
+import { detectLanguage, renderHighlightedCode, tokenize } from "../public/playground/highlight.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -127,3 +128,122 @@ for (const child of container.children) {
 assert.equal(container.textContent, "hello <img src=x onerror=alert(1)><script>evil()</script>");
 assert.equal(container.children[0].className, "ansi-bold ansi-fg-32");
 console.log("[PASS] ANSI-to-DOM XSS prevention verified (only <span> with textContent)");
+
+// 4. Verify syntax highlighter language detection, character-for-character fidelity, token classes, and XSS safety
+assert.equal(detectLanguage("/main.ts"), "ts");
+assert.equal(detectLanguage("/mod.mts"), "ts");
+assert.equal(detectLanguage("/app.js"), "ts");
+assert.equal(detectLanguage("/cli.mjs"), "ts");
+assert.equal(detectLanguage("/data.json"), "json");
+assert.equal(detectLanguage("/vael.jsonc"), "json");
+assert.equal(detectLanguage("/report.tmpl"), "template");
+assert.equal(detectLanguage("/index.html"), "template");
+assert.equal(detectLanguage("/summary.txt"), "plain");
+assert.equal(detectLanguage("/README.md"), "plain");
+
+let virtualTxtSample = "";
+for (const preset of PRESETS) {
+  for (const [filePath, code] of Object.entries(preset.files)) {
+    const hlBox = createMockElement("code");
+    renderHighlightedCode(hlBox, code, filePath, mockDoc);
+    assert.equal(
+      hlBox.textContent,
+      code,
+      `Highlight fidelity mismatch on ${preset.id}:${filePath}`,
+    );
+    for (const child of hlBox.children) {
+      assert.equal(child.tagName, "SPAN");
+      assert.equal(child.children.length, 0);
+    }
+  }
+  if (preset.id === "virtual-fs") {
+    const raw = run_playground(
+      JSON.stringify({ entry: preset.entry, mode: preset.mode, files: preset.files }),
+    );
+    const res = JSON.parse(raw);
+    virtualTxtSample = res.files["/workspace/notes/summary.txt"];
+  }
+}
+
+// Verify .txt plain fallback fidelity
+const txtBox = createMockElement("code");
+renderHighlightedCode(txtBox, virtualTxtSample, "/workspace/notes/summary.txt", mockDoc);
+assert.equal(txtBox.textContent, virtualTxtSample);
+
+// Verify expected TS token classes (keywords, type-kw, type, str, template interp, num, lit, cmt, regex, fn)
+const tsSample = [
+  "// line comment",
+  "/* block comment */",
+  "export interface Cfg { readonly name: string; }",
+  "const re = /vael-[a-z]+/gi;",
+  "const count = 1_000 + 0xff;",
+  "const ok = true && typeof count === 'number';",
+  "const msg = `hello ${formatName(re.source)}!`;",
+].join("\n");
+const tsBox = createMockElement("code");
+renderHighlightedCode(tsBox, tsSample, "/sample.ts", mockDoc);
+assert.equal(tsBox.textContent, tsSample);
+const tsClasses = new Set(tsBox.children.map((c) => c.className).filter(Boolean));
+for (const expected of [
+  "pg-hl-cmt",
+  "pg-hl-kw",
+  "pg-hl-type-kw",
+  "pg-hl-type",
+  "pg-hl-regex",
+  "pg-hl-num",
+  "pg-hl-lit",
+  "pg-hl-str",
+  "pg-hl-fn",
+  "pg-hl-op",
+  "pg-hl-punc",
+]) {
+  assert.ok(tsClasses.has(expected), `Missing TS token class ${expected}`);
+}
+
+// Verify JSON/JSONC token classes
+const jsonSample = '// jsonc\n{\n  "title": "VaelJS",\n  "count": 22,\n  "ready": true,\n  "none": null\n}\n';
+const jsonBox = createMockElement("code");
+renderHighlightedCode(jsonBox, jsonSample, "/vael.jsonc", mockDoc);
+assert.equal(jsonBox.textContent, jsonSample);
+const jsonClasses = new Set(jsonBox.children.map((c) => c.className).filter(Boolean));
+for (const expected of ["pg-hl-cmt", "pg-hl-prop", "pg-hl-str", "pg-hl-num", "pg-hl-lit", "pg-hl-punc"]) {
+  assert.ok(jsonClasses.has(expected), `Missing JSON token class ${expected}`);
+}
+
+// Verify Go template + HTML token classes
+const tmplSample = '{{/* header */}}\n<div class="card">{{- if .ok }}{{ .title | upper }}{{ end -}}</div>\n';
+const tmplBox = createMockElement("code");
+renderHighlightedCode(tmplBox, tmplSample, "/card.tmpl", mockDoc);
+assert.equal(tmplBox.textContent, tmplSample);
+const tmplClasses = new Set(tmplBox.children.map((c) => c.className).filter(Boolean));
+for (const expected of [
+  "pg-hl-cmt",
+  "pg-hl-tag",
+  "pg-hl-prop",
+  "pg-hl-str",
+  "pg-hl-tmpl-delim",
+  "pg-hl-kw",
+  "pg-hl-op",
+  "pg-hl-fn",
+]) {
+  assert.ok(tmplClasses.has(expected), `Missing template token class ${expected}`);
+}
+
+// Verify XSS payload safety across TS, JSON, template, and plain text
+const xssPayloads = [
+  ["/xss.ts", 'const x = "<img src=x onerror=alert(1)>"; // <script>evil()</script>\n'],
+  ["/xss.json", '{"html": "<script>alert(1)</script>"}\n'],
+  ["/xss.tmpl", '<img src=x onerror=alert(1)>{{ .user }}<script>evil()</script>\n'],
+  ["/xss.txt", "<img src=x onerror=alert(1)><script>evil()</script>\n"],
+];
+for (const [filePath, payload] of xssPayloads) {
+  const xssBox = createMockElement("code");
+  renderHighlightedCode(xssBox, payload, filePath, mockDoc);
+  assert.equal(xssBox.textContent, payload);
+  for (const child of xssBox.children) {
+    assert.equal(child.tagName, "SPAN", `Expected only <span> elements for ${filePath}`);
+    assert.equal(child.children.length, 0, `Expected leaf <span> nodes for ${filePath}`);
+  }
+  assert.equal(tokenize(payload, detectLanguage(filePath)).map((t) => t.value).join(""), payload);
+}
+console.log("[PASS] Syntax highlighter verified (fidelity, TS/JSON/template tokens, and XSS safety)");
