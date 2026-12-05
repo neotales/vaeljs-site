@@ -241,6 +241,11 @@ header.header {
   border-radius: 0.5rem;
 }
 
+/* Keep line 1 readable next to the copy button on narrow/touch viewports */
+.expressive-code :nth-child(1 of .ec-line) .code {
+  padding-inline-end: calc(3.25rem + var(--ec-codePadInl, 1rem));
+}
+
 .sl-markdown-content :not(pre) > code {
   border: 1px solid var(--vael-border);
   background: var(--vael-surface-elevated);

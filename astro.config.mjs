@@ -16,9 +16,40 @@ const themeInitScript = `(() => {
     var mode = theme === 'jade-scroll' ? 'light' : 'dark';
     document.documentElement.dataset.vaelTheme = theme;
     document.documentElement.dataset.theme = mode;
-    localStorage.setItem('starlight-theme', mode);
+    if (localStorage.getItem('starlight-theme') !== mode) {
+      localStorage.setItem('starlight-theme', mode);
+    }
   } catch (_) {}
 })();`;
+
+const DARK_EC_TOKEN_MAP = {
+  "#7fdbca": "#6ce8a5",
+  "#7fdbcaff": "#6ce8a5",
+  "#80cbc4": "#9ef4c4",
+  "#caece6": "#d9eadf",
+  "#cdebf7": "#d9eadf",
+  "#b2ccd6": "#bfd6c8",
+  "#57eaf1": "#edd082",
+  "#31e1eb": "#edd082",
+  "#6ae9f0": "#edd082",
+  "#78ccf0": "#c2a3fb",
+  "#5ca7e4": "#c2a3fb",
+  "#5f7e97": "#92b49f",
+  "#637777": "#8eb09b",
+};
+
+const LIGHT_EC_TOKEN_MAP = {
+  "#0c969b": "#0c6b4a",
+  "#0c969bff": "#0c6b4a",
+  "#57eaf1": "#7c4d00",
+  "#31e1eb": "#7c4d00",
+  "#cdebf7": "#2f4236",
+  "#78ccf0": "#6d28d9",
+  "#5ca7e4": "#6d28d9",
+  "#5f7e97": "#45594c",
+  "#989fb1": "#45594c",
+  "#939dbb": "#45594c",
+};
 
 export default defineConfig({
   site: "https://vaeljs.com",
@@ -96,6 +127,31 @@ export default defineConfig({
         }),
       ],
       customCss: ["./src/styles/custom.css"],
+      expressiveCode: {
+        customizeTheme(theme) {
+          const isDark = theme.type === "dark";
+          const tokenMap = isDark ? DARK_EC_TOKEN_MAP : LIGHT_EC_TOKEN_MAP;
+          for (const rule of theme.settings) {
+            const fg = rule.settings?.foreground;
+            if (typeof fg === "string") {
+              const replacement = tokenMap[fg.toLowerCase()];
+              if (replacement) {
+                rule.settings.foreground = replacement;
+              }
+            }
+          }
+          theme.colors["terminal.ansiCyan"] = isDark ? "#6ce8a5" : "#0c6b4a";
+          theme.colors["terminal.ansiBrightCyan"] = isDark ? "#9ef4c4" : "#084f36";
+          theme.colors["editorLineNumber.activeForeground"] = isDark ? "#edd082" : "#7c4d00";
+          theme.colors["focusBorder"] = isDark ? "#b68e32" : "#9a6700";
+          theme.colors["editor.selectionBackground"] = isDark ? "#1e4230" : "#dff0e7";
+          theme.styleOverrides.frames = {
+            ...theme.styleOverrides.frames,
+            tooltipSuccessBackground: isDark ? "#0c6b4a" : "#084f36",
+          };
+          return theme;
+        },
+      },
       sidebar: [
         {
           label: "Getting Started",

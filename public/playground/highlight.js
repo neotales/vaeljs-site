@@ -3,6 +3,8 @@
  * Never uses innerHTML; renders only <span> / text nodes via textContent.
  */
 
+export const MAX_HIGHLIGHT_CHARS = 262_144;
+
 const TS_EXTENSIONS = new Set([".ts", ".mts", ".cts", ".tsx", ".js", ".mjs", ".cjs", ".jsx"]);
 const JSON_EXTENSIONS = new Set([".json", ".jsonc"]);
 const TEMPLATE_EXTENSIONS = new Set([".tmpl", ".tpl", ".gotmpl", ".html", ".htm", ".xml", ".svg"]);
@@ -108,10 +110,24 @@ const TMPL_KEYWORDS = new Set([
 const TMPL_LITERALS = new Set(["true", "false", "nil"]);
 
 const PASCAL_TYPE_RE = /^[A-Z][A-Za-z0-9_$]*[a-z][A-Za-z0-9_$]*$/;
-const TS_NUM_RE = /^(?:0[xX][0-9a-fA-F_]+n?|0[bB][01_]+n?|0[oO][0-7_]+n?|(?:[0-9][0-9_]*(?:\.[0-9_]*)?|\.[0-9][0-9_]*)(?:[eE][+-]?[0-9_]+)?n?)/;
-const JSON_NUM_RE = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/;
-const IDENT_RE = /^[a-zA-Z_$][a-zA-Z0-9_$]*/;
-const TS_MULTI_OP_RE = /^(?:>>>=|<<=|>>=|\*\*=|===|!==|>>>|\.\.\.|=>|&&=|\|\|=|\?\?=|&&|\|\||\?\?|\?\.|<=|>=|==|!=|\+\+|--|\*\*|<<|>>|\+=|-=|\*=|\/=|%=|&=|\|=|\^=)/;
+const TS_NUM_RE = /(?:0[xX][0-9a-fA-F_]+n?|0[bB][01_]+n?|0[oO][0-7_]+n?|(?:[0-9][0-9_]*(?:\.[0-9_]*)?|\.[0-9][0-9_]*)(?:[eE][+-]?[0-9_]+)?n?)/y;
+const JSON_NUM_RE = /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/y;
+const IDENT_RE = /[a-zA-Z_$][a-zA-Z0-9_$]*/y;
+const TS_MULTI_OP_RE = /(?:>>>=|<<=|>>=|\*\*=|===|!==|>>>|\.\.\.|=>|&&=|\|\|=|\?\?=|&&|\|\||\?\?|\?\.|<=|>=|==|!=|\+\+|--|\*\*|<<|>>|\+=|-=|\*=|\/=|%=|&=|\|=|\^=)/y;
+const TMPL_PATH_RE = /[.$][a-zA-Z0-9_.]*/y;
+const HTML_TAG_NAME_RE = /[a-zA-Z][a-zA-Z0-9:-]*/y;
+const HTML_ATTR_RE = /[a-zA-Z_:][a-zA-Z0-9_.:-]*/y;
+const HTML_TAG_START_RE = /<\/?[a-zA-Z]/y;
+
+function execAt(re, str, index) {
+  re.lastIndex = index;
+  return re.exec(str);
+}
+
+function isAsciiAlpha(ch) {
+  const c = ch.charCodeAt(0);
+  return (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
+}
 
 function isWhitespace(ch) {
   return ch === " " || ch === "\t" || ch === "\n" || ch === "\r" || ch === "\f" || ch === "\v";
@@ -178,7 +194,7 @@ function scanRegexLiteral(code, start) {
     }
     if (ch === "/" && !inClass) {
       i++;
-      while (i < code.length && /[a-zA-Z]/.test(code[i])) {
+      while (i < code.length && isAsciiAlpha(code[i])) {
         i++;
       }
       return i;
@@ -298,7 +314,7 @@ function scanTsRange(code, start, tokens, stopAtClosingBrace) {
       (ch >= "0" && ch <= "9") ||
       (ch === "." && i + 1 < code.length && code[i + 1] >= "0" && code[i + 1] <= "9" && !afterDot)
     ) {
-      const match = TS_NUM_RE.exec(code.slice(i));
+      const match = execAt(TS_NUM_RE, code, i);
       if (match) {
         pushToken(tokens, "num", match[0]);
         i += match[0].length;
@@ -310,7 +326,7 @@ function scanTsRange(code, start, tokens, stopAtClosingBrace) {
 
     // Identifiers, keywords, types, functions
     if (isIdentStart(ch)) {
-      const match = IDENT_RE.exec(code.slice(i));
+      const match = execAt(IDENT_RE, code, i);
       const word = match ? match[0] : ch;
       let j = i + word.length;
       while (j < code.length && (code[j] === " " || code[j] === "\t")) j++;
@@ -345,7 +361,7 @@ function scanTsRange(code, start, tokens, stopAtClosingBrace) {
     }
 
     // Multi-char operators
-    const multiOp = TS_MULTI_OP_RE.exec(code.slice(i));
+    const multiOp = execAt(TS_MULTI_OP_RE, code, i);
     if (multiOp) {
       const op = multiOp[0];
       pushToken(tokens, op === "..." ? "punc" : "op", op);
@@ -460,7 +476,7 @@ function tokenizeJson(code) {
 
     // Numbers
     if (ch === "-" || (ch >= "0" && ch <= "9")) {
-      const match = JSON_NUM_RE.exec(code.slice(i));
+      const match = execAt(JSON_NUM_RE, code, i);
       if (match) {
         pushToken(tokens, "num", match[0]);
         i += match[0].length;
@@ -470,7 +486,7 @@ function tokenizeJson(code) {
 
     // Literals
     if (isIdentStart(ch)) {
-      const match = IDENT_RE.exec(code.slice(i));
+      const match = execAt(IDENT_RE, code, i);
       const word = match ? match[0] : ch;
       if (word === "true" || word === "false" || word === "null") {
         pushToken(tokens, "lit", word);
@@ -557,7 +573,7 @@ function scanGoTemplateAction(code, start, tokens) {
     }
 
     if (ch === "." || ch === "$") {
-      const pathMatch = /^[.$][a-zA-Z0-9_.]*/.exec(code.slice(i));
+      const pathMatch = execAt(TMPL_PATH_RE, code, i);
       if (pathMatch) {
         pushToken(tokens, "prop", pathMatch[0]);
         i += pathMatch[0].length;
@@ -566,7 +582,7 @@ function scanGoTemplateAction(code, start, tokens) {
     }
 
     if ((ch >= "0" && ch <= "9") || (ch === "-" && code[i + 1] >= "0" && code[i + 1] <= "9")) {
-      const numMatch = JSON_NUM_RE.exec(code.slice(i));
+      const numMatch = execAt(JSON_NUM_RE, code, i);
       if (numMatch) {
         pushToken(tokens, "num", numMatch[0]);
         i += numMatch[0].length;
@@ -575,7 +591,7 @@ function scanGoTemplateAction(code, start, tokens) {
     }
 
     if (isIdentStart(ch)) {
-      const match = IDENT_RE.exec(code.slice(i));
+      const match = execAt(IDENT_RE, code, i);
       const word = match ? match[0] : ch;
       if (TMPL_KEYWORDS.has(word)) {
         pushToken(tokens, "kw", word);
@@ -618,7 +634,7 @@ function scanHtmlTag(code, start, tokens) {
   pushToken(tokens, "punc", prefix);
   i += prefix.length;
 
-  const nameMatch = /^[a-zA-Z][a-zA-Z0-9:-]*/.exec(code.slice(i));
+  const nameMatch = execAt(HTML_TAG_NAME_RE, code, i);
   if (nameMatch) {
     pushToken(tokens, "tag", nameMatch[0]);
     i += nameMatch[0].length;
@@ -656,7 +672,7 @@ function scanHtmlTag(code, start, tokens) {
       i++;
       continue;
     }
-    const attrMatch = /^[a-zA-Z_:][a-zA-Z0-9_.:-]*/.exec(code.slice(i));
+    const attrMatch = execAt(HTML_ATTR_RE, code, i);
     if (attrMatch) {
       pushToken(tokens, "prop", attrMatch[0]);
       i += attrMatch[0].length;
@@ -687,9 +703,12 @@ function tokenizeTemplate(code) {
       continue;
     }
 
-    if (code[i] === "<" && /^<\/?[a-zA-Z]/.test(code.slice(i))) {
-      i = scanHtmlTag(code, i, tokens);
-      continue;
+    if (code[i] === "<") {
+      HTML_TAG_START_RE.lastIndex = i;
+      if (HTML_TAG_START_RE.test(code)) {
+        i = scanHtmlTag(code, i, tokens);
+        continue;
+      }
     }
 
     // Consume plain text until next {{ or <
@@ -731,6 +750,9 @@ export function detectLanguage(filePath) {
  */
 export function tokenize(code, lang) {
   if (typeof code !== "string" || code.length === 0) return [];
+  if (code.length > MAX_HIGHLIGHT_CHARS || lang === "plain") {
+    return [{ type: "plain", value: code }];
+  }
   if (lang === "ts") return tokenizeTs(code);
   if (lang === "json") return tokenizeJson(code);
   if (lang === "template") return tokenizeTemplate(code);
@@ -752,11 +774,22 @@ export function renderHighlightedCode(container, code, filePath, doc = document)
   const source = typeof code === "string" ? code : String(code ?? "");
   if (!source) return;
 
+  const canCreateTextNode = typeof doc.createTextNode === "function";
+  if (source.length > MAX_HIGHLIGHT_CHARS) {
+    if (canCreateTextNode) {
+      container.appendChild(doc.createTextNode(source));
+    } else {
+      const span = doc.createElement("span");
+      span.textContent = source;
+      container.appendChild(span);
+    }
+    return;
+  }
+
   const lang = detectLanguage(filePath);
   const tokens = tokenize(source, lang);
   const useFragment = typeof doc.createDocumentFragment === "function";
   const target = useFragment ? doc.createDocumentFragment() : container;
-  const canCreateTextNode = typeof doc.createTextNode === "function";
 
   for (const token of tokens) {
     if (token.type === "plain") {

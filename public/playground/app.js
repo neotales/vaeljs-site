@@ -33,6 +33,7 @@ const el = {
   newFileInput: document.getElementById("new-file-input"),
   newFileError: document.getElementById("new-file-error"),
   btnCancelFile: document.getElementById("btn-cancel-file"),
+  editorWrap: document.querySelector(".pg-editor-wrap"),
   codeHighlightPre: document.querySelector(".pg-editor-highlight"),
   codeHighlight: document.getElementById("code-highlight"),
   codeEditor: document.getElementById("code-editor"),
@@ -109,7 +110,9 @@ function applyTheme(theme, persist = false) {
     if (persist) {
       localStorage.setItem(THEME_STORAGE_KEY, safeTheme);
     }
-    localStorage.setItem("starlight-theme", mode);
+    if (localStorage.getItem("starlight-theme") !== mode) {
+      localStorage.setItem("starlight-theme", mode);
+    }
   } catch {
     // Ignore storage errors
   }
@@ -117,9 +120,11 @@ function applyTheme(theme, persist = false) {
 
 function initTheme() {
   applyTheme(resolveSavedTheme(), false);
-  el.themeSelect.addEventListener("change", (ev) => {
-    applyTheme(ev.currentTarget.value, true);
-  });
+  if (el.themeSelect) {
+    el.themeSelect.addEventListener("change", (ev) => {
+      applyTheme(ev.currentTarget.value, true);
+    });
+  }
 }
 
 // ============================================================================
@@ -309,6 +314,7 @@ function syncEditorScroll() {
 
 function syncEditorHighlight() {
   if (el.codeHighlight && el.codeEditor) {
+    el.editorWrap?.classList.add("is-highlighted");
     renderHighlightedCode(el.codeHighlight, el.codeEditor.value, state.activeFile);
   }
   syncEditorScroll();

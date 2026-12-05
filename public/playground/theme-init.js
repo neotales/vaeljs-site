@@ -12,7 +12,9 @@
     const mode = theme === "jade-scroll" ? "light" : "dark";
     document.documentElement.dataset.vaelTheme = theme;
     document.documentElement.dataset.theme = mode;
-    localStorage.setItem("starlight-theme", mode);
+    if (localStorage.getItem("starlight-theme") !== mode) {
+      localStorage.setItem("starlight-theme", mode);
+    }
   } catch {
     // Ignore storage access errors in restricted contexts
   }

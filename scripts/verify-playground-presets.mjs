@@ -6,7 +6,12 @@ import { fileURLToPath } from "node:url";
 import init, { playground_info, run_playground } from "../public/playground/wasm/vaeljs_playground_wasm.js";
 import { PRESETS } from "../public/playground/presets.js";
 import { renderAnsiToDom } from "../public/playground/ansi.js";
-import { detectLanguage, renderHighlightedCode, tokenize } from "../public/playground/highlight.js";
+import {
+  MAX_HIGHLIGHT_CHARS,
+  detectLanguage,
+  renderHighlightedCode,
+  tokenize,
+} from "../public/playground/highlight.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -246,4 +251,61 @@ for (const [filePath, payload] of xssPayloads) {
   }
   assert.equal(tokenize(payload, detectLanguage(filePath)).map((t) => t.value).join(""), payload);
 }
-console.log("[PASS] Syntax highlighter verified (fidelity, TS/JSON/template tokens, and XSS safety)");
+// Verify edge cases: division vs regex, nested template objects, escaped quotes, unclosed constructs, CRLF, >256 KiB guard
+const divVsRegex = "const r = a / b / c;\nconst re = /foo\\/bar/gi;";
+const divTokens = tokenize(divVsRegex, "ts");
+assert.equal(divTokens.map((t) => t.value).join(""), divVsRegex);
+assert.equal(
+  divTokens.filter((t) => t.type === "regex").map((t) => t.value).join("|"),
+  "/foo\\/bar/gi",
+  "Division should not tokenize as regex; regex literal should tokenize as regex",
+);
+assert.equal(divTokens.filter((t) => t.type === "op" && t.value.includes("/")).length, 2);
+
+const nestedTmpl = "`x=${ { a: 1 }.a }`";
+const nestedTokens = tokenize(nestedTmpl, "ts");
+assert.equal(nestedTokens.map((t) => t.value).join(""), nestedTmpl);
+assert.ok(nestedTokens.some((t) => t.type === "str" && t.value === "`x="));
+assert.ok(nestedTokens.some((t) => t.type === "num" && t.value === "1"));
+assert.ok(nestedTokens.some((t) => t.type === "prop" && t.value === "a"));
+assert.ok(nestedTokens.some((t) => t.type === "str" && t.value === "`"));
+
+const escapedQuotes = String.raw`const s = "a\"b\\'c"; const s2 = 'd\'e\\';`;
+const escTokens = tokenize(escapedQuotes, "ts");
+assert.equal(escTokens.map((t) => t.value).join(""), escapedQuotes);
+assert.deepEqual(
+  escTokens.filter((t) => t.type === "str").map((t) => t.value),
+  [String.raw`"a\"b\\'c"`, String.raw`'d\'e\\'`],
+);
+
+const unclosedBlock = '/* unclosed block\nconst x = 1;';
+const unclosedBlockTokens = tokenize(unclosedBlock, "ts");
+assert.equal(unclosedBlockTokens.map((t) => t.value).join(""), unclosedBlock);
+assert.deepEqual(unclosedBlockTokens, [{ type: "cmt", value: unclosedBlock }]);
+
+const unclosedStr = 'const s = "unclosed string\nconst y = 2;';
+const unclosedStrTokens = tokenize(unclosedStr, "ts");
+assert.equal(unclosedStrTokens.map((t) => t.value).join(""), unclosedStr);
+assert.ok(unclosedStrTokens.some((t) => t.type === "str" && t.value === '"unclosed string'));
+assert.ok(unclosedStrTokens.some((t) => t.type === "num" && t.value === "2"));
+
+const crlfSample = "const a = 1;\r\nconst b = 'hi';\r\n";
+const crlfBox = createMockElement("code");
+renderHighlightedCode(crlfBox, crlfSample, "/crlf.ts", mockDoc);
+assert.equal(crlfBox.textContent, crlfSample);
+
+const hugeInput = "const x = 1;\n".repeat(Math.ceil((MAX_HIGHLIGHT_CHARS + 128) / 13));
+assert.ok(hugeInput.length > MAX_HIGHLIGHT_CHARS);
+assert.deepEqual(tokenize(hugeInput, "ts"), [{ type: "plain", value: hugeInput }]);
+
+const mockDocWithTextNodes = {
+  createElement: (tag) => createMockElement(tag),
+  createTextNode: (val) => ({ nodeType: 3, tagName: "#TEXT", children: [], textContent: String(val) }),
+};
+const hugeBox = createMockElement("code");
+renderHighlightedCode(hugeBox, hugeInput, "/huge.ts", mockDocWithTextNodes);
+assert.equal(hugeBox.children.length, 1, "Huge input should render a single plain textNode");
+assert.equal(hugeBox.children[0].tagName, "#TEXT");
+assert.equal(hugeBox.textContent, hugeInput);
+
+console.log("[PASS] Syntax highlighter verified (fidelity, TS/JSON/template tokens, edge cases, >256KiB guard, and XSS safety)");

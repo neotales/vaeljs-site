@@ -76,7 +76,9 @@ const themes = [
       if (persist) {
         localStorage.setItem(STORAGE_KEY, theme);
       }
-      localStorage.setItem("starlight-theme", slMode);
+      if (localStorage.getItem("starlight-theme") !== slMode) {
+        localStorage.setItem("starlight-theme", slMode);
+      }
     } catch {
       // ignore storage errors in restricted contexts
     }

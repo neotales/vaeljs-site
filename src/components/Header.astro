@@ -8,6 +8,7 @@ import ThemeSelect from "./ThemeSelect.astro";
 const shouldRenderSearch = true;
 
 const pathname = Astro.url.pathname;
+const { hasSidebar } = Astro.locals.starlightRoute;
 
 const navLinks = [
   {
@@ -18,37 +19,45 @@ const navLinks = [
       pathname.startsWith("/cli") ||
       pathname.startsWith("/roadmap") ||
       pathname.startsWith("/architecture"),
-    secondaryOnMobile: true,
+    secondaryOnTablet: true,
     isPlayground: false,
   },
   {
     label: "Guides",
     href: "/guides/project-setup/",
     active: pathname.startsWith("/guides"),
-    secondaryOnMobile: true,
+    secondaryOnTablet: true,
     isPlayground: false,
   },
   {
     label: "Modules",
     href: "/modules/overview/",
     active: pathname.startsWith("/modules"),
-    secondaryOnMobile: false,
+    secondaryOnTablet: false,
     isPlayground: false,
   },
   {
     label: "Playground",
     href: "/playground/",
     active: pathname.startsWith("/playground"),
-    secondaryOnMobile: false,
+    secondaryOnTablet: false,
     isPlayground: true,
   },
   {
     label: "Blog",
     href: "/blog/",
     active: pathname.startsWith("/blog"),
-    secondaryOnMobile: true,
+    secondaryOnTablet: true,
     isPlayground: false,
   },
+] as const;
+
+const mobileNavLinks = [
+  navLinks[3], // Playground
+  navLinks[2], // Modules
+  navLinks[0], // Docs
+  navLinks[1], // Guides
+  navLinks[4], // Blog
 ] as const;
 ---
 
@@ -63,38 +72,48 @@ const navLinks = [
           class:list={[
             "vael-nav-link",
             item.isPlayground && "vael-nav-playground",
-            item.secondaryOnMobile && "vael-nav-secondary",
+            item.secondaryOnTablet ? "vael-nav-secondary" : "vael-nav-primary",
           ]}
           aria-current={item.active ? "page" : undefined}
         >
           {item.label}
         </a>
       ))}
-    </nav>
 
-    <details class="vael-mobile-more">
-      <summary class="vael-mobile-more-btn" aria-label="More navigation links">
-        <span aria-hidden="true">More</span>
-        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-          <path
-            fill="currentColor"
-            d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z"
-          />
-        </svg>
-      </summary>
-      <div class="vael-mobile-more-menu" role="menu">
-        {navLinks.map((item) => (
-          <a
-            href={item.href}
-            role="menuitem"
-            class:list={["vael-mobile-more-link", item.isPlayground && "vael-nav-playground"]}
-            aria-current={item.active ? "page" : undefined}
-          >
-            {item.label}
-          </a>
-        ))}
-      </div>
-    </details>
+      <details class="vael-mobile-more">
+        <summary class="vael-mobile-more-btn">
+          <span class="vael-more-label-menu">Menu</span>
+          <span class="vael-more-label-more">More</span>
+          <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z"
+            />
+          </svg>
+        </summary>
+        <div class="vael-mobile-more-menu">
+          <ul class="vael-mobile-more-list">
+            {mobileNavLinks.map((item) => (
+              <li class:list={[!item.secondaryOnTablet && "vael-more-primary-item"]}>
+                <a
+                  href={item.href}
+                  class:list={["vael-mobile-more-link", item.isPlayground && "vael-nav-playground"]}
+                  aria-current={item.active ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          {!hasSidebar && (
+            <div class="vael-mobile-theme-row">
+              <span class="vael-mobile-theme-label">Theme</span>
+              <ThemeSelect />
+            </div>
+          )}
+        </div>
+      </details>
+    </nav>
   </div>
 
   <div class="sl-flex print:hidden vael-search-wrap">{shouldRenderSearch && <Search />}</div>
@@ -107,9 +126,12 @@ const navLinks = [
 </div>
 
 <script>
+  const getOpenDisclosures = () =>
+    document.querySelectorAll<HTMLDetailsElement>("details.vael-mobile-more[open]");
+
   document.addEventListener("click", (ev) => {
     const target = ev.target as Node | null;
-    document.querySelectorAll<HTMLDetailsElement>("details.vael-mobile-more[open]").forEach((el) => {
+    getOpenDisclosures().forEach((el) => {
       if (!target || !el.contains(target)) {
         el.open = false;
       }
@@ -118,10 +140,24 @@ const navLinks = [
 
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape") {
-      document.querySelectorAll<HTMLDetailsElement>("details.vael-mobile-more[open]").forEach((el) => {
+      getOpenDisclosures().forEach((el) => {
+        const hadFocusInside =
+          document.activeElement instanceof Node && el.contains(document.activeElement);
         el.open = false;
+        if (hadFocusInside) {
+          el.querySelector("summary")?.focus();
+        }
       });
     }
+  });
+
+  document.querySelectorAll<HTMLDetailsElement>("details.vael-mobile-more").forEach((el) => {
+    el.addEventListener("focusout", (ev) => {
+      const next = ev.relatedTarget;
+      if (el.open && next instanceof Node && !el.contains(next)) {
+        el.open = false;
+      }
+    });
   });
 </script>
 
@@ -133,14 +169,12 @@ const navLinks = [
       justify-content: space-between;
       align-items: center;
       height: 100%;
-      min-width: 0;
     }
 
     .title-wrapper {
       overflow: clip;
       padding: 0.25rem;
       margin: -0.25rem;
-      min-width: 0;
       flex-shrink: 0;
     }
 
@@ -151,19 +185,18 @@ const navLinks = [
     .vael-nav-cluster {
       display: flex;
       align-items: center;
-      gap: 0.25rem;
-      min-width: 0;
+      flex-shrink: 0;
     }
 
     .vael-top-nav {
       display: flex;
       align-items: center;
       gap: 0.25rem;
-      min-width: 0;
+      flex-shrink: 0;
     }
 
     .vael-nav-link {
-      display: inline-flex;
+      display: none;
       align-items: center;
       color: var(--sl-color-gray-1);
       text-decoration: none;
@@ -212,11 +245,7 @@ const navLinks = [
       color: #ffffff;
     }
 
-    .vael-nav-secondary {
-      display: none;
-    }
-
-    /* Compact mobile overflow menu (< 42rem) so all 5 links stay reachable on docs & splash */
+    /* Disclosure toggle inside <nav> (< 62rem) */
     .vael-mobile-more {
       position: relative;
       display: inline-block;
@@ -227,15 +256,16 @@ const navLinks = [
       list-style: none;
       display: inline-flex;
       align-items: center;
-      gap: 0.18rem;
-      padding: 0.24rem 0.42rem;
+      gap: 0.22rem;
+      padding: 0.28rem 0.52rem;
       border-radius: 0.4rem;
       border: 1px solid var(--vael-border, var(--sl-color-gray-5));
       background: var(--vael-surface-elevated, var(--sl-color-gray-6));
       color: var(--sl-color-gray-1);
-      font-size: 0.76rem;
+      font-size: 0.8rem;
       font-weight: 600;
       line-height: 1.25;
+      white-space: nowrap;
       cursor: pointer;
       user-select: none;
     }
@@ -244,20 +274,35 @@ const navLinks = [
       display: none;
     }
 
+    .vael-more-label-more {
+      display: none;
+    }
+
     .vael-mobile-more-menu {
       position: absolute;
       top: calc(100% + 0.45rem);
-      inset-inline-end: 0;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
       z-index: 30;
-      min-width: 10.5rem;
-      padding: 0.4rem;
+      min-width: 11.5rem;
+      max-width: calc(100vw - 2rem);
+      padding: 0.45rem;
       display: flex;
       flex-direction: column;
-      gap: 0.2rem;
+      gap: 0.35rem;
       border-radius: 0.55rem;
       border: 1px solid var(--vael-border, var(--sl-color-gray-5));
       background: var(--sl-color-gray-6);
       box-shadow: var(--vael-frame-shadow, var(--sl-shadow-md));
+    }
+
+    .vael-mobile-more-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
     }
 
     .vael-mobile-more-link {
@@ -281,16 +326,37 @@ const navLinks = [
       background: var(--sl-color-accent-low);
     }
 
+    .vael-mobile-more-link.vael-nav-playground {
+      border-radius: 999px;
+    }
+
+    .vael-mobile-theme-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.4rem;
+      margin-top: 0.1rem;
+      border-top: 1px solid var(--vael-border, var(--sl-color-gray-5));
+    }
+
+    .vael-mobile-theme-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--vael-text-muted, var(--sl-color-gray-3));
+      padding-inline-start: 0.25rem;
+    }
+
     .vael-search-wrap {
       flex-shrink: 0;
       align-items: center;
-      min-width: 0;
     }
 
     .right-group,
     .social-icons {
-      gap: 0.85rem;
+      gap: 1rem;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .social-icons::after {
@@ -299,13 +365,79 @@ const navLinks = [
       border-inline-end: 1px solid var(--sl-color-gray-5);
     }
 
-    @media (min-width: 42rem) {
+    /* 34rem (544px) to 61.999rem (991px): Modules + Playground pill + More */
+    @media (min-width: 34rem) {
       .header {
+        gap: 0.65rem;
+      }
+
+      .title-wrapper :global(.vael-nav-logo) {
+        max-height: 2.25rem;
+      }
+
+      .vael-nav-primary {
+        display: inline-flex;
+      }
+
+      .vael-more-label-menu {
+        display: none;
+      }
+
+      .vael-more-label-more {
+        display: inline;
+      }
+
+      .vael-more-primary-item {
+        display: none;
+      }
+
+      .vael-mobile-more-menu {
+        inset-inline-start: auto;
+        inset-inline-end: 0;
+        transform: none;
+      }
+
+      .vael-nav-link {
+        font-size: 0.84rem;
+        padding: 0.28rem 0.52rem;
+      }
+
+      .vael-nav-playground {
+        padding: 0.22rem 0.68rem;
+      }
+    }
+
+    /* >= 50rem (800px): Starlight shows .right-group and full Search bar */
+    @media (min-width: 50rem) {
+      .header {
+        display: grid;
+        grid-template-columns: auto auto minmax(max-content, 1fr) auto;
+        align-items: center;
         gap: 0.75rem;
       }
 
       .title-wrapper :global(.vael-nav-logo) {
-        max-height: 2.35rem;
+        max-height: 2.4rem;
+      }
+
+      .vael-mobile-theme-row {
+        display: none;
+      }
+
+      .vael-search-wrap {
+        flex-shrink: 1;
+        justify-content: flex-end;
+      }
+    }
+
+    /* >= 62rem (992px): All 5 top-level links inline, More hidden */
+    @media (min-width: 62rem) {
+      .header {
+        gap: 0.9rem;
+      }
+
+      .title-wrapper :global(.vael-nav-logo) {
+        max-height: 2.5rem;
       }
 
       .vael-nav-secondary {
@@ -326,42 +458,11 @@ const navLinks = [
       }
 
       .vael-nav-playground {
-        padding: 0.24rem 0.7rem;
+        padding: 0.24rem 0.72rem;
       }
     }
 
-    @media (min-width: 50rem) {
-      .header {
-        display: grid;
-        grid-template-columns: auto auto minmax(6.5rem, 1fr) auto;
-        align-items: center;
-        gap: 0.85rem;
-      }
-
-      .title-wrapper :global(.vael-nav-logo) {
-        max-height: 2.5rem;
-      }
-
-      .vael-top-nav {
-        gap: 0.2rem;
-      }
-
-      .vael-nav-link {
-        font-size: 0.84rem;
-        padding: 0.28rem 0.5rem;
-      }
-
-      .vael-nav-playground {
-        padding: 0.22rem 0.68rem;
-      }
-
-      .vael-search-wrap {
-        flex-shrink: 1;
-        justify-content: flex-end;
-      }
-    }
-
-    @media (min-width: 64rem) {
+    @media (min-width: 72rem) {
       .header {
         gap: 1.1rem;
       }

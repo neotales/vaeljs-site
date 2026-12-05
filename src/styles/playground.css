@@ -749,11 +749,19 @@ body {
   min-height: 340px;
   resize: vertical;
   background: transparent;
-  color: transparent;
+  color: var(--sl-color-white);
   caret-color: var(--sl-color-white);
 }
 
+.pg-editor-wrap.is-highlighted .pg-editor-textarea {
+  color: transparent;
+}
+
 .pg-editor-textarea::selection {
+  background: var(--pg-editor-selection);
+}
+
+.pg-editor-wrap.is-highlighted .pg-editor-textarea::selection {
   background: var(--pg-editor-selection);
   color: transparent;
 }
@@ -763,15 +771,13 @@ body {
   outline-offset: -2px;
 }
 
-/* Syntax Highlighting Token Classes */
+/* Syntax Highlighting Token Classes (pure color tokens to prevent glyph-width drift) */
 .pg-hl-kw {
   color: var(--pg-hl-kw);
-  font-weight: 600;
 }
 
 .pg-hl-type-kw {
   color: var(--pg-hl-type-kw);
-  font-weight: 600;
 }
 
 .pg-hl-type {
@@ -788,12 +794,10 @@ body {
 
 .pg-hl-lit {
   color: var(--pg-hl-lit);
-  font-weight: 600;
 }
 
 .pg-hl-cmt {
   color: var(--pg-hl-cmt);
-  font-style: italic;
 }
 
 .pg-hl-fn {
@@ -818,12 +822,10 @@ body {
 
 .pg-hl-tag {
   color: var(--pg-hl-tag);
-  font-weight: 600;
 }
 
 .pg-hl-tmpl-delim {
   color: var(--pg-hl-tmpl-delim);
-  font-weight: 700;
 }
 
 .pg-editor-footer {
