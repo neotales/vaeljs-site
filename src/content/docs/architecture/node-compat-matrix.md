@@ -1,12 +1,12 @@
 ---
 title: "Node.js Compatibility Matrix"
-description: Live audit of all 72 Node.js 22/24 LTS built-in modules in VaelJS (39 shipped in vjs and 27 in vjs-lite in v0.0.0-alpha.3), architectural divergences, and live Node v22.14.0 + WPT conformance scorecard.
+description: Live audit of all 72 Node.js 22/24 LTS built-in modules in VaelJS (39 shipped in vjs and 27 in vjs-lite in v0.0.0-alpha.4), architectural divergences, and live Node v22.14.0 + WPT conformance scorecard.
 ---
 
 VaelJS treats `node:*` compatibility as an **opt-outable automation and npm-ESM interoperability layer** rather than a drop-in Node.js clone. This reference audits every built-in specifier in **Node.js 22 LTS (*Jod*)** and **Node.js 24 LTS (*Krypton*)** against **`vjs`** (V8) and **`vjs-lite`** (QuickJS), backed by our pinned upstream conformance harness.
 
-:::note[Release Scope (`v0.0.0-alpha.3`)]
-All **39 `vjs` / 27 `vjs-lite`** `node:*` modules below (Initial Core, Tier 1, and Tier 2) are live in **`v0.0.0-alpha.3`**.
+:::note[Release Scope (`v0.0.0-alpha.4`)]
+All **39 `vjs` / 27 `vjs-lite`** `node:*` modules below (Initial Core, Tier 1, and Tier 2) are live in **`v0.0.0-alpha.4`**.
 :::
 
 ## Summary Across 72 Node.js 22/24 Built-in Modules
@@ -78,7 +78,7 @@ Every skipped upstream Node test in `node-compat-tests.jsonc` is explicitly cate
 
 ---
 
-## Shipped `node:*` Modules in `v0.0.0-alpha.3` (39 `vjs` / 27 `vjs-lite`)
+## Shipped `node:*` Modules in `v0.0.0-alpha.4` (39 `vjs` / 27 `vjs-lite`)
 
 ### Initial Core (11 `vjs` / 10 `vjs-lite`)
 

@@ -1,6 +1,6 @@
 ---
 title: Public Roadmap
-description: Transparent release status for VaelJS v0.0.0-alpha.3 (latest tagged release), M1–M9 shipped deliverables, M10 Playground launch, and gated future milestones.
+description: Transparent release status for VaelJS v0.0.0-alpha.4 (latest tagged release), M1–M9 shipped deliverables, M10 Playground launch, and gated future milestones.
 ---
 
 VaelJS is developed openly with an explicit contract: ship verified features cleanly, document limits honestly, and avoid promising unbuilt integrations before their foundations exist.
@@ -9,11 +9,11 @@ VaelJS is developed openly with an explicit contract: ship verified features cle
 VaelJS is **MIT-licensed and open source**. No paid support tiers are offered right now; community sponsorships and Bitcoin funding options will be considered after a few releases.
 :::
 
-## Shipped in `v0.0.0-alpha.3` (Latest Tagged Release)
+## Shipped in `v0.0.0-alpha.4` (Latest Tagged Release)
 
-`v0.0.0-alpha.3` is live on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.3) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets** (20 archives including `.tar.zst`, 3 SBOMs, and `SHA256SUMS.txt`) plus SLSA build provenance and SPDX SBOM attestations.
+`v0.0.0-alpha.4` is live on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.4) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets** (20 archives including `.tar.zst`, 3 SBOMs, and `SHA256SUMS.txt`) plus SLSA build provenance and SPDX SBOM attestations.
 
-| Area | What Shipped in `v0.0.0-alpha.3` |
+| Area | What Shipped in `v0.0.0-alpha.4` |
 | --- | --- |
 | **Dual Runtimes** | `vjs` (V8 via `deno_core 0.413.0`) and `vjs-lite` (QuickJS-NG via `rquickjs 0.15.0`), prebuilt across 6 targets (`.tar.gz` / `.tar.zst` / `.zip`) with 3 SBOMs, `SHA256SUMS.txt`, SLSA provenance/SPDX attestations, and profile-matched `types/`. |
 | **`vjs-lite` Remote & `npm:` Parity** | Full `npm:`, `jsr:`, `gh:`/`github:`, `https:`, `vael.lock` v1, `.npmrc`, URL entrypoints, and ancestor `vael.jsonc` bare import maps in `vjs-lite` and `vaeljs-lite-core` with zero Tokio or hyper via blocking `ureq` + `rustls` (opt-outable via `remote` and `npm` Cargo features). |

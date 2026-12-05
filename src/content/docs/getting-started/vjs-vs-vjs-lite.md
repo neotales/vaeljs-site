@@ -5,8 +5,8 @@ description: Complete technical comparison of vjs (V8) and vjs-lite (QuickJS), i
 
 VaelJS provides two compatible runtimes built on shared module policy, TypeScript stripping, and core Rust crates: **`vjs`** (V8) and **`vjs-lite`** (QuickJS).
 
-:::note[Release Scope (`v0.0.0-alpha.3`)]
-The full **75-module `vjs` / 54-module `vjs-lite`** matrix, `vjs lsp`, and `vjs db migrate` documented below are live in the latest GitHub release (**`v0.0.0-alpha.3`**).
+:::note[Release Scope (`v0.0.0-alpha.4`)]
+The full **75-module `vjs` / 54-module `vjs-lite`** matrix, `vjs lsp`, and `vjs db migrate` documented below are live in the latest GitHub release (**`v0.0.0-alpha.4`**).
 :::
 
 ## Runtime Comparison

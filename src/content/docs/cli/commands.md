@@ -127,7 +127,7 @@ vjs db migrate <subcommand> [options]
 | `--offline` | Both | Refuse network fetches for npm packages; resolve strictly from the verified CAS cache. |
 | `--no-npm` | Both | Disable `npm:` specifiers and `package.json` dependency/`#imports` resolution. |
 | `-h`, `--help` | Both | Print help (alone, after `test`, after `types`, after `lsp` in `vjs`, or after `--allow-remote` in `vjs`). |
-| `-V`, `--version` | Both | Print `<name> <version>` (e.g., `vjs 0.0.0-alpha.3`). |
+| `-V`, `--version` | Both | Print `<name> <version>` (e.g., `vjs 0.0.0-alpha.4`). |
 | `--` | Both | End option parsing so a file or glob starting with `-` can be passed. |
 
 ## Environment Variables

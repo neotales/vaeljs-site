@@ -77,8 +77,8 @@ console.log(entries.length);
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (2)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#connect"><div class="vael-api-toc-name"><code>connect</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.3</span></span></div><div class="vael-api-toc-desc">Asynchronously dial, verify host identity, authenticate, and return an <code>SshConnection</code> without blocking the V8 event loop.</div></a>
-<a class="vael-api-toc-item" href="#connectsync"><div class="vael-api-toc-name"><code>connectSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.3</span></span></div><div class="vael-api-toc-desc">Synchronously dial, verify host identity, authenticate, and return an <code>SshConnection</code>.</div></a>
+<a class="vael-api-toc-item" href="#connect"><div class="vael-api-toc-name"><code>connect</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.4</span></span></div><div class="vael-api-toc-desc">Asynchronously dial, verify host identity, authenticate, and return an <code>SshConnection</code> without blocking the V8 event loop.</div></a>
+<a class="vael-api-toc-item" href="#connectsync"><div class="vael-api-toc-name"><code>connectSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.4</span></span></div><div class="vael-api-toc-desc">Synchronously dial, verify host identity, authenticate, and return an <code>SshConnection</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (10)</div>
@@ -116,7 +116,7 @@ console.log(entries.length);
 
 ### connect
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> connect(options: <a class="vael-type-link" href="#sshconnectoptions">SshConnectOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#sshconnection">SshConnection</a>&gt;;</code></pre>
 
 Asynchronously dial, verify host identity, authenticate, and return an
@@ -144,7 +144,7 @@ await using conn = await connect({
 
 ### connectSync
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> connectSync(options: <a class="vael-type-link" href="#sshconnectoptions">SshConnectOptions</a>): <a class="vael-type-link" href="#sshconnection">SshConnection</a>;</code></pre>
 
 Synchronously dial, verify host identity, authenticate, and return an
@@ -325,7 +325,7 @@ transport, session, or `sftpTimeoutMs` deadline errors close the connection.
 
 #### SshSftp.stat
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code>stat(remotePath: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#sftpstat">SftpStat</a>&gt;;</code></pre>
 
 Asynchronously query metadata (following symbolic links) for a remote path.
@@ -338,7 +338,7 @@ Asynchronously query metadata (following symbolic links) for a remote path.
 
 #### SshSftp.statSync
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code>statSync(remotePath: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#sftpstat">SftpStat</a>;</code></pre>
 
 Synchronously query metadata (following symbolic links) for a remote path.
@@ -351,7 +351,7 @@ Synchronously query metadata (following symbolic links) for a remote path.
 
 #### SshSftp.readDir
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code>readDir(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpreaddiroptions">SftpReadDirOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#sftpdirentry">SftpDirEntry</a>[]&gt;;</code></pre>
 
 Asynchronously list directory entries at `remotePath` (excluding `"."` and `".."`).
@@ -364,7 +364,7 @@ Asynchronously list directory entries at `remotePath` (excluding `"."` and `".."
 
 #### SshSftp.readDirSync
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code>readDirSync(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpreaddiroptions">SftpReadDirOptions</a>): <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#sftpdirentry">SftpDirEntry</a>[];</code></pre>
 
 Synchronously list directory entries at `remotePath` (excluding `"."` and `".."`).
@@ -377,7 +377,7 @@ Synchronously list directory entries at `remotePath` (excluding `"."` and `".."`
 
 #### SshSftp.mkdir
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code>mkdir(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpmkdiroptions">SftpMkdirOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Asynchronously create a remote directory at `remotePath`.
@@ -390,7 +390,7 @@ Asynchronously create a remote directory at `remotePath`.
 
 #### SshSftp.mkdirSync
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code>mkdirSync(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpmkdiroptions">SftpMkdirOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously create a remote directory at `remotePath`.
@@ -403,7 +403,7 @@ Synchronously create a remote directory at `remotePath`.
 
 #### SshSftp.remove
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code>remove(remotePath: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Asynchronously remove a remote file or symbolic link at `remotePath`.
@@ -416,7 +416,7 @@ Asynchronously remove a remote file or symbolic link at `remotePath`.
 
 #### SshSftp.removeSync
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code>removeSync(remotePath: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously remove a remote file or symbolic link at `remotePath`.
@@ -429,7 +429,7 @@ Synchronously remove a remote file or symbolic link at `remotePath`.
 
 #### SshSftp.rmdir
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code>rmdir(remotePath: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Asynchronously remove an empty remote directory at `remotePath`.
@@ -442,7 +442,7 @@ Asynchronously remove an empty remote directory at `remotePath`.
 
 #### SshSftp.rmdirSync
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code>rmdirSync(remotePath: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously remove an empty remote directory at `remotePath`.
@@ -455,7 +455,7 @@ Synchronously remove an empty remote directory at `remotePath`.
 
 #### SshSftp.upload
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code>upload(
   localPath: <span class="vael-tok-kw">string</span>,
   remotePath: <span class="vael-tok-kw">string</span>,
@@ -472,7 +472,7 @@ Asynchronously upload a local file to `remotePath` over SFTP.
 
 #### SshSftp.uploadSync
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code>uploadSync(
   localPath: <span class="vael-tok-kw">string</span>,
   remotePath: <span class="vael-tok-kw">string</span>,
@@ -489,7 +489,7 @@ Synchronously upload a local file to `remotePath` over SFTP.
 
 #### SshSftp.download
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code>download(
   remotePath: <span class="vael-tok-kw">string</span>,
   localPath: <span class="vael-tok-kw">string</span>,
@@ -506,7 +506,7 @@ Asynchronously download a remote file at `remotePath` to `localPath` over SFTP.
 
 #### SshSftp.downloadSync
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code>downloadSync(
   remotePath: <span class="vael-tok-kw">string</span>,
   localPath: <span class="vael-tok-kw">string</span>,
@@ -556,7 +556,7 @@ closes the connection automatically.
 
 #### SshConnection.exec
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code>exec(command: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#sshexecresult">SshExecResult</a>&gt;;</code></pre>
 
 Asynchronously execute a single command on the remote host without blocking
@@ -588,7 +588,7 @@ console.log(res.status);
 
 #### SshConnection.execSync
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code>execSync(command: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>): <a class="vael-type-link" href="#sshexecresult">SshExecResult</a>;</code></pre>
 
 Synchronously execute a single command on the remote host.
@@ -619,7 +619,7 @@ console.log(res.status);
 
 #### SshConnection.close
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code>close(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Asynchronously close the underlying socket (aborting any in-flight operation
@@ -631,7 +631,7 @@ disconnect packet. Subsequent `exec`, `execSync`, and `sftp` calls fail with
 
 #### SshConnection.closeSync
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code>closeSync(): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously close the underlying socket (aborting any in-flight operation
@@ -643,7 +643,7 @@ disconnect packet. Subsequent `exec`, `execSync`, and `sftp` calls fail with
 
 #### SshConnection[Symbol.asyncDispose]
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code>[Symbol.asyncDispose](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Close the connection asynchronously when disposed via `await using` (aborting
@@ -653,7 +653,7 @@ any in-flight operation immediately).
 
 #### SshConnection[Symbol.dispose]
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.3</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.4</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code>[Symbol.dispose](): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Close the connection synchronously when disposed via `using` (aborting any
@@ -681,7 +681,7 @@ in-flight operation immediately).
   | <span class="vael-tok-str">&quot;VAEL_SSH_SESSION&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_SSH_LIMIT&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_SSH_CLOSED&quot;</span>
-  <span class="vael-tok-cmt">/** Non-fatal concurrent-operation rejection; connection remains open. @since 0.0.0-alpha.3 */</span>
+  <span class="vael-tok-cmt">/** Non-fatal concurrent-operation rejection; connection remains open. @since 0.0.0-alpha.4 */</span>
   | <span class="vael-tok-str">&quot;VAEL_SSH_BUSY&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_SSH_IO&quot;</span>
   <span class="vael-tok-cmt">/** SFTP protocol or remote filesystem error. @since 0.0.0-alpha.2 */</span>
@@ -691,7 +691,7 @@ in-flight operation immediately).
 Error codes reported on `SshError.code` (`name = "SshError"`).
 
 - `"VAEL_SSH_SFTP"` was added in `0.0.0-alpha.2`.
-- `"VAEL_SSH_BUSY"` was added in `0.0.0-alpha.3`: non-fatal rejection when a second async or `*Sync` operation is started on an `SshConnection` that already has an operation in flight; `conn.closed` stays `false`.
+- `"VAEL_SSH_BUSY"` was added in `0.0.0-alpha.4`: non-fatal rejection when a second async or `*Sync` operation is started on an `SshConnection` that already has an operation in flight; `conn.closed` stays `false`.
 
 ### SshHostTrustOptions
 
