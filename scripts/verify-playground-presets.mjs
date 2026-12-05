@@ -308,4 +308,17 @@ assert.equal(hugeBox.children.length, 1, "Huge input should render a single plai
 assert.equal(hugeBox.children[0].tagName, "#TEXT");
 assert.equal(hugeBox.textContent, hugeInput);
 
-console.log("[PASS] Syntax highlighter verified (fidelity, TS/JSON/template tokens, edge cases, >256KiB guard, and XSS safety)");
+// Verify deeply nested template interpolations (10,000 levels) do not overflow call stack and round-trip char-for-char
+for (const deepNest of ["`${".repeat(10_000), "`${".repeat(10_000) + "}`".repeat(10_000)]) {
+  const deepTokens = tokenize(deepNest, "ts");
+  assert.equal(deepTokens.map((t) => t.value).join(""), deepNest);
+  const deepBox = createMockElement("code");
+  renderHighlightedCode(deepBox, deepNest, "/deep.ts", mockDoc);
+  assert.equal(deepBox.textContent, deepNest);
+  for (const child of deepBox.children) {
+    assert.equal(child.tagName, "SPAN");
+    assert.equal(child.children.length, 0);
+  }
+}
+
+console.log("[PASS] Syntax highlighter verified (fidelity, TS/JSON/template tokens, edge cases, deep nesting, >256KiB guard, and XSS safety)");

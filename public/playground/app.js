@@ -314,8 +314,12 @@ function syncEditorScroll() {
 
 function syncEditorHighlight() {
   if (el.codeHighlight && el.codeEditor) {
-    el.editorWrap?.classList.add("is-highlighted");
-    renderHighlightedCode(el.codeHighlight, el.codeEditor.value, state.activeFile);
+    try {
+      renderHighlightedCode(el.codeHighlight, el.codeEditor.value, state.activeFile);
+      if (el.editorWrap) el.editorWrap.classList.add("is-highlighted");
+    } catch {
+      if (el.editorWrap) el.editorWrap.classList.remove("is-highlighted");
+    }
   }
   syncEditorScroll();
 }

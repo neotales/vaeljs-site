@@ -204,52 +204,90 @@ function scanRegexLiteral(code, start) {
   return -1;
 }
 
-function scanTemplateLiteral(code, start, tokens) {
-  let chunkStart = start;
-  let i = start + 1;
-  while (i < code.length) {
-    const ch = code[i];
-    if (ch === "\\") {
-      i += i + 1 < code.length ? 2 : 1;
-      continue;
-    }
-    if (ch === "`") {
-      i++;
-      pushToken(tokens, "str", code.slice(chunkStart, i));
-      return i;
-    }
-    if (ch === "$" && code[i + 1] === "{") {
-      if (i > chunkStart) {
-        pushToken(tokens, "str", code.slice(chunkStart, i));
+function tokenizeTs(code) {
+  const tokens = [];
+  // Explicit stack avoids JS call-stack recursion on deeply nested template literals (`${...`).
+  const stack = [
+    {
+      kind: "ts",
+      stopAtClosingBrace: false,
+      braceDepth: 0,
+      canStartRegex: true,
+      afterDot: false,
+    },
+  ];
+  let i = 0;
+
+  while (stack.length > 0) {
+    const frame = stack[stack.length - 1];
+
+    if (frame.kind === "tmpl") {
+      if (i >= code.length) {
+        if (i > frame.chunkStart) {
+          pushToken(tokens, "str", code.slice(frame.chunkStart, i));
+        }
+        stack.pop();
+        if (stack.length > 0) {
+          const parent = stack[stack.length - 1];
+          parent.canStartRegex = false;
+          parent.afterDot = false;
+        }
+        continue;
       }
-      pushToken(tokens, "punc", "${");
-      i = scanTsRange(code, i + 2, tokens, true);
-      if (i < code.length && code[i] === "}") {
-        pushToken(tokens, "punc", "}");
+
+      const ch = code[i];
+      if (ch === "\\") {
+        i += i + 1 < code.length ? 2 : 1;
+        continue;
+      }
+      if (ch === "`") {
         i++;
+        pushToken(tokens, "str", code.slice(frame.chunkStart, i));
+        stack.pop();
+        if (stack.length > 0) {
+          const parent = stack[stack.length - 1];
+          parent.canStartRegex = false;
+          parent.afterDot = false;
+        }
+        continue;
       }
-      chunkStart = i;
+      if (ch === "$" && code[i + 1] === "{") {
+        if (i > frame.chunkStart) {
+          pushToken(tokens, "str", code.slice(frame.chunkStart, i));
+        }
+        pushToken(tokens, "punc", "${");
+        i += 2;
+        stack.push({
+          kind: "ts",
+          stopAtClosingBrace: true,
+          braceDepth: 0,
+          canStartRegex: true,
+          afterDot: false,
+        });
+        continue;
+      }
+      i++;
       continue;
     }
-    i++;
-  }
-  if (i > chunkStart) {
-    pushToken(tokens, "str", code.slice(chunkStart, i));
-  }
-  return i;
-}
 
-function scanTsRange(code, start, tokens, stopAtClosingBrace) {
-  let i = start;
-  let braceDepth = 0;
-  let canStartRegex = true;
-  let afterDot = false;
+    if (i >= code.length) {
+      stack.pop();
+      if (stack.length > 0) {
+        const parent = stack[stack.length - 1];
+        parent.chunkStart = i;
+      }
+      continue;
+    }
 
-  while (i < code.length) {
     const ch = code[i];
 
-    if (stopAtClosingBrace && ch === "}" && braceDepth === 0) {
-      return i;
+    if (frame.stopAtClosingBrace && ch === "}" && frame.braceDepth === 0) {
+      stack.pop();
+      const parent = stack[stack.length - 1];
+      pushToken(tokens, "punc", "}");
+      i++;
+      parent.chunkStart = i;
+      continue;
     }
 
     // Whitespace
@@ -280,13 +318,13 @@ function scanTsRange(code, start, tokens, stopAtClosingBrace) {
     }
 
     // Regex literal
-    if (ch === "/" && canStartRegex) {
+    if (ch === "/" && frame.canStartRegex) {
       const regexEnd = scanRegexLiteral(code, i);
       if (regexEnd !== -1) {
         pushToken(tokens, "regex", code.slice(i, regexEnd));
         i = regexEnd;
-        canStartRegex = false;
-        afterDot = false;
+        frame.canStartRegex = false;
+        frame.afterDot = false;
         continue;
       }
     }
@@ -296,30 +334,32 @@ function scanTsRange(code, start, tokens, stopAtClosingBrace) {
       const end = scanQuotedString(code, i, ch, false);
       pushToken(tokens, "str", code.slice(i, end));
       i = end;
-      canStartRegex = false;
-      afterDot = false;
+      frame.canStartRegex = false;
+      frame.afterDot = false;
       continue;
     }
 
     // Template literal
     if (ch === "`") {
-      i = scanTemplateLiteral(code, i, tokens);
-      canStartRegex = false;
-      afterDot = false;
+      stack.push({
+        kind: "tmpl",
+        chunkStart: i,
+      });
+      i++;
       continue;
     }
 
     // Numbers (avoid stealing '.' from '...' or '?.')
     if (
       (ch >= "0" && ch <= "9") ||
-      (ch === "." && i + 1 < code.length && code[i + 1] >= "0" && code[i + 1] <= "9" && !afterDot)
+      (ch === "." && i + 1 < code.length && code[i + 1] >= "0" && code[i + 1] <= "9" && !frame.afterDot)
     ) {
       const match = execAt(TS_NUM_RE, code, i);
       if (match) {
         pushToken(tokens, "num", match[0]);
         i += match[0].length;
-        canStartRegex = false;
-        afterDot = false;
+        frame.canStartRegex = false;
+        frame.afterDot = false;
         continue;
       }
     }
@@ -332,31 +372,31 @@ function scanTsRange(code, start, tokens, stopAtClosingBrace) {
       while (j < code.length && (code[j] === " " || code[j] === "\t")) j++;
       const followedByCall = code[j] === "(";
 
-      if (!afterDot && TS_KEYWORDS.has(word)) {
+      if (!frame.afterDot && TS_KEYWORDS.has(word)) {
         pushToken(tokens, "kw", word);
-        canStartRegex = REGEX_PRECEDING_KEYWORDS.has(word);
-      } else if (!afterDot && TS_TYPE_KEYWORDS.has(word)) {
+        frame.canStartRegex = REGEX_PRECEDING_KEYWORDS.has(word);
+      } else if (!frame.afterDot && TS_TYPE_KEYWORDS.has(word)) {
         pushToken(tokens, "type-kw", word);
-        canStartRegex = word === "typeof";
-      } else if (!afterDot && TS_LITERALS.has(word)) {
+        frame.canStartRegex = word === "typeof";
+      } else if (!frame.afterDot && TS_LITERALS.has(word)) {
         pushToken(tokens, "lit", word);
-        canStartRegex = false;
+        frame.canStartRegex = false;
       } else if (PASCAL_TYPE_RE.test(word) || word === "JSON") {
         pushToken(tokens, "type", word);
-        canStartRegex = false;
+        frame.canStartRegex = false;
       } else if (followedByCall) {
         pushToken(tokens, "fn", word);
-        canStartRegex = false;
-      } else if (afterDot) {
+        frame.canStartRegex = false;
+      } else if (frame.afterDot) {
         pushToken(tokens, "prop", word);
-        canStartRegex = false;
+        frame.canStartRegex = false;
       } else {
         pushToken(tokens, "plain", word);
-        canStartRegex = false;
+        frame.canStartRegex = false;
       }
 
       i += word.length;
-      afterDot = false;
+      frame.afterDot = false;
       continue;
     }
 
@@ -366,68 +406,62 @@ function scanTsRange(code, start, tokens, stopAtClosingBrace) {
       const op = multiOp[0];
       pushToken(tokens, op === "..." ? "punc" : "op", op);
       i += op.length;
-      afterDot = op === "?.";
-      canStartRegex = op !== "++" && op !== "--";
+      frame.afterDot = op === "?.";
+      frame.canStartRegex = op !== "++" && op !== "--";
       continue;
     }
 
     // Single-char punctuation / operators
     if (ch === "{") {
-      braceDepth++;
+      frame.braceDepth++;
       pushToken(tokens, "punc", ch);
-      canStartRegex = true;
-      afterDot = false;
+      frame.canStartRegex = true;
+      frame.afterDot = false;
       i++;
       continue;
     }
     if (ch === "}") {
-      if (braceDepth > 0) braceDepth--;
+      if (frame.braceDepth > 0) frame.braceDepth--;
       pushToken(tokens, "punc", ch);
-      canStartRegex = false;
-      afterDot = false;
+      frame.canStartRegex = false;
+      frame.afterDot = false;
       i++;
       continue;
     }
     if (ch === "(" || ch === "[" || ch === "," || ch === ";") {
       pushToken(tokens, "punc", ch);
-      canStartRegex = true;
-      afterDot = false;
+      frame.canStartRegex = true;
+      frame.afterDot = false;
       i++;
       continue;
     }
     if (ch === ")" || ch === "]") {
       pushToken(tokens, "punc", ch);
-      canStartRegex = false;
-      afterDot = false;
+      frame.canStartRegex = false;
+      frame.afterDot = false;
       i++;
       continue;
     }
     if (ch === ".") {
       pushToken(tokens, "punc", ch);
-      canStartRegex = false;
-      afterDot = true;
+      frame.canStartRegex = false;
+      frame.afterDot = true;
       i++;
       continue;
     }
     if ("+-*/%!~<>=&|^?:".includes(ch)) {
       pushToken(tokens, "op", ch);
-      canStartRegex = true;
-      afterDot = false;
+      frame.canStartRegex = true;
+      frame.afterDot = false;
       i++;
       continue;
     }
 
     pushToken(tokens, "plain", ch);
-    afterDot = false;
+    frame.afterDot = false;
     i++;
   }
 
-  return i;
-}
-
-function tokenizeTs(code) {
-  const tokens = [];
-  scanTsRange(code, 0, tokens, false);
   return tokens;
 }
 
