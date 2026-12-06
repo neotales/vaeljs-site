@@ -56,6 +56,8 @@ Generate a canonical lowercase RFC 9562 version 4 (random) UUID string
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li><li><code>Error</code> — with <code>code = &quot;VAEL_UUID_RANDOM&quot;</code> when the OS CSPRNG fails.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { v4 } from "vael:uuid";
 
@@ -78,6 +80,8 @@ Refuses timestamps before the Unix epoch or `>= 2^48` ms with `VAEL_UUID_CLOCK`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Canonical 36-character lowercase RFC 9562 UUIDv7 string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_UUID_CLOCK&quot;</code> or <code>&quot;VAEL_UUID_RANDOM&quot;</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { v7 } from "vael:uuid";

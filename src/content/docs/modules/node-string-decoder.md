@@ -61,6 +61,7 @@ console.log(decoder.write(Buffer.from([0xac]))); // "€"
 
 Stateful byte-to-string decoder preserving incomplete multi-byte sequences
 across `write()` calls.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(encoding?: <a class="vael-type-link" href="#stringdecoderencoding">StringDecoderEncoding</a> | <span class="vael-tok-kw">string</span>);</code></pre>
 
@@ -69,6 +70,15 @@ Construct a `StringDecoder` for `encoding` (default `"utf8"`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#stringdecoderencoding">StringDecoderEncoding</a> | <span class="vael-tok-kw">string</span></code></td><td>Character encoding name.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code = &quot;ERR_UNKNOWN_ENCODING&quot;</code> when <code>encoding</code> is unsupported.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { StringDecoder } from "node:string_decoder";
+
+const decoder = new StringDecoder("utf8");
+console.log(decoder.encoding); // "utf8"
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Normalized encoding name used by this decoder.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -86,6 +96,17 @@ until the next `write()` or `end()` call.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Decoded string for all complete characters so far.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+import { StringDecoder } from "node:string_decoder";
+
+const decoder = new StringDecoder("utf8");
+console.log(decoder.write(Buffer.from([0xe2, 0x82]))); // ""
+console.log(decoder.write(Buffer.from([0xac]))); // "€"
+```
+
 #### StringDecoder.end
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -97,6 +118,17 @@ returning replacement characters for incomplete trailing sequences.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buffer</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code></td><td>Optional final byte buffer or view.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Remaining decoded string.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+import { StringDecoder } from "node:string_decoder";
+
+const decoder = new StringDecoder("utf8");
+decoder.write(Buffer.from([0xe2, 0x82]));
+console.log(decoder.end(Buffer.from([0xac]))); // "€"
+```
 
 ## Type Aliases
 

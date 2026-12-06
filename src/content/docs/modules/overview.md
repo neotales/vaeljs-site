@@ -7,7 +7,7 @@ VaelJS exposes a canonical, explicit module surface across both the full V8 runt
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0`–`v0.0.0-alpha.5` | `vjs` (V8: 80 modules) & `vjs-lite` (QuickJS: 59 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
+| `v0.0.0-alpha.0`–`v0.0.0-alpha.7` | `vjs` (V8: 80 modules) & `vjs-lite` (QuickJS: 62 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
 
 ## Canonical `vael:*` Specifier Rules
 
@@ -57,8 +57,8 @@ vjs types --out-dir ./types
 | [`vael:console`](/modules/vael-console/) | Yes | Yes | Standard console output methods mirroring `globalThis.console`. | `0.0.0-alpha.0` |
 | [`vael:cron`](/modules/vael-cron/) | Yes | No | UTC five-field cron scheduler and next-occurrence calculator. | `0.0.0-alpha.0` |
 | [`vael:crypto`](/modules/vael-crypto/) | Yes | Yes | Symmetric AES-256 encryption, SHA-2 hashes/HMACs, PBKDF2, bcrypt, and Shamir secret sharing. | `0.0.0-alpha.0` |
-| [`vael:db`](/modules/vael-db/) | Yes | No | Zero-ORM fluent SQL query builder, safe tagged templates, savepoints, rich SQL types, and strict JSON configuration for `vael:db`. | `0.0.0-alpha.0` |
-| [`vael:db/migrate`](/modules/vael-db-migrate/) | Yes | No | Deterministic SQL migration loader, dry-run planner, multi-driver runner, and reconciliation API for `vael:db/migrate`. | `0.0.0-alpha.2` |
+| [`vael:db`](/modules/vael-db/) | Yes | Opt-in | Zero-ORM fluent SQL query builder, safe tagged templates, savepoints, rich SQL types, and strict JSON configuration for `vael:db`. | `0.0.0-alpha.0` |
+| [`vael:db/migrate`](/modules/vael-db-migrate/) | Yes | Opt-in | Deterministic SQL migration loader, dry-run planner, multi-driver runner, and reconciliation API for `vael:db/migrate`. | `0.0.0-alpha.2` |
 | [`vael:error`](/modules/vael-error/) | Yes | Yes | Structured error modeling, unforgeable `TaggedError` and `Panic` branding, exhaustive `_tag` matching, and bounded cycle-safe cause chain... | `0.0.0-alpha.5` |
 | [`vael:exec`](/modules/vael-exec/) | Yes | Yes | Argv-only subprocess execution, PATH executable lookup, and OS advisory file locking. | `0.0.0-alpha.2` |
 | [`vael:fetch`](/modules/vael-fetch/) | Yes | Yes | SSRF-hardened HTTP/HTTPS client and streaming atomic file downloader. | `0.0.0-alpha.2` |
@@ -107,7 +107,7 @@ All `node:*` modules require the `node-compat` Cargo feature (enabled by default
 | [`node:dns/promises`](/modules/node-dns-promises/) | Yes | No | Node-compatible promise-based DNS resolution and `Resolver` APIs (`node:dns/promises`). | `0.0.0-alpha.2` |
 | [`node:events`](/modules/node-events/) | Yes | Yes | Node-compatible event emitter, async event helpers, and abort listener utilities. | `0.0.0-alpha.2` |
 | [`node:fs`](/modules/node-fs/) | Yes | Yes | Node-compatible synchronous and promise-based filesystem operations. | `0.0.0-alpha.0` |
-| [`node:fs/promises`](/modules/node-fs-promises/) | Yes | No | Node-compatible promise-based filesystem operations. | `0.0.0-alpha.0` |
+| [`node:fs/promises`](/modules/node-fs-promises/) | Yes | Yes | Node-compatible promise-based filesystem operations. | `0.0.0-alpha.0` |
 | [`node:http`](/modules/node-http/) | Yes | No | Node-compatible HTTP/1.1 client and server APIs (`node:http`). | `0.0.0-alpha.2` |
 | [`node:https`](/modules/node-https/) | Yes | No | Node-compatible HTTPS (HTTP/1.1 over TLS) client and server APIs (`node:https`). | `0.0.0-alpha.2` |
 | [`node:module`](/modules/node-module/) | Yes | Yes | Node-compatible module metadata and CommonJS loader helpers (`node:module`). | `0.0.0-alpha.2` |
@@ -126,8 +126,8 @@ All `node:*` modules require the `node-compat` Cargo feature (enabled by default
 | [`node:stream/promises`](/modules/node-stream-promises/) | Yes | Yes | Node-compatible promise-based stream helpers (`node:stream/promises`). | `0.0.0-alpha.2` |
 | [`node:stream/web`](/modules/node-stream-web/) | Yes | Yes | Node-compatible WHATWG Streams API (`node:stream/web`). | `0.0.0-alpha.2` |
 | [`node:string_decoder`](/modules/node-string-decoder/) | Yes | Yes | Node-compatible incremental multi-byte character decoder (`node:string_decoder`). | `0.0.0-alpha.2` |
-| [`node:timers`](/modules/node-timers/) | Yes | No | Node-compatible callback and promise timer utilities (`node:timers`). | `0.0.0-alpha.2` |
-| [`node:timers/promises`](/modules/node-timers-promises/) | Yes | No | Node-compatible promise-based timer utilities (`node:timers/promises`). | `0.0.0-alpha.2` |
+| [`node:timers`](/modules/node-timers/) | Yes | Yes | Node-compatible callback and promise timer utilities (`node:timers`). | `0.0.0-alpha.2` |
+| [`node:timers/promises`](/modules/node-timers-promises/) | Yes | Yes | Node-compatible promise-based timer utilities (`node:timers/promises`). | `0.0.0-alpha.2` |
 | [`node:tls`](/modules/node-tls/) | Yes | No | Node-compatible TLS/SSL encrypted sockets, servers, and certificate utilities (`node:tls`). | `0.0.0-alpha.2` |
 | [`node:tty`](/modules/node-tty/) | Yes | Yes | Node-compatible TTY detection and terminal stream classes (`node:tty`). | `0.0.0-alpha.2` |
 | [`node:url`](/modules/node-url/) | Yes | Yes | Node-compatible WHATWG `URL`, `URLSearchParams`, and `file://` path conversion helpers. | `0.0.0-alpha.0` |

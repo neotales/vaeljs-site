@@ -3,12 +3,14 @@ title: "Databases with vael:db"
 description: Practical guide to zero-ORM fluent queries, safe sql tagged templates, rich SQL types, savepoints, multi-driver TLS defaults, programmatic migrations (vael:db/migrate), and vjs db migrate CLI workflows.
 ---
 
-[`vael:db`](/modules/vael-db/) and [`vael:db/migrate`](/modules/vael-db-migrate/) provide bounded asynchronous SQL execution, a **zero-ORM** fluent query builder, safe `sql` tagged templates, nested savepoints, lossless rich types, and deterministic schema migrations in **`vjs`** (V8).
+[`vael:db`](/modules/vael-db/) and [`vael:db/migrate`](/modules/vael-db-migrate/) provide bounded asynchronous SQL execution, a **zero-ORM** fluent query builder, safe `sql` tagged templates, nested savepoints, lossless rich types, and deterministic schema migrations in **`vjs`** (V8) by default — and in **`vjs-lite`** / **`vaeljs-lite-core`** (QuickJS) when built with opt-in `vael-db`..`vael-db-all` Cargo features.
 
 **Zero ORM by design:** There are **no ORM classes, entity models, decorators, active-record proxies, or hidden identity stores**. Queries return plain JavaScript objects, and TypeScript users can optionally pass an `<AppDb>` table-to-row interface to `open<AppDb>()` / `openSqlite<AppDb>()` for compile-time table/column autocomplete and row inference.
 
-:::note[`vjs` Only]
-`vael:db` and `vael:db/migrate` are available in **`vjs`** (`vaeljs` / `vaeljs-core`) only and are absent in `vjs-lite` (which has no Tokio async I/O event loop).
+:::note[Runtime Availability (`vjs` Default, `vjs-lite` Opt-In, No `wasm32`)]
+- **`vjs` (`vaeljs` / `vaeljs-core`):** SQLite (`vael-db`) and `vjs db migrate` are enabled by default; network SQL drivers are opt-in via `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, or `vael-db-all`.
+- **`vjs-lite` / `vaeljs-lite-core` (QuickJS):** Prebuilt `vjs-lite` binaries keep Tokio and SQL drivers off by default to preserve the zero-Tokio footprint. Source builds and Rust embedders can opt into `vael:db` and `vael:db/migrate` via the off-by-default `vael-db`..`vael-db-all` Cargo features (which imply `tokio-reactor` / `RuntimeOptions::with_tokio_handle`).
+- **`wasm32`:** `vael:db` and `vael:db/migrate` are compiled out on `wasm32-unknown-unknown`.
 :::
 
 ## 1. Opening SQLite & Network Databases (Plain JS or Typed `<AppDb>`)
@@ -69,7 +71,7 @@ await using fileDb = await open<AppDb>({
 
 ### Opt-In Network SQL Drivers & Secure-by-Default TLS
 
-SQLite (`vael-db`) is enabled out of the box. Network providers are opt-in Cargo features on `vaeljs` / `vaeljs-core`:
+SQLite (`vael-db`) is enabled out of the box in `vjs` / `vaeljs-core` and off-by-default opt-in on `vjs-lite` / `vaeljs-lite-core` (`vael-db` implies `tokio-reactor`). Network providers are opt-in Cargo features on `vaeljs` / `vaeljs-core` and `vaeljs-lite` / `vaeljs-lite-core`:
 
 | Driver | `NetworkDbConfig.driver` | Cargo Feature (`vaeljs` / `vaeljs-core`) | Default Port |
 | --- | --- | --- | --- |

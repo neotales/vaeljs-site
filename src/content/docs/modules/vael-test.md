@@ -6,8 +6,9 @@ description: "Sequential registration-based test runner and reporting API."
 Sequential registration-based test runner and reporting API.
 
 Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`) runtimes.
-Note that `TestOptions.timeout` is only supported in `vjs` (`vaeljs`);
-specifying `timeout` in `vjs-lite` throws `VAEL_TEST_NO_TIMER`.
+Note that `TestOptions.timeout` requires host timers (enabled by default in
+`vjs` and native `vjs-lite`; throws `VAEL_TEST_NO_TIMER` when timers are
+disabled or on `wasm32`).
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
@@ -15,7 +16,7 @@ specifying `timeout` in `vjs-lite` throws `VAEL_TEST_NO_TIMER`.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> Always enabled in <code>vaeljs-core</code>; <code>vael-test</code> (default) in <code>vaeljs-lite-core</code></div>
-  <div class="vael-api-note">The <code>{ timeout }</code> test option is supported in <code>vjs</code> (V8) only; <code>vjs-lite</code> rejects it with <code>VAEL_TEST_NO_TIMER</code>.</div>
+  <div class="vael-api-note">The <code>{ timeout }</code> test option is supported in both <code>vjs</code> and native <code>vjs-lite</code> (<code>timers</code> feature); <code>wasm32</code> and <code>--no-default-features</code> builds without <code>timers</code> reject <code>{ timeout }</code> with <code>VAEL_TEST_NO_TIMER</code>.</div>
 </div>
 
 ## Example
@@ -89,6 +90,34 @@ Generator functions are rejected with `VAEL_TEST_UNSUPPORTED`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>name</code>; on invalid arguments or unknown options.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_TEST_DURING_RUN&quot;</code> or <code>&quot;VAEL_TEST_LIMIT&quot;</code>; with <code>code</code> <code>&quot;VAEL_TEST_DURING_RUN&quot;</code>, <code>&quot;VAEL_TEST_LIMIT&quot;</code>, <code>&quot;VAEL_TEST_UNSUPPORTED&quot;</code>, or <code>&quot;VAEL_TEST_NO_TIMER&quot;</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import assert from "vael:assert";
+import { test } from "vael:test";
+
+test("adds numbers", () => {
+  assert.strictEquals(1 + 2, 3);
+});
+```
+
+```ts
+import assert from "vael:assert";
+import { test } from "vael:test";
+
+test("completes within timeout", async () => {
+  const value = await Promise.resolve("ok");
+  assert.strictEquals(value, "ok");
+}, { timeout: 5000 });
+```
+
+```ts
+import { test } from "vael:test";
+
+// Register a pending test (marks the run failed until implemented)
+test("todo: handle edge case");
+```
+
 ```ts
 import assert from "vael:assert";
 import { test } from "vael:test";
@@ -113,6 +142,8 @@ Execute queued tests in registration order and return the cumulative
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid options.</li><li><code>Error</code> — with <code>code = &quot;VAEL_TEST_ALREADY_RUNNING&quot;</code> if re-entered.</li><li><code>TestFailureError</code> — (<code>code = &quot;VAEL_TEST_FAILURES&quot;</code>) when <code>throwOnFailure</code> is <code>true</code> and any failure, pending test, unhandled rejection, or unsettled work was recorded.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { run } from "vael:test";
 
@@ -134,12 +165,22 @@ console.log(report.passed, report.failed);
 
 Error thrown by `run()` when `throwOnFailure` is `true` and any test
 failed, was pending, or left unhandled/unsettled work.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(message: <span class="vael-tok-kw">string</span>, failures: <span class="vael-tok-kw">string</span>[]);</code></pre>
 
 Construct a `TestFailureError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Summary failure message.</td></tr><tr><td><code>failures</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td>Individual formatted failure strings.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { TestFailureError } from "vael:test";
+
+const err = new TestFailureError("1 test failed", ["math: expected 4, got 5"]);
+console.log(err.code, err.failures.length); // "VAEL_TEST_FAILURES" 1
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;TestFailureError&quot;</span></code></td><td>Error name (<code>&quot;TestFailureError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>code</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;VAEL_TEST_FAILURES&quot;</span></code></td><td>Machine-readable error code (<code>&quot;VAEL_TEST_FAILURES&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>failures</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td>Formatted failure messages.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
@@ -154,7 +195,7 @@ Construct a `TestFailureError`.
 
 Options accepted by `test(name, fn, options)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>timeout</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Per-test timeout in milliseconds (<code>1..=2_147_483_647</code>, default <code>30_000</code> in <code>vjs</code> V8). Not supported in <code>vjs-lite</code> (throws <code>VAEL_TEST_NO_TIMER</code> because QuickJS has no host timers).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>timeout</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Per-test timeout in milliseconds (<code>1..=2_147_483_647</code>, default <code>30_000</code> in <code>vjs</code> V8). Supported in <code>vjs</code> and native <code>vjs-lite</code> builds with <code>timers</code>; throws <code>VAEL_TEST_NO_TIMER</code> when host timers are absent (such as <code>wasm32</code> or builds without <code>timers</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 ### RunOptions
 

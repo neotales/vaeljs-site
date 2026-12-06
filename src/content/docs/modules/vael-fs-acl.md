@@ -19,7 +19,7 @@ explicitly from `"vael:fs/acl"`.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> Always enabled in <code>vaeljs-core</code>; <code>vael-fs</code> (default) in <code>vaeljs-lite-core</code></div>
-
+  <div class="vael-api-note">Available on native <code>vjs</code> and <code>vjs-lite</code>; not available on <code>wasm32</code> / <code>virtual-fs</code>.</div>
 </div>
 
 ## Example
@@ -87,6 +87,15 @@ Return the frozen host capability flags for `vael:fs/acl`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { capabilities } from "vael:fs/acl";
+
+const caps = capabilities();
+console.log(caps.platform, caps.posixMode, caps.xattr);
+```
+
 ### getModeSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -102,6 +111,15 @@ itself without dereferencing.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#modeinfo">ModeInfo</a></code> — Frozen <code>ModeInfo</code> snapshot.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>AclError</code> — on invalid path, missing target, permission error, or I/O failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getModeSync } from "vael:fs/acl";
+
+const info = getModeSync("./secret.txt");
+console.log(info.permissions.toString(8), info.owner, info.readonly);
+```
 
 ### setModeSync
 
@@ -121,6 +139,14 @@ Refuses symbolic links with `"VAEL_FS_ACL_SYMLINK_REFUSED"` when
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>AclError</code> — on invalid mode/path, symlink refusal, unsupported bits, or I/O error.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setModeSync } from "vael:fs/acl";
+
+setModeSync("./deploy.key", 0o600);
+```
+
 ### getAclSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -136,6 +162,15 @@ entries when present) or `"windows"` DACL entries on Windows.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#aclinfo">AclInfo</a></code> — Frozen <code>AclInfo</code> snapshot.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>AclError</code> — on invalid path, missing target, permission error, or unsupported OS.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getAclSync } from "vael:fs/acl";
+
+const acl = getAclSync("./secret.txt");
+console.log(acl.scheme, acl.entries.length);
+```
 
 ### setAclSync
 
@@ -159,6 +194,18 @@ schemes, POSIX deny ACEs, or unsupported extended entries with
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>AclError</code> — on invalid argument, symlink refusal, unsupported scheme/entry, or I/O error.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setAclSync } from "vael:fs/acl";
+
+setAclSync("./secret.txt", [
+  { principal: "owner", read: true, write: true, execute: false },
+  { principal: "group", read: false, write: false, execute: false },
+  { principal: "other", read: false, write: false, execute: false },
+], { scheme: "posix" });
+```
+
 ### listXattrsSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -175,6 +222,16 @@ extended attribute support.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code> — Sorted array of extended attribute names.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>AclError</code> — on unsupported OS/filesystem, missing path, limit exceeded, or I/O error.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { capabilities, listXattrsSync } from "vael:fs/acl";
+
+if (capabilities().xattr) {
+  console.log(listXattrsSync("./artifact.bin"));
+}
+```
 
 ### getXattrSync
 
@@ -194,6 +251,15 @@ Returns `null` when the attribute is absent.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span></code> — Raw attribute bytes, or <code>null</code> if absent.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>AclError</code> — on unsupported OS/filesystem, invalid name/path, limit exceeded, or I/O error.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getXattrSync } from "vael:fs/acl";
+
+const raw = getXattrSync("./artifact.bin", "user.checksum");
+console.log(raw ? raw.byteLength : null);
+```
 
 ### setXattrSync
 
@@ -216,6 +282,14 @@ Refuses symbolic links with `"VAEL_FS_ACL_SYMLINK_REFUSED"` when
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>AclError</code> — on unsupported OS/filesystem, symlink refusal, limit exceeded, or I/O error.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setXattrSync } from "vael:fs/acl";
+
+setXattrSync("./artifact.bin", "user.origin", "ci-build-42");
+```
+
 ### removeXattrSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -233,6 +307,14 @@ Refuses symbolic links with `"VAEL_FS_ACL_SYMLINK_REFUSED"` when
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>AclError</code> — on unsupported OS/filesystem, symlink refusal, missing attribute, or I/O error.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { removeXattrSync } from "vael:fs/acl";
+
+removeXattrSync("./artifact.bin", "user.origin");
+```
+
 ## Classes
 
 ### AclError
@@ -246,12 +328,22 @@ Refuses symbolic links with `"VAEL_FS_ACL_SYMLINK_REFUSED"` when
 
 Error thrown by `vael:fs/acl` operations carrying a stable
 `VAEL_FS_ACL_*` error code.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(code: <a class="vael-type-link" href="#aclerrorcode">AclErrorCode</a>, message: <span class="vael-tok-kw">string</span>);</code></pre>
 
 Construct an `AclError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>code</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#aclerrorcode">AclErrorCode</a></code></td><td>Machine-readable <code>AclErrorCode</code>.</td></tr><tr><td><code>message</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable error message.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AclError } from "vael:fs/acl";
+
+const err = new AclError("VAEL_FS_ACL_SYMLINK_REFUSED", "refused symlink target");
+console.log(err.name, err.code);
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;AclError&quot;</span></code></td><td>Error name (<code>&quot;AclError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>code</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#aclerrorcode">AclErrorCode</a></code></td><td>Machine-readable <code>VAEL_FS_ACL_*</code> error classification.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 

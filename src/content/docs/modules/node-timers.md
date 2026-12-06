@@ -5,16 +5,17 @@ description: "Node-compatible callback and promise timer utilities (`node:timers
 
 Node-compatible callback and promise timer utilities (`node:timers`).
 
-Available in `vjs` only (not available in `vjs-lite`). Enabled by default
-unless `--no-node-compat` is passed. Never installed on `globalThis` — import
-explicitly from `"node:timers"`.
+Available in `vjs` and native `vjs-lite` builds with `timers` (not
+available on `wasm32`). Enabled by default unless `--no-node-compat` is
+passed. Never installed on `globalThis` — import explicitly from
+`"node:timers"`.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "node:timers"</code></span>
-    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span></div>
+    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
-  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default in <code>vjs</code>; absent in <code>vjs-lite</code>; disable with <code>--no-node-compat</code>)</div>
+  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default in <code>vjs</code> and native <code>vjs-lite</code> with <code>timers</code>; not available on <code>wasm32</code>; disable with <code>--no-node-compat</code>)</div>
 
 </div>
 
@@ -34,32 +35,32 @@ clearTimeout(handle);
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (6)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#settimeout"><div class="vael-api-toc-name"><code>setTimeout</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Schedule one-time execution of <code>callback</code> after <code>delay</code> milliseconds.</div></a>
-<a class="vael-api-toc-item" href="#cleartimeout"><div class="vael-api-toc-name"><code>clearTimeout</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Cancel a <code>Timeout</code> scheduled by <code>setTimeout</code>.</div></a>
-<a class="vael-api-toc-item" href="#setinterval"><div class="vael-api-toc-name"><code>setInterval</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Schedule repeated execution of <code>callback</code> every <code>delay</code> milliseconds.</div></a>
-<a class="vael-api-toc-item" href="#clearinterval"><div class="vael-api-toc-name"><code>clearInterval</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Cancel a repeating <code>Timeout</code> scheduled by <code>setInterval</code>.</div></a>
-<a class="vael-api-toc-item" href="#setimmediate"><div class="vael-api-toc-name"><code>setImmediate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Schedule immediate execution of <code>callback</code> after the current I/O turn.</div></a>
-<a class="vael-api-toc-item" href="#clearimmediate"><div class="vael-api-toc-name"><code>clearImmediate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Cancel an <code>Immediate</code> scheduled by <code>setImmediate</code>.</div></a>
+<a class="vael-api-toc-item" href="#settimeout"><div class="vael-api-toc-name"><code>setTimeout</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Schedule one-time execution of <code>callback</code> after <code>delay</code> milliseconds.</div></a>
+<a class="vael-api-toc-item" href="#cleartimeout"><div class="vael-api-toc-name"><code>clearTimeout</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Cancel a <code>Timeout</code> scheduled by <code>setTimeout</code>.</div></a>
+<a class="vael-api-toc-item" href="#setinterval"><div class="vael-api-toc-name"><code>setInterval</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Schedule repeated execution of <code>callback</code> every <code>delay</code> milliseconds.</div></a>
+<a class="vael-api-toc-item" href="#clearinterval"><div class="vael-api-toc-name"><code>clearInterval</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Cancel a repeating <code>Timeout</code> scheduled by <code>setInterval</code>.</div></a>
+<a class="vael-api-toc-item" href="#setimmediate"><div class="vael-api-toc-name"><code>setImmediate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Schedule immediate execution of <code>callback</code> after the current I/O turn.</div></a>
+<a class="vael-api-toc-item" href="#clearimmediate"><div class="vael-api-toc-name"><code>clearImmediate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Cancel an <code>Immediate</code> scheduled by <code>setImmediate</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (6)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#abortsignallike"><div class="vael-api-toc-name"><code>AbortSignalLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Minimal abort-signal contract accepted by <code>timers.promises</code> helpers.</div></a>
-<a class="vael-api-toc-item" href="#timeroptions"><div class="vael-api-toc-name"><code>TimerOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by promise-based timer functions.</div></a>
-<a class="vael-api-toc-item" href="#timeout"><div class="vael-api-toc-name"><code>Timeout</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Timer handle returned by <code>setTimeout</code> and <code>setInterval</code>.</div></a>
-<a class="vael-api-toc-item" href="#immediate"><div class="vael-api-toc-name"><code>Immediate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Handle returned by <code>setImmediate</code>.</div></a>
-<a class="vael-api-toc-item" href="#timersscheduler"><div class="vael-api-toc-name"><code>TimersScheduler</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Scheduler utilities exposed on <code>timers.promises.scheduler</code>.</div></a>
-<a class="vael-api-toc-item" href="#timerspromises"><div class="vael-api-toc-name"><code>TimersPromises</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Promise-based timer API exposed as <code>timers.promises</code> (<code>node:timers/promises</code>).</div></a>
+<a class="vael-api-toc-item" href="#abortsignallike"><div class="vael-api-toc-name"><code>AbortSignalLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Minimal abort-signal contract accepted by <code>timers.promises</code> helpers.</div></a>
+<a class="vael-api-toc-item" href="#timeroptions"><div class="vael-api-toc-name"><code>TimerOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by promise-based timer functions.</div></a>
+<a class="vael-api-toc-item" href="#timeout"><div class="vael-api-toc-name"><code>Timeout</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Timer handle returned by <code>setTimeout</code> and <code>setInterval</code>.</div></a>
+<a class="vael-api-toc-item" href="#immediate"><div class="vael-api-toc-name"><code>Immediate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Handle returned by <code>setImmediate</code>.</div></a>
+<a class="vael-api-toc-item" href="#timersscheduler"><div class="vael-api-toc-name"><code>TimersScheduler</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Scheduler utilities exposed on <code>timers.promises.scheduler</code>.</div></a>
+<a class="vael-api-toc-item" href="#timerspromises"><div class="vael-api-toc-name"><code>TimersPromises</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Promise-based timer API exposed as <code>timers.promises</code> (<code>node:timers/promises</code>).</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Constants (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#promises"><div class="vael-api-toc-name"><code>promises</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Promise-based timer API (<code>node:timers/promises</code>).</div></a>
+<a class="vael-api-toc-item" href="#promises"><div class="vael-api-toc-name"><code>promises</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Promise-based timer API (<code>node:timers/promises</code>).</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default export object providing all <code>node:timers</code> helpers and <code>promises</code>.</div></a>
+<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default export object providing all <code>node:timers</code> helpers and <code>promises</code>.</div></a>
 </div></div>
 </div>
 
@@ -67,7 +68,7 @@ clearTimeout(handle);
 
 ### setTimeout
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> setTimeout&lt;TArgs <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">any</span>[]&gt;(
   callback: (...args: TArgs) =&gt; <span class="vael-tok-kw">void</span>,
   delay?: <span class="vael-tok-kw">number</span>,
@@ -80,9 +81,27 @@ Schedule one-time execution of `callback` after `delay` milliseconds.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#timeout">Timeout</a></code> — <code>Timeout</code> handle for cancellation or ref management.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { setTimeout } from "node:timers";
+
+setTimeout(() => {
+  console.log("timeout fired");
+}, 20);
+```
+
+```ts
+import { setTimeout } from "node:timers";
+
+setTimeout((a: string, b: number) => {
+  console.log(a, b);
+}, 10, "count", 2);
+```
+
 ### clearTimeout
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> clearTimeout(id: <a class="vael-type-link" href="#timeout">Timeout</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Cancel a `Timeout` scheduled by `setTimeout`.
@@ -91,9 +110,18 @@ Cancel a `Timeout` scheduled by `setTimeout`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setTimeout, clearTimeout } from "node:timers";
+
+const id = setTimeout(() => console.log("never"), 1000);
+clearTimeout(id);
+```
+
 ### setInterval
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> setInterval&lt;TArgs <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">any</span>[]&gt;(
   callback: (...args: TArgs) =&gt; <span class="vael-tok-kw">void</span>,
   delay?: <span class="vael-tok-kw">number</span>,
@@ -106,9 +134,28 @@ Schedule repeated execution of `callback` every `delay` milliseconds.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#timeout">Timeout</a></code> — <code>Timeout</code> handle for cancellation or ref management.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { setInterval, clearInterval } from "node:timers";
+
+const id = setInterval(() => {
+  clearInterval(id);
+}, 10);
+```
+
+```ts
+import { setInterval, clearInterval } from "node:timers";
+
+const id = setInterval((msg: string) => {
+  console.log(msg);
+  clearInterval(id);
+}, 10, "tick");
+```
+
 ### clearInterval
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> clearInterval(id: <a class="vael-type-link" href="#timeout">Timeout</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Cancel a repeating `Timeout` scheduled by `setInterval`.
@@ -117,9 +164,18 @@ Cancel a repeating `Timeout` scheduled by `setInterval`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setInterval, clearInterval } from "node:timers";
+
+const id = setInterval(() => {}, 50);
+clearInterval(id);
+```
+
 ### setImmediate
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> setImmediate&lt;TArgs <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">any</span>[]&gt;(
   callback: (...args: TArgs) =&gt; <span class="vael-tok-kw">void</span>,
   ...args: TArgs
@@ -131,9 +187,19 @@ Schedule immediate execution of `callback` after the current I/O turn.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#immediate">Immediate</a></code> — <code>Immediate</code> handle for cancellation or ref management.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setImmediate } from "node:timers";
+
+setImmediate((tag: string) => {
+  console.log(tag);
+}, "next-turn");
+```
+
 ### clearImmediate
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> clearImmediate(id: <a class="vael-type-link" href="#immediate">Immediate</a> | <span class="vael-tok-kw">undefined</span>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Cancel an `Immediate` scheduled by `setImmediate`.
@@ -142,11 +208,20 @@ Cancel an `Immediate` scheduled by `setImmediate`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setImmediate, clearImmediate } from "node:timers";
+
+const imm = setImmediate(() => console.log("never"));
+clearImmediate(imm);
+```
+
 ## Interfaces
 
 ### AbortSignalLike
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> AbortSignalLike {
   <span class="vael-tok-kw">readonly</span> aborted: <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">readonly</span> reason?: <span class="vael-tok-kw">unknown</span>;
@@ -171,6 +246,16 @@ Register an `"abort"` listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "node:timers";
+
+const ac = new AbortController();
+const signal: AbortSignalLike = ac.signal;
+signal.addEventListener("abort", () => console.log("aborted"), { once: true });
+```
+
 #### AbortSignalLike.removeEventListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -182,9 +267,21 @@ Unregister an `"abort"` listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "node:timers";
+
+const ac = new AbortController();
+const signal: AbortSignalLike = ac.signal;
+const onAbort = () => console.log("aborted");
+signal.addEventListener("abort", onAbort);
+signal.removeEventListener?.("abort", onAbort);
+```
+
 ### TimerOptions
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> TimerOptions {
   signal?: <a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a>;
   ref?: <span class="vael-tok-kw">boolean</span>;
@@ -196,7 +293,7 @@ Options accepted by promise-based timer functions.
 
 ### Timeout
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> Timeout {
   ref(): <span class="vael-tok-kw">this</span>;
   unref(): <span class="vael-tok-kw">this</span>;
@@ -218,6 +315,15 @@ Keep the event loop active while this timer remains scheduled.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setTimeout } from "node:timers";
+
+const timer = setTimeout(() => {}, 100).unref();
+timer.ref();
+```
+
 #### Timeout.unref
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -226,6 +332,15 @@ Keep the event loop active while this timer remains scheduled.
 Allow the event loop to exit if this timer is the only pending work.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setInterval } from "node:timers";
+
+const timer = setInterval(() => {}, 1000);
+timer.unref();
+```
 
 #### Timeout.hasRef
 
@@ -236,6 +351,16 @@ Return `true` if this timer currently keeps the event loop alive.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if ref'd, otherwise <code>false</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setTimeout, clearTimeout } from "node:timers";
+
+const timer = setTimeout(() => {}, 100);
+console.log(timer.hasRef()); // true
+clearTimeout(timer);
+```
+
 #### Timeout.refresh
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -244,6 +369,16 @@ Return `true` if this timer currently keeps the event loop alive.
 Reset the timer's start time to now and reschedule it with the original delay.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setTimeout, clearTimeout } from "node:timers";
+
+const timer = setTimeout(() => console.log("done"), 50);
+timer.refresh();
+clearTimeout(timer);
+```
 
 #### Timeout.[Symbol.dispose]
 
@@ -254,9 +389,19 @@ Cancel the timer when disposed via `using`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setTimeout } from "node:timers";
+
+{
+  using _timer = setTimeout(() => console.log("never"), 5000);
+}
+```
+
 ### Immediate
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> Immediate {
   ref(): <span class="vael-tok-kw">this</span>;
   unref(): <span class="vael-tok-kw">this</span>;
@@ -277,6 +422,15 @@ Keep the event loop active while this immediate remains scheduled.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setImmediate } from "node:timers";
+
+const imm = setImmediate(() => {}).unref();
+imm.ref();
+```
+
 #### Immediate.unref
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -285,6 +439,15 @@ Keep the event loop active while this immediate remains scheduled.
 Allow the event loop to exit if this immediate is the only pending work.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setImmediate } from "node:timers";
+
+const imm = setImmediate(() => {});
+imm.unref();
+```
 
 #### Immediate.hasRef
 
@@ -295,6 +458,16 @@ Return `true` if this immediate currently keeps the event loop alive.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if ref'd, otherwise <code>false</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setImmediate, clearImmediate } from "node:timers";
+
+const imm = setImmediate(() => {});
+console.log(imm.hasRef()); // true
+clearImmediate(imm);
+```
+
 #### Immediate.[Symbol.dispose]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -304,9 +477,19 @@ Cancel the immediate when disposed via `using`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setImmediate } from "node:timers";
+
+{
+  using _imm = setImmediate(() => console.log("cancelled"));
+}
+```
+
 ### TimersScheduler
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> TimersScheduler {
   wait(delay?: <span class="vael-tok-kw">number</span>, options?: { signal?: <a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
   yield(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
@@ -327,6 +510,14 @@ Resolve after `delay` milliseconds.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise resolving after <code>delay</code> ms.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { promises } from "node:timers";
+
+await promises.scheduler.wait(25);
+```
+
 #### TimersScheduler.yield
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -336,9 +527,17 @@ Yield control to the event loop and resolve on a subsequent turn.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise resolving after yielding.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { promises } from "node:timers";
+
+await promises.scheduler.yield();
+```
+
 ### TimersPromises
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> TimersPromises {
   setTimeout&lt;T = <span class="vael-tok-kw">void</span>&gt;(delay?: <span class="vael-tok-kw">number</span>, value?: T, options?: <a class="vael-type-link" href="#timeroptions">TimerOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;;
   setInterval&lt;T = <span class="vael-tok-kw">void</span>&gt;(
@@ -367,6 +566,15 @@ Return a `Promise` that fulfills with `value` after `delay` milliseconds.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;</code> — Promise resolving to <code>value</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { promises } from "node:timers";
+
+const res = await promises.setTimeout(10, "ok");
+console.log(res); // "ok"
+```
+
 #### TimersPromises.setInterval
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -382,6 +590,18 @@ Return an async iterator yielding `value` every `delay` milliseconds.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;T&gt;</code> — Async iterator yielding <code>value</code> on each tick.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { promises } from "node:timers";
+
+const ac = new AbortController();
+for await (const tick of promises.setInterval(10, "tick", { signal: ac.signal })) {
+  console.log(tick);
+  ac.abort();
+}
+```
+
 #### TimersPromises.setImmediate
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -393,11 +613,20 @@ Return a `Promise` that fulfills with `value` after the current I/O turn.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;</code> — Promise resolving to <code>value</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { promises } from "node:timers";
+
+const val = await promises.setImmediate("ready");
+console.log(val); // "ready"
+```
+
 ## Constants
 
 ### promises
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> promises: <a class="vael-type-link" href="#timerspromises">TimersPromises</a>;</code></pre>
 
 Promise-based timer API (`node:timers/promises`).
@@ -406,7 +635,7 @@ Promise-based timer API (`node:timers/promises`).
 
 ### default export
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">const</span> _default: {
   <span class="vael-tok-cmt">/** Schedule a one-time timer. @since 0.0.0-alpha.2 */</span>
   setTimeout: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#settimeout">setTimeout</a>;

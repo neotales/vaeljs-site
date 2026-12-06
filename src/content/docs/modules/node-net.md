@@ -96,6 +96,27 @@ Create a new TCP or IPC `Server`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>createServer(options?, connectionListener?)</code></div><p>Create a new TCP or IPC <code>Server</code> with explicit <code>options</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#serveropts">ServerOpts</a></code></td><td>Server socket options.</td></tr><tr><td><code>connectionListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(socket: <a class="vael-type-link" href="#socket">Socket</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional <code>&quot;connection&quot;</code> event listener.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#server">Server</a></code> — New <code>Server</code> instance.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer((socket) => {
+  socket.end("pong\n");
+});
+server.listen(0, "127.0.0.1");
+```
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer({ pauseOnConnect: true }, (socket) => {
+  socket.resume();
+  socket.end("ok\n");
+});
+server.listen(0, "127.0.0.1");
+```
+
 ### createConnection
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -118,6 +139,32 @@ Open a TCP or IPC socket connection using `options`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>createConnection(path, connectionListener?)</code></div><p>Open an IPC socket connection to <code>path</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Unix socket or Windows named pipe path.</td></tr><tr><td><code>connectionListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional <code>&quot;connect&quot;</code> listener.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#socket">Socket</a></code> — Connected <code>Socket</code>.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createConnection } from "node:net";
+
+const socket = createConnection({ port: 8080, host: "127.0.0.1" }, () => {
+  socket.end("hello\n");
+});
+```
+
+```ts
+import { createConnection } from "node:net";
+
+const socket = createConnection(8080, "127.0.0.1", () => {
+  socket.write("ping\n");
+});
+```
+
+```ts
+import { createConnection } from "node:net";
+
+const ipc = createConnection("/tmp/service.sock", () => {
+  ipc.end("status\n");
+});
+```
+
 ### connect
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -133,6 +180,28 @@ Alias for `createConnection(options, connectionListener)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>connect(path, connectionListener?)</code></div><p>Alias for <code>createConnection(path, connectionListener)</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>connectionListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#socket">Socket</a></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { connect } from "node:net";
+
+const client = connect({ port: 8080, host: "127.0.0.1" }, () => {
+  client.end("GET / HTTP/1.0\r\n\r\n");
+});
+```
+
+```ts
+import { connect } from "node:net";
+
+const client = connect(8080, "127.0.0.1", () => client.end("hi\n"));
+```
+
+```ts
+import { connect } from "node:net";
+
+const ipc = connect("/tmp/vael.sock", () => ipc.end("ping\n"));
+```
+
 ### isIP
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -143,6 +212,16 @@ Test whether `input` is an IPv4 (`4`), IPv6 (`6`), or invalid (`0`) IP address.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>input</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Address string to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-num">0</span> | <span class="vael-tok-num">4</span> | <span class="vael-tok-num">6</span></code> — <code>4</code>, <code>6</code>, or <code>0</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isIP } from "node:net";
+
+console.log(isIP("127.0.0.1")); // 4
+console.log(isIP("::1"));       // 6
+console.log(isIP("localhost")); // 0
+```
 
 ### isIPv4
 
@@ -155,6 +234,15 @@ Return `true` if `input` is a valid IPv4 address.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>input</code> is IPv4, otherwise <code>false</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isIPv4 } from "node:net";
+
+console.log(isIPv4("192.168.0.1")); // true
+console.log(isIPv4("::1"));         // false
+```
+
 ### isIPv6
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -166,6 +254,15 @@ Return `true` if `input` is a valid IPv6 address.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>input</code> is IPv6, otherwise <code>false</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isIPv6 } from "node:net";
+
+console.log(isIPv6("::1"));       // true
+console.log(isIPv6("127.0.0.1")); // false
+```
+
 ### getDefaultAutoSelectFamily
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -174,6 +271,14 @@ Return `true` if `input` is a valid IPv6 address.
 Return the process-wide default for the `autoSelectFamily` socket option.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if Happy Eyeballs auto-selection is enabled by default.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getDefaultAutoSelectFamily } from "node:net";
+
+console.log(getDefaultAutoSelectFamily());
+```
 
 ### setDefaultAutoSelectFamily
 
@@ -186,6 +291,14 @@ Set the process-wide default for the `autoSelectFamily` socket option.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setDefaultAutoSelectFamily } from "node:net";
+
+setDefaultAutoSelectFamily(true);
+```
+
 ### getDefaultAutoSelectFamilyAttemptTimeout
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -194,6 +307,14 @@ Set the process-wide default for the `autoSelectFamily` socket option.
 Return the process-wide default `autoSelectFamilyAttemptTimeout` in milliseconds.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Timeout in milliseconds.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
+
+console.log(getDefaultAutoSelectFamilyAttemptTimeout());
+```
 
 ### setDefaultAutoSelectFamilyAttemptTimeout
 
@@ -205,6 +326,14 @@ Set the process-wide default `autoSelectFamilyAttemptTimeout` in milliseconds.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Positive integer timeout in milliseconds.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
+
+setDefaultAutoSelectFamilyAttemptTimeout(250);
+```
 
 ## Classes
 
@@ -222,12 +351,22 @@ Set the process-wide default `autoSelectFamilyAttemptTimeout` in milliseconds.
 }</code></pre>
 
 Immutable representation of an IPv4 or IPv6 socket endpoint.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#socketaddressinitoptions">SocketAddressInitOptions</a>);</code></pre>
 
 Construct a `SocketAddress`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#socketaddressinitoptions">SocketAddressInitOptions</a></code></td><td>Optional address, family, flowlabel, and port settings.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { SocketAddress } from "node:net";
+
+const addr = new SocketAddress({ address: "127.0.0.1", port: 8080 });
+console.log(addr.address, addr.port, addr.family);
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>address</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>IP address string.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>family</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#ipversion">IPVersion</a></code></td><td>IP address family (<code>&quot;ipv4&quot;</code> or <code>&quot;ipv6&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>flowlabel</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>IPv6 flow label.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>port</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>TCP/UDP port number.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -244,6 +383,15 @@ Parse an IP-port string into a `SocketAddress`, or return `undefined` if invalid
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#socketaddress">SocketAddress</a> | <span class="vael-tok-kw">undefined</span></code> — Parsed <code>SocketAddress</code>, or <code>undefined</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { SocketAddress } from "node:net";
+
+const addr = SocketAddress.parse("[::1]:9000");
+console.log(addr?.family, addr?.port); // "ipv6", 9000
+```
+
 #### SocketAddress.toJSON
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -252,6 +400,15 @@ Parse an IP-port string into a `SocketAddress`, or return `undefined` if invalid
 Return a plain JSON-serializable `{ address, family, flowlabel, port }` object.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">{ address: <span class="vael-tok-kw">string</span>; family: <a class="vael-type-link" href="#ipversion">IPVersion</a>; flowlabel: <span class="vael-tok-kw">number</span>; port: <span class="vael-tok-kw">number</span> }</code> — Socket address summary object.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { SocketAddress } from "node:net";
+
+const addr = new SocketAddress({ address: "127.0.0.1", port: 3000 });
+console.log(JSON.stringify(addr.toJSON()));
+```
 
 ### BlockList
 
@@ -267,10 +424,20 @@ Return a plain JSON-serializable `{ address, family, flowlabel, port }` object.
 }</code></pre>
 
 Rule set for matching IPv4 and IPv6 addresses, ranges, and CIDR subnets.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>();</code></pre>
 
 Construct an empty `BlockList`.
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { BlockList } from "node:net";
+
+const list = new BlockList();
+list.addAddress("10.0.0.1");
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>rules</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>Ordered list of human-readable blocklist rules.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -287,6 +454,16 @@ Add an exact IP address rule to the blocklist.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { BlockList } from "node:net";
+
+const list = new BlockList();
+list.addAddress("127.0.0.1", "ipv4");
+console.log(list.check("127.0.0.1")); // true
+```
+
 #### BlockList.addRange
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -297,6 +474,16 @@ Add an inclusive IP address range rule to the blocklist.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>start</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#socketaddress">SocketAddress</a></code></td><td>Start IP address string or <code>SocketAddress</code>.</td></tr><tr><td><code>end</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#socketaddress">SocketAddress</a></code></td><td>End IP address string or <code>SocketAddress</code>.</td></tr><tr><td><code>type</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#ipversion">IPVersion</a></code></td><td>Optional IP family when string addresses are supplied.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { BlockList } from "node:net";
+
+const list = new BlockList();
+list.addRange("10.0.0.1", "10.0.0.255");
+console.log(list.check("10.0.0.42")); // true
+```
 
 #### BlockList.addSubnet
 
@@ -309,6 +496,16 @@ Add a CIDR subnet rule to the blocklist.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { BlockList } from "node:net";
+
+const list = new BlockList();
+list.addSubnet("192.168.1.0", 24, "ipv4");
+console.log(list.check("192.168.1.50")); // true
+```
+
 #### BlockList.check
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -320,6 +517,16 @@ Return `true` if `address` matches any rule in this `BlockList`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if blocked, otherwise <code>false</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { BlockList } from "node:net";
+
+const list = new BlockList();
+list.addSubnet("10.0.0.0", 8);
+console.log(list.check("10.1.2.3")); // true
+```
+
 #### BlockList.isBlockList
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -330,6 +537,15 @@ Type guard testing whether `value` is a `BlockList` instance.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link" href="#blocklist">BlockList</a></code> — <code>true</code> if <code>value</code> is a <code>BlockList</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { BlockList } from "node:net";
+
+const list = new BlockList();
+console.log(BlockList.isBlockList(list)); // true
+```
 
 ### Socket
 
@@ -399,12 +615,22 @@ Type guard testing whether `value` is a `BlockList` instance.
 }</code></pre>
 
 Bidirectional TCP or IPC stream socket.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#socketconstructoropts">SocketConstructorOpts</a>);</code></pre>
 
 Construct a new `Socket`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#socketconstructoropts">SocketConstructorOpts</a></code></td><td>Optional socket configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Socket } from "node:net";
+
+const socket = new Socket({ allowHalfOpen: false });
+socket.connect(8080, "127.0.0.1");
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>connecting</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><code>true</code> while a <code>connect()</code> handshake is still in progress.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>pending</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><code>true</code> if the socket is not yet connected.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>destroyed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><code>true</code> after <code>destroy()</code> has been invoked.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>readyState</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;opening&quot;</span> | <span class="vael-tok-str">&quot;open&quot;</span> | <span class="vael-tok-str">&quot;readOnly&quot;</span> | <span class="vael-tok-str">&quot;writeOnly&quot;</span> | <span class="vael-tok-str">&quot;closed&quot;</span></code></td><td>Current socket lifecycle state.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>localAddress</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Bound local IP address, if connected.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>localPort</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Bound local port, if connected.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>localFamily</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Local address family (<code>&quot;IPv4&quot;</code> or <code>&quot;IPv6&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>remoteAddress</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote peer IP address, if connected.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>remotePort</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Remote peer port, if connected.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>remoteFamily</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote address family (<code>&quot;IPv4&quot;</code> or <code>&quot;IPv6&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>bytesRead</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Total bytes received on this socket.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>bytesWritten</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Total bytes sent on this socket.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>bufferSize</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Bytes currently buffered for writing.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>autoSelectFamilyAttemptedAddresses</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td>Addresses attempted during Happy Eyeballs auto-selection.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>timeout</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Configured inactivity timeout in milliseconds, if set.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>allowHalfOpen</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the socket remains half-open after remote FIN.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>readable</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the readable side is currently readable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writable</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the writable side is currently writable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>readableEnded</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>&quot;end&quot;</code> has been emitted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writableEnded</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>end()</code> has been called.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writableFinished</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>&quot;finish&quot;</code> has been emitted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>&quot;close&quot;</code> has been emitted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>errored</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span></code></td><td>Error passed to <code>destroy(err)</code>, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -428,6 +654,31 @@ Initiate a connection using options and optional `"connect"` listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 4 — <code>connect(path, connectionListener?)</code></div><p>Initiate an IPC connection to <code>path</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>connectionListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { Socket } from "node:net";
+
+const socket = new Socket();
+socket.connect({ port: 8080, host: "127.0.0.1" }, () => {
+  socket.write("ping");
+});
+```
+
+```ts
+import { Socket } from "node:net";
+
+const socket = new Socket();
+socket.connect(8080, "127.0.0.1", () => socket.end("hello\n"));
+```
+
+```ts
+import { Socket } from "node:net";
+
+const socket = new Socket();
+socket.connect("/tmp/app.sock", () => socket.end("ping\n"));
+```
+
 #### Socket.address
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -436,6 +687,16 @@ Initiate a connection using options and optional `"connect"` listener.
 Return bound local address metadata `{ address, family, port }`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#addressinfo">AddressInfo</a> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">never</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1", () => {
+  console.log(socket.address());
+});
+```
 
 #### Socket.write
 
@@ -448,6 +709,22 @@ Write data to the socket.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>write(chunk, callback?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(err?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>write(chunk, encoding, callback?)</code></div><p>Write string data with explicit encoding to the socket.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(err?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.write("PING\r\n");
+```
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.write("hello", "utf8", () => console.log("flushed"));
+```
 
 #### Socket.end
 
@@ -464,6 +741,22 @@ Half-close the writable side of the socket.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>end(chunk, encoding, callback?)</code></div><p>Write a final string chunk with encoding and half-close the writable side.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.end();
+```
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.end("bye\n", "utf8", () => console.log("finished"));
+```
+
 #### Socket.destroy
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -475,6 +768,15 @@ Close the socket immediately and emit `"close"`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.destroy();
+```
+
 #### Socket.destroySoon
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -483,6 +785,16 @@ Close the socket immediately and emit `"close"`.
 Close the socket after pending writes drain.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.write("final\n");
+socket.destroySoon();
+```
 
 #### Socket.pause
 
@@ -493,6 +805,15 @@ Pause `"data"` event emission.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.pause();
+```
+
 #### Socket.resume
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -501,6 +822,15 @@ Pause `"data"` event emission.
 Resume `"data"` event emission.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.pause().resume();
+```
 
 #### Socket.read
 
@@ -513,6 +843,17 @@ Read buffered bytes from the socket.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">any</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.on("readable", () => {
+  console.log(socket.read());
+});
+```
+
 #### Socket.setEncoding
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -523,6 +864,15 @@ Set character encoding for emitted `"data"` chunks.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.setEncoding("utf8");
+```
 
 #### Socket.setTimeout
 
@@ -535,6 +885,15 @@ Set socket inactivity timeout in milliseconds (`0` disables timeout).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.setTimeout(5000, () => socket.destroy());
+```
+
 #### Socket.setNoDelay
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -545,6 +904,15 @@ Enable or disable `TCP_NODELAY`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>noDelay</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.setNoDelay(true);
+```
 
 #### Socket.setKeepAlive
 
@@ -557,6 +925,15 @@ Enable or disable TCP keep-alive probes.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.setKeepAlive(true, 10_000);
+```
+
 #### Socket.ref
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -565,6 +942,15 @@ Enable or disable TCP keep-alive probes.
 Keep the event loop active while the socket is open.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.ref();
+```
 
 #### Socket.unref
 
@@ -575,6 +961,15 @@ Allow the event loop to exit if this socket is the only active handle.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.unref();
+```
+
 #### Socket.resetAndDestroy
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -583,6 +978,15 @@ Allow the event loop to exit if this socket is the only active handle.
 Send TCP RST and destroy the socket immediately.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.resetAndDestroy();
+```
 
 #### Socket.pipe
 
@@ -598,6 +1002,17 @@ Pipe received data into `destination`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer((socket) => {
+  socket.pipe(socket);
+});
+server.listen(0, "127.0.0.1");
+```
+
 #### Socket.on
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -608,6 +1023,15 @@ Register an event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.on("data", (chunk) => console.log(chunk));
+```
 
 #### Socket.once
 
@@ -620,6 +1044,15 @@ Register a one-time event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.once("close", () => console.log("closed"));
+```
+
 #### Socket.off
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -630,6 +1063,16 @@ Remove an event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+const onData = (chunk: unknown) => console.log(chunk);
+socket.on("data", onData).off("data", onData);
+```
 
 #### Socket.addListener
 
@@ -642,6 +1085,15 @@ Register an event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.addListener("connect", () => console.log("connected"));
+```
+
 #### Socket.removeListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -652,6 +1104,16 @@ Remove an event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+const onEnd = () => {};
+socket.addListener("end", onEnd).removeListener("end", onEnd);
+```
 
 #### Socket.removeAllListeners
 
@@ -664,6 +1126,15 @@ Remove all listeners for `eventName` or all events.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+socket.removeAllListeners("data");
+```
+
 #### Socket.emit
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -674,6 +1145,16 @@ Synchronously emit an event.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">any</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Socket } from "node:net";
+
+const socket = new Socket();
+socket.on("custom", (val) => console.log(val));
+socket.emit("custom", 123);
+```
 
 #### Socket.listeners
 
@@ -686,6 +1167,16 @@ Return registered listeners for `eventName`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Socket } from "node:net";
+
+const socket = new Socket();
+socket.on("data", () => {});
+console.log(socket.listeners("data").length);
+```
+
 #### Socket.listenerCount
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -697,6 +1188,16 @@ Return listener count for `eventName`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Socket } from "node:net";
+
+const socket = new Socket();
+socket.on("close", () => {});
+console.log(socket.listenerCount("close")); // 1
+```
+
 #### Socket.eventNames
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -706,6 +1207,16 @@ Return all registered event names.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Socket } from "node:net";
+
+const socket = new Socket();
+socket.on("data", () => {});
+console.log(socket.eventNames());
+```
+
 #### Socket.[Symbol.asyncIterator]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -714,6 +1225,17 @@ Return all registered event names.
 Iterate asynchronously over received socket chunks.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;<span class="vael-tok-kw">any</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:net";
+
+const socket = connect(8080, "127.0.0.1");
+for await (const chunk of socket) {
+  console.log(chunk);
+}
+```
 
 ### Server
 
@@ -755,6 +1277,7 @@ Iterate asynchronously over received socket chunks.
 }</code></pre>
 
 TCP or IPC listening server accepting inbound `Socket` connections.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(connectionListener?: (socket: <a class="vael-type-link" href="#socket">Socket</a>) =&gt; <span class="vael-tok-kw">void</span>);
 <span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#serveropts">ServerOpts</a>, connectionListener?: (socket: <a class="vael-type-link" href="#socket">Socket</a>) =&gt; <span class="vael-tok-kw">void</span>);</code></pre>
@@ -764,6 +1287,26 @@ Construct a `Server` with an optional `"connection"` listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>new Server(connectionListener?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>connectionListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(socket: <a class="vael-type-link" href="#socket">Socket</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback invoked for each accepted <code>Socket</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>new Server(options?, connectionListener?)</code></div><p>Construct a <code>Server</code> with explicit <code>options</code> and optional <code>&quot;connection&quot;</code> listener.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#serveropts">ServerOpts</a></code></td><td>Server socket configuration.</td></tr><tr><td><code>connectionListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(socket: <a class="vael-type-link" href="#socket">Socket</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback invoked for each accepted <code>Socket</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { Server } from "node:net";
+
+const server = new Server((socket) => {
+  socket.end("bye\n");
+});
+server.listen(0, "127.0.0.1");
+```
+
+```ts
+import { Server } from "node:net";
+
+const server = new Server({ allowHalfOpen: true, noDelay: true }, (socket) => {
+  socket.end("ok\n");
+});
+server.listen(0, "127.0.0.1");
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>listening</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><code>true</code> while the server is actively listening for connections.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>maxConnections</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum concurrent connections accepted by this server.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>connections</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of currently open connections.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -801,6 +1344,31 @@ Start listening for TCP connections on `port`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 7 — <code>listen(options, listeningListener?)</code></div><p>Start listening using a <code>ListenOptions</code> object.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#listenoptions">ListenOptions</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listeningListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer();
+server.listen(8080, "127.0.0.1", () => {
+  console.log("listening:", server.address());
+});
+```
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer();
+server.listen("/tmp/vael.sock", () => console.log("IPC ready"));
+```
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer();
+server.listen({ port: 0, host: "127.0.0.1", exclusive: true });
+```
+
 #### Server.close
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -812,6 +1380,15 @@ Stop accepting new connections and close once existing connections end.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer();
+server.listen(0, () => server.close(() => console.log("closed")));
+```
+
 #### Server.address
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -820,6 +1397,17 @@ Stop accepting new connections and close once existing connections end.
 Return the bound socket address (`AddressInfo`, IPC string, or `null`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#addressinfo">AddressInfo</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer().listen(0, "127.0.0.1", () => {
+  console.log(server.address());
+  server.close();
+});
+```
 
 #### Server.getConnections
 
@@ -832,6 +1420,17 @@ Asynchronously retrieve the current number of active connections.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer().listen(0, "127.0.0.1");
+server.getConnections((err, count) => {
+  if (!err) console.log("active:", count);
+});
+```
+
 #### Server.ref
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -841,6 +1440,15 @@ Keep the event loop active while the server is listening.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer().listen(0);
+server.unref().ref();
+```
+
 #### Server.unref
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -849,6 +1457,15 @@ Keep the event loop active while the server is listening.
 Allow the event loop to exit even if the server is listening.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer().listen(0);
+server.unref();
+```
 
 #### Server.on
 
@@ -861,6 +1478,15 @@ Register an event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer();
+server.on("connection", (socket) => socket.end("ok\n"));
+```
+
 #### Server.once
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -871,6 +1497,15 @@ Register a one-time event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer();
+server.once("listening", () => console.log("ready"));
+```
 
 #### Server.off
 
@@ -883,6 +1518,16 @@ Remove an event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer();
+const onErr = (err: Error) => console.error(err);
+server.on("error", onErr).off("error", onErr);
+```
+
 #### Server.addListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -893,6 +1538,15 @@ Register an event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer();
+server.addListener("close", () => console.log("server closed"));
+```
 
 #### Server.removeListener
 
@@ -905,6 +1559,16 @@ Remove an event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer();
+const onClose = () => {};
+server.addListener("close", onClose).removeListener("close", onClose);
+```
+
 #### Server.removeAllListeners
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -915,6 +1579,15 @@ Remove all listeners for `eventName` or all events.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer();
+server.removeAllListeners("connection");
+```
 
 #### Server.emit
 
@@ -927,6 +1600,16 @@ Synchronously emit an event.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer();
+server.on("drop", () => console.log("dropped"));
+server.emit("drop");
+```
+
 #### Server.listeners
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -937,6 +1620,16 @@ Return registered listeners for `eventName`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer();
+server.on("connection", () => {});
+console.log(server.listeners("connection").length);
+```
 
 #### Server.listenerCount
 
@@ -949,6 +1642,15 @@ Return listener count for `eventName`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer();
+console.log(server.listenerCount("connection"));
+```
+
 #### Server.eventNames
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -958,6 +1660,16 @@ Return all registered event names.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+const server = createServer();
+server.on("listening", () => {});
+console.log(server.eventNames());
+```
+
 #### Server.[Symbol.asyncDispose]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -966,6 +1678,17 @@ Return all registered event names.
 Close the server asynchronously when disposed via `await using`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:net";
+
+{
+  await using server = createServer().listen(0, "127.0.0.1");
+  console.log(server.address());
+}
+```
 
 ## Interfaces
 
@@ -996,6 +1719,16 @@ Register an `"abort"` listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "node:net";
+
+const ac = new AbortController();
+const signal: AbortSignalLike = ac.signal;
+signal.addEventListener("abort", () => console.log("aborted"), { once: true });
+```
+
 #### AbortSignalLike.removeEventListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1006,6 +1739,18 @@ Unregister an `"abort"` listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "node:net";
+
+const ac = new AbortController();
+const signal: AbortSignalLike = ac.signal;
+const onAbort = () => console.log("aborted");
+signal.addEventListener("abort", onAbort);
+signal.removeEventListener?.("abort", onAbort);
+```
 
 ### AddressInfo
 

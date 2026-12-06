@@ -5,8 +5,8 @@ description: "Node-compatible synchronous, callback, and streaming zlib compress
 
 Node-compatible synchronous, callback, and streaming zlib compression (`node:zlib`).
 
-Available in `vjs` (`vjs-lite` provides synchronous compression/decompression
-and `crc32` only; callback and streaming APIs are `vjs`-only). Enabled by
+Available in both `vjs` and native `vjs-lite` runtimes (synchronous,
+callback, and streaming APIs; not available on `wasm32`). Enabled by
 default unless `--no-node-compat` is passed.
 
 <div class="vael-api-header-card">
@@ -15,7 +15,7 @@ default unless `--no-node-compat` is passed.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-  <div class="vael-api-note">Callback-async and streaming zlib APIs are V8-only (<code>vjs</code>). Synchronous <code>*Sync</code> helpers and <code>crc32</code> run on both <code>vjs</code> and <code>vjs-lite</code>.</div>
+  <div class="vael-api-note">Synchronous <code>*Sync</code> helpers, <code>crc32</code>, callback-async, and streaming zlib APIs run on both <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code>); not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example
@@ -40,33 +40,33 @@ console.log(gunzipSync(compressed).toString());
 <a class="vael-api-toc-item" href="#inflaterawsync"><div class="vael-api-toc-name"><code>inflateRawSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously decompress raw deflate data in <code>buf</code>.</div></a>
 <a class="vael-api-toc-item" href="#unzipsync"><div class="vael-api-toc-name"><code>unzipSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously decompress gzip- or deflate-compressed data (auto-detecting header).</div></a>
 <a class="vael-api-toc-item" href="#crc32"><div class="vael-api-toc-name"><code>crc32</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Compute an unsigned 32-bit CRC-32 checksum over <code>data</code>.</div></a>
-<a class="vael-api-toc-item" href="#gzip"><div class="vael-api-toc-name"><code>gzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously compress <code>buf</code> with gzip and invoke <code>callback</code>.</div></a>
-<a class="vael-api-toc-item" href="#gunzip"><div class="vael-api-toc-name"><code>gunzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously decompress gzip data in <code>buf</code> and invoke <code>callback</code>.</div></a>
-<a class="vael-api-toc-item" href="#deflate"><div class="vael-api-toc-name"><code>deflate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously compress <code>buf</code> with zlib deflate and invoke <code>callback</code>.</div></a>
-<a class="vael-api-toc-item" href="#inflate"><div class="vael-api-toc-name"><code>inflate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously decompress zlib deflate data in <code>buf</code> and invoke <code>callback</code>.</div></a>
-<a class="vael-api-toc-item" href="#deflateraw"><div class="vael-api-toc-name"><code>deflateRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously compress <code>buf</code> with raw deflate and invoke <code>callback</code>.</div></a>
-<a class="vael-api-toc-item" href="#inflateraw"><div class="vael-api-toc-name"><code>inflateRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously decompress raw deflate data in <code>buf</code> and invoke <code>callback</code>.</div></a>
-<a class="vael-api-toc-item" href="#unzip"><div class="vael-api-toc-name"><code>unzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously decompress gzip- or deflate-compressed data and invoke <code>callback</code>.</div></a>
-<a class="vael-api-toc-item" href="#creategzip"><div class="vael-api-toc-name"><code>createGzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming gzip compression transform stream.</div></a>
-<a class="vael-api-toc-item" href="#creategunzip"><div class="vael-api-toc-name"><code>createGunzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming gzip decompression transform stream.</div></a>
-<a class="vael-api-toc-item" href="#createdeflate"><div class="vael-api-toc-name"><code>createDeflate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming zlib deflate compression transform stream.</div></a>
-<a class="vael-api-toc-item" href="#createinflate"><div class="vael-api-toc-name"><code>createInflate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming zlib inflate decompression transform stream.</div></a>
-<a class="vael-api-toc-item" href="#createdeflateraw"><div class="vael-api-toc-name"><code>createDeflateRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming raw deflate compression transform stream.</div></a>
-<a class="vael-api-toc-item" href="#createinflateraw"><div class="vael-api-toc-name"><code>createInflateRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming raw inflate decompression transform stream.</div></a>
-<a class="vael-api-toc-item" href="#createunzip"><div class="vael-api-toc-name"><code>createUnzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming auto-detecting gzip/deflate decompression transform stream.</div></a>
+<a class="vael-api-toc-item" href="#gzip"><div class="vael-api-toc-name"><code>gzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously compress <code>buf</code> with gzip and invoke <code>callback</code>.</div></a>
+<a class="vael-api-toc-item" href="#gunzip"><div class="vael-api-toc-name"><code>gunzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously decompress gzip data in <code>buf</code> and invoke <code>callback</code>.</div></a>
+<a class="vael-api-toc-item" href="#deflate"><div class="vael-api-toc-name"><code>deflate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously compress <code>buf</code> with zlib deflate and invoke <code>callback</code>.</div></a>
+<a class="vael-api-toc-item" href="#inflate"><div class="vael-api-toc-name"><code>inflate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously decompress zlib deflate data in <code>buf</code> and invoke <code>callback</code>.</div></a>
+<a class="vael-api-toc-item" href="#deflateraw"><div class="vael-api-toc-name"><code>deflateRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously compress <code>buf</code> with raw deflate and invoke <code>callback</code>.</div></a>
+<a class="vael-api-toc-item" href="#inflateraw"><div class="vael-api-toc-name"><code>inflateRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously decompress raw deflate data in <code>buf</code> and invoke <code>callback</code>.</div></a>
+<a class="vael-api-toc-item" href="#unzip"><div class="vael-api-toc-name"><code>unzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously decompress gzip- or deflate-compressed data and invoke <code>callback</code>.</div></a>
+<a class="vael-api-toc-item" href="#creategzip"><div class="vael-api-toc-name"><code>createGzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming gzip compression transform stream.</div></a>
+<a class="vael-api-toc-item" href="#creategunzip"><div class="vael-api-toc-name"><code>createGunzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming gzip decompression transform stream.</div></a>
+<a class="vael-api-toc-item" href="#createdeflate"><div class="vael-api-toc-name"><code>createDeflate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming zlib deflate compression transform stream.</div></a>
+<a class="vael-api-toc-item" href="#createinflate"><div class="vael-api-toc-name"><code>createInflate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming zlib inflate decompression transform stream.</div></a>
+<a class="vael-api-toc-item" href="#createdeflateraw"><div class="vael-api-toc-name"><code>createDeflateRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming raw deflate compression transform stream.</div></a>
+<a class="vael-api-toc-item" href="#createinflateraw"><div class="vael-api-toc-name"><code>createInflateRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming raw inflate decompression transform stream.</div></a>
+<a class="vael-api-toc-item" href="#createunzip"><div class="vael-api-toc-name"><code>createUnzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming auto-detecting gzip/deflate decompression transform stream.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (3)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#zliboptions"><div class="vael-api-toc-name"><code>ZlibOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Compression and decompression options accepted by <code>node:zlib</code> functions.</div></a>
-<a class="vael-api-toc-item" href="#zlibstream"><div class="vael-api-toc-name"><code>ZlibStream</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Streaming transform interface returned by <code>createGzip</code>, <code>createGunzip</code>, and siblings.</div></a>
+<a class="vael-api-toc-item" href="#zlibstream"><div class="vael-api-toc-name"><code>ZlibStream</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Streaming transform interface returned by <code>createGzip</code>, <code>createGunzip</code>, and siblings.</div></a>
 <a class="vael-api-toc-item" href="#zlibconstants"><div class="vael-api-toc-name"><code>ZlibConstants</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Numeric constants exposed on <code>zlib.constants</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (2)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#inputtype"><div class="vael-api-toc-name"><code>InputType</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Binary or UTF-8 string input accepted by <code>node:zlib</code> functions.</div></a>
-<a class="vael-api-toc-item" href="#compresscallback"><div class="vael-api-toc-name"><code>CompressCallback</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Callback signature for asynchronous <code>node:zlib</code> functions.</div></a>
+<a class="vael-api-toc-item" href="#compresscallback"><div class="vael-api-toc-name"><code>CompressCallback</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Callback signature for asynchronous <code>node:zlib</code> functions.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Constants (2)</div>
@@ -94,6 +94,22 @@ Synchronously compress `buf` with gzip.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Gzip-compressed <code>Buffer</code> (<code>Uint8Array</code> subclass).</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { gzipSync } from "node:zlib";
+
+const compressed = gzipSync("hello vaeljs");
+console.log(compressed.byteLength);
+```
+
+```ts
+import { constants, gzipSync } from "node:zlib";
+
+const compressed = gzipSync("payload", { level: constants.Z_BEST_COMPRESSION });
+console.log(compressed.byteLength);
+```
+
 ### gunzipSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -104,6 +120,15 @@ Synchronously decompress gzip data in `buf`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Gzip-compressed input data.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional decompression parameters.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Decompressed <code>Buffer</code> (<code>Uint8Array</code> subclass).</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { gunzipSync, gzipSync } from "node:zlib";
+
+const raw = gunzipSync(gzipSync("hello"));
+console.log(new TextDecoder().decode(raw)); // "hello"
+```
 
 ### deflateSync
 
@@ -116,6 +141,15 @@ Synchronously compress `buf` with zlib deflate.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Deflate-compressed <code>Buffer</code> (<code>Uint8Array</code> subclass).</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { deflateSync } from "node:zlib";
+
+const deflated = deflateSync("hello vaeljs");
+console.log(deflated.byteLength);
+```
+
 ### inflateSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -126,6 +160,15 @@ Synchronously decompress zlib deflate data in `buf`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Deflate-compressed input data.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional decompression parameters.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Decompressed <code>Buffer</code> (<code>Uint8Array</code> subclass).</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { deflateSync, inflateSync } from "node:zlib";
+
+const raw = inflateSync(deflateSync("hello"));
+console.log(new TextDecoder().decode(raw)); // "hello"
+```
 
 ### deflateRawSync
 
@@ -138,6 +181,15 @@ Synchronously compress `buf` with raw deflate (no zlib/gzip header).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Raw-deflate compressed <code>Buffer</code> (<code>Uint8Array</code> subclass).</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { deflateRawSync } from "node:zlib";
+
+const rawDeflated = deflateRawSync("hello raw");
+console.log(rawDeflated.byteLength);
+```
+
 ### inflateRawSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -148,6 +200,15 @@ Synchronously decompress raw deflate data in `buf`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Raw-deflate compressed input data.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional decompression parameters.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Decompressed <code>Buffer</code> (<code>Uint8Array</code> subclass).</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { deflateRawSync, inflateRawSync } from "node:zlib";
+
+const raw = inflateRawSync(deflateRawSync("hello raw"));
+console.log(new TextDecoder().decode(raw)); // "hello raw"
+```
 
 ### unzipSync
 
@@ -160,6 +221,15 @@ Synchronously decompress gzip- or deflate-compressed data (auto-detecting header
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Decompressed <code>Buffer</code> (<code>Uint8Array</code> subclass).</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { gzipSync, unzipSync } from "node:zlib";
+
+const raw = unzipSync(gzipSync("auto-detected"));
+console.log(new TextDecoder().decode(raw));
+```
+
 ### crc32
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -171,9 +241,19 @@ Compute an unsigned 32-bit CRC-32 checksum over `data`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Unsigned 32-bit CRC-32 integer.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { crc32 } from "node:zlib";
+
+const first = crc32("hello ");
+const full = crc32("world", first);
+console.log(full === crc32("hello world")); // true
+```
+
 ### gzip
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> gzip(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> gzip(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, options: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
@@ -183,9 +263,27 @@ Asynchronously compress `buf` with gzip and invoke `callback`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>gzip(buf, options, callback)</code></div><p>Asynchronously compress <code>buf</code> with gzip using <code>options</code> and invoke <code>callback</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Input data.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Compression options.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compresscallback">CompressCallback</a></code></td><td>Callback receiving <code>(err, result)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { gzip } from "node:zlib";
+
+gzip("hello", (err, result) => {
+  if (!err) console.log(result.byteLength);
+});
+```
+
+```ts
+import { constants, gzip } from "node:zlib";
+
+gzip("hello", { level: constants.Z_BEST_SPEED }, (err, result) => {
+  if (!err) console.log(result.byteLength);
+});
+```
+
 ### gunzip
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> gunzip(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> gunzip(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, options: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
@@ -195,9 +293,27 @@ Asynchronously decompress gzip data in `buf` and invoke `callback`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>gunzip(buf, options, callback)</code></div><p>Asynchronously decompress gzip data in <code>buf</code> using <code>options</code> and invoke <code>callback</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Gzip-compressed input data.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Decompression options.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compresscallback">CompressCallback</a></code></td><td>Callback receiving <code>(err, result)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { gunzip, gzipSync } from "node:zlib";
+
+gunzip(gzipSync("hello"), (err, result) => {
+  if (!err) console.log(new TextDecoder().decode(result));
+});
+```
+
+```ts
+import { gunzip, gzipSync } from "node:zlib";
+
+gunzip(gzipSync("hello"), { maxOutputLength: 1024 }, (err, result) => {
+  if (!err) console.log(result.byteLength);
+});
+```
+
 ### deflate
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> deflate(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> deflate(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, options: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
@@ -207,9 +323,27 @@ Asynchronously compress `buf` with zlib deflate and invoke `callback`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>deflate(buf, options, callback)</code></div><p>Asynchronously compress <code>buf</code> with zlib deflate using <code>options</code> and invoke <code>callback</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Input data.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Compression options.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compresscallback">CompressCallback</a></code></td><td>Callback receiving <code>(err, result)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { deflate } from "node:zlib";
+
+deflate("hello", (err, result) => {
+  if (!err) console.log(result.byteLength);
+});
+```
+
+```ts
+import { constants, deflate } from "node:zlib";
+
+deflate("hello", { level: constants.Z_BEST_COMPRESSION }, (err, result) => {
+  if (!err) console.log(result.byteLength);
+});
+```
+
 ### inflate
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> inflate(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> inflate(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, options: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
@@ -219,9 +353,27 @@ Asynchronously decompress zlib deflate data in `buf` and invoke `callback`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>inflate(buf, options, callback)</code></div><p>Asynchronously decompress zlib deflate data in <code>buf</code> using <code>options</code> and invoke <code>callback</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Deflate-compressed input data.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Decompression options.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compresscallback">CompressCallback</a></code></td><td>Callback receiving <code>(err, result)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { deflateSync, inflate } from "node:zlib";
+
+inflate(deflateSync("hello"), (err, result) => {
+  if (!err) console.log(new TextDecoder().decode(result));
+});
+```
+
+```ts
+import { deflateSync, inflate } from "node:zlib";
+
+inflate(deflateSync("hello"), { maxOutputLength: 1024 }, (err, result) => {
+  if (!err) console.log(result.byteLength);
+});
+```
+
 ### deflateRaw
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> deflateRaw(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> deflateRaw(
   buf: <a class="vael-type-link" href="#inputtype">InputType</a>,
@@ -235,9 +387,27 @@ Asynchronously compress `buf` with raw deflate and invoke `callback`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>deflateRaw(buf, options, callback)</code></div><p>Asynchronously compress <code>buf</code> with raw deflate using <code>options</code> and invoke <code>callback</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Input data.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Compression options.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compresscallback">CompressCallback</a></code></td><td>Callback receiving <code>(err, result)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { deflateRaw } from "node:zlib";
+
+deflateRaw("hello", (err, result) => {
+  if (!err) console.log(result.byteLength);
+});
+```
+
+```ts
+import { constants, deflateRaw } from "node:zlib";
+
+deflateRaw("hello", { level: constants.Z_BEST_SPEED }, (err, result) => {
+  if (!err) console.log(result.byteLength);
+});
+```
+
 ### inflateRaw
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> inflateRaw(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> inflateRaw(
   buf: <a class="vael-type-link" href="#inputtype">InputType</a>,
@@ -251,9 +421,27 @@ Asynchronously decompress raw deflate data in `buf` and invoke `callback`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>inflateRaw(buf, options, callback)</code></div><p>Asynchronously decompress raw deflate data in <code>buf</code> using <code>options</code> and invoke <code>callback</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Raw-deflate compressed input data.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Decompression options.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compresscallback">CompressCallback</a></code></td><td>Callback receiving <code>(err, result)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { deflateRawSync, inflateRaw } from "node:zlib";
+
+inflateRaw(deflateRawSync("hello"), (err, result) => {
+  if (!err) console.log(new TextDecoder().decode(result));
+});
+```
+
+```ts
+import { deflateRawSync, inflateRaw } from "node:zlib";
+
+inflateRaw(deflateRawSync("hello"), { maxOutputLength: 1024 }, (err, result) => {
+  if (!err) console.log(result.byteLength);
+});
+```
+
 ### unzip
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> unzip(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> unzip(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, options: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
@@ -263,9 +451,27 @@ Asynchronously decompress gzip- or deflate-compressed data and invoke `callback`
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>unzip(buf, options, callback)</code></div><p>Asynchronously decompress gzip- or deflate-compressed data using <code>options</code> and invoke <code>callback</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Compressed input data.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Decompression options.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compresscallback">CompressCallback</a></code></td><td>Callback receiving <code>(err, result)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { gzipSync, unzip } from "node:zlib";
+
+unzip(gzipSync("hello"), (err, result) => {
+  if (!err) console.log(new TextDecoder().decode(result));
+});
+```
+
+```ts
+import { deflateSync, unzip } from "node:zlib";
+
+unzip(deflateSync("hello"), { maxOutputLength: 1024 }, (err, result) => {
+  if (!err) console.log(result.byteLength);
+});
+```
+
 ### createGzip
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createGzip(options?: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>): <a class="vael-type-link" href="#zlibstream">ZlibStream</a>;</code></pre>
 
 Create a streaming gzip compression transform stream.
@@ -274,9 +480,19 @@ Create a streaming gzip compression transform stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Gzip <code>ZlibStream</code> transform.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createGzip } from "node:zlib";
+
+const gzip = createGzip();
+gzip.on("data", (chunk) => console.log(chunk.byteLength));
+gzip.end("streaming payload");
+```
+
 ### createGunzip
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createGunzip(options?: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>): <a class="vael-type-link" href="#zlibstream">ZlibStream</a>;</code></pre>
 
 Create a streaming gzip decompression transform stream.
@@ -285,9 +501,19 @@ Create a streaming gzip decompression transform stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Gunzip <code>ZlibStream</code> transform.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createGunzip, gzipSync } from "node:zlib";
+
+const gunzip = createGunzip();
+gunzip.on("data", (chunk) => console.log(new TextDecoder().decode(chunk)));
+gunzip.end(gzipSync("hello"));
+```
+
 ### createDeflate
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createDeflate(options?: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>): <a class="vael-type-link" href="#zlibstream">ZlibStream</a>;</code></pre>
 
 Create a streaming zlib deflate compression transform stream.
@@ -296,9 +522,19 @@ Create a streaming zlib deflate compression transform stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Deflate <code>ZlibStream</code> transform.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createDeflate } from "node:zlib";
+
+const deflate = createDeflate();
+deflate.on("data", (chunk) => console.log(chunk.byteLength));
+deflate.end("streaming payload");
+```
+
 ### createInflate
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createInflate(options?: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>): <a class="vael-type-link" href="#zlibstream">ZlibStream</a>;</code></pre>
 
 Create a streaming zlib inflate decompression transform stream.
@@ -307,9 +543,19 @@ Create a streaming zlib inflate decompression transform stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Inflate <code>ZlibStream</code> transform.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createInflate, deflateSync } from "node:zlib";
+
+const inflate = createInflate();
+inflate.on("data", (chunk) => console.log(new TextDecoder().decode(chunk)));
+inflate.end(deflateSync("hello"));
+```
+
 ### createDeflateRaw
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createDeflateRaw(options?: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>): <a class="vael-type-link" href="#zlibstream">ZlibStream</a>;</code></pre>
 
 Create a streaming raw deflate compression transform stream.
@@ -318,9 +564,19 @@ Create a streaming raw deflate compression transform stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Raw deflate <code>ZlibStream</code> transform.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createDeflateRaw } from "node:zlib";
+
+const deflateRaw = createDeflateRaw();
+deflateRaw.on("data", (chunk) => console.log(chunk.byteLength));
+deflateRaw.end("raw stream");
+```
+
 ### createInflateRaw
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createInflateRaw(options?: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>): <a class="vael-type-link" href="#zlibstream">ZlibStream</a>;</code></pre>
 
 Create a streaming raw inflate decompression transform stream.
@@ -329,9 +585,19 @@ Create a streaming raw inflate decompression transform stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Raw inflate <code>ZlibStream</code> transform.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createInflateRaw, deflateRawSync } from "node:zlib";
+
+const inflateRaw = createInflateRaw();
+inflateRaw.on("data", (chunk) => console.log(new TextDecoder().decode(chunk)));
+inflateRaw.end(deflateRawSync("raw stream"));
+```
+
 ### createUnzip
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createUnzip(options?: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>): <a class="vael-type-link" href="#zlibstream">ZlibStream</a>;</code></pre>
 
 Create a streaming auto-detecting gzip/deflate decompression transform stream.
@@ -339,6 +605,16 @@ Create a streaming auto-detecting gzip/deflate decompression transform stream.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional decompression options.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Unzip <code>ZlibStream</code> transform.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createUnzip, gzipSync } from "node:zlib";
+
+const unzip = createUnzip();
+unzip.on("data", (chunk) => console.log(new TextDecoder().decode(chunk)));
+unzip.end(gzipSync("hello"));
+```
 
 ## Interfaces
 
@@ -364,7 +640,7 @@ Compression and decompression options accepted by `node:zlib` functions.
 
 ### ZlibStream
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ZlibStream {
   <span class="vael-tok-kw">readonly</span> bytesWritten: <span class="vael-tok-kw">number</span>;
   on(eventName: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span>, listener: (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">this</span>;
@@ -400,6 +676,16 @@ Register a stream event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createGzip } from "node:zlib";
+
+const gzip = createGzip();
+gzip.on("data", (chunk) => console.log(chunk.length));
+gzip.end("hello");
+```
+
 #### ZlibStream.once
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -411,6 +697,16 @@ Register a one-time stream event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createGzip } from "node:zlib";
+
+const gzip = createGzip();
+gzip.once("end", () => console.log("done"));
+gzip.end("hello");
+```
+
 #### ZlibStream.off
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -421,6 +717,17 @@ Remove a stream event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createGzip } from "node:zlib";
+
+const gzip = createGzip();
+const onData = () => {};
+gzip.on("data", onData);
+gzip.off("data", onData);
+```
 
 #### ZlibStream.pipe
 
@@ -436,6 +743,17 @@ Pipe compressed/decompressed output into `destination`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+import { createGzip } from "node:zlib";
+
+const gzip = createGzip();
+gzip.pipe(new PassThrough());
+gzip.end("hello");
+```
+
 #### ZlibStream.write
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -447,6 +765,24 @@ Write input chunk to the compression stream.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>write(chunk, callback?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>write(chunk, encoding, callback?)</code></div><p>Write input chunk with encoding to the compression stream.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createGzip } from "node:zlib";
+
+const gzip = createGzip();
+gzip.write(new Uint8Array([1, 2, 3]));
+gzip.end();
+```
+
+```ts
+import { createGzip } from "node:zlib";
+
+const gzip = createGzip();
+gzip.write("hello", "utf8", () => console.log("chunk written"));
+gzip.end();
+```
 
 #### ZlibStream.end
 
@@ -460,6 +796,22 @@ Finish writing to the stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>end(chunk, callback?)</code></div><p>Write final chunk and finish the stream.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createGzip } from "node:zlib";
+
+const gzip = createGzip();
+gzip.end(() => console.log("flushed"));
+```
+
+```ts
+import { createGzip } from "node:zlib";
+
+const gzip = createGzip();
+gzip.end("final payload", () => console.log("done"));
+```
+
 #### ZlibStream.flush
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -470,6 +822,16 @@ Flush pending output from the zlib stream.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>kind</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | (() =&gt; <span class="vael-tok-kw">void</span>)</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { constants, createGzip } from "node:zlib";
+
+const gzip = createGzip();
+gzip.write("chunk");
+gzip.flush(constants.Z_SYNC_FLUSH, () => console.log("synced"));
+```
 
 #### ZlibStream.close
 
@@ -482,6 +844,15 @@ Close and release the underlying zlib state.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createGzip } from "node:zlib";
+
+const gzip = createGzip();
+gzip.close(() => console.log("closed"));
+```
+
 #### ZlibStream.destroy
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -492,6 +863,15 @@ Destroy the stream.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>error</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createGzip } from "node:zlib";
+
+const gzip = createGzip();
+gzip.destroy();
+```
 
 ### ZlibConstants
 
@@ -550,7 +930,7 @@ Binary or UTF-8 string input accepted by `node:zlib` functions.
 
 ### CompressCallback
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> CompressCallback = (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, result: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span>;</code></pre>
 
 Callback signature for asynchronous `node:zlib` functions.
@@ -627,7 +1007,5 @@ Bidirectional zlib status code map (`Z_OK` -> `0`, `"0"` -> `"Z_OK"`, etc.).
   <span class="vael-tok-kw">readonly</span> codes: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span>&gt;&gt;;
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
-
-<div class="vael-api-note"><strong>vjs-lite parity:</strong> <code>gzip</code>, <code>gunzip</code>, <code>deflate</code>, <code>inflate</code>, <code>deflateRaw</code>, <code>inflateRaw</code>, <code>unzip</code>, <code>createGzip</code>, <code>createGunzip</code>, <code>createDeflate</code>, <code>createInflate</code>, <code>createDeflateRaw</code>, <code>createInflateRaw</code>, <code>createUnzip</code> are available in <code>vjs</code> (V8) only and omitted from the default export in <code>vjs-lite</code>.</div>
 
 Default export object providing all `node:zlib` functions, stream factories, and constants.

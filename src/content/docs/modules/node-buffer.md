@@ -58,7 +58,7 @@ console.log(buf.toString("base64url"));
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Constants (2)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#buffer"><div class="vael-api-toc-name"><code>Buffer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Fixed-length byte buffer constructor extending <code>Uint8Array</code>.</div></a>
+<a class="vael-api-toc-item" href="#buffer-1"><div class="vael-api-toc-name"><code>Buffer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Fixed-length byte buffer constructor extending <code>Uint8Array</code>.</div></a>
 <a class="vael-api-toc-item" href="#constants-1"><div class="vael-api-toc-name"><code>constants</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Buffer size limit constants.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -81,6 +81,14 @@ Decode a base64-encoded ASCII string into a binary string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Decoded binary string (one character per byte).</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { atob } from "node:buffer";
+
+console.log(atob("dmFlbGpz")); // "vaeljs"
+```
+
 ### btoa
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -91,6 +99,14 @@ Encode a binary string (bytes `0..=255`) as base64.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Binary string to encode.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Base64-encoded ASCII string.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { btoa } from "node:buffer";
+
+console.log(btoa("vaeljs")); // "dmFlbGpz"
+```
 
 ### isUtf8
 
@@ -103,6 +119,15 @@ Return `true` if `input` contains only valid UTF-8 byte sequences.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if valid UTF-8, otherwise <code>false</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer, isUtf8 } from "node:buffer";
+
+console.log(isUtf8(Buffer.from("café", "utf8"))); // true
+console.log(isUtf8(new Uint8Array([0xff, 0xfe]))); // false
+```
+
 ### isAscii
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -113,6 +138,15 @@ Return `true` if `input` contains only 7-bit ASCII bytes (`0x00..=0x7F`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>input</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a></code></td><td>Byte buffer or view to validate.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if all bytes are ASCII, otherwise <code>false</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer, isAscii } from "node:buffer";
+
+console.log(isAscii(Buffer.from("hello"))); // true
+console.log(isAscii(Buffer.from("café", "utf8"))); // false
+```
 
 ## Classes
 
@@ -133,6 +167,7 @@ Return `true` if `input` contains only 7-bit ASCII bytes (`0x00..=0x7F`).
 }</code></pre>
 
 Immutable, raw-data `Blob` container exported by `node:buffer`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(
   sources?: <span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a> | <a class="vael-type-link" href="#blob">Blob</a>)[],
@@ -142,6 +177,15 @@ Immutable, raw-data `Blob` container exported by `node:buffer`.
 Construct a `Blob` from `sources`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>sources</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a> | <a class="vael-type-link" href="#blob">Blob</a>)[]</code></td><td>Sequence of strings, <code>ArrayBufferView</code>s, <code>ArrayBuffer</code>s, or <code>Blob</code>s.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#bloboptions">BlobOptions</a></code></td><td>Optional MIME type and line-ending mode.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Blob } from "node:buffer";
+
+const blob = new Blob(["hello ", "vaeljs"], { type: "text/plain" });
+console.log(blob.size, blob.type); // 12, "text/plain"
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>size</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Total size of the <code>Blob</code> in bytes.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>type</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Normalized MIME media type string.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -156,6 +200,16 @@ Read blob contents into a new `ArrayBuffer`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Blob } from "node:buffer";
+
+const blob = new Blob(["abc"]);
+const ab = await blob.arrayBuffer();
+console.log(ab.byteLength); // 3
+```
+
 #### Blob.bytes
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -165,6 +219,16 @@ Read blob contents into a `Uint8Array`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Blob } from "node:buffer";
+
+const blob = new Blob(["abc"]);
+const bytes = await blob.bytes();
+console.log(bytes[0]); // 97
+```
+
 #### Blob.text
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -173,6 +237,15 @@ Read blob contents into a `Uint8Array`.
 Decode blob contents as a UTF-8 string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Blob } from "node:buffer";
+
+const blob = new Blob(["hello"]);
+console.log(await blob.text()); // "hello"
+```
 
 #### Blob.slice
 
@@ -184,6 +257,16 @@ Return a new `Blob` containing bytes `[start, end)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>contentType</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#blob">Blob</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Blob } from "node:buffer";
+
+const blob = new Blob(["hello world"], { type: "text/plain" });
+const sub = blob.slice(0, 5, "text/plain");
+console.log(await sub.text()); // "hello"
+```
 
 ## Interfaces
 
@@ -281,6 +364,8 @@ Provides Node-compatible static constructors (`from`, `alloc`,
 `allocUnsafe`, `concat`, `isBuffer`, `isEncoding`, `byteLength`) and
 instance helpers (`toString`, `toJSON`, `equals`).
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { Buffer } from "node:buffer";
 
@@ -310,6 +395,8 @@ Invalid UTF-8 sequences are replaced with `U+FFFD`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code = &quot;ERR_UNKNOWN_ENCODING&quot;</code> when <code>encoding</code> is unsupported.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { Buffer } from "node:buffer";
 
@@ -328,6 +415,15 @@ Invoked automatically by `JSON.stringify()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">{ <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;Buffer&quot;</span>; data: <span class="vael-tok-kw">number</span>[] }</code> — Plain object with <code>type: &quot;Buffer&quot;</code> and byte values in <code>data</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.from([1, 2, 3]);
+console.log(buf.toJSON()); // { type: "Buffer", data: [1, 2, 3] }
+```
+
 #### Buffer.equals
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -340,6 +436,16 @@ Return `true` if `this` and `otherBuffer` have identical bytes.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if both buffers have the same length and identical byte values.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>otherBuffer</code> is not a <code>Uint8Array</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const a = Buffer.from("abc");
+const b = Buffer.from([97, 98, 99]);
+console.log(a.equals(b)); // true
+```
 
 #### Buffer.write
 
@@ -356,6 +462,25 @@ Write `string` to `this` at `offset` using `encoding` (default `"utf8"`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>write(string, offset, length, encoding?)</code></div><p>Write up to <code>length</code> bytes of <code>string</code> to <code>this</code> starting at <code>offset</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>string</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>String to encode into <code>this</code>.</td></tr><tr><td><code>offset</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Byte offset to begin writing at.</td></tr><tr><td><code>length</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum number of bytes to write.</td></tr><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#bufferencoding">BufferEncoding</a></code></td><td>Character encoding (default <code>&quot;utf8&quot;</code>).</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Number of bytes written.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(16);
+const n = buf.write("hello", "utf8");
+console.log(buf.subarray(0, n).toString("utf8")); // "hello"
+```
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(10);
+buf.write("abc", 2, "utf8");
+buf.write("xyz", 5, 2, "ascii");
+console.log(buf.subarray(2, 7).toString("utf8")); // "abcxy"
+```
+
 #### Buffer.copy
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -371,6 +496,17 @@ Copy bytes from `[sourceStart, sourceEnd)` of `this` into `target` at `targetSta
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>target</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Destination <code>Uint8Array</code> or <code>Buffer</code>.</td></tr><tr><td><code>targetStart</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Destination start offset (default <code>0</code>).</td></tr><tr><td><code>sourceStart</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Source start offset (default <code>0</code>).</td></tr><tr><td><code>sourceEnd</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Source end offset, exclusive (default <code>this.length</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Number of bytes copied.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const src = Buffer.from("abcdef");
+const dst = Buffer.alloc(4);
+src.copy(dst, 0, 2, 6);
+console.log(dst.toString("utf8")); // "cdef"
+```
 
 #### Buffer.compare
 
@@ -389,6 +525,16 @@ Compare `this` with `target` lexicographically by byte value.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">-<span class="vael-tok-num">1</span> | <span class="vael-tok-num">0</span> | <span class="vael-tok-num">1</span></code> — <code>-1</code>, <code>0</code>, or <code>1</code> indicating sort order.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const a = Buffer.from("abc");
+const b = Buffer.from("abd");
+console.log(a.compare(b)); // -1
+```
+
 #### Buffer.indexOf
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -403,6 +549,15 @@ Return the first byte index at which `value` is found in `this`, or `-1`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>String, byte integer, or <code>Uint8Array</code> sequence to search for.</td></tr><tr><td><code>byteOffset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Starting byte index (default <code>0</code>).</td></tr><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#bufferencoding">BufferEncoding</a></code></td><td>Encoding used when <code>value</code> is a string (default <code>&quot;utf8&quot;</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — First matching byte index, or <code>-1</code> if not found.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.from("vaeljs-runtime");
+console.log(buf.indexOf("runtime")); // 7
+```
 
 #### Buffer.lastIndexOf
 
@@ -419,6 +574,15 @@ Return the last byte index at which `value` is found in `this`, or `-1`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Last matching byte index, or <code>-1</code> if not found.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.from("foo-bar-foo");
+console.log(buf.lastIndexOf("foo")); // 8
+```
+
 #### Buffer.includes
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -434,6 +598,15 @@ Return `true` if `value` occurs inside `this`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if found, otherwise <code>false</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.from("hello vaeljs");
+console.log(buf.includes("vaeljs")); // true
+```
+
 #### Buffer.subarray
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -445,6 +618,15 @@ Return a new `Buffer` referencing the same memory for `[begin, end)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#buffer">Buffer</a></code> — Sliced <code>Buffer</code> view sharing memory with <code>this</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.from("abcdef");
+console.log(buf.subarray(1, 4).toString("utf8")); // "bcd"
+```
+
 #### Buffer.slice
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -455,6 +637,15 @@ Return a new `Buffer` referencing the same memory for `[start, end)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Start offset (default <code>0</code>).</td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>End offset, exclusive (default <code>this.length</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#buffer">Buffer</a></code> — Sliced <code>Buffer</code> view sharing memory with <code>this</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.from("abcdef");
+console.log(buf.slice(0, 3).toString("utf8")); // "abc"
+```
 
 #### Buffer.fill
 
@@ -472,6 +663,15 @@ Fill bytes `[offset, end)` of `this` with `value`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(6).fill("xy", 0, 6, "utf8");
+console.log(buf.toString("utf8")); // "xyxyxy"
+```
+
 #### Buffer.readUInt8
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -482,6 +682,14 @@ Read an unsigned 8-bit integer at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+console.log(Buffer.from([0xfe]).readUInt8(0)); // 254
+```
 
 #### Buffer.readInt8
 
@@ -494,6 +702,14 @@ Read a signed 8-bit integer at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+console.log(Buffer.from([0xfe]).readInt8(0)); // -2
+```
+
 #### Buffer.readUInt16BE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -504,6 +720,14 @@ Read an unsigned big-endian 16-bit integer at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+console.log(Buffer.from([0x12, 0x34]).readUInt16BE(0)); // 0x1234
+```
 
 #### Buffer.readUInt16LE
 
@@ -516,6 +740,14 @@ Read an unsigned little-endian 16-bit integer at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+console.log(Buffer.from([0x34, 0x12]).readUInt16LE(0)); // 0x1234
+```
+
 #### Buffer.readInt16BE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -526,6 +758,14 @@ Read a signed big-endian 16-bit integer at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+console.log(Buffer.from([0xff, 0xfe]).readInt16BE(0)); // -2
+```
 
 #### Buffer.readInt16LE
 
@@ -538,6 +778,14 @@ Read a signed little-endian 16-bit integer at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+console.log(Buffer.from([0xfe, 0xff]).readInt16LE(0)); // -2
+```
+
 #### Buffer.readUInt32BE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -548,6 +796,14 @@ Read an unsigned big-endian 32-bit integer at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+console.log(Buffer.from([0x00, 0x01, 0x00, 0x00]).readUInt32BE(0)); // 65536
+```
 
 #### Buffer.readUInt32LE
 
@@ -560,6 +816,14 @@ Read an unsigned little-endian 32-bit integer at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+console.log(Buffer.from([0x00, 0x00, 0x01, 0x00]).readUInt32LE(0)); // 65536
+```
+
 #### Buffer.readInt32BE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -570,6 +834,14 @@ Read a signed big-endian 32-bit integer at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+console.log(Buffer.from([0xff, 0xff, 0xff, 0xff]).readInt32BE(0)); // -1
+```
 
 #### Buffer.readInt32LE
 
@@ -582,6 +854,14 @@ Read a signed little-endian 32-bit integer at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+console.log(Buffer.from([0xff, 0xff, 0xff, 0xff]).readInt32LE(0)); // -1
+```
+
 #### Buffer.readBigUInt64BE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -592,6 +872,15 @@ Read an unsigned big-endian 64-bit integer as `bigint` at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">bigint</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.from([0, 0, 0, 0, 0, 0, 0, 42]);
+console.log(buf.readBigUInt64BE(0)); // 42n
+```
 
 #### Buffer.readBigUInt64LE
 
@@ -604,6 +893,15 @@ Read an unsigned little-endian 64-bit integer as `bigint` at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">bigint</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.from([42, 0, 0, 0, 0, 0, 0, 0]);
+console.log(buf.readBigUInt64LE(0)); // 42n
+```
+
 #### Buffer.readBigInt64BE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -614,6 +912,15 @@ Read a signed big-endian 64-bit integer as `bigint` at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">bigint</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(8, 0xff);
+console.log(buf.readBigInt64BE(0)); // -1n
+```
 
 #### Buffer.readBigInt64LE
 
@@ -626,6 +933,15 @@ Read a signed little-endian 64-bit integer as `bigint` at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">bigint</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(8, 0xff);
+console.log(buf.readBigInt64LE(0)); // -1n
+```
+
 #### Buffer.readFloatBE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -636,6 +952,16 @@ Read a big-endian 32-bit IEEE 754 float at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(4);
+buf.writeFloatBE(1.5, 0);
+console.log(buf.readFloatBE(0)); // 1.5
+```
 
 #### Buffer.readFloatLE
 
@@ -648,6 +974,16 @@ Read a little-endian 32-bit IEEE 754 float at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(4);
+buf.writeFloatLE(1.5, 0);
+console.log(buf.readFloatLE(0)); // 1.5
+```
+
 #### Buffer.readDoubleBE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -658,6 +994,16 @@ Read a big-endian 64-bit IEEE 754 double at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(8);
+buf.writeDoubleBE(3.14, 0);
+console.log(buf.readDoubleBE(0)); // 3.14
+```
 
 #### Buffer.readDoubleLE
 
@@ -670,6 +1016,16 @@ Read a little-endian 64-bit IEEE 754 double at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(8);
+buf.writeDoubleLE(3.14, 0);
+console.log(buf.readDoubleLE(0)); // 3.14
+```
+
 #### Buffer.writeUInt8
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -680,6 +1036,16 @@ Write an unsigned 8-bit integer at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(2);
+buf.writeUInt8(255, 0);
+console.log(buf[0]); // 255
+```
 
 #### Buffer.writeInt8
 
@@ -692,6 +1058,16 @@ Write a signed 8-bit integer at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(1);
+buf.writeInt8(-5, 0);
+console.log(buf.readInt8(0)); // -5
+```
+
 #### Buffer.writeUInt16BE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -702,6 +1078,16 @@ Write an unsigned big-endian 16-bit integer at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(2);
+buf.writeUInt16BE(0x1234, 0);
+console.log(buf.toString("hex")); // "1234"
+```
 
 #### Buffer.writeUInt16LE
 
@@ -714,6 +1100,16 @@ Write an unsigned little-endian 16-bit integer at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(2);
+buf.writeUInt16LE(0x1234, 0);
+console.log(buf.toString("hex")); // "3412"
+```
+
 #### Buffer.writeInt16BE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -724,6 +1120,16 @@ Write a signed big-endian 16-bit integer at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(2);
+buf.writeInt16BE(-2, 0);
+console.log(buf.readInt16BE(0)); // -2
+```
 
 #### Buffer.writeInt16LE
 
@@ -736,6 +1142,16 @@ Write a signed little-endian 16-bit integer at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(2);
+buf.writeInt16LE(-2, 0);
+console.log(buf.readInt16LE(0)); // -2
+```
+
 #### Buffer.writeUInt32BE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -746,6 +1162,16 @@ Write an unsigned big-endian 32-bit integer at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(4);
+buf.writeUInt32BE(0x01020304, 0);
+console.log(buf.toString("hex")); // "01020304"
+```
 
 #### Buffer.writeUInt32LE
 
@@ -758,6 +1184,16 @@ Write an unsigned little-endian 32-bit integer at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(4);
+buf.writeUInt32LE(0x01020304, 0);
+console.log(buf.toString("hex")); // "04030201"
+```
+
 #### Buffer.writeInt32BE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -768,6 +1204,16 @@ Write a signed big-endian 32-bit integer at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(4);
+buf.writeInt32BE(-100, 0);
+console.log(buf.readInt32BE(0)); // -100
+```
 
 #### Buffer.writeInt32LE
 
@@ -780,6 +1226,16 @@ Write a signed little-endian 32-bit integer at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(4);
+buf.writeInt32LE(-100, 0);
+console.log(buf.readInt32LE(0)); // -100
+```
+
 #### Buffer.writeBigUInt64BE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -790,6 +1246,16 @@ Write an unsigned big-endian 64-bit `bigint` at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">bigint</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(8);
+buf.writeBigUInt64BE(42n, 0);
+console.log(buf.readBigUInt64BE(0)); // 42n
+```
 
 #### Buffer.writeBigUInt64LE
 
@@ -802,6 +1268,16 @@ Write an unsigned little-endian 64-bit `bigint` at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(8);
+buf.writeBigUInt64LE(42n, 0);
+console.log(buf.readBigUInt64LE(0)); // 42n
+```
+
 #### Buffer.writeBigInt64BE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -812,6 +1288,16 @@ Write a signed big-endian 64-bit `bigint` at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">bigint</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(8);
+buf.writeBigInt64BE(-42n, 0);
+console.log(buf.readBigInt64BE(0)); // -42n
+```
 
 #### Buffer.writeBigInt64LE
 
@@ -824,6 +1310,16 @@ Write a signed little-endian 64-bit `bigint` at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(8);
+buf.writeBigInt64LE(-42n, 0);
+console.log(buf.readBigInt64LE(0)); // -42n
+```
+
 #### Buffer.writeFloatBE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -834,6 +1330,16 @@ Write a big-endian 32-bit IEEE 754 float at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(4);
+buf.writeFloatBE(2.5, 0);
+console.log(buf.readFloatBE(0)); // 2.5
+```
 
 #### Buffer.writeFloatLE
 
@@ -846,6 +1352,16 @@ Write a little-endian 32-bit IEEE 754 float at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(4);
+buf.writeFloatLE(2.5, 0);
+console.log(buf.readFloatLE(0)); // 2.5
+```
+
 #### Buffer.writeDoubleBE
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -856,6 +1372,16 @@ Write a big-endian 64-bit IEEE 754 double at `offset`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(8);
+buf.writeDoubleBE(6.25, 0);
+console.log(buf.readDoubleBE(0)); // 6.25
+```
 
 #### Buffer.writeDoubleLE
 
@@ -868,6 +1394,16 @@ Write a little-endian 64-bit IEEE 754 double at `offset`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.alloc(8);
+buf.writeDoubleLE(6.25, 0);
+console.log(buf.readDoubleLE(0)); // 6.25
+```
+
 #### Buffer.swap16
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -876,6 +1412,15 @@ Write a little-endian 64-bit IEEE 754 double at `offset`.
 Interpret `this` as 16-bit integers and swap byte order in place.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.from([0x01, 0x02, 0x03, 0x04]).swap16();
+console.log(buf.toString("hex")); // "02010403"
+```
 
 #### Buffer.swap32
 
@@ -886,6 +1431,15 @@ Interpret `this` as 32-bit integers and swap byte order in place.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.from([0x01, 0x02, 0x03, 0x04]).swap32();
+console.log(buf.toString("hex")); // "04030201"
+```
+
 #### Buffer.swap64
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -894,6 +1448,15 @@ Interpret `this` as 32-bit integers and swap byte order in place.
 Interpret `this` as 64-bit integers and swap byte order in place.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = Buffer.from([1, 2, 3, 4, 5, 6, 7, 8]).swap64();
+console.log(buf[0], buf[7]); // 8, 1
+```
 
 ### BufferConstructor
 
@@ -918,6 +1481,36 @@ Interpret `this` as 64-bit integers and swap byte order in place.
 
 Constructor and static helpers for Buffer.
 
+<div class="vael-api-sublabel">Constructor</div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">new</span> (length: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#buffer">Buffer</a>;
+<span class="vael-tok-kw">new</span> (array: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">ArrayLike</a>&lt;<span class="vael-tok-kw">number</span>&gt; | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer" target="_blank" rel="noopener">SharedArrayBuffer</a>): <a class="vael-type-link" href="#buffer">Buffer</a>;
+<span class="vael-tok-kw">new</span> (buffer: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer" target="_blank" rel="noopener">SharedArrayBuffer</a>, byteOffset?: <span class="vael-tok-kw">number</span>, length?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#buffer">Buffer</a>;</code></pre>
+
+Allocate a zero-filled `Buffer` of `length` bytes.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>new BufferConstructor(length)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>length</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>new BufferConstructor(array)</code></div><p>Create a <code>Buffer</code> copied from an array-like or backed by an <code>ArrayBuffer</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>array</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">ArrayLike</a>&lt;<span class="vael-tok-kw">number</span>&gt; | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer" target="_blank" rel="noopener">SharedArrayBuffer</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>new BufferConstructor(buffer, byteOffset?, length?)</code></div><p>Create a <code>Buffer</code> view over an <code>ArrayBuffer</code> or <code>SharedArrayBuffer</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buffer</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer" target="_blank" rel="noopener">SharedArrayBuffer</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>byteOffset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>length</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const buf = new Buffer(8);
+console.log(buf.length); // 8
+```
+
+```ts
+import { Buffer } from "node:buffer";
+
+const ab = new ArrayBuffer(8);
+const view = new Buffer(ab, 2, 4);
+console.log(view.length); // 4
+```
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>prototype</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#buffer">Buffer</a></code></td><td>Prototype object shared by all <code>Buffer</code> instances.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
@@ -941,11 +1534,28 @@ Decodes up to 16 MiB of input using `encoding` (default `"utf8"`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code = &quot;ERR_UNKNOWN_ENCODING&quot;</code> when <code>encoding</code> is unsupported, or on malformed encoded input (<code>hex</code>, <code>base64</code>, <code>base64url</code>, <code>latin1</code>, <code>ascii</code>); when <code>value</code> is not an array-like object or <code>ArrayBufferView</code>.</li><li><code>RangeError</code> — with <code>code = &quot;ERR_OUT_OF_RANGE&quot;</code> when <code>value</code> exceeds 16 MiB; when <code>byteOffset</code> or <code>length</code> is out of bounds for <code>value</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
 ```ts
 import { Buffer } from "node:buffer";
 
 const bytes = Buffer.from("6869", "hex");
 console.log(bytes.toString("utf8")); // "hi"
+```
+
+```ts
+import { Buffer } from "node:buffer";
+
+const ab = new Uint8Array([10, 20, 30, 40]).buffer;
+const view = Buffer.from(ab, 1, 2);
+console.log(view[0], view[1]); // 20, 30
+```
+
+```ts
+import { Buffer } from "node:buffer";
+
+const copied = Buffer.from([0x76, 0x61, 0x65, 0x6c]);
+console.log(copied.toString("utf8")); // "vael"
 ```
 
 #### BufferConstructor.alloc
@@ -960,6 +1570,8 @@ Allocate a zero-filled (or `fill`-initialized) `Buffer` of `size` bytes.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#buffer">Buffer</a></code> — Newly allocated and initialized <code>Buffer</code> of length <code>size</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when <code>size</code> is negative or not an integer.</li><li><code>TypeError</code> — with <code>code = &quot;ERR_UNKNOWN_ENCODING&quot;</code> when <code>encoding</code> is unsupported.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { Buffer } from "node:buffer";
@@ -983,6 +1595,15 @@ In `vaeljs`, newly allocated memory is zero-initialized for safety.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when <code>size</code> is negative or not an integer.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const scratch = Buffer.allocUnsafe(16);
+console.log(scratch.length); // 16
+```
+
 #### BufferConstructor.concat
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -995,6 +1616,8 @@ Concatenate an array of `Uint8Array` instances into a new `Buffer`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#buffer">Buffer</a></code> — New <code>Buffer</code> containing the concatenated bytes.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>list</code> is not an array or contains a non-<code>Uint8Array</code> element.</li><li><code>RangeError</code> — when <code>totalLength</code> is negative or not an integer.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { Buffer } from "node:buffer";
@@ -1014,6 +1637,15 @@ Return `true` if `value` is a `Buffer`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link" href="#buffer">Buffer</a></code> — <code>true</code> if <code>value</code> is an instance of <code>Buffer</code>, otherwise <code>false</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+console.log(Buffer.isBuffer(Buffer.from("hi"))); // true
+console.log(Buffer.isBuffer(new Uint8Array(2))); // false
+```
+
 #### BufferConstructor.isEncoding
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -1024,6 +1656,8 @@ Return `true` if `encoding` is the name of a supported character encoding.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>encoding</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Encoding name to test.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">encoding <span class="vael-tok-kw">is</span> <a class="vael-type-link" href="#bufferencoding">BufferEncoding</a></code> — <code>true</code> if <code>encoding</code> is supported by <code>Buffer</code>, otherwise <code>false</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { Buffer } from "node:buffer";
@@ -1043,6 +1677,14 @@ Compare two `Uint8Array` or `Buffer` instances lexicographically by byte value.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">-<span class="vael-tok-num">1</span> | <span class="vael-tok-num">0</span> | <span class="vael-tok-num">1</span></code> — <code>-1</code> if <code>buf1 &lt; buf2</code>, <code>1</code> if <code>buf1 &gt; buf2</code>, or <code>0</code> if equal.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+console.log(Buffer.compare(Buffer.from("a"), Buffer.from("b"))); // -1
+```
+
 #### BufferConstructor.copyBytesFrom
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1053,6 +1695,16 @@ Copy `length` elements from `view` starting at `offset` into a newly allocated `
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>view</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code></td><td>Source <code>ArrayBufferView</code> (<code>TypedArray</code> or <code>DataView</code>).</td></tr><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Element offset in <code>view</code> to start copying from (default <code>0</code>).</td></tr><tr><td><code>length</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of elements to copy (default: remainder of <code>view</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#buffer">Buffer</a></code> — Newly allocated <code>Buffer</code> containing copied bytes.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+
+const u16 = new Uint16Array([0x0102, 0x0304, 0x0506]);
+const buf = Buffer.copyBytesFrom(u16, 1, 2);
+console.log(buf.byteLength); // 4
+```
 
 #### BufferConstructor.byteLength
 
@@ -1066,6 +1718,8 @@ Return the byte length of `value` when encoded with `encoding`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Byte length of <code>value</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>value</code> has an unsupported type or <code>encoding</code> is unknown (<code>ERR_UNKNOWN_ENCODING</code>).</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { Buffer } from "node:buffer";

@@ -5,11 +5,10 @@ description: Practical guide to SSRF-hardened API calls with fetch/fetchSync, Fe
 
 [`vael:fetch`](/modules/vael-fetch/) provides an outbound HTTP/HTTPS client (`fetch`, `fetchSync`) and a streaming atomic file downloader (`download`, `downloadSync`). Neither `fetch` nor any Web global is installed on `globalThis` — import explicitly from `"vael:fetch"`.
 
-:::note[Release Scope & `vjs` vs `vjs-lite` Parity]
-`vael:fetch` is live in `v0.0.0-alpha.5` (gated by the default `vael-fetch` Cargo feature).
+:::note[Release Scope & `vjs` / `vjs-lite` Parity]
+`vael:fetch` is live in `v0.0.0-alpha.7` (gated by the default `vael-fetch` Cargo feature on native runtimes; not available on `wasm32`).
 
-- **`vjs` (V8):** Exposes async `fetch()`, async `download()`, sync `fetchSync()`, sync `downloadSync()`, and `FetchError`.
-- **`vjs-lite` (QuickJS):** Exposes synchronous `fetchSync()`, `downloadSync()`, and `FetchError` using blocking `ureq` + `rustls` (zero Tokio/Hyper).
+- **Both `vjs` (V8) and native `vjs-lite` (QuickJS):** Expose the full async and sync surface — async `fetch()`, async `download()` (with `AbortSignal` and `onProgress`), sync `fetchSync()`, sync `downloadSync()`, and `FetchError`. On `vjs-lite`, async requests run via the zero-Tokio `HostReactor` + `ureq` + `rustls` (zero Tokio/Hyper).
 :::
 
 ## 1. JSON API Requests (`fetch` / `fetchSync`)
@@ -108,7 +107,7 @@ try {
 
 ## 3. Streaming Atomic SHA-256 Downloads (`download` / `downloadSync`)
 
-Use `download()` (`vjs`) or `downloadSync()` (`vjs` & `vjs-lite`) instead of buffering large files in memory:
+Use `download()` or `downloadSync()` (both run on `vjs` and native `vjs-lite`) instead of buffering large files in memory:
 
 - Streams directly to a sibling temporary file in the destination directory (so `destPath` never sees partial bytes).
 - Rejects non-2xx HTTP statuses with `VAEL_FETCH_HTTP_STATUS` without creating or modifying `destPath`.
@@ -121,8 +120,8 @@ Use `download()` (`vjs`) or `downloadSync()` (`vjs` & `vjs-lite`) instead of buf
 import { download } from "vael:fetch";
 
 const result = await download(
-  "https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.5/vjs-v0.0.0-alpha.5-linux-amd64.tar.gz",
-  "./artifacts/vjs-v0.0.0-alpha.5-linux-amd64.tar.gz",
+  "https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.7/vjs-v0.0.0-alpha.7-linux-amd64.tar.gz",
+  "./artifacts/vjs-v0.0.0-alpha.7-linux-amd64.tar.gz",
   {
     expectedSha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     maxBytes: 128 * 1024 * 1024, // 128 MiB cap
@@ -138,9 +137,9 @@ const result = await download(
 console.log(`Saved ${result.bytesWritten} bytes to ${result.path} (sha256: ${result.sha256})`);
 ```
 
-## 4. Portable Scripts Across `vjs` and `vjs-lite`
+## 4. Synchronous Scripts (`fetchSync` & `downloadSync`)
 
-If a script must run under both `vjs` and `vjs-lite`, import `fetchSync` and `downloadSync`:
+For synchronous scripts (or scripts without `async`/`await`), import `fetchSync` and `downloadSync`:
 
 ```ts
 import { downloadSync, fetchSync } from "vael:fetch";

@@ -93,6 +93,27 @@ invoking the trailing callback upon completion.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">any</span></code> — The final destination stream.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { PassThrough, Readable, pipeline } from "node:stream";
+
+pipeline(Readable.from(["hello"]), new PassThrough(), (err) => {
+  if (err) console.error(err);
+});
+```
+
+```ts
+import { PassThrough, Readable, Transform, pipeline } from "node:stream";
+
+const upper = new Transform({
+  transform(chunk, _enc, cb) { cb(null, String(chunk).toUpperCase()); },
+});
+pipeline(Readable.from(["hi"]), upper, new PassThrough(), (err) => {
+  console.log("done", err ?? "ok");
+});
+```
+
 ### finished
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -113,6 +134,28 @@ writable, or has errored or closed prematurely.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>finished(stream, options, callback)</code></div><p>Register <code>callback</code> with explicit <code>options</code> to be notified when <code>stream</code> finishes.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Stream to observe.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#finishedoptions">FinishedOptions</a></code></td><td>Completion observation options.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Completion callback <code>(err?: Error | null) =&gt; void</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code> — Cleanup function removing the registered listeners.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { PassThrough, finished } from "node:stream";
+
+const pass = new PassThrough();
+const cleanup = finished(pass, (err) => {
+  console.log("finished", err ?? "ok");
+});
+pass.end("data");
+```
+
+```ts
+import { PassThrough, finished } from "node:stream";
+
+const ac = new AbortController();
+const pass = new PassThrough();
+finished(pass, { signal: ac.signal, writable: true }, (err) => {
+  console.log(err?.message ?? "closed");
+});
+```
+
 ### compose
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -123,6 +166,18 @@ Compose two or more streams or transform functions into a single `Duplex` stream
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...streams</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">any</span>[]</code></td><td>Ordered pipeline stages to compose.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#duplex">Duplex</a></code> — Composed <code>Duplex</code> stream.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough, Transform, compose } from "node:stream";
+
+const upper = new Transform({
+  transform(chunk, _enc, cb) { cb(null, String(chunk).toUpperCase()); },
+});
+const composed = compose(upper, new PassThrough());
+composed.end("hello");
+```
 
 ### addAbortSignal
 
@@ -135,6 +190,17 @@ Attach an `AbortSignal` to `stream` so aborting destroys `stream` with an `Abort
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code> — The same <code>stream</code> instance.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough, addAbortSignal } from "node:stream";
+
+const ac = new AbortController();
+const pass = addAbortSignal(ac.signal, new PassThrough());
+ac.abort();
+console.log(pass.destroyed);
+```
+
 ### isErrored
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -145,6 +211,15 @@ Return `true` if `stream` has encountered an error.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Stream instance to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>stream</code> is in an errored state.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough, isErrored } from "node:stream";
+
+const pass = new PassThrough();
+console.log(isErrored(pass)); // false
+```
 
 ### isReadable
 
@@ -157,6 +232,15 @@ Return `true` if `stream` is readable and not yet ended/destroyed.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>stream</code> is readable.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable, isReadable } from "node:stream";
+
+const r = Readable.from(["hi"]);
+console.log(isReadable(r)); // true
+```
+
 ### isWritable
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -167,6 +251,15 @@ Return `true` if `stream` is writable and not yet ended/destroyed.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Stream instance to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>stream</code> is writable.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough, isWritable } from "node:stream";
+
+const pass = new PassThrough();
+console.log(isWritable(pass)); // true
+```
 
 ## Classes
 
@@ -227,6 +320,15 @@ Register an event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const s = new PassThrough();
+s.addListener("close", () => console.log("closed"));
+```
+
 #### Stream.on
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -237,6 +339,15 @@ Register an event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const s = new PassThrough();
+s.on("data", (chunk) => console.log(chunk));
+```
 
 #### Stream.once
 
@@ -249,6 +360,15 @@ Register a one-time event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const s = new PassThrough();
+s.once("end", () => console.log("ended"));
+```
+
 #### Stream.removeListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -259,6 +379,17 @@ Remove an event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const s = new PassThrough();
+const fn = () => {};
+s.on("data", fn);
+s.removeListener("data", fn);
+```
 
 #### Stream.off
 
@@ -271,6 +402,17 @@ Alias for `removeListener`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const s = new PassThrough();
+const fn = () => {};
+s.on("data", fn);
+s.off("data", fn);
+```
+
 #### Stream.removeAllListeners
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -281,6 +423,16 @@ Remove all listeners or listeners for `eventName`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const s = new PassThrough();
+s.on("data", () => {});
+s.removeAllListeners("data");
+```
 
 #### Stream.setMaxListeners
 
@@ -293,6 +445,15 @@ Set maximum listener count.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const s = new PassThrough();
+s.setMaxListeners(20);
+```
+
 #### Stream.getMaxListeners
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -301,6 +462,15 @@ Set maximum listener count.
 Get maximum listener count.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const s = new PassThrough();
+console.log(s.getMaxListeners());
+```
 
 #### Stream.listeners
 
@@ -313,6 +483,16 @@ Return registered listeners for `eventName`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const s = new PassThrough();
+s.on("data", () => {});
+console.log(s.listeners("data").length);
+```
+
 #### Stream.rawListeners
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -323,6 +503,16 @@ Return raw listener wrappers for `eventName`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const s = new PassThrough();
+s.once("end", () => {});
+console.log(s.rawListeners("end").length);
+```
 
 #### Stream.emit
 
@@ -335,6 +525,16 @@ Emit an event synchronously.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Stream } from "node:stream";
+
+const s = new Stream();
+s.on("ping", (v) => console.log(v));
+s.emit("ping", "ok");
+```
+
 #### Stream.listenerCount
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -345,6 +545,16 @@ Return listener count for `eventName`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const s = new PassThrough();
+s.on("data", () => {});
+console.log(s.listenerCount("data")); // 1
+```
 
 #### Stream.prependListener
 
@@ -357,6 +567,15 @@ Prepend an event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const s = new PassThrough();
+s.prependListener("data", (chunk) => console.log("first", chunk));
+```
+
 #### Stream.prependOnceListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -368,6 +587,15 @@ Prepend a one-time event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const s = new PassThrough();
+s.prependOnceListener("end", () => console.log("first end"));
+```
+
 #### Stream.eventNames
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -376,6 +604,16 @@ Prepend a one-time event listener.
 Return all registered event names.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const s = new PassThrough();
+s.on("data", () => {});
+console.log(s.eventNames());
+```
 
 #### Stream.pipe
 
@@ -390,6 +628,16 @@ Pipe output from this stream into `destination`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>destination</code></td><td><code class="vael-type-inline">T</code></td><td>Target writable stream.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ end?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Optional <code>{ end }</code> piping flag.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code> — <code>destination</code> for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough, Readable } from "node:stream";
+
+const src = Readable.from(["hello"]);
+const dst = new PassThrough();
+src.pipe(dst);
+```
 
 ### Readable
 
@@ -425,12 +673,26 @@ Pipe output from this stream into `destination`.
 }</code></pre>
 
 Node-compatible readable stream.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#readableoptions">ReadableOptions</a>);</code></pre>
 
 Construct a `Readable` stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readableoptions">ReadableOptions</a></code></td><td>Optional stream configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+
+const r = new Readable({
+  read() {
+    this.push("chunk");
+    this.push(null);
+  },
+});
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>readable</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the stream is currently readable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>readableEnded</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>&quot;end&quot;</code> has been emitted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>readableFlowing</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span> | <span class="vael-tok-kw">null</span></code></td><td>Current flowing mode state (<code>null</code>, <code>true</code>, or <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>readableHighWaterMark</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Configured buffer high-water mark.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>readableLength</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of bytes or objects currently buffered.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>readableObjectMode</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the stream operates in object mode.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>destroyed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>destroy()</code> has been called.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>errored</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span></code></td><td>Error passed to <code>destroy(err)</code>, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>&quot;close&quot;</code> has been emitted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -447,6 +709,19 @@ Internal read hook overridden by subclasses.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+
+class MyReadable extends Readable {
+  override _read(_size: number): void {
+    this.push("data");
+    this.push(null);
+  }
+}
+```
+
 #### Readable.read
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -457,6 +732,15 @@ Pull up to `size` bytes/objects from the internal buffer.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>size</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">any</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+
+const r = Readable.from(["abcdef"]);
+console.log(r.read());
+```
 
 #### Readable.setEncoding
 
@@ -469,6 +753,15 @@ Set character encoding used to decode emitted chunks.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+
+const r = Readable.from([new Uint8Array([104, 105])]);
+r.setEncoding("utf8");
+```
+
 #### Readable.pause
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -477,6 +770,16 @@ Set character encoding used to decode emitted chunks.
 Switch out of flowing mode and pause `"data"` events.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+
+const r = Readable.from(["a", "b"]);
+r.pause();
+console.log(r.isPaused()); // true
+```
 
 #### Readable.resume
 
@@ -487,6 +790,16 @@ Switch into flowing mode and resume `"data"` events.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+
+const r = Readable.from(["a", "b"]);
+r.pause();
+r.resume();
+```
+
 #### Readable.isPaused
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -495,6 +808,15 @@ Switch into flowing mode and resume `"data"` events.
 Return `true` if the stream is currently paused.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+
+const r = Readable.from(["a"]);
+console.log(r.isPaused());
+```
 
 #### Readable.unpipe
 
@@ -507,6 +829,17 @@ Detach one or all piped destinations.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough, Readable } from "node:stream";
+
+const src = Readable.from(["hello"]);
+const dst = new PassThrough();
+src.pipe(dst);
+src.unpipe(dst);
+```
+
 #### Readable.unshift
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -517,6 +850,16 @@ Push `chunk` back to the front of the read queue.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">any</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+
+const r = new Readable({ read() {} });
+r.push("world");
+r.unshift("hello ");
+```
 
 #### Readable.push
 
@@ -529,6 +872,16 @@ Push `chunk` into the read queue (`null` signals EOF).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+
+const r = new Readable({ read() {} });
+r.push("hello");
+r.push(null);
+```
+
 #### Readable.destroy
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -540,6 +893,15 @@ Destroy the stream and optionally emit `"error"`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+
+const r = Readable.from(["data"]);
+r.destroy();
+```
+
 #### Readable.[Symbol.asyncIterator]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -548,6 +910,16 @@ Destroy the stream and optionally emit `"error"`.
 Iterate asynchronously over emitted chunks.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;<span class="vael-tok-kw">any</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+
+for await (const chunk of Readable.from(["a", "b"])) {
+  console.log(chunk);
+}
+```
 
 #### Readable.from
 
@@ -563,6 +935,26 @@ Create a `Readable` stream from an iterable or async iterable.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#readable">Readable</a></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { Readable } from "node:stream";
+
+const r = Readable.from(["one", "two"]);
+for await (const item of r) {
+  console.log(item);
+}
+```
+
+```ts
+import { Readable } from "node:stream";
+
+async function* gen() {
+  yield "async-chunk";
+}
+const r = Readable.from(gen(), { objectMode: true });
+```
+
 #### Readable.toWeb
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -574,6 +966,15 @@ Convert a `Readable` into a WHATWG `ReadableStream`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+
+const webStream = Readable.toWeb(Readable.from(["hello"]));
+console.log(webStream);
+```
+
 #### Readable.fromWeb
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -584,6 +985,16 @@ Convert a WHATWG `ReadableStream` into a Node `Readable`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>readableStream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readableoptions">ReadableOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#readable">Readable</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+import { ReadableStream } from "node:stream/web";
+
+const webStream = ReadableStream.from(["hello"]);
+const nodeReadable = Readable.fromWeb(webStream);
+```
 
 ### Writable
 
@@ -623,12 +1034,27 @@ Convert a WHATWG `ReadableStream` into a Node `Readable`.
 }</code></pre>
 
 Node-compatible writable stream.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#writableoptions">WritableOptions</a>);</code></pre>
 
 Construct a `Writable` stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#writableoptions">WritableOptions</a></code></td><td>Optional stream configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Writable } from "node:stream";
+
+const chunks: unknown[] = [];
+const w = new Writable({
+  write(chunk, _enc, cb) {
+    chunks.push(chunk);
+    cb();
+  },
+});
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>writable</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the stream is currently writable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writableEnded</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>end()</code> has been called.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writableFinished</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>&quot;finish&quot;</code> has been emitted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writableHighWaterMark</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Configured buffer high-water mark.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writableLength</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of bytes or objects currently queued for writing.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writableObjectMode</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the stream operates in object mode.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writableCorked</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Nesting depth of <code>cork()</code> calls.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>destroyed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>destroy()</code> has been called.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>errored</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span></code></td><td>Error passed to <code>destroy(err)</code>, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>&quot;close&quot;</code> has been emitted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -649,6 +1075,19 @@ Internal write hook overridden by subclasses.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Writable } from "node:stream";
+
+class LogWritable extends Writable {
+  override _write(chunk: unknown, _enc: string, cb: (err?: Error | null) => void): void {
+    console.log(String(chunk));
+    cb();
+  }
+}
+```
+
 #### Writable.write
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -665,6 +1104,24 @@ Write `chunk` to the stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>write(chunk, encoding, callback?)</code></div><p>Write <code>chunk</code> with explicit string <code>encoding</code> to the stream.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">any</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const w = new PassThrough();
+w.write("hello");
+w.end();
+```
+
+```ts
+import { PassThrough } from "node:stream";
+
+const w = new PassThrough();
+w.write("hello", "utf8", () => console.log("written"));
+w.end();
+```
+
 #### Writable.end
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -680,6 +1137,22 @@ Signal that no more data will be written.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>end(chunk, encoding, callback?)</code></div><p>Write a final <code>chunk</code> with <code>encoding</code> and close the writable stream.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">any</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const w = new PassThrough();
+w.end(() => console.log("finished"));
+```
+
+```ts
+import { PassThrough } from "node:stream";
+
+const w = new PassThrough();
+w.end("final chunk", "utf8", () => console.log("done"));
+```
+
 #### Writable.cork
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -689,6 +1162,18 @@ Buffer subsequent writes in memory until `uncork()` is called.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const w = new PassThrough();
+w.cork();
+w.write("a");
+w.write("b");
+w.uncork();
+```
+
 #### Writable.uncork
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -697,6 +1182,17 @@ Buffer subsequent writes in memory until `uncork()` is called.
 Flush all writes buffered since `cork()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const w = new PassThrough();
+w.cork();
+w.write("buffered");
+w.uncork();
+```
 
 #### Writable.setDefaultEncoding
 
@@ -709,6 +1205,15 @@ Set the default string encoding for `write()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const w = new PassThrough();
+w.setDefaultEncoding("utf8");
+```
+
 #### Writable.destroy
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -719,6 +1224,15 @@ Destroy the stream and optionally emit `"error"`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>error</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const w = new PassThrough();
+w.destroy();
+```
 
 #### Writable.toWeb
 
@@ -731,6 +1245,15 @@ Convert a `Writable` into a WHATWG `WritableStream`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough, Writable } from "node:stream";
+
+const webWritable = Writable.toWeb(new PassThrough());
+console.log(webWritable);
+```
+
 #### Writable.fromWeb
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -741,6 +1264,16 @@ Convert a WHATWG `WritableStream` into a Node `Writable`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>writableStream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#writableoptions">WritableOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#writable">Writable</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Writable } from "node:stream";
+import { WritableStream } from "node:stream/web";
+
+const webWritable = new WritableStream();
+const nodeWritable = Writable.fromWeb(webWritable);
+```
 
 ### Duplex
 
@@ -781,12 +1314,28 @@ Convert a WHATWG `WritableStream` into a Node `Writable`.
 }</code></pre>
 
 Node-compatible bidirectional `Duplex` stream implementing both `Readable` and `Writable`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#duplexoptions">DuplexOptions</a>);</code></pre>
 
 Construct a `Duplex` stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#duplexoptions">DuplexOptions</a></code></td><td>Optional duplex stream configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Duplex } from "node:stream";
+
+const d = new Duplex({
+  read() {
+    this.push(null);
+  },
+  write(_chunk, _enc, cb) {
+    cb();
+  },
+});
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>writable</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the writable side is currently writable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writableEnded</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>end()</code> has been called.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writableFinished</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>&quot;finish&quot;</code> has been emitted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writableHighWaterMark</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Writable high-water mark.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writableLength</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Queued bytes or objects on the writable side.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writableObjectMode</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the writable side operates in object mode.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writableCorked</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Nesting depth of <code>cork()</code> calls.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>allowHalfOpen</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether half-open mode is enabled.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -807,6 +1356,20 @@ Internal write hook overridden by subclasses.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Duplex } from "node:stream";
+
+class EchoDuplex extends Duplex {
+  override _read(_size: number): void {}
+  override _write(chunk: unknown, _enc: string, cb: (err?: Error | null) => void): void {
+    this.push(chunk);
+    cb();
+  }
+}
+```
+
 #### Duplex.write
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -823,6 +1386,22 @@ Write `chunk` to the writable side.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>write(chunk, encoding, callback?)</code></div><p>Write <code>chunk</code> with explicit <code>encoding</code> to the writable side.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">any</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const d = new PassThrough();
+d.write("ping");
+```
+
+```ts
+import { PassThrough } from "node:stream";
+
+const d = new PassThrough();
+d.write("ping", "utf8", () => console.log("sent"));
+```
+
 #### Duplex.end
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -838,6 +1417,22 @@ End the writable side of the duplex stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>end(chunk, encoding, callback?)</code></div><p>Write a final <code>chunk</code> with <code>encoding</code> and end the writable side.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">any</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const d = new PassThrough();
+d.end();
+```
+
+```ts
+import { PassThrough } from "node:stream";
+
+const d = new PassThrough();
+d.end("last", "utf8", () => console.log("ended"));
+```
+
 #### Duplex.cork
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -847,6 +1442,17 @@ Buffer subsequent writes until `uncork()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const d = new PassThrough();
+d.cork();
+d.write("a");
+d.uncork();
+```
+
 #### Duplex.uncork
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -855,6 +1461,17 @@ Buffer subsequent writes until `uncork()`.
 Flush buffered writes.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const d = new PassThrough();
+d.cork();
+d.write("a");
+d.uncork();
+```
 
 #### Duplex.setDefaultEncoding
 
@@ -867,6 +1484,15 @@ Set the default string encoding for `write()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const d = new PassThrough();
+d.setDefaultEncoding("utf8");
+```
+
 #### Duplex.from
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -878,6 +1504,17 @@ Create a `Duplex` stream from a string, buffer, iterable, or stream pair.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#duplex">Duplex</a></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Duplex } from "node:stream";
+
+const d = Duplex.from("hello");
+for await (const chunk of d) {
+  console.log(chunk);
+}
+```
+
 #### Duplex.toWeb
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -888,6 +1525,15 @@ Convert a `Duplex` into a `{ readable, writable }` WHATWG pair.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>streamDuplex</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#duplex">Duplex</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">{ readable: <span class="vael-tok-kw">unknown</span>; writable: <span class="vael-tok-kw">unknown</span> }</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Duplex, PassThrough } from "node:stream";
+
+const pair = Duplex.toWeb(new PassThrough());
+console.log(pair.readable, pair.writable);
+```
 
 #### Duplex.fromWeb
 
@@ -903,6 +1549,16 @@ Convert a `{ readable, writable }` WHATWG pair into a `Duplex`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#duplex">Duplex</a></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Duplex } from "node:stream";
+import { TransformStream } from "node:stream/web";
+
+const ts = new TransformStream();
+const d = Duplex.fromWeb({ readable: ts.readable, writable: ts.writable });
+```
+
 ### Transform
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -917,12 +1573,25 @@ Convert a `{ readable, writable }` WHATWG pair into a `Duplex`.
 }</code></pre>
 
 Duplex stream whose output is computed from its input.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#transformoptions">TransformOptions</a>);</code></pre>
 
 Construct a `Transform` stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transformoptions">TransformOptions</a></code></td><td>Optional transform hooks and stream configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Transform } from "node:stream";
+
+const upper = new Transform({
+  transform(chunk, _enc, cb) {
+    cb(null, String(chunk).toUpperCase());
+  },
+});
+```
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -941,6 +1610,18 @@ Internal transform hook overridden by subclasses.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Transform } from "node:stream";
+
+class UpperTransform extends Transform {
+  override _transform(chunk: unknown, _enc: string, cb: (err?: Error | null, data?: unknown) => void): void {
+    cb(null, String(chunk).toUpperCase());
+  }
+}
+```
+
 #### Transform._flush
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -952,6 +1633,18 @@ Internal flush hook invoked before the readable side ends.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Transform } from "node:stream";
+
+class FooterTransform extends Transform {
+  override _flush(cb: (err?: Error | null, data?: unknown) => void): void {
+    cb(null, "\n--end--");
+  }
+}
+```
+
 ### PassThrough
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -960,12 +1653,22 @@ Internal flush hook invoked before the readable side ends.
 }</code></pre>
 
 Trivial `Transform` implementation passing input bytes or objects directly to output.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#transformoptions">TransformOptions</a>);</code></pre>
 
 Construct a `PassThrough` stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transformoptions">TransformOptions</a></code></td><td>Optional transform stream configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+
+const pass = new PassThrough();
+pass.end("echo");
+```
 
 ## Interfaces
 
@@ -996,6 +1699,16 @@ Register an `"abort"` listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "node:stream";
+
+const ac = new AbortController();
+const signal: AbortSignalLike = ac.signal;
+signal.addEventListener("abort", () => console.log("aborted"), { once: true });
+```
+
 #### AbortSignalLike.removeEventListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1006,6 +1719,18 @@ Unregister an `"abort"` listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Event type (<code>&quot;abort&quot;</code>).</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback to remove.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "node:stream";
+
+const ac = new AbortController();
+const signal: AbortSignalLike = ac.signal;
+const onAbort = () => console.log("aborted");
+signal.addEventListener("abort", onAbort);
+signal.removeEventListener?.("abort", onAbort);
+```
 
 ### StreamOptions
 
@@ -1110,6 +1835,20 @@ Custom `_construct(callback)` hook invoked before I/O.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Duplex, type DuplexOptions } from "node:stream";
+
+const opts: DuplexOptions = {
+  construct(callback) {
+    callback(null);
+  },
+};
+const d = new Duplex(opts);
+d.end();
+```
+
 #### DuplexOptions.destroy
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1120,6 +1859,20 @@ Custom `_destroy(err, callback)` implementation.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>this</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#duplex">Duplex</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>error</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Duplex, type DuplexOptions } from "node:stream";
+
+const opts: DuplexOptions = {
+  destroy(err, callback) {
+    callback(err);
+  },
+};
+const d = new Duplex(opts);
+d.destroy();
+```
 
 ### TransformOptions
 
@@ -1203,6 +1956,15 @@ Read contents into an `ArrayBuffer`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable, consumers } from "node:stream";
+
+const b = await consumers.blob(Readable.from(["abc"]));
+console.log((await b.arrayBuffer()).byteLength);
+```
+
 #### BlobLike.bytes
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1212,6 +1974,15 @@ Read contents into a `Uint8Array`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable, consumers } from "node:stream";
+
+const b = await consumers.blob(Readable.from(["abc"]));
+console.log(await b.bytes());
+```
+
 #### BlobLike.text
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1220,6 +1991,15 @@ Read contents into a `Uint8Array`.
 Decode contents as UTF-8 text.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable, consumers } from "node:stream";
+
+const b = await consumers.blob(Readable.from(["hello"]));
+console.log(await b.text());
+```
 
 #### BlobLike.slice
 
@@ -1231,6 +2011,15 @@ Return a sliced `BlobLike`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>contentType</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#bloblike">BlobLike</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable, consumers } from "node:stream";
+
+const b = await consumers.blob(Readable.from(["abcdef"]));
+console.log(await b.slice(0, 3).text());
+```
 
 ### StreamPromises
 
@@ -1257,6 +2046,23 @@ Pipe an array of streams and await completion.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>pipeline(...streams)</code></div><p>Pipe variadic stream stages and await completion.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...streams</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { PassThrough, Readable, promises } from "node:stream";
+
+const src = Readable.from(["hello"]);
+const dst = new PassThrough();
+await promises.pipeline([src, dst]);
+```
+
+```ts
+import { PassThrough, Readable, promises } from "node:stream";
+
+const ac = new AbortController();
+await promises.pipeline(Readable.from(["hi"]), new PassThrough(), { signal: ac.signal });
+```
+
 #### StreamPromises.finished
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1267,6 +2073,16 @@ Wait for a stream to finish, close, or error.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#finishedoptions">FinishedOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough, promises } from "node:stream";
+
+const pass = new PassThrough();
+pass.end("done");
+await promises.finished(pass);
+```
 
 ### StreamConsumers
 
@@ -1295,6 +2111,15 @@ Consume stream into an `ArrayBuffer`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable, consumers } from "node:stream";
+
+const ab = await consumers.arrayBuffer(Readable.from(["abc"]));
+console.log(ab.byteLength);
+```
+
 #### StreamConsumers.blob
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1305,6 +2130,15 @@ Consume stream into a `Blob`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">AsyncIterable</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | { getReader(): <span class="vael-tok-kw">unknown</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#bloblike">BlobLike</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable, consumers } from "node:stream";
+
+const b = await consumers.blob(Readable.from(["abc"]));
+console.log(b.size);
+```
 
 #### StreamConsumers.buffer
 
@@ -1317,6 +2151,15 @@ Consume stream into a `Buffer` (`Uint8Array`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable, consumers } from "node:stream";
+
+const buf = await consumers.buffer(Readable.from(["abc"]));
+console.log(buf.byteLength);
+```
+
 #### StreamConsumers.bytes
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1327,6 +2170,15 @@ Consume stream into a `Uint8Array`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">AsyncIterable</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | { getReader(): <span class="vael-tok-kw">unknown</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable, consumers } from "node:stream";
+
+const raw = await consumers.bytes(Readable.from(["abc"]));
+console.log(raw.byteLength);
+```
 
 #### StreamConsumers.json
 
@@ -1339,6 +2191,15 @@ Consume stream and parse JSON.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable, consumers } from "node:stream";
+
+const obj = await consumers.json(Readable.from(['{"ok":true}']));
+console.log(obj);
+```
+
 #### StreamConsumers.text
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1349,6 +2210,15 @@ Consume stream and decode UTF-8 text.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">AsyncIterable</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | { getReader(): <span class="vael-tok-kw">unknown</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable, consumers } from "node:stream";
+
+const s = await consumers.text(Readable.from(["hello"]));
+console.log(s);
+```
 
 ## Constants
 

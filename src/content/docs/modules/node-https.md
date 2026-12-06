@@ -85,6 +85,24 @@ Create a new HTTPS `Server`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>createServer(requestListener?)</code></div><p>Create a new HTTPS <code>Server</code> with an optional <code>&quot;request&quot;</code> listener.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>requestListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#requestlistener">RequestListener</a></code></td><td>Optional <code>&quot;request&quot;</code> event listener.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#server">Server</a></code> — New HTTPS <code>Server</code>.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." }, (_req, res) => {
+  res.writeHead(200);
+  res.end("secure ok\n");
+});
+server.listen(0, "127.0.0.1");
+```
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer((_req, res) => res.end("ok"));
+```
+
 ### request
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -103,6 +121,27 @@ Initiate an HTTPS request using `options`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>request(options, callback?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#requestoptions">RequestOptions</a> | <span class="vael-tok-kw">string</span> | import(<span class="vael-tok-str">&quot;node:url&quot;</span>).URL</code></td><td>Request options or URL string.</td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(res: import(<span class="vael-tok-str">&quot;node:http&quot;</span>).IncomingMessage) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional <code>&quot;response&quot;</code> listener.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline">import(<span class="vael-tok-str">&quot;node:http&quot;</span>).ClientRequest</code> — Outgoing <code>ClientRequest</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>request(url, options, callback?)</code></div><p>Initiate an HTTPS request to <code>url</code> with explicit <code>options</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | import(<span class="vael-tok-str">&quot;node:url&quot;</span>).URL</code></td><td>Target URL string or <code>URL</code>.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#requestoptions">RequestOptions</a></code></td><td>Request options merged over <code>url</code>.</td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(res: import(<span class="vael-tok-str">&quot;node:http&quot;</span>).IncomingMessage) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional <code>&quot;response&quot;</code> listener.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline">import(<span class="vael-tok-str">&quot;node:http&quot;</span>).ClientRequest</code> — Outgoing <code>ClientRequest</code>.</div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { request } from "node:https";
+
+const req = request({ hostname: "example.com", port: 443, path: "/api", method: "POST" }, (res) => {
+  console.log(res.statusCode);
+  res.resume();
+});
+req.end('{"hello":"world"}');
+```
+
+```ts
+import { request } from "node:https";
+
+const req = request("https://example.com/status", { method: "HEAD" }, (res) => {
+  console.log(res.headers);
+});
+req.end();
+```
 
 ### get
 
@@ -124,6 +163,26 @@ automatically calls `.end()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>get(url, options, callback?)</code></div><p>Convenience <code>&quot;GET&quot;</code> request to <code>url</code> with explicit <code>options</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | import(<span class="vael-tok-str">&quot;node:url&quot;</span>).URL</code></td><td>Target URL string or <code>URL</code>.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#requestoptions">RequestOptions</a></code></td><td>Request options merged over <code>url</code>.</td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(res: import(<span class="vael-tok-str">&quot;node:http&quot;</span>).IncomingMessage) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional <code>&quot;response&quot;</code> listener.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline">import(<span class="vael-tok-str">&quot;node:http&quot;</span>).ClientRequest</code> — Outgoing <code>ClientRequest</code>.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { get } from "node:https";
+
+get("https://example.com/", (res) => {
+  console.log(res.statusCode);
+  res.resume();
+});
+```
+
+```ts
+import { get } from "node:https";
+
+get("https://example.com/json", { rejectUnauthorized: true }, (res) => {
+  res.setEncoding("utf8");
+  res.on("data", (chunk) => console.log(chunk));
+});
+```
+
 ## Classes
 
 ### Agent
@@ -142,12 +201,25 @@ automatically calls `.end()`.
 }</code></pre>
 
 HTTPS connection-pooling agent managing TLS sockets.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#agentoptions">AgentOptions</a>);</code></pre>
 
 Construct a new HTTPS `Agent`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#agentoptions">AgentOptions</a></code></td><td>Optional pooling and TLS configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Agent, get } from "node:https";
+
+const agent = new Agent({ keepAlive: true, rejectUnauthorized: true });
+get("https://example.com/", { agent }, (res) => {
+  console.log(res.statusCode);
+  res.resume();
+});
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxSockets</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum concurrent sockets per host key.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>maxTotalSockets</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum total concurrent sockets across all hosts.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>maxFreeSockets</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum idle keep-alive sockets retained per host key.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>sockets</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>[]&gt;</code></td><td>Active sockets keyed by destination string.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>freeSockets</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>[]&gt;</code></td><td>Idle keep-alive sockets keyed by destination string.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>requests</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, import(<span class="vael-tok-str">&quot;node:http&quot;</span>).ClientRequest[]&gt;</code></td><td>Queued pending requests keyed by destination string.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -162,6 +234,15 @@ Destroy all sockets currently managed by this agent.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Agent } from "node:https";
+
+const agent = new Agent({ keepAlive: true });
+agent.destroy();
+```
+
 #### Agent.getName
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -172,6 +253,15 @@ Return the canonical pool key string for `options`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#requestoptions">RequestOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Agent } from "node:https";
+
+const agent = new Agent();
+console.log(agent.getName({ host: "example.com", port: 443 }));
+```
 
 ### Server
 
@@ -208,6 +298,7 @@ Return the canonical pool key string for `options`.
 }</code></pre>
 
 HTTPS server accepting TLS connections and dispatching HTTP/1.1 requests.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(requestListener?: <a class="vael-type-link" href="#requestlistener">RequestListener</a>);
 <span class="vael-tok-kw">constructor</span>(options: <a class="vael-type-link" href="#serveroptions">ServerOptions</a>, requestListener?: <a class="vael-type-link" href="#requestlistener">RequestListener</a>);</code></pre>
@@ -217,6 +308,23 @@ Construct an HTTPS `Server` with an optional `"request"` listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>new Server(requestListener?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>requestListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#requestlistener">RequestListener</a></code></td><td>Callback invoked for each HTTPS request.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>new Server(options, requestListener?)</code></div><p>Construct an HTTPS <code>Server</code> with TLS <code>options</code> and optional listener.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#serveroptions">ServerOptions</a></code></td><td>TLS certificates and HTTP server configuration.</td></tr><tr><td><code>requestListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#requestlistener">RequestListener</a></code></td><td>Callback invoked for each HTTPS request.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { Server } from "node:https";
+
+const server = new Server((_req, res) => res.end("ok"));
+```
+
+```ts
+import { Server } from "node:https";
+
+const server = new Server({ key: "...", cert: "..." }, (_req, res) => {
+  res.end("secure ok");
+});
+server.listen(0, "127.0.0.1");
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>listening</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><code>true</code> while the server is listening for connections.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>headersTimeout</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum milliseconds to wait for incoming headers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>keepAliveTimeout</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Keep-alive timeout in milliseconds.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>maxHeadersCount</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span></code></td><td>Maximum number of headers parsed per request.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>requestTimeout</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Request timeout in milliseconds.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>timeout</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Inactivity socket timeout in milliseconds.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -240,6 +348,22 @@ Start listening for HTTPS connections on `port`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>listen(options, listeningListener?)</code></div><p>Start listening using explicit options.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline">{ port?: <span class="vael-tok-kw">number</span>; host?: <span class="vael-tok-kw">string</span>; backlog?: <span class="vael-tok-kw">number</span>; path?: <span class="vael-tok-kw">string</span> }</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listeningListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." }, (_req, res) => res.end("ok"));
+server.listen(8443, "127.0.0.1", () => console.log("listening"));
+```
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." });
+server.listen({ port: 0, host: "127.0.0.1" }, () => console.log(server.address()));
+```
+
 #### Server.close
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -251,6 +375,15 @@ Stop accepting new connections and close once active requests finish.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." }).listen(0);
+server.close(() => console.log("stopped"));
+```
+
 #### Server.closeAllConnections
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -260,6 +393,15 @@ Immediately close all connected sockets.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." }).listen(0);
+server.closeAllConnections();
+```
+
 #### Server.closeIdleConnections
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -268,6 +410,15 @@ Immediately close all connected sockets.
 Close all idle keep-alive sockets.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." }).listen(0);
+server.closeIdleConnections();
+```
 
 #### Server.setTimeout
 
@@ -280,6 +431,15 @@ Set default socket inactivity timeout.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." });
+server.setTimeout(30_000, () => console.log("timeout"));
+```
+
 #### Server.setSecureContext
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -290,6 +450,15 @@ Replace the server's default TLS credentials and options.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline">import(<span class="vael-tok-str">&quot;node:tls&quot;</span>).SecureContextOptions</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." });
+server.setSecureContext({ key: "...", cert: "..." });
+```
 
 #### Server.addContext
 
@@ -302,6 +471,15 @@ Register an SNI hostname-specific `SecureContextOptions`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." });
+server.addContext("api.example.com", { key: "...", cert: "..." });
+```
+
 #### Server.address
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -310,6 +488,17 @@ Register an SNI hostname-specific `SecureContextOptions`.
 Return bound local address metadata or `null`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">{ address: <span class="vael-tok-kw">string</span>; family: <span class="vael-tok-kw">string</span>; port: <span class="vael-tok-kw">number</span> } | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." }).listen(0, "127.0.0.1", () => {
+  console.log(server.address());
+  server.close();
+});
+```
 
 #### Server.ref
 
@@ -320,6 +509,15 @@ Keep the event loop active while listening.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." }).listen(0);
+server.unref().ref();
+```
+
 #### Server.unref
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -328,6 +526,15 @@ Keep the event loop active while listening.
 Allow the event loop to exit if the server is the only active handle.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." }).listen(0);
+server.unref();
+```
 
 #### Server.on
 
@@ -340,6 +547,15 @@ Register an event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." });
+server.on("request", (_req, res) => res.end("ok"));
+```
+
 #### Server.once
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -350,6 +566,15 @@ Register a one-time event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." }).listen(0);
+server.once("listening", () => console.log("HTTPS ready"));
+```
 
 #### Server.off
 
@@ -362,6 +587,16 @@ Remove an event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." });
+const onErr = (err: Error) => console.error(err);
+server.on("error", onErr).off("error", onErr);
+```
+
 #### Server.emit
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -373,6 +608,16 @@ Synchronously emit an event.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:https";
+
+const server = createServer({ key: "...", cert: "..." });
+server.on("close", () => console.log("closed"));
+server.emit("close");
+```
+
 #### Server.[Symbol.asyncDispose]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -381,6 +626,17 @@ Synchronously emit an event.
 Close the server asynchronously when disposed via `await using`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:https";
+
+{
+  await using server = createServer({ key: "...", cert: "..." }).listen(0, "127.0.0.1");
+  console.log(server.address());
+}
+```
 
 ## Interfaces
 
@@ -411,6 +667,16 @@ Register an `"abort"` listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "node:https";
+
+const ac = new AbortController();
+const signal: AbortSignalLike = ac.signal;
+signal.addEventListener("abort", () => console.log("aborted"), { once: true });
+```
+
 #### AbortSignalLike.removeEventListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -421,6 +687,18 @@ Unregister an `"abort"` listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "node:https";
+
+const ac = new AbortController();
+const signal: AbortSignalLike = ac.signal;
+const onAbort = () => console.log("aborted");
+signal.addEventListener("abort", onAbort);
+signal.removeEventListener?.("abort", onAbort);
+```
 
 ### RequestOptions
 

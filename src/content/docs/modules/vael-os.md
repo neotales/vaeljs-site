@@ -73,6 +73,8 @@ Windows.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { release } from "vael:os";
 
@@ -138,6 +140,8 @@ Uses standard cross-platform target names (`"darwin"` on macOS, `"linux"`,
 `"android"`) rather than legacy names. Constant from build time; performs
 no runtime host probe.
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { platform } from "vael:os";
 
@@ -166,6 +170,8 @@ Uses normalized OCI/Go-style short architecture names (`"amd64"`,
 `"arm64"`, `"386"`, `"arm"`, `"riscv64"`, `"ppc64le"`, `"ppc64"`,
 `"s390x"`, `"loong64"`). Constant from build time; performs no runtime
 host probe.
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { arch } from "vael:os";

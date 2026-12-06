@@ -82,6 +82,8 @@ Join path segments and normalize the result using Windows rules.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any segment is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { join } from "node:path/win32";
 
@@ -101,6 +103,14 @@ Resolve a sequence of paths into an absolute Windows path.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any segment is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { resolve } from "node:path/win32";
+
+console.log(resolve("C:\\Users\\dev", "..\\public")); // "C:\\Users\\public"
+```
+
 ### normalize
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -113,6 +123,14 @@ Normalize a Windows path, resolving `.` and `..` segments.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Normalized Windows path string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { normalize } from "node:path/win32";
+
+console.log(normalize("C:\\temp\\\\logs\\..\\app.log"));
+```
 
 ### relative
 
@@ -127,6 +145,14 @@ Solve the relative Windows path from `from` to `to`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>from</code> or <code>to</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { relative } from "node:path/win32";
+
+console.log(relative("C:\\data\\test", "C:\\data\\impl\\run.ts"));
+```
+
 ### dirname
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -139,6 +165,14 @@ Return the directory name of `path` using Windows rules.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Parent directory portion of <code>path</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { dirname } from "node:path/win32";
+
+console.log(dirname("C:\\Users\\dev\\config.json")); // "C:\\Users\\dev"
+```
 
 ### basename
 
@@ -153,6 +187,14 @@ Return the last portion of `path`, optionally stripping `suffix`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> or <code>suffix</code> (when provided) is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { basename } from "node:path/win32";
+
+console.log(basename("C:\\app\\server.exe", ".exe")); // "server"
+```
+
 ### extname
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -165,6 +207,14 @@ Return the extension of `path`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Extension including leading dot, or <code>&quot;&quot;</code> if none.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { extname } from "node:path/win32";
+
+console.log(extname("C:\\docs\\readme.md")); // ".md"
+```
 
 ### parse
 
@@ -179,6 +229,14 @@ Parse `path` into `{ root, dir, base, ext, name }` using Windows rules.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { parse } from "node:path/win32";
+
+console.log(parse("C:\\Users\\dev\\notes.txt"));
+```
+
 ### format
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -191,6 +249,14 @@ Format a `FormatInputPathObject` into a Windows path string.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Formatted Windows path string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>pathObject</code> is not an object or any component is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { format } from "node:path/win32";
+
+console.log(format({ root: "C:\\", dir: "C:\\temp", base: "out.log" }));
+```
 
 ### isAbsolute
 
@@ -205,6 +271,14 @@ Return `true` if `path` is an absolute Windows path.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isAbsolute } from "node:path/win32";
+
+console.log(isAbsolute("D:\\Projects")); // true
+```
+
 ### matchesGlob
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -218,6 +292,14 @@ Return `true` if `path` matches the glob `pattern` using Windows rules.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> or <code>pattern</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { matchesGlob } from "node:path/win32";
+
+console.log(matchesGlob("C:\\src\\main.ts", "C:\\src\\*.ts"));
+```
+
 ### toNamespacedPath
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -230,6 +312,14 @@ Return an equivalent Windows namespace-prefixed path (`\\?\...` or `\\?\UNC\...`
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Namespace-prefixed path string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { toNamespacedPath } from "node:path/win32";
+
+console.log(toNamespacedPath("C:\\very\\long\\path"));
+```
 
 ## Interfaces
 
@@ -304,6 +394,15 @@ Join all given path segments together and normalize the resulting path.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any segment is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import win32, { type PlatformPath } from "node:path/win32";
+
+const p: PlatformPath = win32;
+console.log(p.join("C:\\Users", "dev", "app.ts"));
+```
+
 #### PlatformPath.resolve
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -316,6 +415,15 @@ Resolve a sequence of paths or path segments into an absolute path.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Resolved absolute path string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any segment is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import win32, { type PlatformPath } from "node:path/win32";
+
+const p: PlatformPath = win32;
+console.log(p.resolve("C:\\work", "..\\build\\out.exe"));
+```
 
 #### PlatformPath.normalize
 
@@ -330,6 +438,15 @@ Normalize `path`, resolving `"."` and `".."` segments.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import win32, { type PlatformPath } from "node:path/win32";
+
+const p: PlatformPath = win32;
+console.log(p.normalize("C:\\foo\\\\bar\\..\\baz"));
+```
+
 #### PlatformPath.relative
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -342,6 +459,15 @@ Return the relative path from `from` to `to`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Relative path string from <code>from</code> to <code>to</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>from</code> or <code>to</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import win32, { type PlatformPath } from "node:path/win32";
+
+const p: PlatformPath = win32;
+console.log(p.relative("C:\\proj\\src", "C:\\proj\\dist\\app.js"));
+```
 
 #### PlatformPath.dirname
 
@@ -356,6 +482,15 @@ Return the directory name of `path`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import win32, { type PlatformPath } from "node:path/win32";
+
+const p: PlatformPath = win32;
+console.log(p.dirname("C:\\Users\\dev\\notes.txt"));
+```
+
 #### PlatformPath.basename
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -368,6 +503,15 @@ Return the last portion of `path`, optionally stripping a trailing `suffix`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Final path component.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> or <code>suffix</code> (when provided) is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import win32, { type PlatformPath } from "node:path/win32";
+
+const p: PlatformPath = win32;
+console.log(p.basename("C:\\temp\\report.txt", ".txt"));
+```
 
 #### PlatformPath.extname
 
@@ -382,6 +526,15 @@ Return the extension of `path`, from the last `"."` in the basename to end of st
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import win32, { type PlatformPath } from "node:path/win32";
+
+const p: PlatformPath = win32;
+console.log(p.extname("C:\\app\\config.json")); // ".json"
+```
+
 #### PlatformPath.parse
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -394,6 +547,15 @@ Parse `path` into `{ root, dir, base, ext, name }`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#parsedpath">ParsedPath</a></code> — Object describing the constituent components of <code>path</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import win32, { type PlatformPath } from "node:path/win32";
+
+const p: PlatformPath = win32;
+console.log(p.parse("C:\\Users\\dev\\main.ts").root); // "C:\\"
+```
 
 #### PlatformPath.format
 
@@ -408,6 +570,15 @@ Format a `FormatInputPathObject` into a path string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>pathObject</code> is not an object or any present component is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import win32, { type PlatformPath } from "node:path/win32";
+
+const p: PlatformPath = win32;
+console.log(p.format({ dir: "C:\\app", base: "index.ts" }));
+```
+
 #### PlatformPath.isAbsolute
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -420,6 +591,15 @@ Return `true` if `path` is an absolute path.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>path</code> is absolute, otherwise <code>false</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import win32, { type PlatformPath } from "node:path/win32";
+
+const p: PlatformPath = win32;
+console.log(p.isAbsolute("C:\\Windows")); // true
+```
 
 #### PlatformPath.matchesGlob
 
@@ -434,6 +614,15 @@ Return `true` if `path` matches the glob `pattern` using Windows rules.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> or <code>pattern</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import win32, { type PlatformPath } from "node:path/win32";
+
+const p: PlatformPath = win32;
+console.log(p.matchesGlob("src\\app.ts", "src\\*.ts"));
+```
+
 #### PlatformPath.toNamespacedPath
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -446,6 +635,15 @@ Return an equivalent Windows namespace-prefixed path (`\\?\...` or `\\?\UNC\...`
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Namespace-prefixed path string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import win32, { type PlatformPath } from "node:path/win32";
+
+const p: PlatformPath = win32;
+console.log(p.toNamespacedPath("C:\\Users\\dev\\file.txt"));
+```
 
 ## Constants
 

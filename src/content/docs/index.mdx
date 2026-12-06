@@ -1,10 +1,10 @@
 ---
 title: VaelJS
-description: One runtime, two engines — V8 (vjs) and QuickJS (vjs-lite) with built-in vael:* stdlib, zero-node_modules npm:, Go-style HTTP, and embeddable Rust support.
+description: One runtime, two engines — V8 (vjs) and QuickJS (vjs-lite) with built-in vael:* stdlib, zero-node_modules npm:, Go-style HTTP, and embeddable Rust V8 & QuickJS support.
 template: splash
 hero:
   title: "One runtime, two engines: V8 & QuickJS"
-  tagline: "Built-in vael:* stdlib, zero-node_modules npm: CAS cache, Go-style HTTP & SQL, vjs lsp, and embeddable Rust QuickJS."
+  tagline: "Built-in vael:* stdlib, zero-node_modules npm: CAS cache, Go-style HTTP & SQL, vjs lsp, and embeddable Rust V8 & QuickJS."
   image:
     html: '<picture><source srcset="/images/vaeljs-mascot.webp" type="image/webp" /><img src="/images/vaeljs-mascot.png" alt="VaelJS Jade Dragon Mascot" width="437" height="520" decoding="async" /></picture>'
   actions:
@@ -41,12 +41,12 @@ import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
       />
     </picture>
     <p>
-      <span class="vael-badge-gold">v0.0.0-alpha.5 (latest release) · 80/59 modules</span> &nbsp; MIT-licensed, open source, and built in Rust across 6 prebuilt binary targets.
+      <span class="vael-badge-gold">v0.0.0-alpha.7 (latest release) · 80/62 modules</span> &nbsp; MIT-licensed, open source, and built in Rust across 6 prebuilt binary targets.
     </p>
     <div class="vael-dragon-pills">
       <span class="vael-pill vael-pill-v8">vjs · V8 (80 modules)</span>
-      <span class="vael-pill vael-pill-lite">vjs-lite · QuickJS (59 modules)</span>
-      <span class="vael-pill vael-pill-kind">Zero node_modules · vjs lsp</span>
+      <span class="vael-pill vael-pill-lite">vjs-lite · QuickJS (62 default modules)</span>
+      <span class="vael-pill vael-pill-kind">HostModule Plugin API · Zero node_modules</span>
     </div>
   </div>
   <div class="vael-dragon-hero-mascot-wrap">
@@ -68,7 +68,7 @@ import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <CardGrid stagger>
   <Card title="Built-in vael:* Standard Library (41 V8 / 32 Lite)" icon="rocket">
-    Canonical <code>vael:*</code> modules cover typed <code>vael:error</code>, <code>vael:results</code>, structured <code>vael:concurrency</code>, and <code>vael:resilience</code> policies, plus SSRF-hardened <code>vael:fetch</code>, argv-only <code>vael:exec</code> &amp; file locks, <code>vael:ansi</code> / <code>vael:fmt</code>, hardened <code>vael:archive</code>, <code>vael:ssh</code> SFTP, multi-driver <code>vael:db</code> (zero-ORM fluent query builder, <code>sql</code> templates, savepoints, rich types) + <code>vael:db/migrate</code>, <code>vael:http</code>, <code>vael:fs/acl</code>, <code>vael:os/dirs</code>, <code>vael:crypto</code> (AES-256/SHA-2/BLAKE3), <code>vael:age</code>, <code>vael:template</code>, and <code>vael:test</code> — plus 39 <code>node:*</code> modules on <code>vjs</code> (27 on <code>vjs-lite</code>).
+    Canonical <code>vael:*</code> modules cover typed <code>vael:error</code>, <code>vael:results</code>, structured <code>vael:concurrency</code>, and <code>vael:resilience</code> policies, plus async + sync <code>vael:fetch</code>, argv-only <code>vael:exec</code> &amp; file locks, <code>vael:ansi</code> / <code>vael:fmt</code>, hardened <code>vael:archive</code>, <code>vael:ssh</code> SFTP, multi-driver <code>vael:db</code> (default on <code>vjs</code>, opt-in <code>vael-db*</code> on <code>vjs-lite</code>) + <code>vael:db/migrate</code>, <code>vael:http</code>, <code>vael:fs/acl</code>, <code>vael:os/dirs</code>, <code>vael:crypto</code> (AES-256/SHA-2/BLAKE3), <code>vael:age</code>, <code>vael:template</code>, and <code>vael:test</code> — plus 39 <code>node:*</code> modules on <code>vjs</code> (30 on <code>vjs-lite</code>).
   </Card>
   <Card title="Zero-node_modules npm: & vjs lsp" icon="approve-check">
     Import strict ESM <code>npm:</code> packages without creating <code>node_modules</code> or running install scripts, pinned in <code>vael.lock</code> v1 via a verified CAS cache. Pair with pure-Rust <code>vjs lsp --stdio</code> for 1:1 manifest and <code>.d.ts</code> editor diagnostics.
@@ -76,8 +76,8 @@ import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
   <Card title="Go-Style WebApps on vael:http" icon="setting">
     Build server-rendered and JSON services with <code>ServeMux</code> routing, immutable <code>(req, ctx) =&gt; Response</code> handlers, zero-socket <code>router.fetch()</code> tests, <code>vael:db</code> transactions, and XSS-safe <code>vael:template</code>.
   </Card>
-  <Card title="Embeddable vaeljs-lite-core in Rust" icon="puzzle">
-    Link <code>vaeljs-lite-core</code> for a compact QuickJS-NG runtime with zero V8, Tokio, or Hyper dependencies, full <code>npm:</code> / remote support via blocking <code>ureq</code> + <code>rustls</code>, and granular <code>--no-default-features</code> selection.
+  <Card title="Embeddable vaeljs-core &amp; vaeljs-lite-core in Rust" icon="puzzle">
+    Embed V8 (<code>vaeljs-core</code>) or QuickJS-NG (<code>vaeljs-lite-core</code>) through one shared <code>HostModule</code> plugin API and multi-turn session interface. Default <code>vaeljs-lite-core</code> keeps zero V8, Tokio, or Hyper dependencies with zero-Tokio <code>HostReactor</code> async parity, opt-in <code>tokio-reactor</code> / <code>vael-db*</code> features, and <code>wasm32</code> support.
   </Card>
 </CardGrid>
 
@@ -87,7 +87,7 @@ VaelJS is the open-source runtime foundation of the Vael ecosystem:
 
 | Project | Domain | Role | Status (`2026-12`) |
 | --- | --- | --- | --- |
-| **VaelJS** | [vaeljs.com](https://vaeljs.com) | Dual-engine JS/TS runtimes (`vjs` + `vjs-lite`), stdlib, LSP, and Rust embedding | **`v0.0.0-alpha.5` released · 80/59 modules** |
+| **VaelJS** | [vaeljs.com](https://vaeljs.com) | Dual-engine JS/TS runtimes (`vjs` + `vjs-lite`), stdlib, LSP, and Rust embedding | **`v0.0.0-alpha.7` released · 80/62 modules** |
 | **Vaelspire** | [vaelspire.com](https://vaelspire.com) | Identity & access foundation (OIDC, OAuth2, RBAC, workload identity) | In development |
 | **Vaelguard** | [vaelguard.com](https://vaelguard.com) | Secrets management, envelope encryption, and key custody | In development |
 | **Vaelhoard** | [vaelhoard.com](https://vaelhoard.com) | Private & self-hosted artifact registry (`vael:@`, `jsr:@`, `npm:`, OCI, binaries) | Planned (gated on Vaelspire + Vaelguard) |
@@ -107,13 +107,13 @@ VaelJS is the open-source runtime foundation of the Vael ecosystem:
     href="/guides/project-setup/"
   />
   <LinkCard
-    title="vjs vs vjs-lite (80 vs 59 Modules)"
-    description="Compare all 80 V8 modules vs 59 QuickJS modules, async event loop support, and Rust embedding footprint."
+    title="vjs vs vjs-lite (80 vs 62 Default Modules)"
+    description="Compare all 80 V8 modules vs 62 default QuickJS modules, async HostReactor parity, opt-in vael-db*, Wasm matrix, and Rust embedding."
     href="/getting-started/vjs-vs-vjs-lite/"
   />
   <LinkCard
     title="Node.js Conformance Scorecard"
-    description="Live Node v22.14.0 & WPT URL test results across 39 vjs / 27 vjs-lite node:* compatibility modules."
+    description="Live Node v22.14.0 & WPT URL test results across 39 vjs / 30 vjs-lite node:* compatibility modules."
     href="/architecture/node-compat-matrix/"
   />
 </CardGrid>

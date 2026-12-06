@@ -114,6 +114,8 @@ runtime brand, readonly `_tag`, stable `code`, and cause propagation.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>tag</code> is not a non-empty string or <code>defaults</code> is invalid.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
 ```ts
 import { TaggedError } from "vael:error";
 
@@ -123,6 +125,18 @@ class ConfigError extends TaggedError("ConfigError", { code: "VAEL_CONFIG_INVALI
 
 const err = new ConfigError({ path: "/etc/app.toml", message: "Bad TOML" });
 console.log(ConfigError.is(err), err._tag, err.path);
+```
+
+```ts
+import { TaggedError } from "vael:error";
+
+class DbError extends TaggedError("DbError", {
+  code: "E_DB",
+  helpUrl: "https://vaeljs.com/docs/db",
+}) {}
+
+const wrapped = new DbError({ message: "Query failed", cause: new Error("ECONNREFUSED") });
+console.log(wrapped.code, wrapped.cause);
 ```
 
 ### panic
@@ -138,6 +152,17 @@ Throw an unrecoverable `Panic` defect with `message` and optional `cause`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Panic</code> — unconditionally.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { panic } from "vael:error";
+
+function assertPositive(n: number): number {
+  if (n <= 0) panic("expected positive integer");
+  return n;
+}
+```
+
 ### isPanic
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -150,6 +175,15 @@ Plain objects spoofing `{ _tag: "Panic" }` return `false`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Candidate value to test.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link" href="#panic-1">Panic</a></code> — <code>true</code> if <code>value</code> is a genuine <code>Panic</code> instance.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Panic, isPanic } from "vael:error";
+
+console.log(isPanic(new Panic("bug"))); // true
+console.log(isPanic(new Error("normal"))); // false
+```
 
 ### isTaggedError
 
@@ -171,6 +205,25 @@ matching `tag`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>tag</code> is provided and not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { TimeoutError, isTaggedError } from "vael:error";
+
+const err: unknown = new TimeoutError({ timeoutMs: 100 });
+if (isTaggedError(err)) {
+  console.log(err._tag, err.code);
+}
+```
+
+```ts
+import { TimeoutError, isTaggedError } from "vael:error";
+
+const err: unknown = new TimeoutError({ timeoutMs: 100 });
+console.log(isTaggedError(err, "TimeoutError")); // true
+console.log(isTaggedError({ _tag: "TimeoutError" })); // false
+```
+
 ### hasCode
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -190,6 +243,24 @@ Check whether `value` is a non-null object whose `code` equals `code`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>code</code> is provided and not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { VaelError, hasCode } from "vael:error";
+
+const err: unknown = new VaelError("denied", { code: "EACCES" });
+if (hasCode(err)) {
+  console.log(err.code); // "EACCES"
+}
+```
+
+```ts
+import { VaelError, hasCode } from "vael:error";
+
+const err: unknown = new VaelError("denied", { code: "EACCES" });
+console.log(hasCode(err, "EACCES")); // true
+```
+
 ### matchError
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -205,6 +276,34 @@ Exhaustively match a branded `TaggedError` union by `_tag`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">R</code> — Value returned by the matching handler.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>handlers</code> is not an object.</li><li><code>Panic</code> — when <code>error</code> is unbranded or <code>handlers[error._tag]</code> is missing.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { TaggedError, matchError } from "vael:error";
+
+class NotFound extends TaggedError("NotFound") {}
+class Forbidden extends TaggedError("Forbidden") {}
+type ApiError = NotFound | Forbidden;
+
+function toHttpStatus(err: ApiError): number {
+  return matchError(err, {
+    NotFound: () => 404,
+    Forbidden: () => 403,
+  });
+}
+```
+
+```ts
+import { CancelledError, TimeoutError, matchError } from "vael:error";
+
+const err = new TimeoutError({ timeoutMs: 200 }) as TimeoutError | CancelledError;
+const summary = matchError(err, {
+  TimeoutError: (e) => `timed out at ${e.timeoutMs}ms`,
+  CancelledError: (e) => `cancelled: ${String(e.reason ?? "none")}`,
+});
+console.log(summary);
+```
 
 ### matchErrorPartial
 
@@ -230,6 +329,21 @@ Partially match a branded `TaggedError` union by `_tag`, invoking
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>handlers</code> is not an object, <code>onFallback</code> is not a function, or a defined handler is not a function.</li><li><code>Panic</code> — when <code>error</code> is not a branded <code>TaggedError</code> instance.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { CancelledError, TimeoutError, UnhandledError, matchErrorPartial } from "vael:error";
+
+type OpError = TimeoutError | CancelledError | UnhandledError;
+const err = new CancelledError({ reason: "abort" }) as OpError;
+const msg = matchErrorPartial(
+  err,
+  { TimeoutError: (e) => `timeout ${e.timeoutMs}ms` },
+  (other) => `other: ${other._tag}`,
+);
+console.log(msg);
+```
+
 ### causeChain
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -246,6 +360,16 @@ Traverses `.cause`, `SuppressedError` (`.error` and `.suppressed`), and
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">unknown</span>[]</code> — Readonly array of unique reachable error/cause nodes in breadth-first order.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>maxDepth</code> is not a number (or is <code>NaN</code>).</li><li><code>RangeError</code> — when <code>maxDepth</code> is negative or not an integer.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { causeChain } from "vael:error";
+
+const root = new Error("disk full");
+const top = new Error("write failed", { cause: root });
+console.log(causeChain(top).length); // 2
+```
 
 ### findCause
 
@@ -281,6 +405,24 @@ predicate.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>matcher</code> is not a function.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { TimeoutError, VaelError, findCause } from "vael:error";
+
+const inner = new TimeoutError({ timeoutMs: 500 });
+const outer = new VaelError("request failed", { cause: inner });
+console.log(findCause(outer, TimeoutError)?.timeoutMs); // 500
+```
+
+```ts
+import { findCause, hasCode } from "vael:error";
+
+const err = new Error("wrapper", { cause: Object.assign(new Error("io"), { code: "EIO" }) });
+const found = findCause(err, (node) => hasCode(node, "EIO"));
+console.log(found?.code); // "EIO"
+```
+
 ### formatError
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -293,6 +435,16 @@ Format an error and its bounded cause chain into human-readable multi-line text.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Formatted diagnostic string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options</code> is invalid or <code>maxDepth</code> is not a number.</li><li><code>RangeError</code> — when <code>maxDepth</code> is negative or not an integer.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { VaelError, formatError } from "vael:error";
+
+const root = new VaelError("ECONNRESET", { code: "E_NET" });
+const outer = new VaelError("request failed", { cause: root });
+console.log(formatError(outer, { includeStack: false }));
+```
 
 ## Classes
 
@@ -311,6 +463,7 @@ Format an error and its bounded cause chain into human-readable multi-line text.
 Base error class for Vael error types with non-enumerable `name`,
 enumerable `code`, optional `helpUrl`, cause chaining, and cycle-safe
 `toJSON()`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(message?: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#vaelerroroptions">VaelErrorOptions</a>);</code></pre>
 
@@ -319,6 +472,18 @@ Construct a `VaelError` with optional message and metadata.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable error description (defaults to <code>&quot;&quot;</code>).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#vaelerroroptions">VaelErrorOptions</a></code></td><td>Optional <code>code</code>, <code>cause</code>, and <code>helpUrl</code> metadata.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options</code> is provided and not an object.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { VaelError } from "vael:error";
+
+const err = new VaelError("failed to load config", {
+  code: "VAEL_CONFIG",
+  helpUrl: "https://vaeljs.com/docs/config",
+});
+console.log(err.code, err.helpUrl);
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Non-enumerable error class name (<code>&quot;VaelError&quot;</code> or subclass tag).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Enumerable machine-readable error code (defaults to <code>&quot;VAEL_ERROR&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>helpUrl</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional documentation URL associated with this error.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
@@ -334,6 +499,15 @@ bounded to depth 8.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code> — Plain object containing <code>name</code>, <code>code</code>, <code>message</code>, optional <code>_tag</code>, <code>helpUrl</code>, extra own fields, and serialized <code>cause</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { VaelError } from "vael:error";
+
+const err = new VaelError("boom", { code: "E_BOOM" });
+console.log(JSON.stringify(err));
+```
+
 #### VaelError.toString
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
@@ -343,6 +517,15 @@ Format the error as `"Name [CODE]: message"` (omitting `[CODE]` when
 `code === name`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Formatted single-line error summary.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { VaelError } from "vael:error";
+
+const err = new VaelError("connection lost", { code: "E_CONN" });
+console.log(err.toString()); // "VaelError [E_CONN]: connection lost"
+```
 
 ### Panic
 
@@ -364,6 +547,7 @@ violations.
 Deliberately not branded as a `TaggedError`, so typed `Result` error
 boundaries (`gen`, `step`, `tryCatch`, `tryCatchSync`) propagate `Panic`
 rather than converting it into `Fail`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(message?: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#panicoptions">PanicOptions</a>);</code></pre>
 
@@ -372,6 +556,15 @@ Construct a `Panic` defect with optional message and cause metadata.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable defect description (defaults to <code>&quot;Panic&quot;</code>).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#panicoptions">PanicOptions</a></code></td><td>Optional <code>cause</code> and <code>suppressed</code> fields.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options</code> is provided and not an object.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Panic } from "vael:error";
+
+const defect = new Panic("unreachable state", { cause: new Error("invariant") });
+console.log(defect.code, defect._tag); // "VAEL_ERROR_PANIC" "Panic"
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;Panic&quot;</span></code></td><td>Error class name (<code>&quot;Panic&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>_tag</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;Panic&quot;</span></code></td><td>Discriminant tag (<code>&quot;Panic&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;VAEL_ERROR_PANIC&quot;</span></code></td><td>Machine-readable error code (<code>&quot;VAEL_ERROR_PANIC&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>suppressed</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Secondary value or cleanup error suppressed during unwinding, if any.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
@@ -388,6 +581,15 @@ Unforgeable runtime brand check for `Panic` instances.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link" href="#panic-1">Panic</a></code> — <code>true</code> if <code>value</code> is a genuine <code>Panic</code> instance.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Panic } from "vael:error";
+
+console.log(Panic.is(new Panic("bug"))); // true
+console.log(Panic.is({ _tag: "Panic" })); // false
+```
+
 #### Panic.toJSON
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
@@ -397,6 +599,15 @@ Serialize the panic into a plain cycle-safe JSON-compatible object.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code> — Plain object containing <code>name</code>, <code>_tag</code>, <code>code</code>, <code>message</code>, and optional <code>suppressed</code>/<code>cause</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Panic } from "vael:error";
+
+const defect = new Panic("bad invariant");
+console.log(defect.toJSON().code); // "VAEL_ERROR_PANIC"
+```
+
 #### Panic.toString
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
@@ -405,6 +616,14 @@ Serialize the panic into a plain cycle-safe JSON-compatible object.
 Format the panic as `"Panic [VAEL_ERROR_PANIC]: message"`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Formatted panic summary.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Panic } from "vael:error";
+
+console.log(new Panic("corrupt state").toString());
+```
 
 ### UnhandledError
 
@@ -425,12 +644,22 @@ Branded `TaggedError` wrapping an unknown thrown value captured by
 
 Carries `_tag = "UnhandledError"`, `name = "UnhandledError"`, and
 `code = "VAEL_ERROR_UNHANDLED"`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(cause: <span class="vael-tok-kw">unknown</span>, message?: <span class="vael-tok-kw">string</span>);</code></pre>
 
 Wrap an unknown thrown `cause` with an optional message override.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>cause</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Unknown thrown value stored on <code>error.cause</code>.</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional custom message (defaults to <code>cause.message</code> or summary).</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { UnhandledError } from "vael:error";
+
+const err = new UnhandledError({ reason: "boom" }, "Task crashed");
+console.log(err.code, err.cause); // "VAEL_ERROR_UNHANDLED" { reason: "boom" }
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>[TAGGED_ERROR_BRAND]</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">true</span></code></td><td>Unforgeable internal brand symbol marking <code>UnhandledError</code> as a <code>TaggedError</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>tag</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;UnhandledError&quot;</span></code></td><td>Discriminant tag string (<code>&quot;UnhandledError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;UnhandledError&quot;</span></code></td><td>Error class name (<code>&quot;UnhandledError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>_tag</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;UnhandledError&quot;</span></code></td><td>Discriminant tag (<code>&quot;UnhandledError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;VAEL_ERROR_UNHANDLED&quot;</span></code></td><td>Machine-readable error code (<code>&quot;VAEL_ERROR_UNHANDLED&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>cause</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Underlying thrown value captured by this <code>UnhandledError</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
@@ -446,6 +675,15 @@ Unforgeable runtime brand guard for `UnhandledError`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Candidate value to test.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link" href="#unhandlederror">UnhandledError</a></code> — <code>true</code> if <code>value</code> is a genuine <code>UnhandledError</code> instance.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { UnhandledError } from "vael:error";
+
+const err = new UnhandledError("unexpected string throw");
+console.log(UnhandledError.is(err)); // true
+```
 
 ### TimeoutError
 
@@ -465,6 +703,7 @@ Branded `TaggedError` raised when an operation exceeds its timeout.
 
 Carries `_tag = "TimeoutError"`, `name = "TimeoutError"`, and
 `code = "VAEL_TIMEOUT"`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options: <a class="vael-type-link" href="#timeouterroroptions">TimeoutErrorOptions</a>);</code></pre>
 
@@ -473,6 +712,15 @@ Construct a `TimeoutError` with `timeoutMs` and optional message/cause.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#timeouterroroptions">TimeoutErrorOptions</a></code></td><td>Required timeout configuration containing <code>timeoutMs</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options</code> is not an object or <code>timeoutMs</code> is not a number.</li><li><code>RangeError</code> — when <code>timeoutMs</code> is negative or non-finite.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { TimeoutError } from "vael:error";
+
+const err = new TimeoutError({ timeoutMs: 250, message: "RPC timed out" });
+console.log(err.code, err.timeoutMs); // "VAEL_TIMEOUT" 250
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>[TAGGED_ERROR_BRAND]</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">true</span></code></td><td>Unforgeable internal brand symbol marking <code>TimeoutError</code> as a <code>TaggedError</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>tag</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;TimeoutError&quot;</span></code></td><td>Discriminant tag string (<code>&quot;TimeoutError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;TimeoutError&quot;</span></code></td><td>Error class name (<code>&quot;TimeoutError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>_tag</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;TimeoutError&quot;</span></code></td><td>Discriminant tag (<code>&quot;TimeoutError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;VAEL_TIMEOUT&quot;</span></code></td><td>Machine-readable error code (<code>&quot;VAEL_TIMEOUT&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>timeoutMs</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Timeout duration in milliseconds.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
@@ -488,6 +736,15 @@ Unforgeable runtime brand guard for `TimeoutError`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Candidate value to test.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link" href="#timeouterror">TimeoutError</a></code> — <code>true</code> if <code>value</code> is a genuine <code>TimeoutError</code> instance.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { TimeoutError } from "vael:error";
+
+const err = new TimeoutError({ timeoutMs: 500 });
+console.log(TimeoutError.is(err)); // true
+```
 
 ### CancelledError
 
@@ -507,6 +764,7 @@ Branded `TaggedError` raised when a cancellable operation is aborted.
 
 Carries `_tag = "CancelledError"`, `name = "CancelledError"`, and
 `code = "VAEL_CANCELLED"`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#cancellederroroptions">CancelledErrorOptions</a>);</code></pre>
 
@@ -515,6 +773,15 @@ Construct a `CancelledError` with optional `reason`, `message`, and `cause`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#cancellederroroptions">CancelledErrorOptions</a></code></td><td>Optional cancellation metadata.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options</code> is provided and not an object.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { CancelledError } from "vael:error";
+
+const err = new CancelledError({ reason: "user_aborted" });
+console.log(err.code, err.reason); // "VAEL_CANCELLED" "user_aborted"
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>[TAGGED_ERROR_BRAND]</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">true</span></code></td><td>Unforgeable internal brand symbol marking <code>CancelledError</code> as a <code>TaggedError</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>tag</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;CancelledError&quot;</span></code></td><td>Discriminant tag string (<code>&quot;CancelledError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;CancelledError&quot;</span></code></td><td>Error class name (<code>&quot;CancelledError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>_tag</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;CancelledError&quot;</span></code></td><td>Discriminant tag (<code>&quot;CancelledError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;VAEL_CANCELLED&quot;</span></code></td><td>Machine-readable error code (<code>&quot;VAEL_CANCELLED&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>reason</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Cancellation reason attached at construction, if provided.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
@@ -530,6 +797,15 @@ Unforgeable runtime brand guard for `CancelledError`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Candidate value to test.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link" href="#cancellederror">CancelledError</a></code> — <code>true</code> if <code>value</code> is a genuine <code>CancelledError</code> instance.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { CancelledError } from "vael:error";
+
+const err = new CancelledError({ reason: "shutdown" });
+console.log(CancelledError.is(err)); // true
+```
 
 ## Interfaces
 
@@ -583,6 +859,38 @@ Constructor returned by `TaggedError(tag, defaults)`.
 Supports subclassing with typed extra fields via
 `class MyError extends TaggedError("MyError")<{ readonly field: string }> {}`.
 
+<div class="vael-api-sublabel">Constructor</div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">new</span> &lt;Props <span class="vael-tok-kw">extends</span> object = object&gt;(
+  ...args: {} <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#taggederrorprops">TaggedErrorProps</a>&lt;Props&gt;
+    ? [props?: <a class="vael-type-link" href="#taggederrorprops">TaggedErrorProps</a>&lt;Props&gt;]
+    : [props: <a class="vael-type-link" href="#taggederrorprops">TaggedErrorProps</a>&lt;Props&gt;]
+): <a class="vael-type-link" href="#vaelerror">VaelError</a> &amp; <a class="vael-type-link" href="#taggederrormeta">TaggedErrorMeta</a>&lt;Tag&gt; &amp; <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;Props&gt;;</code></pre>
+
+Instantiate the tagged error with optional custom fields and metadata.
+
+Reserved keys (`_tag`, `name`, `code`, `message`, `cause`, `helpUrl`,
+`stack`, `__proto__`) are handled or ignored so internal invariants
+cannot be overwritten.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline">{} <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#taggederrorprops">TaggedErrorProps</a>&lt;Props&gt;
+        ? [props?: <a class="vael-type-link" href="#taggederrorprops">TaggedErrorProps</a>&lt;Props&gt;]
+        : [props: <a class="vael-type-link" href="#taggederrorprops">TaggedErrorProps</a>&lt;Props&gt;]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>props</code> is provided and not an object.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { TaggedError } from "vael:error";
+
+class NotFoundError extends TaggedError("NotFoundError")<{
+  readonly id: string;
+}> {}
+
+const err = new NotFoundError({ id: "user_1", message: "User not found" });
+console.log(err._tag, err.id);
+```
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>tag</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline">Tag</code></td><td>Discriminant tag string bound to this constructor.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
@@ -600,6 +908,17 @@ Unforgeable runtime brand and `instanceof` guard for this error class.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>this</code></td><td><code class="vael-type-inline">abstract <span class="vael-tok-kw">new</span> (...args: <span class="vael-tok-kw">any</span>[]) =&gt; T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Candidate value to test.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> T</code> — <code>true</code> if <code>value</code> was constructed by this class (or subclass) and branded.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { TaggedError } from "vael:error";
+
+class AuthError extends TaggedError("AuthError") {}
+const err = new AuthError({ message: "Unauthorized" });
+console.log(AuthError.is(err)); // true
+console.log(AuthError.is({ _tag: "AuthError" })); // false
+```
 
 ### PanicOptions
 

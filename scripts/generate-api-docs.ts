@@ -179,7 +179,7 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "vael:archive": {
     cargoFeature: "`vael-archive` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
-    notes: "Worker-thread async APIs (`create`, `extract`, `list`, `readEntry`) are V8-only (`vjs`); `vjs-lite` exposes the 8 synchronous exports (`detectFormat`, `packBytesSync`, `unpackBytesSync`, `listSync`, `readEntrySync`, `extractSync`, `createSync`, `ArchiveError`).",
+    notes: "Available in both `vjs` and native `vjs-lite` (`HostReactor`-backed async `create`, `extract`, `list`, `readEntry` plus all 8 synchronous exports); not available on `wasm32`.",
   },
   "vael:assert": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-assert` (default) in `vaeljs-lite-core`",
@@ -199,24 +199,26 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "vael:crypto": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-crypto` (default) in `vaeljs-lite-core`",
-    notes: "Seven `*Async` worker-pool helpers (`hashAsync`, `hmacAsync`, `pbkdf2Async`, `bcryptHashAsync`, `bcryptVerifyAsync`, `shamirSplitAsync`, `shamirCombineAsync`) are V8-only (`vjs`). Sync exports (including BLAKE2 and BLAKE3) run on both `vjs` and `vjs-lite`.",
+    notes: "Both the 18 sync exports (including BLAKE2 and BLAKE3) and the 7 `*Async` worker-pool helpers (`hashAsync`, `hmacAsync`, `pbkdf2Async`, `bcryptHashAsync`, `bcryptVerifyAsync`, `shamirSplitAsync`, `shamirCombineAsync`) run on `vjs` and native `vjs-lite` (`HostReactor`); on `wasm32`, sync exports work identically and `*Async` helpers execute inline.",
   },
   "vael:db": {
-    cargoFeature: "`vael-db` (SQLite enabled by default in `vaeljs-core`; opt-in network drivers `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, `vael-db-all`; absent in `vaeljs-lite-core`)",
+    cargoFeature: "`vael-db` (SQLite enabled by default in `vaeljs-core`; opt-in network drivers `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, `vael-db-all`; off-by-default opt-in `vael-db`..`vael-db-all` + `tokio-reactor` in `vaeljs-lite-core` / `vjs-lite`)",
+    notes: "Enabled by default in `vjs` (`vaeljs-core`) and available in `vjs-lite` / `vaeljs-lite-core` via opt-in `vael-db`..`vael-db-all` Cargo features (with `tokio-reactor` / `RuntimeOptions::with_tokio_handle`); not available on `wasm32`.",
   },
   "vael:db/migrate": {
-    cargoFeature: "`vael-db` (SQLite enabled by default in `vaeljs-core`; opt-in network drivers `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, `vael-db-all`; absent in `vaeljs-lite-core`)",
+    cargoFeature: "`vael-db` (SQLite enabled by default in `vaeljs-core`; opt-in network drivers `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, `vael-db-all`; off-by-default opt-in `vael-db`..`vael-db-all` + `tokio-reactor` in `vaeljs-lite-core` / `vjs-lite`)",
+    notes: "Enabled by default in `vjs` (`vaeljs-core`) and available in `vjs-lite` / `vaeljs-lite-core` via opt-in `vael-db`..`vael-db-all` Cargo features (with `tokio-reactor` / `RuntimeOptions::with_tokio_handle`); not available on `wasm32`.",
   },
   "vael:error": {
     cargoFeature: "`vael-error` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
   },
   "vael:exec": {
     cargoFeature: "`vael-exec` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
-    notes: "Async and streaming APIs (`exec`, `run`, `spawn`, `which`, `whichAll`, `lockFile`, `ChildProcess`, `PathFinder.findExe`) are V8-only (`vjs`). Sync APIs (`Command`, `cmd`, `execSync`, `runSync`, `whichSync`, `whichAllSync`, `lockFileSync`, `PathFinder`, `pathFinder`, `addLogger`, `clearLoggers`) run on both `vjs` and `vjs-lite`.",
+    notes: "Full async, streaming (`spawn`, `ChildProcess`), and sync surface runs on both `vjs` and native `vjs-lite` (`HostReactor`); not available on `wasm32`.",
   },
   "vael:fetch": {
     cargoFeature: "`vael-fetch` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
-    notes: "Async `fetch` and `download` are V8-only (`vjs`). Synchronous `fetchSync` and `downloadSync` run on both `vjs` and `vjs-lite` via blocking `ureq` + `rustls`.",
+    notes: "Both async (`fetch`, `download` with `AbortSignal` and progress) and synchronous (`fetchSync`, `downloadSync`) APIs run on `vjs` and native `vjs-lite` (`HostReactor` + `ureq` + `rustls`); not available on `wasm32`.",
   },
   "vael:fmt": {
     cargoFeature: "`vael-fmt` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
@@ -241,6 +243,7 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "vael:fs/acl": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-fs` (default) in `vaeljs-lite-core`",
+    notes: "Available on native `vjs` and `vjs-lite`; not available on `wasm32` / `virtual-fs`.",
   },
   "vael:http": {
     cargoFeature: "`vael-http` (enabled by default in `vaeljs-core`; absent in `vaeljs-lite-core`)",
@@ -275,7 +278,7 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "vael:ssh": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-ssh` (default) in `vaeljs-lite-core` (backed by `vaeljs-std/ssh`)",
-    notes: "Async worker-pool APIs (`connect`, `SshConnection.exec`, `SshConnection.close`, `[Symbol.asyncDispose]`, and async `conn.sftp.*`) are V8-only (`vjs`). `vjs-lite` exposes the synchronous subset only (`connectSync`, `execSync`, `closeSync`, `[Symbol.dispose]`, `conn.sftp.*Sync`, and constants).",
+    notes: "Both async-first (`connect`, `conn.exec`, `conn.close`, `[Symbol.asyncDispose]`, `conn.sftp.*`) and `*Sync` counterparts run on `vjs` and native `vjs-lite` (`HostReactor`); not available on `wasm32`.",
   },
   "vael:stdio": {
     cargoFeature: "Always enabled in `vaeljs-core` (absent in `vaeljs-lite-core`)",
@@ -288,7 +291,7 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "vael:test": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-test` (default) in `vaeljs-lite-core`",
-    notes: "The `{ timeout }` test option is supported in `vjs` (V8) only; `vjs-lite` rejects it with `VAEL_TEST_NO_TIMER`.",
+    notes: "The `{ timeout }` test option is supported in both `vjs` and native `vjs-lite` (`timers` feature); `wasm32` and `--no-default-features` builds without `timers` reject `{ timeout }` with `VAEL_TEST_NO_TIMER`.",
   },
   "vael:uuid": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-uuid` (default) in `vaeljs-lite-core`",
@@ -314,14 +317,14 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "node:child_process": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    notes: "Async `execFile` is V8-only (`vjs`). `spawnSync` and `execFileSync` run on both `vjs` and `vjs-lite`.",
+    notes: "Both async `execFile` and sync `spawnSync`/`execFileSync` run on `vjs` and native `vjs-lite` (`HostReactor`); not available on `wasm32`.",
   },
   "node:console": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
   "node:crypto": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    notes: "Callback-async `scrypt`, `hkdf`, `pbkdf2`, and `randomFill` are V8-only (`vjs`). Synchronous exports and `webcrypto` run on both `vjs` and `vjs-lite`.",
+    notes: "Full sync, `webcrypto`, and callback-async (`scrypt`, `hkdf`, `pbkdf2`, `randomFill`) surface runs on both `vjs` and native `vjs-lite` (`HostReactor`); not available on `wasm32`.",
   },
   "node:diagnostics_channel": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
@@ -337,10 +340,10 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "node:fs": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    notes: "`fs.promises` (`FsPromises`) is V8-only (`vjs`). Synchronous `*Sync` APIs work on both `vjs` and `vjs-lite`.",
+    notes: "Both synchronous `*Sync` APIs and `fs.promises` (`FsPromises`) work on `vjs` and native `vjs-lite` (`HostReactor`); not available on `wasm32`.",
   },
   "node:fs/promises": {
-    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+    cargoFeature: "`node-compat` (enabled by default in `vjs` and native `vjs-lite`; not available on `wasm32`; disable with `--no-node-compat`)",
   },
   "node:http": {
     cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
@@ -398,10 +401,10 @@ const MODULE_META: Record<string, ModuleMeta> = {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
   "node:timers": {
-    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+    cargoFeature: "`node-compat` (enabled by default in `vjs` and native `vjs-lite` with `timers`; not available on `wasm32`; disable with `--no-node-compat`)",
   },
   "node:timers/promises": {
-    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+    cargoFeature: "`node-compat` (enabled by default in `vjs` and native `vjs-lite` with `timers`; not available on `wasm32`; disable with `--no-node-compat`)",
   },
   "node:tls": {
     cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
@@ -421,7 +424,7 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "node:zlib": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    notes: "Callback-async and streaming zlib APIs are V8-only (`vjs`). Synchronous `*Sync` helpers and `crc32` run on both `vjs` and `vjs-lite`.",
+    notes: "Synchronous `*Sync` helpers, `crc32`, callback-async, and streaming zlib APIs run on both `vjs` and native `vjs-lite` (`HostReactor`); not available on `wasm32`.",
   },
 };
 
@@ -482,7 +485,7 @@ function summarizeFirstSentence(text: string): string {
 }
 
 function stripFences(raw: string): string {
-  const trimmed = raw.trim();
+  const trimmed = raw.replace(/\r\n/g, "\n").trim();
   const match = trimmed.match(/^```[a-zA-Z0-9_-]*\n([\s\S]*?)\n```$/);
   return match ? match[1].trim() : trimmed;
 }
@@ -777,6 +780,42 @@ function renderClassOrInterfaceSummarySig(
   return `${headerHtml}\n${memberLines.join("\n")}\n}`;
 }
 
+function renderTypeLiteralConstSummarySig(
+  sf: ts.SourceFile,
+  stmt: ts.VariableStatement,
+  typeNode: ts.TypeLiteralNode,
+  ctx: LinkContext,
+): string {
+  const start = stmt.getStart(sf);
+  const typeStart = typeNode.getStart(sf);
+  const openBrace = sf.text.indexOf("{", typeStart);
+  if (openBrace === -1) {
+    return renderAstRangeWithLinks(sf, start, stmt.getEnd(), stmt, ctx, {
+      stripIndent: detectIndent(sf, start),
+    });
+  }
+  const headerHtml = renderAstRangeWithLinks(sf, start, openBrace + 1, stmt, ctx, {
+    stripIndent: detectIndent(sf, start),
+  });
+  const members = typeNode.members;
+  if (members.length === 0) {
+    return `${headerHtml} };`;
+  }
+  const memberLines: string[] = [];
+  for (const m of members) {
+    const mStart = m.getStart(sf);
+    const mEnd = m.getEnd();
+    const mHtml = renderAstRangeWithLinks(sf, mStart, mEnd, m, ctx, {
+      stripIndent: detectIndent(sf, mStart),
+    });
+    const indented = mHtml
+      .split("\n")
+      .map((l) => `  ${l}`)
+      .join("\n");
+    memberLines.push(indented);
+  }
+  return `${headerHtml}\n${memberLines.join("\n")}\n};`;
+}
 function detectIndent(sf: ts.SourceFile, nodeStart: number): number {
   const lineStart = sf.text.lastIndexOf("\n", nodeStart - 1) + 1;
   const prefix = sf.text.slice(lineStart, nodeStart);
@@ -994,13 +1033,13 @@ function buildCallableOverloadData(
   };
 }
 
-function collectMethodHeadingNames(
-  node: ts.ClassDeclaration | ts.InterfaceDeclaration,
+function collectMethodHeadingNamesFromMembers(
+  members: readonly ts.TypeElement[] | readonly ts.ClassElement[],
   sf: ts.SourceFile,
 ): string[] {
   const seenKeys = new Set<string>();
   const names: string[] = [];
-  for (const m of node.members) {
+  for (const m of members) {
     if (ts.isMethodDeclaration(m) || ts.isMethodSignature(m)) {
       const name = m.name.getText(sf);
       const isStatic = Boolean(
@@ -1016,18 +1055,26 @@ function collectMethodHeadingNames(
   return names;
 }
 
-function parseClassOrInterfaceMembers(
-  sf: ts.SourceFile,
+function collectMethodHeadingNames(
   node: ts.ClassDeclaration | ts.InterfaceDeclaration,
+  sf: ts.SourceFile,
+): string[] {
+  return collectMethodHeadingNamesFromMembers(node.members, sf);
+}
+
+function parseTypeMembers(
+  sf: ts.SourceFile,
+  members: readonly ts.TypeElement[] | readonly ts.ClassElement[],
+  ownerName: string | undefined,
   ctx: LinkContext,
   defaultSince: string,
 ): MemberDoc[] {
   const result: MemberDoc[] = [];
-  const methodGroups = new Map<string, { overloads: ts.MethodSignature[] | ts.MethodDeclaration[]; isStatic: boolean }>();
-  const ctorOverloads: ts.ConstructorDeclaration[] = [];
+  const methodGroups = new Map<string, { overloads: (ts.MethodSignature | ts.MethodDeclaration)[]; isStatic: boolean }>();
+  const ctorOverloads: (ts.ConstructorDeclaration | ts.ConstructSignatureDeclaration)[] = [];
 
-  for (const m of node.members) {
-    if (ts.isConstructorDeclaration(m)) {
+  for (const m of members) {
+    if (ts.isConstructorDeclaration(m) || ts.isConstructSignatureDeclaration(m)) {
       ctorOverloads.push(m);
     } else if (ts.isPropertyDeclaration(m) || ts.isPropertySignature(m)) {
       const name = m.name.getText(sf);
@@ -1065,9 +1112,9 @@ function parseClassOrInterfaceMembers(
       const key = `${isStatic ? "static:" : "inst:"}${name}`;
       const grp = methodGroups.get(key);
       if (grp) {
-        (grp.overloads as ts.Node[]).push(m);
+        grp.overloads.push(m);
       } else {
-        methodGroups.set(key, { overloads: [m] as ts.MethodDeclaration[], isStatic });
+        methodGroups.set(key, { overloads: [m], isStatic });
       }
     } else if (ts.isCallSignatureDeclaration(m)) {
       const doc = extractJSDoc(m, defaultSince);
@@ -1080,7 +1127,11 @@ function parseClassOrInterfaceMembers(
         isOptional: false,
         summary: overloadData.summary,
         since: doc.since,
-        signaturesHtml: [renderAstRangeWithLinks(sf, m.getStart(sf), m.getEnd(), m, ctx)],
+        signaturesHtml: [
+          renderAstRangeWithLinks(sf, m.getStart(sf), m.getEnd(), m, ctx, {
+            stripIndent: detectIndent(sf, m.getStart(sf)),
+          }),
+        ],
         params: overloadData.params,
         returns: overloadData.returns,
         throws: overloadData.throws,
@@ -1091,7 +1142,7 @@ function parseClassOrInterfaceMembers(
 
   if (ctorOverloads.length > 0) {
     const docs = ctorOverloads.map((c) => extractJSDoc(c, defaultSince));
-    const ctorName = node.name?.text ? `new ${node.name.text}` : "constructor";
+    const ctorName = ownerName ? `new ${ownerName}` : "constructor";
     const overloadData = buildCallableOverloadData(sf, ctorName, ctorOverloads, docs, ctx, true);
     result.unshift({
       kind: "constructor",
@@ -1139,6 +1190,15 @@ function parseClassOrInterfaceMembers(
   return result;
 }
 
+function parseClassOrInterfaceMembers(
+  sf: ts.SourceFile,
+  node: ts.ClassDeclaration | ts.InterfaceDeclaration,
+  ctx: LinkContext,
+  defaultSince: string,
+): MemberDoc[] {
+  return parseTypeMembers(sf, node.members, node.name?.text, ctx, defaultSince);
+}
+
 const CATEGORY_ORDER: { kind: SymbolKind | "values"; title: string; kinds: SymbolKind[] }[] = [
   { kind: "function", title: "Functions", kinds: ["function"] },
   { kind: "class", title: "Classes", kinds: ["class"] },
@@ -1169,11 +1229,16 @@ function getTopLevelExportDescriptor(
       ts.canHaveModifiers(stmt) && ts.getModifiers(stmt)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword),
     );
     if (isExported && stmt.declarationList.declarations[0]?.name) {
+      const decl = stmt.declarationList.declarations[0];
       const isLet = (stmt.declarationList.flags & ts.NodeFlags.Let) !== 0;
+      const methodNames =
+        decl.type && ts.isTypeLiteralNode(decl.type)
+          ? collectMethodHeadingNamesFromMembers(decl.type.members, sf)
+          : [];
       return {
-        name: stmt.declarationList.declarations[0].name.getText(sf),
+        name: decl.name.getText(sf),
         kind: isLet ? "let" : "const",
-        methodNames: [],
+        methodNames,
       };
     }
   }
@@ -1232,6 +1297,10 @@ function collectExportInfoFromDts(filePath: string): { exports: Set<string>; def
   return { exports, defaultMembers };
 }
 
+function symbolSlugKey(kind: SymbolKind, name: string): string {
+  return kind === "function" ? `fn:${name}` : `${kind}:${name}`;
+}
+
 function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: string): ParsedModule {
   const src = fs.readFileSync(primaryPath, "utf8");
   const sf = ts.createSourceFile(primaryPath, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -1259,21 +1328,29 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
     slugger.slug("Example");
   }
   const descriptors: { name: string; kind: SymbolKind; methodNames: string[] }[] = [];
-  const seenNames = new Set<string>();
+  const seenKeys = new Set<string>();
   for (const stmt of stmts) {
     const desc = getTopLevelExportDescriptor(stmt, sf);
-    if (desc && !seenNames.has(desc.name)) {
-      seenNames.add(desc.name);
-      descriptors.push(desc);
+    if (desc) {
+      const descKey = symbolSlugKey(desc.kind, desc.name);
+      if (!seenKeys.has(descKey)) {
+        seenKeys.add(descKey);
+        descriptors.push(desc);
+      }
     }
   }
   const localSymbols = new Map<string, string>();
+  const symbolSlugs = new Map<string, string>();
   for (const cat of CATEGORY_ORDER) {
     const catItems = descriptors.filter((d) => cat.kinds.includes(d.kind));
     if (catItems.length === 0) continue;
     slugger.slug(cat.title);
     for (const item of catItems) {
-      localSymbols.set(item.name, `#${slugger.slug(item.name)}`);
+      const slug = slugger.slug(item.name);
+      symbolSlugs.set(symbolSlugKey(item.kind, item.name), slug);
+      if (!localSymbols.has(item.name)) {
+        localSymbols.set(item.name, `#${slug}`);
+      }
       for (const mName of item.methodNames) {
         slugger.slug(`${item.name}.${mName}`);
       }
@@ -1311,25 +1388,34 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
       const engines: "both" | "v8-only" =
         !spec.hasLite || (liteExports && !liteExports.has(name)) ? "v8-only" : "both";
 
+      const isTypeLiteral = Boolean(decl.type && ts.isTypeLiteralNode(decl.type));
+      const signatureHtml =
+        decl.type && ts.isTypeLiteralNode(decl.type)
+          ? renderTypeLiteralConstSummarySig(sf, stmt, decl.type, ctx)
+          : renderAstRangeWithLinks(sf, stmt.getStart(sf), stmt.getEnd(), stmt, ctx, {
+              stripIndent: detectIndent(sf, stmt.getStart(sf)),
+            });
+      const members =
+        isTypeLiteral && decl.type && ts.isTypeLiteralNode(decl.type)
+          ? parseTypeMembers(sf, decl.type.members, name, ctx, doc.since)
+          : [];
+
+      const kind: SymbolKind = isLet ? "let" : "const";
       const key = `const:${name}`;
       orderedKeys.push(key);
       otherSymbols.set(key, {
         name,
-        kind: isLet ? "let" : "const",
-        slug: localSymbols.get(name)!.slice(1),
+        kind,
+        slug: symbolSlugs.get(symbolSlugKey(kind, name))!,
         summary: doc.summary,
         since: doc.since,
         engines,
-        signaturesHtml: [
-          renderAstRangeWithLinks(sf, stmt.getStart(sf), stmt.getEnd(), stmt, ctx, {
-            stripIndent: detectIndent(sf, stmt.getStart(sf)),
-          }),
-        ],
+        signaturesHtml: [signatureHtml],
         params: [],
         returns: [{ typeHtml, description: "" }],
         throws: mergeThrowsAcrossOverloads([doc]),
         examples: doc.examples,
-        members: [],
+        members,
       });
     } else if (ts.isFunctionDeclaration(stmt) && stmt.name) {
       const name = stmt.name.text;
@@ -1355,7 +1441,7 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
       otherSymbols.set(key, {
         name,
         kind: "class",
-        slug: localSymbols.get(name)!.slice(1),
+        slug: symbolSlugs.get(symbolSlugKey("class", name))!,
         summary: doc.summary,
         since: doc.since,
         engines,
@@ -1377,7 +1463,7 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
       otherSymbols.set(key, {
         name,
         kind: "interface",
-        slug: localSymbols.get(name)!.slice(1),
+        slug: symbolSlugs.get(symbolSlugKey("interface", name))!,
         summary: doc.summary,
         since: doc.since,
         engines,
@@ -1398,7 +1484,7 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
       otherSymbols.set(key, {
         name,
         kind: "type",
-        slug: localSymbols.get(name)!.slice(1),
+        slug: symbolSlugs.get(symbolSlugKey("type", name))!,
         summary: doc.summary,
         since: doc.since,
         engines,
@@ -1456,7 +1542,7 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
       otherSymbols.set(key, {
         name: "default export",
         kind: "default",
-        slug: localSymbols.get("default export")!.slice(1),
+        slug: symbolSlugs.get(symbolSlugKey("default", "default export"))!,
         summary,
         since,
         engines,
@@ -1484,7 +1570,7 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
       rawSymbols.push({
         name,
         kind: "function",
-        slug: localSymbols.get(name)!.slice(1),
+        slug: symbolSlugs.get(symbolSlugKey("function", name))!,
         summary: overloadData.summary,
         since: docs[0].since,
         engines,
@@ -1596,6 +1682,15 @@ function renderThrowsBlock(throwsList: ThrowsDoc[]): string {
   return `<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws">${items}</ul></div>`;
 }
 
+function pushExampleBlocks(lines: string[], examples: string[]): void {
+  if (examples.length === 0) return;
+  const label = examples.length === 1 ? "Example" : "Examples";
+  lines.push("", `<div class="vael-api-sublabel">${label}</div>`);
+  for (const ex of examples) {
+    lines.push("", "```ts", ex, "```");
+  }
+}
+
 function renderMemberSection(
   parentName: string,
   members: MemberDoc[],
@@ -1609,7 +1704,7 @@ function renderMemberSection(
 
   if (ctors.length > 0) {
     const c = ctors[0];
-    lines.push(`<div class="vael-api-sublabel">Constructor</div>`);
+    lines.push("", `<div class="vael-api-sublabel">Constructor</div>`);
     lines.push(`<pre class="vael-sig"><code>${c.signaturesHtml.join("\n")}</code></pre>`);
     if (c.summary) lines.push("", c.summary);
     if (c.overloads && c.overloads.length > 0) {
@@ -1620,9 +1715,7 @@ function renderMemberSection(
     }
     const tHtml = renderThrowsBlock(c.throws);
     if (tHtml) lines.push("", tHtml);
-    for (const ex of c.examples) {
-      lines.push("", "```ts", ex, "```");
-    }
+    pushExampleBlocks(lines, c.examples);
   }
 
   if (calls.length > 0) {
@@ -1636,9 +1729,7 @@ function renderMemberSection(
       if (rHtml) lines.push("", rHtml);
       const tHtml = renderThrowsBlock(c.throws);
       if (tHtml) lines.push("", tHtml);
-      for (const ex of c.examples) {
-        lines.push("", "```ts", ex, "```");
-      }
+      pushExampleBlocks(lines, c.examples);
     }
   }
 
@@ -1681,9 +1772,7 @@ function renderMemberSection(
       }
       const tHtml = renderThrowsBlock(m.throws);
       if (tHtml) lines.push("", tHtml);
-      for (const ex of m.examples) {
-        lines.push("", "```ts", ex, "```");
-      }
+      pushExampleBlocks(lines, m.examples);
     }
   }
 
@@ -1794,11 +1883,7 @@ function renderModulePage(mod: ParsedModule): string {
       const throwsHtml = renderThrowsBlock(sym.throws);
       if (throwsHtml) lines.push("", throwsHtml);
 
-      if (sym.examples.length > 0) {
-        for (const ex of sym.examples) {
-          lines.push("", "```ts", ex, "```");
-        }
-      }
+      pushExampleBlocks(lines, sym.examples);
 
       if (sym.members.length > 0) {
         lines.push(...renderMemberSection(sym.name, sym.members, slugger));
@@ -1954,6 +2039,8 @@ function renderGlobalsPage(v8GlobalsPath: string, liteGlobalsPath: string): stri
 // Overview Page Generator
 // ---------------------------------------------------------------------------
 
+const LITE_OPT_IN_MODULES = new Set(["vael:db", "vael:db/migrate"]);
+
 function renderOverviewPage(modules: ParsedModule[]): string {
   const vaelMods = modules.filter((m) => !m.spec.isNode);
   const nodeMods = modules.filter((m) => m.spec.isNode);
@@ -1961,7 +2048,11 @@ function renderOverviewPage(modules: ParsedModule[]): string {
   const vaelRows = vaelMods
     .map((m) => {
       const v8 = m.spec.hasV8 ? "Yes" : "No";
-      const lite = m.spec.hasLite ? "Yes" : "No";
+      const lite = m.spec.hasLite
+        ? "Yes"
+        : LITE_OPT_IN_MODULES.has(m.spec.specifier)
+          ? "Opt-in"
+          : "No";
       const summary = summarizeFirstSentence(m.summary);
       return `| [\`${m.spec.specifier}\`](/modules/${m.spec.slug}/) | ${v8} | ${lite} | ${summary} | \`${m.since}\` |`;
     })
@@ -1985,7 +2076,7 @@ VaelJS exposes a canonical, explicit module surface across both the full V8 runt
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.5\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} modules) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} modules) | Per-module features (enabled by default; \`--no-default-features\` to strip) |
+| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.7\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} modules) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} modules) | Per-module features (enabled by default; \`--no-default-features\` to strip) |
 
 ## Canonical \`vael:*\` Specifier Rules
 

@@ -56,6 +56,8 @@ Format a finite byte count `num` into a human-readable string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>num</code> is not a finite number or <code>options</code> is invalid.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { format } from "vael:fmt/bytes";
 

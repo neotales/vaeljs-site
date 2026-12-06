@@ -6,7 +6,9 @@ description: "Zero-ORM fluent SQL query builder, safe tagged templates, savepoin
 Zero-ORM fluent SQL query builder, safe tagged templates, savepoints, rich
 SQL types, and strict JSON configuration for `vael:db`.
 
-Available in the `vjs` (`vaeljs`) runtime only; absent in `vjs-lite`.
+Available in the `vjs` (`vaeljs`) runtime by default and in `vaeljs-lite-core` /
+`vjs-lite` via the opt-in `vael-db`..`vael-db-all` Cargo features (not
+available on `wasm32`).
 Provides async SQLite queries by default, plus optional feature-gated
 PostgreSQL (`vael-db-postgres`), MySQL (`vael-db-mysql`), MariaDB
 (`vael-db-mariadb`), and Microsoft SQL Server (`vael-db-mssql`) providers
@@ -18,8 +20,8 @@ with parameterized execution, bounded row limits, and automatic
     <span class="vael-api-spec"><code>import ... from "vael:db"</code></span>
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span></div>
   </div>
-  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>vael-db</code> (SQLite enabled by default in <code>vaeljs-core</code>; opt-in network drivers <code>vael-db-postgres</code>, <code>vael-db-mysql</code>, <code>vael-db-mariadb</code>, <code>vael-db-mssql</code>, <code>vael-db-all</code>; absent in <code>vaeljs-lite-core</code>)</div>
-
+  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>vael-db</code> (SQLite enabled by default in <code>vaeljs-core</code>; opt-in network drivers <code>vael-db-postgres</code>, <code>vael-db-mysql</code>, <code>vael-db-mariadb</code>, <code>vael-db-mssql</code>, <code>vael-db-all</code>; off-by-default opt-in <code>vael-db</code>..<code>vael-db-all</code> + <code>tokio-reactor</code> in <code>vaeljs-lite-core</code> / <code>vjs-lite</code>)</div>
+  <div class="vael-api-note">Enabled by default in <code>vjs</code> (<code>vaeljs-core</code>) and available in <code>vjs-lite</code> / <code>vaeljs-lite-core</code> via opt-in <code>vael-db</code>..<code>vael-db-all</code> Cargo features (with <code>tokio-reactor</code> / <code>RuntimeOptions::with_tokio_handle</code>); not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example
@@ -122,6 +124,15 @@ Construct a schema-qualified or aliased table reference.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbtableref">DbTableRef</a>&lt;Name, Alias&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select, table } from "vael:db";
+
+const q = select(table("users", { schema: "public", as: "u" })).select("id", "email");
+console.log(q.toSql("postgres"));
+```
+
 ### col
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -133,6 +144,22 @@ Construct an explicit SQL column reference (`col("id")` or `col("u", "id")`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>col(table, column)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>column</code></td><td><code class="vael-type-inline">C</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a>&lt;T, C&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>col(column)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">C</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a>&lt;<span class="vael-tok-kw">string</span>, C&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { col, select } from "vael:db";
+
+const q = select("users").join("orders", col("users", "id"), col("orders", "user_id"));
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, select } from "vael:db";
+
+const q = select("users").where(col("active"), "=", true);
+console.log(q.toSql("sqlite"));
+```
 
 ### select
 
@@ -149,6 +176,25 @@ Construct an unbound `SELECT` query builder.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <span class="vael-tok-kw">string</span>, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite, select } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const q = select("users").select("id", "name").where("active", true);
+const rows = await db.run(q);
+console.log(rows);
+```
+
+```ts
+import { select } from "vael:db";
+
+const cte = select("orders").select("user_id").where("paid", true);
+const q = select().with("paid_orders", cte).from("paid_orders").select("user_id");
+console.log(q.toSql("postgres"));
+```
+
 ### insertInto
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -162,6 +208,17 @@ Construct an unbound `INSERT INTO` query builder.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { insertInto, openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const q = insertInto("users").values({ name: "Ada" });
+const res = await db.run(q);
+console.log(res.rowsAffected);
+```
 
 ### update
 
@@ -177,6 +234,17 @@ Construct an unbound `UPDATE` query builder.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite, update } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const q = update("users").set("active", false).where("id", 1);
+const res = await db.run(q);
+console.log(res.rowsAffected);
+```
+
 ### deleteFrom
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -191,6 +259,17 @@ Construct an unbound `DELETE FROM` query builder.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { deleteFrom, openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const q = deleteFrom("sessions").where("expired", true);
+const res = await db.run(q);
+console.log(res.rowsAffected);
+```
+
 ### open
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -204,6 +283,36 @@ Open a database from a strict configuration object or JSON configuration string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#database">Database</a>&lt;DB&gt;&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { open } from "vael:db";
+
+await using db = await open({
+  driver: "sqlite",
+  database: "./app.db",
+  busy_timeout_ms: 5_000,
+});
+console.log(db.dialect);
+```
+
+```ts
+import { open } from "vael:db";
+
+type AppSchema = { users: { id: number; email: string } };
+await using db = await open<AppSchema>({
+  driver: "postgres",
+  host: "127.0.0.1",
+  port: 5432,
+  database: "app",
+  user: "app_user",
+  password: "secret",
+  tlsMode: "verifyFull",
+});
+const users = await db.from("users").select("id", "email").all();
+console.log(users);
+```
+
 ### openSqlite
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -216,6 +325,24 @@ Open a SQLite database (defaults to `":memory:"`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>database</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#database">Database</a>&lt;DB&gt;&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite();
+await db.execute("CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT NOT NULL)");
+```
+
+```ts
+import { openSqlite } from "vael:db";
+
+type Schema = { users: { id: number; name: string } };
+await using db = await openSqlite<Schema>("./data/app.db");
+const users = await db.from("users").select("id", "name").all();
+console.log(users);
+```
 
 ## Classes
 
@@ -238,6 +365,7 @@ Open a SQLite database (defaults to `":memory:"`).
 }</code></pre>
 
 Redacted database API error with a stable `code`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(
   code: <a class="vael-type-link" href="#dberrorcode">DbErrorCode</a>,
@@ -250,6 +378,15 @@ Redacted database API error with a stable `code`.
 Construct a `DbError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>code</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dberrorcode">DbErrorCode</a></code></td><td>Machine-readable <code>DbErrorCode</code>.</td></tr><tr><td><code>message</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable redacted error message.</td></tr><tr><td><code>databaseKind</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional provider error category.</td></tr><tr><td><code>reason</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional static invalid-argument reason.</td></tr><tr><td><code>constraintKind</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional static constraint classification.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { DbError } from "vael:db";
+
+const err = new DbError("CARDINALITY", "Expected 1 row", "NoRows");
+console.log(err.code, err.databaseKind);
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;DbError&quot;</span></code></td><td>Error name (<code>&quot;DbError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>code</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dberrorcode">DbErrorCode</a></code></td><td>Machine-readable database error code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>databaseKind</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional underlying provider error category (for example <code>&quot;Overflow&quot;</code>, <code>&quot;Constraint&quot;</code>, <code>&quot;NoRows&quot;</code>, <code>&quot;TooManyRows&quot;</code>, or <code>&quot;Unsupported&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>reason</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional static invalid-argument reason (for example <code>&quot;MissingWhereClause&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>constraintKind</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbconstraintkind">DbConstraintKind</a> | <span class="vael-tok-kw">string</span></code></td><td>Optional static constraint classification (<code>&quot;Unique&quot; | &quot;ForeignKey&quot; | &quot;NotNull&quot; | &quot;Check&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -402,6 +539,15 @@ Render this fragment into dialect-specific SQL and parameters.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code> or <code>&quot;SQL&quot;</code>) on invalid SQL or placeholder syntax.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { sql } from "vael:db";
+
+const frag = sql`SELECT * FROM users WHERE id = ${42}`;
+console.log(frag.toSql("postgres"));
+```
+
 ### RenderedSql
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -442,6 +588,15 @@ Render this query for `dialect` (or the bound handle's dialect).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#renderedsql">RenderedSql</a></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").select("id", "name").where("active", true);
+console.log(q.toSql("postgres"));
+```
+
 #### AnySelectBuilder.all
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -451,6 +606,16 @@ Execute and return all matching rows (bounded by `DbQueryOptions`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;SelectedRow[]&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const rows = await db.from("users").select("id", "name").all();
+console.log(rows);
+```
+
 #### AnySelectBuilder.first
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -459,6 +624,16 @@ Execute and return all matching rows (bounded by `DbQueryOptions`).
 Execute with `LIMIT 1` and return the first row, or `null`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;SelectedRow | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const user = await db.from("users").where("email", "ada@example.com").first();
+console.log(user);
+```
 
 #### AnySelectBuilder.one
 
@@ -471,6 +646,16 @@ Execute with `LIMIT 2` and return the single matching row.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CARDINALITY&quot;</code> / <code>NoRows</code> or <code>TooManyRows</code>) unless exactly 1 row matches.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const user = await db.from("users").where("id", 1).one();
+console.log(user);
+```
+
 #### AnySelectBuilder.exists
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -480,6 +665,16 @@ Execute an `EXISTS (...)` check and return whether at least one row matches.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const hasAdmin = await db.from("users").where("role", "admin").exists();
+console.log(hasAdmin);
+```
+
 #### AnySelectBuilder.count
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -488,6 +683,16 @@ Execute an `EXISTS (...)` check and return whether at least one row matches.
 Execute `SELECT COUNT(*)` and return the row count.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const total = await db.from("users").where("active", true).count();
+console.log(total);
+```
 
 ### AnyMutationBuilder
 
@@ -519,6 +724,15 @@ Render this mutation query for `dialect` (or the bound handle's dialect).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#renderedsql">RenderedSql</a></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { insertInto } from "vael:db";
+
+const q = insertInto("users").values({ name: "Ada" });
+console.log(q.toSql("sqlite"));
+```
+
 #### AnyMutationBuilder.execute
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -527,6 +741,16 @@ Render this mutation query for `dialect` (or the bound handle's dialect).
 Execute the mutation without `RETURNING` rows and return `{ rowsAffected }`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbexecuteresult">DbExecuteResult</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const res = await db.update("users").set("active", false).where("id", 5).execute();
+console.log(res.rowsAffected);
+```
 
 #### AnyMutationBuilder.all
 
@@ -537,6 +761,16 @@ Execute with `RETURNING` and return all affected rows.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow[]&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const rows = await db.insertInto("users").values([{ name: "Ada" }, { name: "Grace" }]).returningAll().all();
+console.log(rows);
+```
+
 #### AnyMutationBuilder.first
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -545,6 +779,16 @@ Execute with `RETURNING` and return all affected rows.
 Execute with `RETURNING` and return the first row, or `null`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const row = await db.update("users").set("name", "Ada Lovelace").where("id", 1).returningAll().first();
+console.log(row);
+```
 
 #### AnyMutationBuilder.one
 
@@ -556,6 +800,16 @@ Execute with `RETURNING` and expect exactly one affected row.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CARDINALITY&quot;</code> / <code>NoRows</code> or <code>TooManyRows</code>) unless exactly 1 row is returned.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const created = await db.insertInto("users").values({ name: "Ada" }).returning("id").one();
+console.log(created.id);
+```
 
 ### ExprBuilder
 
@@ -718,6 +972,24 @@ Reference an unqualified column in `Row`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>col(table, column)</code></div><p>Reference a table-qualified column (<code>table.column</code>).</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>column</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.gt(eb.col("age"), 18));
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").join("orders", (eb) =>
+  eb.eq(eb.col("users", "id"), eb.col("orders", "user_id")),
+);
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.lit
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -728,6 +1000,15 @@ Bind a literal scalar, binary, or typed parameter value.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline">V</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.gt(eb.lit(100), eb.col("score")));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.val
 
@@ -740,6 +1021,15 @@ Alias for `lit(value)`: bind a parameter value.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.eq("role", eb.val("admin")));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.null
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -748,6 +1038,15 @@ Alias for `lit(value)`: bind a parameter value.
 Emit a SQL `NULL` literal expression.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { update } from "vael:db";
+
+const q = update("users").set("name", "anon").where((eb) => eb.ne("name", eb.null()));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.excluded
 
@@ -759,6 +1058,15 @@ Reference `EXCLUDED.<column>` (or `VALUES(<column>)` on MySQL/MariaDB) in confli
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("counters").where((eb) => eb.gt(eb.excluded("total"), 0));
+console.log(q.toSql("postgres"));
+```
 
 #### ExprBuilder.eq
 
@@ -778,6 +1086,22 @@ Build `lhs = rhs`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>eq(lhs, rhs)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.eq("status", "active"));
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.eq(eb.col("users", "id"), eb.lit(7)));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.ne
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -795,6 +1119,22 @@ Build `lhs <> rhs`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>ne(column, value)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline">Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>ne(lhs, rhs)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.ne("role", "guest"));
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.ne(eb.col("users", "status"), "deleted"));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.lt
 
@@ -814,6 +1154,22 @@ Build `lhs < rhs`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>lt(lhs, rhs)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders").where((eb) => eb.lt("total", 100));
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders").where((eb) => eb.lt(eb.col("paid"), eb.col("total")));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.lte
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -832,6 +1188,22 @@ Build `lhs <= rhs`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>lte(lhs, rhs)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders").where((eb) => eb.lte("retries", 3));
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders").where((eb) => eb.lte(eb.col("discount"), eb.col("subtotal")));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.le
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -845,6 +1217,15 @@ Alias for `lte(lhs, rhs)`: build `lhs <= rhs`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders").where((eb) => eb.le("retries", 3));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.gt
 
@@ -864,6 +1245,22 @@ Build `lhs > rhs`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>gt(lhs, rhs)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.gt("age", 21));
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.gt(eb.func("LENGTH", eb.col("name")), 3));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.gte
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -882,6 +1279,22 @@ Build `lhs >= rhs`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>gte(lhs, rhs)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.gte("score", 10));
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders").having((eb) => eb.gte(eb.countAll(), 5));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.ge
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -896,6 +1309,15 @@ Alias for `gte(lhs, rhs)`: build `lhs >= rhs`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.ge("score", 10));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.like
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -908,6 +1330,22 @@ Build `lhs LIKE pattern`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>like(lhs, pattern)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.like("email", "%@example.com"));
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.like(eb.col("users", "name"), "Ada%"));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.notLike
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -918,6 +1356,15 @@ Build `lhs NOT LIKE pattern`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.notLike("email", "%@spam.test"));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.iLike
 
@@ -931,6 +1378,22 @@ Build dialect-portable case-insensitive `ILIKE` (`ILIKE` on PostgreSQL, `LOWER(.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>iLike(lhs, pattern)</code></div><p>Build dialect-portable case-insensitive <code>ILIKE</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.iLike("name", "%ada%"));
+console.log(q.toSql("postgres"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.iLike(eb.col("users", "email"), "%@EXAMPLE.COM"));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.ilike
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -941,6 +1404,15 @@ Alias for `iLike`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.ilike("name", "ada%"));
+console.log(q.toSql("postgres"));
+```
 
 #### ExprBuilder.notILike
 
@@ -953,6 +1425,15 @@ Build negated case-insensitive `NOT (lhs ILIKE pattern)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.notILike("email", "%@blocked.org"));
+console.log(q.toSql("postgres"));
+```
+
 #### ExprBuilder.notIlike
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -963,6 +1444,15 @@ Alias for `notILike`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.notIlike("email", "%@blocked.org"));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.inList
 
@@ -982,6 +1472,23 @@ Build `column IN (...)` from a value list or scalar subquery.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>inList(lhs, values)</code></div><p>Build <code>lhs IN (...)</code> from a value list or scalar subquery.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>values</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.inList("role", ["admin", "editor"]));
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const activeIds = select("memberships").select("user_id").where("active", true);
+const q = select("users").where((eb) => eb.inList(eb.col("users", "id"), activeIds));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.in
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -995,6 +1502,15 @@ Alias for `inList`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>values</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.in("status", ["open", "pending"]));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.notInList
 
@@ -1014,6 +1530,23 @@ Build `column NOT IN (...)` from a value list or scalar subquery.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>notInList(lhs, values)</code></div><p>Build <code>lhs NOT IN (...)</code> from a value list or scalar subquery.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>values</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.notInList("status", ["banned", "deleted"]));
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const blocked = select("blocked_users").select("user_id");
+const q = select("users").where((eb) => eb.notInList(eb.col("id"), blocked));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.notIn
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1028,6 +1561,15 @@ Alias for `notInList`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.notIn("role", ["guest"]));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.isNull
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1039,6 +1581,15 @@ Build `column IS NULL`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.isNull("deleted_at"));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.isNotNull
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1049,6 +1600,15 @@ Build `column IS NOT NULL`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.isNotNull("verified_at"));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.between
 
@@ -1070,6 +1630,22 @@ Build `column BETWEEN low AND high`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>between(lhs, low, high)</code></div><p>Build <code>lhs BETWEEN low AND high</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>low</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>high</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders").where((eb) => eb.between("total", 10, 100));
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders").where((eb) => eb.between(eb.col("orders", "age"), 18, 65));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.notBetween
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1085,6 +1661,15 @@ Build `lhs NOT BETWEEN low AND high`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("events").where((eb) => eb.notBetween("priority", 1, 3));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.and
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1095,6 +1680,17 @@ Combine predicates with logical `AND`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...predicates</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (<a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) =>
+  eb.and(eb.eq("active", true), eb.gte("age", 18)),
+);
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.or
 
@@ -1107,6 +1703,17 @@ Combine predicates with logical `OR`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) =>
+  eb.or(eb.eq("role", "admin"), eb.eq("role", "owner")),
+);
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.not
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1117,6 +1724,15 @@ Negate a predicate with `NOT (...)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>predicate</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.not(eb.eq("archived", true)));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.add
 
@@ -1129,6 +1745,15 @@ Build arithmetic addition `(lhs + rhs)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("items").where((eb) => eb.gt(eb.add(eb.col("price"), eb.col("tax")), 100));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.sub
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1139,6 +1764,15 @@ Build arithmetic subtraction `(lhs - rhs)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("accounts").where((eb) => eb.gte(eb.sub(eb.col("balance"), eb.col("hold")), 0));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.mul
 
@@ -1151,6 +1785,15 @@ Build arithmetic multiplication `(lhs * rhs)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("line_items").where((eb) => eb.gt(eb.mul(eb.col("qty"), eb.col("price")), 50));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.div
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1161,6 +1804,15 @@ Build arithmetic division `(lhs / rhs)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("stats").where((eb) => eb.gt(eb.div(eb.col("hits"), eb.col("visits")), 0.5));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.neg
 
@@ -1173,6 +1825,15 @@ Build arithmetic negation `(-expr)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("ledger").where((eb) => eb.lt(eb.neg(eb.col("delta")), 0));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.func
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1184,6 +1845,15 @@ Build a validated SQL function call `name(...args)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.eq(eb.func("LOWER", eb.col("email")), "ada@example.com"));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.countAll
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1192,6 +1862,15 @@ Build a validated SQL function call `name(...args)`.
 Build `COUNT(*)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders").groupBy("user_id").having((eb) => eb.gt(eb.countAll(), 3));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.count
 
@@ -1204,6 +1883,15 @@ Build `COUNT(*)` or `COUNT(expr)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders").groupBy("user_id").having((eb) => eb.gte(eb.count(eb.col("id")), 1));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.sum
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1214,6 +1902,15 @@ Build `SUM(expr)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>expr</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders").groupBy("user_id").having((eb) => eb.gt(eb.sum(eb.col("total")), 1000));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.avg
 
@@ -1226,6 +1923,15 @@ Build `AVG(expr)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("reviews").groupBy("product_id").having((eb) => eb.gte(eb.avg(eb.col("rating")), 4));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.min
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1236,6 +1942,15 @@ Build `MIN(expr)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>expr</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("prices").groupBy("sku").having((eb) => eb.lt(eb.min(eb.col("cents")), 500));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.max
 
@@ -1248,6 +1963,15 @@ Build `MAX(expr)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("prices").groupBy("sku").having((eb) => eb.gt(eb.max(eb.col("cents")), 5000));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.coalesce
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1258,6 +1982,15 @@ Build `COALESCE(...args)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) => eb.eq(eb.coalesce(eb.col("nickname"), eb.col("name")), "Ada"));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.caseWhen
 
@@ -1273,6 +2006,20 @@ Build a searched `CASE WHEN ... THEN ... [ELSE ...] END` expression.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where((eb) =>
+  eb.eq(
+    eb.caseWhen([[eb.gte("score", 90), "A"]], "B"),
+    "A",
+  ),
+);
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.exists
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1283,6 +2030,16 @@ Build an `EXISTS (SELECT ...)` predicate.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>subquery</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const sub = select("orders").select("id").where("status", "paid");
+const q = select("users").where((eb) => eb.exists(sub));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.subquery
 
@@ -1295,6 +2052,16 @@ Embed a scalar `SelectBuilder` as a parenthesized subquery expression.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { func, select } from "vael:db";
+
+const maxScore = select("scores").select({ m: func("MAX", "points") });
+const q = select("scores").where((eb) => eb.eq("points", eb.subquery(maxScore)));
+console.log(q.toSql("sqlite"));
+```
+
 #### ExprBuilder.raw
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1305,6 +2072,15 @@ Embed a validated raw SQL expression fragment (`sql.raw` semantics).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fragment</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>params</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("events").where((eb) => eb.eq(eb.raw("strftime('%Y', created_at)"), "2026"));
+console.log(q.toSql("sqlite"));
+```
 
 #### ExprBuilder.byDialect
 
@@ -1319,6 +2095,17 @@ Select a dialect-specific expression with an optional default fallback.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>defaultExpr</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>overrides</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype" target="_blank" rel="noopener">Partial</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<a class="vael-type-link" href="#dbdialect">DbDialect</a>, <span class="vael-tok-kw">unknown</span>&gt;&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select, sql } from "vael:db";
+
+const q = select("users").where((eb) =>
+  eb.eq("created_day", eb.byDialect(sql.raw("CURRENT_DATE"), { postgres: sql.raw("CURRENT_DATE") })),
+);
+console.log(q.toSql("postgres"));
+```
 
 ### SelectBuilder
 
@@ -1551,6 +2338,16 @@ Set or replace the `FROM` table or CTE name.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;NextT&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, NextT&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, NextT&gt;&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const recent = select("events").select("id", "kind").limit(10);
+const q = select().with("recent", recent).from("recent").select("kind");
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.with
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1561,6 +2358,16 @@ Attach a non-recursive Common Table Expression (`WITH name AS (...)`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>cte</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const activeUsers = select("users").select("id", "name").where("active", true);
+const q = select().with("active_users", activeUsers).from("active_users").select("id", "name");
+console.log(q.toSql("postgres"));
+```
 
 #### SelectBuilder.withRecursive
 
@@ -1573,6 +2380,18 @@ Attach a recursive Common Table Expression (`WITH RECURSIVE name AS (...)`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select, sql } from "vael:db";
+
+const tree = select("categories").whereNull("parent_id").unionAll(
+  select("categories").join("tree", "categories.parent_id", "tree.id"),
+);
+const q = select().withRecursive("tree", tree).from("tree").select("id", "name");
+console.log(q.toSql("postgres"));
+```
+
 #### SelectBuilder.distinct
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1581,6 +2400,15 @@ Attach a recursive Common Table Expression (`WITH RECURSIVE name AS (...)`).
 Emit `SELECT DISTINCT`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").select("country").distinct();
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.select
 
@@ -1628,6 +2456,39 @@ Project one or more columns from `TableRow`. Chained `.select()` calls append it
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 4 — <code>select(first, ...rest)</code></div><p>Project one or more columns, expressions, <code>DbColumnRef</code>s, or <code>SqlFragment</code>s.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>first</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...rest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> ((<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").select("id", "email");
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").select(["id", "name"]);
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { func, select } from "vael:db";
+
+const q = select("orders").select({
+  userId: "user_id",
+  orderCount: func("COUNT", "*"),
+}).groupBy("user_id");
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, select, sql } from "vael:db";
+
+const q = select("users").select(col("users", "id"), sql`LOWER(email) AS email_lc`);
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.selectAll
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1636,6 +2497,15 @@ Project one or more columns from `TableRow`. Chained `.select()` calls append it
 Append `*` to the projection list.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, TableRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").selectAll().where("active", true);
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.selectTableAll
 
@@ -1647,6 +2517,15 @@ Append `table.*` to the projection list.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").join("profiles", "users.id", "profiles.user_id").selectTableAll("users");
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.where
 
@@ -1683,6 +2562,31 @@ Add an `AND` equality condition (`column = value`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 6 — <code>where(lhs, opOrVal, maybeVal?)</code></div><p>Add an <code>AND</code> comparison on a <code>DbColumnRef</code> or <code>DbExpr</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opOrVal</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>maybeVal</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where("role", "admin").where("age", ">=", 18);
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where({ role: "member", active: true });
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, select } from "vael:db";
+
+const q = select("users")
+  .where((eb) => eb.or(eb.eq("role", "admin"), eb.eq("role", "owner")))
+  .where(col("users", "deleted_at"), "=", null);
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.orWhere
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1718,6 +2622,24 @@ Add an `OR` equality condition (`column = value`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 6 — <code>orWhere(lhs, opOrVal, maybeVal?)</code></div><p>Add an <code>OR</code> comparison on a <code>DbColumnRef</code> or <code>DbExpr</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opOrVal</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>maybeVal</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").where("role", "admin").orWhere("role", "owner");
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users")
+  .where("active", true)
+  .orWhere((eb) => eb.gte("score", 100));
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.whereIn
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1737,6 +2659,23 @@ Add `AND lhs IN (...)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>values</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (TableRow[K] | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>)[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").whereIn("status", ["active", "trial"]);
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, select } from "vael:db";
+
+const paidUsers = select("orders").select("user_id").where("status", "paid");
+const q = select("users").whereIn(col("users", "id"), paidUsers);
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.whereNotIn
 
@@ -1758,6 +2697,23 @@ Add `AND lhs NOT IN (...)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").whereNotIn("role", ["banned", "deleted"]);
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, select } from "vael:db";
+
+const suspended = select("suspensions").select("user_id");
+const q = select("users").whereNotIn(col("users", "id"), suspended);
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.whereNull
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1769,6 +2725,15 @@ Add `AND column IS NULL`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").whereNull("deleted_at");
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.whereNotNull
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1779,6 +2744,15 @@ Add `AND column IS NOT NULL`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").whereNotNull("email_verified_at");
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.whereBetween
 
@@ -1802,6 +2776,22 @@ Add `AND lhs BETWEEN low AND high`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders").whereBetween("total", 50, 200);
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, select } from "vael:db";
+
+const q = select("orders").whereBetween(col("orders", "created_day"), "2026-01-01", "2026-12-31");
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.whereNotBetween
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1824,6 +2814,22 @@ Add `AND lhs NOT BETWEEN low AND high`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("events").whereNotBetween("priority", 1, 2);
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, select } from "vael:db";
+
+const q = select("events").whereNotBetween(col("events", "score"), 0, 10);
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.whereLike
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1837,6 +2843,22 @@ Add `AND lhs LIKE pattern`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").whereLike("email", "%@example.com");
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, select } from "vael:db";
+
+const q = select("users").whereLike(col("users", "name"), "Ada%");
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.whereILike
 
@@ -1852,6 +2874,22 @@ Add dialect-portable case-insensitive `AND lhs ILIKE pattern`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").whereILike("name", "%ada%");
+console.log(q.toSql("postgres"));
+```
+
+```ts
+import { col, select } from "vael:db";
+
+const q = select("users").whereILike(col("users", "email"), "%@EXAMPLE.COM");
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.whereExists
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1862,6 +2900,16 @@ Add `AND EXISTS (subquery)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>subquery</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const paid = select("orders").select("id").where("status", "paid");
+const q = select("users").whereExists(paid);
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.when
 
@@ -1876,6 +2924,16 @@ Conditionally transform this builder when `condition` is truthy.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>condition</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>apply</code></td><td><code class="vael-type-inline">(q: <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;) =&gt; <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, NextSelectedRow&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, NextSelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const roleFilter: string | undefined = "admin";
+const q = select("users").when(roleFilter, (qb) => qb.where("role", roleFilter!));
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.join
 
@@ -1896,6 +2954,24 @@ Add an `INNER JOIN table ON ...` clause.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>join(table, lhs, rhs)</code></div><p>Add an <code>INNER JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").join("orders", "users.id", "orders.user_id");
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").join("orders", (eb) =>
+  eb.and(eb.eq(eb.col("users", "id"), eb.col("orders", "user_id")), eb.eq(eb.col("orders", "paid"), true)),
+);
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.innerJoin
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1914,6 +2990,24 @@ Add an `INNER JOIN table ON ...` clause.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>innerJoin(table, on)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>on</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>innerJoin(table, lhs, rhs)</code></div><p>Add an <code>INNER JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").innerJoin("profiles", "users.id", "profiles.user_id");
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").innerJoin("profiles", (eb) =>
+  eb.eq(eb.col("users", "id"), eb.col("profiles", "user_id")),
+);
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.leftJoin
 
@@ -1934,6 +3028,24 @@ Add a `LEFT JOIN table ON ...` clause.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>leftJoin(table, lhs, rhs)</code></div><p>Add a <code>LEFT JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").leftJoin("profiles", "users.id", "profiles.user_id");
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").leftJoin("profiles", (eb) =>
+  eb.eq(eb.col("users", "id"), eb.col("profiles", "user_id")),
+);
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.rightJoin
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1952,6 +3064,24 @@ Add a `RIGHT JOIN table ON ...` clause.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>rightJoin(table, on)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>on</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>rightJoin(table, lhs, rhs)</code></div><p>Add a <code>RIGHT JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders").rightJoin("users", "orders.user_id", "users.id");
+console.log(q.toSql("postgres"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders").rightJoin("users", (eb) =>
+  eb.eq(eb.col("orders", "user_id"), eb.col("users", "id")),
+);
+console.log(q.toSql("postgres"));
+```
 
 #### SelectBuilder.fullJoin
 
@@ -1972,6 +3102,24 @@ Add a `FULL OUTER JOIN table ON ...` clause (unsupported on SQLite/MySQL/MariaDB
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>fullJoin(table, lhs, rhs)</code></div><p>Add a <code>FULL OUTER JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("left_items").fullJoin("right_items", "left_items.key", "right_items.key");
+console.log(q.toSql("postgres"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("left_items").fullJoin("right_items", (eb) =>
+  eb.eq(eb.col("left_items", "key"), eb.col("right_items", "key")),
+);
+console.log(q.toSql("postgres"));
+```
+
 #### SelectBuilder.crossJoin
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1982,6 +3130,15 @@ Add a `CROSS JOIN table` clause.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("sizes").crossJoin("colors");
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.groupBy
 
@@ -1999,6 +3156,22 @@ Append `GROUP BY` columns or expressions.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>groupBy(columns)</code></div><p>Append <code>GROUP BY</code> columns or expressions from an array.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>columns</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> ((<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { func, select } from "vael:db";
+
+const q = select("orders").select({ user_id: "user_id", total: func("SUM", "cents") }).groupBy("user_id");
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { func, select } from "vael:db";
+
+const q = select("orders").select({ n: func("COUNT", "*") }).groupBy(["country", "currency"]);
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.having
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2011,6 +3184,18 @@ Add an `AND` `HAVING` predicate.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>predicate</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;TableRow&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("orders")
+  .select("user_id")
+  .groupBy("user_id")
+  .having((eb) => eb.gte(eb.countAll(), 5));
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.orderBy
 
@@ -2031,6 +3216,22 @@ Append an `ORDER BY` term with optional direction and nulls placement (`SQLite`/
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>orderBy(column, opts)</code></div><p>Append an <code>ORDER BY</code> term with an options object (<code>{ dir, nulls }</code>).</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opts</code></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> dir?: <span class="vael-tok-str">&quot;asc&quot;</span> | <span class="vael-tok-str">&quot;desc&quot;</span>; <span class="vael-tok-kw">readonly</span> nulls?: <span class="vael-tok-str">&quot;first&quot;</span> | <span class="vael-tok-str">&quot;last&quot;</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").orderBy("created_at", "desc");
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").orderBy("last_login", { dir: "desc", nulls: "last" });
+console.log(q.toSql("postgres"));
+```
+
 #### SelectBuilder.orderAsc
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2044,6 +3245,15 @@ Append `ORDER BY column ASC` with optional nulls placement (`SQLite`/`PostgreSQL
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> nulls?: <span class="vael-tok-str">&quot;first&quot;</span> | <span class="vael-tok-str">&quot;last&quot;</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").orderAsc("name", { nulls: "last" });
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.orderDesc
 
@@ -2059,6 +3269,15 @@ Append `ORDER BY column DESC` with optional nulls placement (`SQLite`/`PostgreSQ
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("posts").orderDesc("published_at", { nulls: "last" });
+console.log(q.toSql("postgres"));
+```
+
 #### SelectBuilder.limit
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2069,6 +3288,15 @@ Set `LIMIT count`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>count</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").orderDesc("id").limit(25);
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.offset
 
@@ -2081,6 +3309,15 @@ Set `OFFSET count`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").orderAsc("id").limit(20).offset(40);
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.page
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2091,6 +3328,15 @@ Set both `LIMIT` and `OFFSET` in one call.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>limit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").orderAsc("id").page(25, 50);
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.forUpdate
 
@@ -2104,6 +3350,15 @@ Unsupported on SQLite and MSSQL (`DbError` `DATABASE` / `Unsupported`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("jobs").where("status", "queued").limit(1).forUpdate("skipLocked");
+console.log(q.toSql("postgres"));
+```
+
 #### SelectBuilder.forShare
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2113,6 +3368,15 @@ Add row-level `FOR SHARE` / `LOCK IN SHARE MODE` locking.
 Unsupported on SQLite and MSSQL (`DbError` `DATABASE` / `Unsupported`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("accounts").where("id", 1).forShare();
+console.log(q.toSql("postgres"));
+```
 
 #### SelectBuilder.union
 
@@ -2125,6 +3389,15 @@ Combine with another query using `UNION`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("leads").select("email").union(select("users").select("email"));
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.unionAll
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2135,6 +3408,15 @@ Combine with another query using `UNION ALL`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>other</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("events_2025").select("id").unionAll(select("events_2026").select("id"));
+console.log(q.toSql("sqlite"));
+```
 
 #### SelectBuilder.intersect
 
@@ -2147,6 +3429,15 @@ Combine with another query using `INTERSECT`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("pro_users").select("user_id").intersect(select("beta_users").select("user_id"));
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.except
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2158,6 +3449,15 @@ Combine with another query using `EXCEPT`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("users").select("id").except(select("banned_users").select("user_id"));
+console.log(q.toSql("sqlite"));
+```
+
 #### SelectBuilder.options
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2168,6 +3468,16 @@ Merge per-query execution options (`maxRows`, `maxBytes`, `timeoutMs`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>opts</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const rows = await db.from("events").options({ maxRows: 5000 }).all();
+console.log(rows.length);
+```
 
 #### SelectBuilder.value
 
@@ -2187,6 +3497,24 @@ Fetch the scalar value of a `DbColumnRef` from the first matching row
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;SelectedRow[K] | <span class="vael-tok-kw">null</span>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const email = await db.from("users").where("id", 1).value("email");
+console.log(email);
+```
+
+```ts
+import { col, openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const name = await db.from("users").where("id", 1).value(col("users", "name"));
+console.log(name);
+```
+
 #### SelectBuilder.pluck
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2200,6 +3528,24 @@ Fetch an array of scalar values for a `DbColumnRef` across all matching rows.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;SelectedRow[K][]&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>[]&gt;</code></li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const ids = await db.from("users").where("active", true).pluck("id");
+console.log(ids);
+```
+
+```ts
+import { col, openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const names = await db.from("users").pluck(col("users", "name"));
+console.log(names);
+```
 
 ### InsertBuilder
 
@@ -2277,6 +3623,22 @@ so database `DEFAULT` values apply, while `null` explicitly binds SQL `NULL`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+await db.insertInto("users").values({ name: "Ada", role: "admin" }).execute();
+```
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+await db.insertInto("users").values([{ name: "Ada" }, { name: "Grace" }]).execute();
+```
+
 #### InsertBuilder.upsert
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2293,6 +3655,19 @@ Supported on SQLite and PostgreSQL; rejects MySQL/MariaDB/MSSQL with
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>conflictTarget</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>)[]</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>updateColumns</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+await db
+  .insertInto("settings")
+  .values({ key: "theme", value: "dark" })
+  .upsert(["key"], ["value"])
+  .execute();
+```
 
 #### InsertBuilder.onConflict
 
@@ -2326,6 +3701,29 @@ Supported on SQLite and PostgreSQL; rejects MySQL/MariaDB/MSSQL with
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { insertInto } from "vael:db";
+
+const q = insertInto("tags")
+  .values({ slug: "ts", label: "TypeScript" })
+  .onConflict(["slug"], { action: "ignore" });
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { insertInto, sql } from "vael:db";
+
+const q = insertInto("counters")
+  .values({ name: "views", count: 1 })
+  .onConflict(["name"], {
+    action: "update",
+    set: { count: sql`counters.count + excluded.count` },
+  });
+console.log(q.toSql("postgres"));
+```
+
 #### InsertBuilder.insertIgnore
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2335,6 +3733,15 @@ Emit MySQL/MariaDB `INSERT IGNORE INTO ...`.
 Rejects other dialects with `DbError` (`DATABASE` / `Unsupported`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { insertInto } from "vael:db";
+
+const q = insertInto("tags").values({ slug: "sql" }).insertIgnore();
+console.log(q.toSql("mysql"));
+```
 
 #### InsertBuilder.onDuplicateKeyUpdate
 
@@ -2354,6 +3761,17 @@ Rejects other dialects with `DbError` (`DATABASE` / `Unsupported`).
         | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { insertInto } from "vael:db";
+
+const q = insertInto("settings")
+  .values({ key: "theme", value: "light" })
+  .onDuplicateKeyUpdate(["value"]);
+console.log(q.toSql("mysql"));
+```
 
 #### InsertBuilder.returning
 
@@ -2379,6 +3797,30 @@ Note: MySQL does not support `INSERT ... RETURNING`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>returning(first, ...rest)</code></div><p>Emit <code>RETURNING</code> for columns, expressions, <code>DbColumnRef</code>s, or <code>SqlFragment</code>s.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>first</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...rest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> ((<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const row = await db.insertInto("users").values({ name: "Ada" }).returning("id", "name").one();
+console.log(row.id, row.name);
+```
+
+```ts
+import { insertInto } from "vael:db";
+
+const q = insertInto("users").values({ name: "Ada" }).returning(["id", "created_at"]);
+console.log(q.toSql("postgres"));
+```
+
+```ts
+import { col, insertInto } from "vael:db";
+
+const q = insertInto("users").values({ name: "Ada" }).returning(col("id"));
+console.log(q.toSql("sqlite"));
+```
+
 #### InsertBuilder.returningAll
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2387,6 +3829,16 @@ Note: MySQL does not support `INSERT ... RETURNING`.
 Emit `RETURNING *` (or MSSQL `OUTPUT INSERTED.*`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, Row&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const inserted = await db.insertInto("users").values({ name: "Ada" }).returningAll().one();
+console.log(inserted);
+```
 
 #### InsertBuilder.options
 
@@ -2399,6 +3851,21 @@ Merge per-query execution options (`maxRows`, `maxBytes`, `timeoutMs`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const rows = await db
+  .insertInto("items")
+  .values([{ name: "a" }, { name: "b" }])
+  .returningAll()
+  .options({ maxRows: 100 })
+  .all();
+console.log(rows.length);
+```
+
 #### InsertBuilder.all
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2407,6 +3874,20 @@ Merge per-query execution options (`maxRows`, `maxBytes`, `timeoutMs`).
 Execute with `RETURNING` and return all inserted rows (`never` unless `.returning*()` was called).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow[]&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const rows = await db
+  .insertInto("users")
+  .values([{ name: "Ada" }, { name: "Grace" }])
+  .returning("id", "name")
+  .all();
+console.log(rows);
+```
 
 #### InsertBuilder.first
 
@@ -2417,6 +3898,16 @@ Execute with `RETURNING` and return the first inserted row or `null` (`never` un
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const first = await db.insertInto("users").values({ name: "Ada" }).returningAll().first();
+console.log(first);
+```
+
 #### InsertBuilder.one
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2425,6 +3916,16 @@ Execute with `RETURNING` and return the first inserted row or `null` (`never` un
 Execute with `RETURNING` and expect one inserted row (`never` unless `.returning*()` was called).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const user = await db.insertInto("users").values({ name: "Ada" }).returning("id").one();
+console.log(user.id);
+```
 
 ### UpdateBuilder
 
@@ -2554,6 +4055,22 @@ Assign multiple columns (`undefined` keys are skipped for PATCH semantics;
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>set(column, value)</code></div><p>Assign a single column (<code>undefined</code> is a no-op; <code>null</code> sets SQL <code>NULL</code>).</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline">Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;Row[K]&gt; | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+await db.update("users").set({ name: "Ada Lovelace", bio: null }).where("id", 1).execute();
+```
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+await db.update("users").set("active", false).where("id", 1).execute();
+```
+
 #### UpdateBuilder.where
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2588,6 +4105,32 @@ Add an `AND` equality condition (`column = value`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 5 — <code>where(predicate)</code></div><p>Add an <code>AND</code> predicate expression or <code>SqlFragment</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>predicate</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 6 — <code>where(lhs, opOrVal, maybeVal?)</code></div><p>Add an <code>AND</code> comparison on a <code>DbColumnRef</code> or <code>DbExpr</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opOrVal</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>maybeVal</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { update } from "vael:db";
+
+const q = update("users").set("active", false).where("role", "guest").where("age", "<", 18);
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { update } from "vael:db";
+
+const q = update("users").set("verified", true).where({ id: 7, active: true });
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, update } from "vael:db";
+
+const q = update("users")
+  .set("archived", true)
+  .where((eb) => eb.isNull("deleted_at"))
+  .where(col("users", "id"), "=", 7);
+console.log(q.toSql("sqlite"));
+```
 
 #### UpdateBuilder.orWhere
 
@@ -2624,6 +4167,22 @@ Add an `OR` equality condition (`column = value`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 6 — <code>orWhere(lhs, opOrVal, maybeVal?)</code></div><p>Add an <code>OR</code> comparison on a <code>DbColumnRef</code> or <code>DbExpr</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opOrVal</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>maybeVal</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { update } from "vael:db";
+
+const q = update("users").set("active", false).where("role", "guest").orWhere("role", "temp");
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { update } from "vael:db";
+
+const q = update("users").set("flagged", true).where("warnings", ">=", 3).orWhere((eb) => eb.eq("banned", true));
+console.log(q.toSql("sqlite"));
+```
+
 #### UpdateBuilder.whereIn
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2643,6 +4202,23 @@ Add `AND lhs IN (...)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>values</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (Row[K] | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>)[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { update } from "vael:db";
+
+const q = update("users").set("active", false).whereIn("id", [1, 2, 3]);
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, select, update } from "vael:db";
+
+const stale = select("sessions").select("user_id").where("expired", true);
+const q = update("users").set("online", false).whereIn(col("id"), stale);
+console.log(q.toSql("sqlite"));
+```
 
 #### UpdateBuilder.whereNotIn
 
@@ -2664,6 +4240,23 @@ Add `AND lhs NOT IN (...)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { update } from "vael:db";
+
+const q = update("users").set("tier", "free").whereNotIn("role", ["admin", "staff"]);
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, select, update } from "vael:db";
+
+const keep = select("vip_users").select("user_id");
+const q = update("users").set("archived", true).whereNotIn(col("id"), keep);
+console.log(q.toSql("sqlite"));
+```
+
 #### UpdateBuilder.whereNull
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2675,6 +4268,15 @@ Add `AND column IS NULL`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { update } from "vael:db";
+
+const q = update("users").set("role", "member").whereNull("role");
+console.log(q.toSql("sqlite"));
+```
+
 #### UpdateBuilder.whereNotNull
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2685,6 +4287,15 @@ Add `AND column IS NOT NULL`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { update } from "vael:db";
+
+const q = update("users").set("active", false).whereNotNull("deleted_at");
+console.log(q.toSql("sqlite"));
+```
 
 #### UpdateBuilder.whereBetween
 
@@ -2708,6 +4319,22 @@ Add `AND lhs BETWEEN low AND high`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { update } from "vael:db";
+
+const q = update("orders").set("status", "review").whereBetween("total", 1000, 5000);
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, update } from "vael:db";
+
+const q = update("orders").set("flagged", true).whereBetween(col("risk"), 70, 100);
+console.log(q.toSql("sqlite"));
+```
+
 #### UpdateBuilder.whereLike
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2721,6 +4348,22 @@ Add `AND lhs LIKE pattern`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { update } from "vael:db";
+
+const q = update("users").set("verified", false).whereLike("email", "%@temp.invalid");
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, update } from "vael:db";
+
+const q = update("users").set("group_name", "legacy").whereLike(col("username"), "old_%");
+console.log(q.toSql("sqlite"));
+```
 
 #### UpdateBuilder.whereILike
 
@@ -2736,6 +4379,22 @@ Add dialect-portable case-insensitive `AND lhs ILIKE pattern`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { update } from "vael:db";
+
+const q = update("users").set("blocked", true).whereILike("email", "%@spam.test");
+console.log(q.toSql("postgres"));
+```
+
+```ts
+import { col, update } from "vael:db";
+
+const q = update("users").set("role", "guest").whereILike(col("name"), "test%");
+console.log(q.toSql("sqlite"));
+```
+
 #### UpdateBuilder.when
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2750,6 +4409,19 @@ Conditionally transform this builder when `condition` is truthy.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { update } from "vael:db";
+
+const tenantId: string | undefined = "t1";
+const q = update("users")
+  .set("active", false)
+  .where("id", 42)
+  .when(tenantId, (qb) => qb.where("tenant_id", tenantId!));
+console.log(q.toSql("sqlite"));
+```
+
 #### UpdateBuilder.unfiltered
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2759,6 +4431,15 @@ Explicitly allow an `UPDATE` with no `WHERE` clause (full-table update).
 Without `.where(...)` or `.unfiltered()`, rendering rejects with `reason === "MissingWhereClause"`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { update } from "vael:db";
+
+const q = update("sessions").set("revoked", true).unfiltered();
+console.log(q.toSql("sqlite"));
+```
 
 #### UpdateBuilder.returning
 
@@ -2784,6 +4465,30 @@ Note: MySQL/MariaDB do not support `UPDATE ... RETURNING`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>returning(first, ...rest)</code></div><p>Emit <code>RETURNING</code> for columns, expressions, <code>DbColumnRef</code>s, or <code>SqlFragment</code>s.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>first</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...rest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> ((<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const updated = await db.update("users").set("active", true).where("id", 1).returning("id", "active").one();
+console.log(updated);
+```
+
+```ts
+import { update } from "vael:db";
+
+const q = update("users").set("active", true).where("id", 1).returning(["id", "updated_at"]);
+console.log(q.toSql("postgres"));
+```
+
+```ts
+import { col, update } from "vael:db";
+
+const q = update("users").set("active", true).where("id", 1).returning(col("id"));
+console.log(q.toSql("sqlite"));
+```
+
 #### UpdateBuilder.returningAll
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2792,6 +4497,16 @@ Note: MySQL/MariaDB do not support `UPDATE ... RETURNING`.
 Emit `RETURNING *` (or MSSQL `OUTPUT INSERTED.*`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, Row&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const updated = await db.update("users").set("name", "Ada").where("id", 1).returningAll().first();
+console.log(updated);
+```
 
 #### UpdateBuilder.options
 
@@ -2804,6 +4519,22 @@ Merge per-query execution options (`maxRows`, `maxBytes`, `timeoutMs`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const rows = await db
+  .update("users")
+  .set("active", false)
+  .where("role", "guest")
+  .returning("id")
+  .options({ maxRows: 500 })
+  .all();
+console.log(rows.length);
+```
+
 #### UpdateBuilder.all
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2812,6 +4543,16 @@ Merge per-query execution options (`maxRows`, `maxBytes`, `timeoutMs`).
 Execute with `RETURNING` and return all updated rows (`never` unless `.returning*()` was called).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow[]&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const rows = await db.update("users").set("tier", "pro").where("active", true).returning("id").all();
+console.log(rows);
+```
 
 #### UpdateBuilder.first
 
@@ -2822,6 +4563,16 @@ Execute with `RETURNING` and return the first updated row or `null` (`never` unl
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const row = await db.update("users").set("name", "Ada").where("id", 1).returningAll().first();
+console.log(row);
+```
+
 #### UpdateBuilder.one
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2830,6 +4581,16 @@ Execute with `RETURNING` and return the first updated row or `null` (`never` unl
 Execute with `RETURNING` and expect one updated row (`never` unless `.returning*()` was called).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const row = await db.update("users").set("name", "Ada").where("id", 1).returning("id").one();
+console.log(row.id);
+```
 
 ### DeleteBuilder
 
@@ -2969,6 +4730,31 @@ Add an `AND` equality condition (`column = value`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 6 — <code>where(lhs, opOrVal, maybeVal?)</code></div><p>Add an <code>AND</code> comparison on a <code>DbColumnRef</code> or <code>DbExpr</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opOrVal</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>maybeVal</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { deleteFrom } from "vael:db";
+
+const q = deleteFrom("sessions").where("user_id", 42).where("revoked", true);
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { deleteFrom } from "vael:db";
+
+const q = deleteFrom("sessions").where({ user_id: 42, expired: true });
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, deleteFrom } from "vael:db";
+
+const q = deleteFrom("sessions")
+  .where((eb) => eb.lt("expires_at", "2026-01-01"))
+  .where(col("sessions", "revoked"), "=", true);
+console.log(q.toSql("sqlite"));
+```
+
 #### DeleteBuilder.orWhere
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3004,6 +4790,24 @@ Add an `OR` equality condition (`column = value`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 6 — <code>orWhere(lhs, opOrVal, maybeVal?)</code></div><p>Add an <code>OR</code> comparison on a <code>DbColumnRef</code> or <code>DbExpr</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opOrVal</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>maybeVal</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { deleteFrom } from "vael:db";
+
+const q = deleteFrom("sessions").where("revoked", true).orWhere("expired", true);
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { deleteFrom } from "vael:db";
+
+const q = deleteFrom("tokens")
+  .where("used", true)
+  .orWhere((eb) => eb.lt("expires_at", "2026-01-01"));
+console.log(q.toSql("sqlite"));
+```
+
 #### DeleteBuilder.whereIn
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3023,6 +4827,23 @@ Add `AND lhs IN (...)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>values</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (Row[K] | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>)[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { deleteFrom } from "vael:db";
+
+const q = deleteFrom("sessions").whereIn("id", ["s1", "s2"]);
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, deleteFrom, select } from "vael:db";
+
+const inactiveUsers = select("users").select("id").where("active", false);
+const q = deleteFrom("sessions").whereIn(col("user_id"), inactiveUsers);
+console.log(q.toSql("sqlite"));
+```
 
 #### DeleteBuilder.whereNotIn
 
@@ -3044,6 +4865,23 @@ Add `AND lhs NOT IN (...)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { deleteFrom } from "vael:db";
+
+const q = deleteFrom("jobs").whereNotIn("status", ["running", "queued"]);
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, deleteFrom, select } from "vael:db";
+
+const pinned = select("pinned_items").select("item_id");
+const q = deleteFrom("cache_items").whereNotIn(col("id"), pinned);
+console.log(q.toSql("sqlite"));
+```
+
 #### DeleteBuilder.whereNull
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3055,6 +4893,15 @@ Add `AND column IS NULL`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { deleteFrom } from "vael:db";
+
+const q = deleteFrom("drafts").whereNull("published_at");
+console.log(q.toSql("sqlite"));
+```
+
 #### DeleteBuilder.whereNotNull
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3065,6 +4912,15 @@ Add `AND column IS NOT NULL`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { deleteFrom } from "vael:db";
+
+const q = deleteFrom("users").whereNotNull("deleted_at");
+console.log(q.toSql("sqlite"));
+```
 
 #### DeleteBuilder.whereBetween
 
@@ -3088,6 +4944,22 @@ Add `AND lhs BETWEEN low AND high`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { deleteFrom } from "vael:db";
+
+const q = deleteFrom("audit_logs").whereBetween("created_day", "2020-01-01", "2020-12-31");
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, deleteFrom } from "vael:db";
+
+const q = deleteFrom("audit_logs").whereBetween(col("seq"), 1, 1000);
+console.log(q.toSql("sqlite"));
+```
+
 #### DeleteBuilder.whereLike
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3101,6 +4973,22 @@ Add `AND lhs LIKE pattern`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { deleteFrom } from "vael:db";
+
+const q = deleteFrom("temp_keys").whereLike("key", "tmp:%");
+console.log(q.toSql("sqlite"));
+```
+
+```ts
+import { col, deleteFrom } from "vael:db";
+
+const q = deleteFrom("temp_keys").whereLike(col("scope"), "test_%");
+console.log(q.toSql("sqlite"));
+```
 
 #### DeleteBuilder.whereILike
 
@@ -3116,6 +5004,22 @@ Add dialect-portable case-insensitive `AND lhs ILIKE pattern`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { deleteFrom } from "vael:db";
+
+const q = deleteFrom("invites").whereILike("email", "%@example.invalid");
+console.log(q.toSql("postgres"));
+```
+
+```ts
+import { col, deleteFrom } from "vael:db";
+
+const q = deleteFrom("invites").whereILike(col("code"), "dev-%");
+console.log(q.toSql("sqlite"));
+```
+
 #### DeleteBuilder.when
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3130,6 +5034,18 @@ Conditionally transform this builder when `condition` is truthy.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { deleteFrom } from "vael:db";
+
+const orgId: string | undefined = "org-1";
+const q = deleteFrom("sessions")
+  .where("expired", true)
+  .when(orgId, (qb) => qb.where("org_id", orgId!));
+console.log(q.toSql("sqlite"));
+```
+
 #### DeleteBuilder.unfiltered
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3139,6 +5055,15 @@ Explicitly allow a `DELETE` with no `WHERE` clause (full-table delete).
 Without `.where(...)` or `.unfiltered()`, rendering rejects with `reason === "MissingWhereClause"`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { deleteFrom } from "vael:db";
+
+const q = deleteFrom("staging_rows").unfiltered();
+console.log(q.toSql("sqlite"));
+```
 
 #### DeleteBuilder.returning
 
@@ -3164,6 +5089,30 @@ Note: MySQL does not support `DELETE ... RETURNING`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>returning(first, ...rest)</code></div><p>Emit <code>RETURNING</code> for columns, expressions, <code>DbColumnRef</code>s, or <code>SqlFragment</code>s.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>first</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...rest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> ((<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const deleted = await db.deleteFrom("sessions").where("expired", true).returning("id").all();
+console.log(deleted);
+```
+
+```ts
+import { deleteFrom } from "vael:db";
+
+const q = deleteFrom("sessions").where("expired", true).returning(["id", "user_id"]);
+console.log(q.toSql("postgres"));
+```
+
+```ts
+import { col, deleteFrom } from "vael:db";
+
+const q = deleteFrom("sessions").where("expired", true).returning(col("id"));
+console.log(q.toSql("sqlite"));
+```
+
 #### DeleteBuilder.returningAll
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3172,6 +5121,16 @@ Note: MySQL does not support `DELETE ... RETURNING`.
 Emit `RETURNING *` (or MSSQL `OUTPUT DELETED.*`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, Row&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const removed = await db.deleteFrom("users").where("id", 9).returningAll().first();
+console.log(removed);
+```
 
 #### DeleteBuilder.options
 
@@ -3184,6 +5143,21 @@ Merge per-query execution options (`maxRows`, `maxBytes`, `timeoutMs`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const rows = await db
+  .deleteFrom("logs")
+  .where("archived", true)
+  .returning("id")
+  .options({ maxRows: 1000 })
+  .all();
+console.log(rows.length);
+```
+
 #### DeleteBuilder.all
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3192,6 +5166,16 @@ Merge per-query execution options (`maxRows`, `maxBytes`, `timeoutMs`).
 Execute with `RETURNING` and return all deleted rows (`never` unless `.returning*()` was called).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow[]&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const deleted = await db.deleteFrom("tokens").where("revoked", true).returning("id").all();
+console.log(deleted);
+```
 
 #### DeleteBuilder.first
 
@@ -3202,6 +5186,16 @@ Execute with `RETURNING` and return the first deleted row or `null` (`never` unl
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const popped = await db.deleteFrom("tokens").where("id", 1).returningAll().first();
+console.log(popped);
+```
+
 #### DeleteBuilder.one
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3210,6 +5204,16 @@ Execute with `RETURNING` and return the first deleted row or `null` (`never` unl
 Execute with `RETURNING` and expect one deleted row (`never` unless `.returning*()` was called).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const removed = await db.deleteFrom("tokens").where("id", 1).returning("id").one();
+console.log(removed.id);
+```
 
 ### BoundSqlRunner
 
@@ -3238,6 +5242,16 @@ Merge per-query execution options (`maxRows`, `maxBytes`, `timeoutMs`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#boundsqlrunner">BoundSqlRunner</a>&lt;Row&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const rows = await db.sql`SELECT id, name FROM users`.options({ maxRows: 250 }).all();
+console.log(rows.length);
+```
+
 #### BoundSqlRunner.toSql
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3249,6 +5263,16 @@ Render this template for `dialect` (or the bound handle's dialect).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#renderedsql">RenderedSql</a></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const rendered = db.sql`SELECT id FROM users WHERE active = ${true}`.toSql("postgres");
+console.log(rendered.sql, rendered.params);
+```
+
 #### BoundSqlRunner.execute
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3257,6 +5281,16 @@ Render this template for `dialect` (or the bound handle's dialect).
 Execute the statement without returning rows and return `{ rowsAffected }`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbexecuteresult">DbExecuteResult</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const res = await db.sql`DELETE FROM sessions WHERE user_id = ${42}`.execute();
+console.log(res.rowsAffected);
+```
 
 #### BoundSqlRunner.all
 
@@ -3267,6 +5301,16 @@ Execute and return all rows (bounded by `DbQueryOptions`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row[]&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const rows = await db.sql<{ id: number }>`SELECT id FROM users WHERE active = ${true}`.all();
+console.log(rows);
+```
+
 #### BoundSqlRunner.first
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3275,6 +5319,16 @@ Execute and return all rows (bounded by `DbQueryOptions`).
 Execute and return the first row, or `null`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const user = await db.sql`SELECT id, name FROM users WHERE id = ${1}`.first();
+console.log(user);
+```
 
 #### BoundSqlRunner.one
 
@@ -3286,6 +5340,16 @@ Execute and expect a single matching row.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CARDINALITY&quot;</code> or <code>&quot;DATABASE&quot;</code> <code>NoRows</code> / <code>TooManyRows</code>) unless 1 row matched.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const row = await db.sql<{ count: number }>`SELECT COUNT(*) AS count FROM users`.one();
+console.log(row.count);
+```
 
 ### SqlTag
 
@@ -3323,6 +5387,17 @@ Build a parameterized `SqlFragment` from a tagged template literal.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite, sql } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const frag = sql`SELECT id, name FROM users WHERE role = ${"admin"}`;
+const rows = await db.query(frag);
+console.log(rows);
+```
+
 <div class="vael-api-sublabel">Methods</div>
 
 #### SqlTag.ident
@@ -3336,6 +5411,15 @@ Construct a quoted identifier reference (`"name"`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { sql } from "vael:db";
+
+const frag = sql`SELECT ${sql.ident("display_name")} FROM ${sql.ident("users")}`;
+console.log(frag.toSql("postgres"));
+```
+
 #### SqlTag.col
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3346,6 +5430,15 @@ Construct a table-qualified column reference (`"table"."column"`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>column</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { sql } from "vael:db";
+
+const frag = sql`SELECT ${sql.col("u", "email")} FROM users AS u`;
+console.log(frag.toSql("postgres"));
+```
 
 #### SqlTag.raw
 
@@ -3358,6 +5451,16 @@ unbalanced parentheses; `?` placeholders must match `params.length`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>sql</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>params</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { sql } from "vael:db";
+
+const filter = sql.raw("age >= ? AND active = ?", [18, true]);
+const frag = sql`SELECT id FROM users WHERE ${filter}`;
+console.log(frag.toSql("sqlite"));
+```
 
 #### SqlTag.join
 
@@ -3373,6 +5476,15 @@ Join fragments, identifiers, or parameter values with `separator` (defaults to `
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { sql } from "vael:db";
+
+const frag = sql`SELECT * FROM users WHERE role IN (${sql.join(["admin", "editor"])})`;
+console.log(frag.toSql("sqlite"));
+```
+
 #### SqlTag.uuid
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3386,6 +5498,23 @@ Bind a nullable UUID (`null` emits typed SQL `NULL`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;</code></li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { sql } from "vael:db";
+
+const frag = sql`SELECT * FROM accounts WHERE id = ${sql.uuid("550e8400-e29b-41d4-a716-446655440000")}`;
+console.log(frag.toSql("postgres"));
+```
+
+```ts
+import { sql } from "vael:db";
+
+const maybeId: string | null = null;
+const frag = sql`UPDATE users SET org_id = ${sql.uuid(maybeId)} WHERE id = ${1}`;
+console.log(frag.toSql("postgres"));
+```
 
 #### SqlTag.date
 
@@ -3401,6 +5530,23 @@ Bind a nullable `DATE` (`null` emits typed SQL `NULL`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;</code></li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { sql } from "vael:db";
+
+const frag = sql`SELECT * FROM invoices WHERE due_date = ${sql.date("2026-06-30")}`;
+console.log(frag.toSql("postgres"));
+```
+
+```ts
+import { sql } from "vael:db";
+
+const closedOn: Date | null = null;
+const frag = sql`UPDATE tickets SET closed_on = ${sql.date(closedOn)} WHERE id = ${1}`;
+console.log(frag.toSql("sqlite"));
+```
+
 #### SqlTag.timestamp
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3414,6 +5560,23 @@ Bind a nullable `TIMESTAMP` (`null` emits typed SQL `NULL`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;</code></li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { sql } from "vael:db";
+
+const frag = sql`INSERT INTO events (occurred_at) VALUES (${sql.timestamp(new Date())})`;
+console.log(frag.toSql("postgres"));
+```
+
+```ts
+import { sql } from "vael:db";
+
+const deletedAt: string | null = null;
+const frag = sql`UPDATE items SET deleted_at = ${sql.timestamp(deletedAt)} WHERE id = ${1}`;
+console.log(frag.toSql("sqlite"));
+```
 
 #### SqlTag.timestampTz
 
@@ -3429,6 +5592,23 @@ Bind a nullable `TIMESTAMPTZ` (`null` emits typed SQL `NULL`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;</code></li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { sql } from "vael:db";
+
+const frag = sql`SELECT * FROM logs WHERE created_at >= ${sql.timestampTz("2026-01-01T00:00:00Z")}`;
+console.log(frag.toSql("postgres"));
+```
+
+```ts
+import { sql } from "vael:db";
+
+const expiresAt: Date | null = null;
+const frag = sql`UPDATE tokens SET expires_at = ${sql.timestampTz(expiresAt)} WHERE id = ${1}`;
+console.log(frag.toSql("postgres"));
+```
+
 #### SqlTag.decimal
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3443,6 +5623,23 @@ Bind a nullable `DECIMAL` (`null` emits typed SQL `NULL`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;</code></li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { sql } from "vael:db";
+
+const frag = sql`INSERT INTO ledger (amount) VALUES (${sql.decimal("199.95")})`;
+console.log(frag.toSql("postgres"));
+```
+
+```ts
+import { sql } from "vael:db";
+
+const discount: string | null = null;
+const frag = sql`UPDATE orders SET discount = ${sql.decimal(discount)} WHERE id = ${1}`;
+console.log(frag.toSql("sqlite"));
+```
+
 #### SqlTag.json
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3453,6 +5650,15 @@ Bind an RFC 8259 JSON payload (cannot be `undefined`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;T&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { sql } from "vael:db";
+
+const frag = sql`INSERT INTO configs (payload) VALUES (${sql.json({ retries: 3, tags: ["prod"] })})`;
+console.log(frag.toSql("postgres"));
+```
 
 ### DatabaseHandle
 
@@ -3526,6 +5732,25 @@ Start a fluent `SELECT` query against `table` (a schema table, CTE name, or `DbT
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const rows = await db.from("users").select("id", "name").where("active", true).all();
+console.log(rows);
+```
+
+```ts
+import { openSqlite, table } from "vael:db";
+
+type Schema = { users: { id: number; email: string } };
+await using db = await openSqlite<Schema>(":memory:");
+const rows = await db.from(table("users", { as: "u" })).select("id", "email").all();
+console.log(rows);
+```
+
 #### DatabaseHandle.insertInto
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3538,6 +5763,16 @@ Start a fluent `INSERT INTO` query against `table`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const created = await db.insertInto("users").values({ name: "Ada" }).returning("id").one();
+console.log(created.id);
+```
 
 #### DatabaseHandle.update
 
@@ -3552,6 +5787,16 @@ Start a fluent `UPDATE` query against `table`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const res = await db.update("users").set({ active: false }).where("id", 1).execute();
+console.log(res.rowsAffected);
+```
+
 #### DatabaseHandle.deleteFrom
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -3564,6 +5809,16 @@ Start a fluent `DELETE FROM` query against `table`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const res = await db.deleteFrom("sessions").where("expired", true).execute();
+console.log(res.rowsAffected);
+```
 
 #### DatabaseHandle.sql
 
@@ -3578,6 +5833,28 @@ Build an executable parameterized SQL query from a tagged template.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>strings</code></td><td><code class="vael-type-inline">TemplateStringsArray</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...values</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#boundsqlrunner">BoundSqlRunner</a>&lt;Row&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const user = await db.sql<{ id: number; name: string }>`
+  SELECT id, name FROM users WHERE email = ${"ada@example.com"}
+`.first();
+console.log(user);
+```
+
+```ts
+import { openSqlite, sql } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const res = await db.sql`
+  INSERT INTO events (id, payload) VALUES (${sql.uuid("550e8400-e29b-41d4-a716-446655440000")}, ${sql.json({ ok: true })})
+`.execute();
+console.log(res.rowsAffected);
+```
 
 #### DatabaseHandle.run
 
@@ -3603,6 +5880,35 @@ Execute a standalone unbound `SelectBuilder` on this handle and return its rows.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>run(fragment, options?)</code></div><p>Execute a standalone <code>SqlFragment</code> on this handle and return its rows.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fragment</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row[]&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite, select } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const q = select("users").select("id", "name").where("active", true);
+const rows = await db.run(q);
+console.log(rows);
+```
+
+```ts
+import { insertInto, openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const ins = insertInto("users").values({ name: "Ada" });
+const res = await db.run(ins);
+console.log(res.rowsAffected);
+```
+
+```ts
+import { openSqlite, sql } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const frag = sql`SELECT id, name FROM users WHERE id = ${1}`;
+const rows = await db.run<{ id: number; name: string }>(frag);
+console.log(rows);
+```
+
 #### DatabaseHandle.execute
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -3617,6 +5923,25 @@ Execute a raw SQL statement with positional (`?`) or named (`@name`) parameters.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>execute(sql, params?, options?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>sql</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>params</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparams">DbParams</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbexecuteresult">DbExecuteResult</a>&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>execute(query, options?)</code></div><p>Execute a <code>SqlFragment</code> or mutation builder without returning rows.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>query</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#anymutationbuilder">AnyMutationBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbexecuteresult">DbExecuteResult</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+await db.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)");
+const res = await db.execute("INSERT INTO users (name) VALUES (?)", ["Ada"]);
+console.log(res.rowsAffected);
+```
+
+```ts
+import { openSqlite, sql } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const res = await db.execute(sql`DELETE FROM users WHERE name = ${"Ada"}`);
+console.log(res.rowsAffected);
+```
 
 #### DatabaseHandle.query
 
@@ -3638,6 +5963,26 @@ outside it.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>query(query, options?)</code></div><p>Execute a <code>SqlFragment</code>, <code>SelectBuilder</code>, or <code>RETURNING</code> mutation builder and return all matching rows.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>query</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;Row&gt; | <a class="vael-type-link" href="#anymutationbuilder">AnyMutationBuilder</a>&lt;Row&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row[]&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const rows = await db.query("SELECT id, name FROM users WHERE role = ?", ["admin"], {
+  maxRows: 100,
+});
+console.log(rows);
+```
+
+```ts
+import { openSqlite, select } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const rows = await db.query(select("users").select("id", "name").limit(10));
+console.log(rows);
+```
+
 #### DatabaseHandle.queryOne
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -3654,6 +5999,24 @@ Rejects with `code === "CARDINALITY"` if more than one row matched.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>queryOne(query, options?)</code></div><p>Execute a <code>SqlFragment</code>, <code>SelectBuilder</code>, or <code>RETURNING</code> mutation builder and return at most one row (<code>null</code> if none, <code>CARDINALITY</code> if &gt;1).</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>query</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;Row&gt; | <a class="vael-type-link" href="#anymutationbuilder">AnyMutationBuilder</a>&lt;Row&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const user = await db.queryOne("SELECT id, name FROM users WHERE id = ?", [1]);
+console.log(user);
+```
+
+```ts
+import { openSqlite, sql } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const user = await db.queryOne<{ id: number }>(sql`SELECT id FROM users WHERE email = ${"ada@example.com"}`);
+console.log(user?.id);
+```
+
 #### DatabaseHandle.close
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -3663,6 +6026,19 @@ Close a pool handle and wait for worker cleanup (idempotent).
 On a `Transaction`, calling `close()` directly throws `DbError` (`code === "SQL"`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+const db = await openSqlite(":memory:");
+try {
+  console.log(db.dialect);
+} finally {
+  await db.close();
+}
+```
 
 #### DatabaseHandle.[Symbol.asyncDispose]
 
@@ -3674,6 +6050,15 @@ Async disposal hook (`await using`). Closes a `Database` pool; on a
 `transaction()` / `savepoint()` owns commit and rollback.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+await db.execute("CREATE TABLE t (id INTEGER PRIMARY KEY)");
+```
 
 ### Transaction
 
@@ -3703,6 +6088,34 @@ handle or await sequential calls instead.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;R&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+await db.transaction(async (tx) => {
+  await tx.insertInto("users").values({ name: "Ada" }).execute();
+  await tx.savepoint("optional_step", async (sp) => {
+    await sp.insertInto("audit").values({ msg: "ok" }).execute();
+  });
+});
+```
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+await db.transaction(async (tx) => {
+  await tx.insertInto("users").values({ name: "Ada" }).execute();
+  await tx.savepoint("nested_outer", async (sp1) => {
+    await sp1.savepoint("nested_inner", async (sp2) => {
+      await sp2.execute("INSERT INTO logs (msg) VALUES (?)", ["inner"]);
+    });
+  }).catch(() => {});
+});
+```
+
 #### Transaction.transaction
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -3714,6 +6127,19 @@ reject with `DbError` (`code === "SQL"`); use `savepoint()` instead.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">(tx: <a class="vael-type-link" href="#transaction">Transaction</a>&lt;DB&gt;) =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;R&gt; | R</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;R&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+await db.transaction(async (tx) => {
+  await tx.savepoint("inner", async (sp) => {
+    await sp.execute("SELECT 1");
+  });
+});
+```
 
 ### Database
 
@@ -3736,6 +6162,30 @@ Execute `fn` inside a database transaction (`COMMIT` on resolve, `ROLLBACK` on r
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">(tx: <a class="vael-type-link" href="#transaction">Transaction</a>&lt;DB&gt;) =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;R&gt; | R</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;R&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+const userId = await db.transaction(async (tx) => {
+  const row = await tx.insertInto("users").values({ name: "Ada" }).returning("id").one();
+  await tx.insertInto("profiles").values({ user_id: row.id }).execute();
+  return row.id;
+});
+console.log(userId);
+```
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+await db.transaction(async (tx) => {
+  await tx.sql`UPDATE accounts SET balance = balance - ${100} WHERE id = ${1}`.execute();
+  await tx.sql`UPDATE accounts SET balance = balance + ${100} WHERE id = ${2}`.execute();
+});
+```
 
 ## Type Aliases
 
@@ -3911,3 +6361,48 @@ Safe SQL tagged template and parameter/identifier helpers.
 };</code></pre>
 
 Construct a validated SQL function call expression (`func("COUNT", "*")`).
+
+<div class="vael-api-sublabel">Call Signature</div>
+<pre class="vael-sig"><code>&lt;V = <span class="vael-tok-kw">unknown</span>&gt;(name: <span class="vael-tok-kw">string</span>, ...args: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">unknown</span>[]): <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;;</code></pre>
+
+Construct a validated SQL function call expression (`name(...args)`).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { col, func, select } from "vael:db";
+
+const q = select("users").select({
+  total: func<number>("COUNT", "*"),
+  firstEmail: func<string>("MIN", col("email")),
+});
+console.log(q.toSql("sqlite"));
+```
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### func.distinct
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>distinct&lt;V = <span class="vael-tok-kw">unknown</span>&gt;(name: <span class="vael-tok-kw">string</span>, ...args: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">unknown</span>[]): <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;;</code></pre>
+
+Construct a validated SQL aggregate call with `DISTINCT` (`name(DISTINCT ...args)`).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { col, func, select } from "vael:db";
+
+const q = select("orders").select({
+  uniqueBuyers: func.distinct<number>("COUNT", col("user_id")),
+});
+console.log(q.toSql("sqlite"));
+```

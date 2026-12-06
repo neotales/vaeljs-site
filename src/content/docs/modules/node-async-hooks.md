@@ -68,6 +68,14 @@ Return the unique numeric ID of the current async execution context.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Current execution async ID (<code>0</code> when outside an async scope).</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { executionAsyncId } from "node:async_hooks";
+
+console.log(executionAsyncId());
+```
+
 ### triggerAsyncId
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -76,6 +84,16 @@ Return the unique numeric ID of the current async execution context.
 Return the async ID of the context that scheduled the current execution.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Triggering async ID.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { triggerAsyncId } from "node:async_hooks";
+
+Promise.resolve().then(() => {
+  console.log("trigger:", triggerAsyncId());
+});
+```
 
 ## Classes
 
@@ -103,12 +121,22 @@ Return the async ID of the context that scheduled the current execution.
 
 Asynchronous context store preserving values across promises, timers, and
 async callbacks.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#asynclocalstorageoptions">AsyncLocalStorageOptions</a>&lt;T&gt;);</code></pre>
 
 Construct a new `AsyncLocalStorage` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#asynclocalstorageoptions">AsyncLocalStorageOptions</a>&lt;T&gt;</code></td><td>Optional <code>defaultValue</code> and <code>name</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AsyncLocalStorage } from "node:async_hooks";
+
+const als = new AsyncLocalStorage<{ userId: string }>({ name: "auth" });
+console.log(als.name);
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional diagnostic name configured for this instance.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -123,6 +151,17 @@ Disable this `AsyncLocalStorage` instance and clear its current store binding.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AsyncLocalStorage } from "node:async_hooks";
+
+const als = new AsyncLocalStorage<string>();
+als.enterWith("active");
+als.disable();
+console.log(als.getStore()); // undefined
+```
+
 #### AsyncLocalStorage.getStore
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -131,6 +170,16 @@ Disable this `AsyncLocalStorage` instance and clear its current store binding.
 Return the current store value, or `undefined` (or `defaultValue`) outside `run()` / `enterWith()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T | <span class="vael-tok-kw">undefined</span></code> — Current bound store value, or <code>undefined</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AsyncLocalStorage } from "node:async_hooks";
+
+const als = new AsyncLocalStorage<number>({ defaultValue: 0 });
+console.log(als.getStore()); // 0
+als.run(42, () => console.log(als.getStore())); // 42
+```
 
 #### AsyncLocalStorage.run
 
@@ -148,6 +197,27 @@ initiated within its dynamic extent.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">R</code> — Return value of <code>callback</code>.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { AsyncLocalStorage } from "node:async_hooks";
+
+const als = new AsyncLocalStorage<{ traceId: string }>();
+const out = await als.run({ traceId: "t-100" }, async () => {
+  await Promise.resolve();
+  return als.getStore()?.traceId;
+});
+console.log(out);
+```
+
+```ts
+import { AsyncLocalStorage } from "node:async_hooks";
+
+const als = new AsyncLocalStorage<string>();
+const total = als.run("ctx", (a: number, b: number) => a + b, 2, 3);
+console.log(total); // 5
+```
+
 #### AsyncLocalStorage.exit
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -158,6 +228,18 @@ Run `callback` synchronously outside the store context established by `run()` / 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline">(...args: TArgs) =&gt; R</code></td><td>Function to invoke without this store bound.</td></tr><tr><td><code>...args</code></td><td><code class="vael-type-inline">TArgs</code></td><td>Additional arguments forwarded to <code>callback</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">R</code> — Return value of <code>callback</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AsyncLocalStorage } from "node:async_hooks";
+
+const als = new AsyncLocalStorage<string>();
+als.run("inside", () => {
+  const outside = als.exit(() => als.getStore());
+  console.log(outside); // undefined
+});
+```
 
 #### AsyncLocalStorage.enterWith
 
@@ -170,6 +252,16 @@ Bind `store` into the remainder of the current synchronous execution turn.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AsyncLocalStorage } from "node:async_hooks";
+
+const als = new AsyncLocalStorage<{ role: string }>();
+als.enterWith({ role: "admin" });
+console.log(als.getStore()?.role);
+```
+
 #### AsyncLocalStorage.bind
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -180,6 +272,16 @@ Bind `fn` to the currently active `AsyncLocalStorage` execution context.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">Func</code></td><td>Function to wrap.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">Func</code> — Wrapped function preserving the captured context.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AsyncLocalStorage } from "node:async_hooks";
+
+const als = new AsyncLocalStorage<string>();
+const bound = als.run("req-9", () => AsyncLocalStorage.bind(() => als.getStore()));
+console.log(bound()); // "req-9"
+```
 
 #### AsyncLocalStorage.snapshot
 
@@ -196,6 +298,16 @@ callbacks inside that captured snapshot.
       fn: (...args: TArgs) =&gt; R,
       ...args: TArgs
     ) =&gt; R</code> — Snapshot runner <code>(fn, ...args) =&gt; result</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AsyncLocalStorage } from "node:async_hooks";
+
+const als = new AsyncLocalStorage<number>();
+const runInSnapshot = als.run(7, () => AsyncLocalStorage.snapshot());
+console.log(runInSnapshot(() => als.getStore())); // 7
+```
 
 ### AsyncResource
 
@@ -220,12 +332,32 @@ callbacks inside that captured snapshot.
 
 Explicit async resource wrapper used to preserve async context across
 custom queueing or callback boundaries.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(<span class="vael-tok-kw">type</span>: <span class="vael-tok-kw">string</span>, triggerAsyncId?: <span class="vael-tok-kw">number</span> | <a class="vael-type-link" href="#asyncresourceoptions">AsyncResourceOptions</a>);</code></pre>
 
 Construct an `AsyncResource`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Resource category label (for example <code>&quot;HTTPRequest&quot;</code>).</td></tr><tr><td><code>triggerAsyncId</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <a class="vael-type-link" href="#asyncresourceoptions">AsyncResourceOptions</a></code></td><td>Optional triggering async ID or <code>AsyncResourceOptions</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { AsyncResource } from "node:async_hooks";
+
+const res = new AsyncResource("JobQueue");
+console.log(res.asyncId());
+```
+
+```ts
+import { AsyncResource, executionAsyncId } from "node:async_hooks";
+
+const res = new AsyncResource("DBQuery", {
+  triggerAsyncId: executionAsyncId(),
+  requireManualDestroy: true,
+});
+res.emitDestroy();
+```
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -244,6 +376,16 @@ Bind `fn` to an anonymous or named `AsyncResource` captured at bind time.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">Func</code> — Context-bound function wrapper.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AsyncLocalStorage, AsyncResource } from "node:async_hooks";
+
+const als = new AsyncLocalStorage<string>();
+const wrapped = als.run("job-1", () => AsyncResource.bind(() => als.getStore(), "Timer"));
+console.log(wrapped()); // "job-1"
+```
+
 #### AsyncResource.bind
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -254,6 +396,17 @@ Bind `fn` to this `AsyncResource`'s captured async execution context.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">Func</code></td><td>Function to bind.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">Func</code> — Context-bound function wrapper.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AsyncLocalStorage, AsyncResource } from "node:async_hooks";
+
+const als = new AsyncLocalStorage<string>();
+const resource = als.run("req-42", () => new AsyncResource("CustomTask"));
+const fn = resource.bind(() => als.getStore());
+console.log(fn()); // "req-42"
+```
 
 #### AsyncResource.runInAsyncScope
 
@@ -270,6 +423,17 @@ Execute `fn` within the async context of this `AsyncResource`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">Result</code> — Return value of <code>fn</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AsyncLocalStorage, AsyncResource } from "node:async_hooks";
+
+const als = new AsyncLocalStorage<string>();
+const resource = als.run("ctx-a", () => new AsyncResource("Worker"));
+const val = resource.runInAsyncScope((x: number) => `${als.getStore()}:${x}`, undefined, 5);
+console.log(val); // "ctx-a:5"
+```
+
 #### AsyncResource.emitDestroy
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -278,6 +442,15 @@ Execute `fn` within the async context of this `AsyncResource`.
 Explicitly signal that this async resource has been destroyed.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AsyncResource } from "node:async_hooks";
+
+const resource = new AsyncResource("PoolItem", { requireManualDestroy: true });
+resource.emitDestroy();
+```
 
 #### AsyncResource.asyncId
 
@@ -288,6 +461,15 @@ Return the unique async ID assigned to this `AsyncResource`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Numeric async ID.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AsyncResource } from "node:async_hooks";
+
+const resource = new AsyncResource("Task");
+console.log(resource.asyncId() > 0);
+```
+
 #### AsyncResource.triggerAsyncId
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -296,6 +478,15 @@ Return the unique async ID assigned to this `AsyncResource`.
 Return the async ID of the context that triggered creation of this resource.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Triggering async ID.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AsyncResource } from "node:async_hooks";
+
+const resource = new AsyncResource("Task");
+console.log(resource.triggerAsyncId());
+```
 
 ## Interfaces
 

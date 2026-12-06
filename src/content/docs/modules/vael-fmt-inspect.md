@@ -59,6 +59,8 @@ Handles circular references safely (`[Circular]`), respects `depth` and
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options</code> is provided and not an object.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { inspect } from "vael:fmt/inspect";
 

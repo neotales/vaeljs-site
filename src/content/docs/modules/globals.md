@@ -62,6 +62,8 @@ Write formatted arguments separated by spaces to stdout, followed by a newline.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 console.log("hello", { ok: true });
 ```
@@ -77,6 +79,12 @@ Write formatted debug arguments separated by spaces to stdout, followed by a new
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+console.debug("cache hit:", "user:1");
+```
+
 #### VaelConsole.info
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -87,6 +95,12 @@ Write formatted informational arguments separated by spaces to stdout, followed 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values to format and write to stdout.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+console.info("server listening on", 8080);
+```
 
 #### VaelConsole.warn
 
@@ -99,6 +113,12 @@ Write formatted warning arguments separated by spaces to stderr, followed by a n
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+console.warn("slow query:", 420);
+```
+
 #### VaelConsole.error
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -109,6 +129,8 @@ Write formatted error arguments separated by spaces to stderr, followed by a new
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values to format and write to stderr.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 console.error("operation failed:", new Error("timeout"));
@@ -202,9 +224,16 @@ or `undefined` when the specifier is not registered.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>specifier</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
 ```ts
 const os = Vael.getBuiltInModule("vael:os");
 console.log(os.platform);
+```
+
+```ts
+const maybeMod = Vael.getBuiltInModule("vael:unknown");
+console.log(maybeMod === undefined); // true
 ```
 
 #### VaelGlobal.getBuiltInModulesList
@@ -216,6 +245,8 @@ Return the frozen array of canonical `vael:*` specifiers enabled in this
 runtime, in registration order.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code> — Frozen array of registered <code>vael:*</code> module specifiers.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 const modules = Vael.getBuiltInModulesList();

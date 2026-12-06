@@ -69,6 +69,26 @@ resolving when the destination stream completes.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>pipeline(...streams)</code></div><p>Pipe variadic stream/transform/iterable stages together, optionally ending with a <code>PipelineOptions</code> object.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...streams</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Source, transforms, destination, and optional trailing <code>PipelineOptions</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code> — Promise resolving when the pipeline completes.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { PassThrough, Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
+const ac = new AbortController();
+await pipeline([Readable.from(["hello"]), new PassThrough()], { signal: ac.signal });
+```
+
+```ts
+import { PassThrough, Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
+const upper = new Transform({
+  transform(chunk, _enc, cb) { cb(null, String(chunk).toUpperCase()); },
+});
+await pipeline(Readable.from(["hello"]), upper, new PassThrough());
+```
+
 ### finished
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -80,6 +100,17 @@ or has experienced an error or premature close.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Node or Web stream to observe.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#finishedoptions">FinishedOptions</a></code></td><td>Optional completion flags and abort signal.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise resolving when <code>stream</code> finishes, or rejecting on error/abort.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PassThrough } from "node:stream";
+import { finished } from "node:stream/promises";
+
+const pass = new PassThrough();
+pass.end("done");
+await finished(pass);
+```
 
 ## Interfaces
 
@@ -110,6 +141,16 @@ Register an `"abort"` listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "node:stream/promises";
+
+const ac = new AbortController();
+const signal: AbortSignalLike = ac.signal;
+signal.addEventListener("abort", () => console.log("aborted"), { once: true });
+```
+
 #### AbortSignalLike.removeEventListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -120,6 +161,18 @@ Unregister an `"abort"` listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Event type (<code>&quot;abort&quot;</code>).</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback to remove.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "node:stream/promises";
+
+const ac = new AbortController();
+const signal: AbortSignalLike = ac.signal;
+const onAbort = () => console.log("aborted");
+signal.addEventListener("abort", onAbort);
+signal.removeEventListener?.("abort", onAbort);
+```
 
 ### PipelineOptions
 

@@ -1,12 +1,12 @@
 ---
 title: vjs vs vjs-lite
-description: Complete technical comparison of vjs (V8) and vjs-lite (QuickJS), including the 80 vs 59 module matrix and decision guide.
+description: Complete technical comparison of vjs (V8) and vjs-lite (QuickJS), including the 80 vs 62 default module matrix, Wasm (wasm32) compatibility matrix, and embedding decision guide.
 ---
 
-VaelJS provides two compatible runtimes built on shared module policy, TypeScript stripping, and core Rust crates: **`vjs`** (V8) and **`vjs-lite`** (QuickJS).
+VaelJS provides two compatible runtimes built on shared module policy, TypeScript stripping, the shared `HostModule` Embedder Host Plugin API, and core Rust crates: **`vjs`** (V8) and **`vjs-lite`** (QuickJS).
 
-:::note[Release Scope (`v0.0.0-alpha.5`)]
-The full **80-module `vjs` / 59-module `vjs-lite`** matrix (including `vael:error`, `vael:results`, `vael:concurrency`, `vael:resilience`, and `vael:resilience/http` plus zero-Tokio native timers in `vjs-lite`), `vjs lsp`, and `vjs db migrate` documented below are live in the latest GitHub release (**`v0.0.0-alpha.5`**).
+:::note[Release Scope (`v0.0.0-alpha.7`)]
+The **80-module `vjs` / 62-default-module `vjs-lite`** matrix (including unified zero-Tokio `HostReactor` async parity on `vjs-lite`, opt-in `tokio-reactor` / `vael-db*` features, `vael:test { timeout }`, `node:timers*`, `node:fs/promises`, and explicit `wasm32` compatibility matrices), `vjs lsp`, and `vjs db migrate` documented below reflect **`v0.0.0-alpha.7`**.
 :::
 
 ## Runtime Comparison
@@ -15,46 +15,46 @@ The full **80-module `vjs` / 59-module `vjs-lite`** matrix (including `vael:erro
 | --- | --- | --- |
 | **JS Engine** | V8 via `deno_core 0.413.0` | QuickJS-NG via `rquickjs 0.15.0` |
 | **`Vael.engine`** | `"vael"` | `"vael-lite"` |
-| **Async / Event Loop** | Full Tokio multi-thread + current-thread event loop (`hyper` HTTP, `vael:db`, `vael:fetch`, `vael:exec`, `vael:archive`, `vael:ssh`, `vael:cron`, `vael:concurrency`, `vael:resilience`, `*Async` crypto) | QuickJS job queue (max 100,000 jobs) + zero-Tokio native `TimerQueue` (`timers` feature, default on native builds) for `vael:concurrency` and `vael:resilience`; no external async I/O event loop |
+| **Async / Event Loop** | Internal Tokio `driver` + `ops` runtimes (`hyper` HTTP, `vael:db`, `vael:cron`, `vael:fetch`, `vael:exec`, `vael:archive`, `vael:ssh`, `vael:concurrency`, `vael:resilience`, `*Async` crypto) | **Zero-Tokio default:** QuickJS job queue (max 100,000 jobs) + `HostReactor` (`std::sync::{Mutex, Condvar}` + bounded `WorkerPool` + `TimerQueue`), or **opt-in `tokio-reactor`** (`RuntimeOptions::with_tokio_handle`) |
 | **TypeScript Stripping** | `.ts` and `.mts` via `deno_ast` (always enabled) | `.ts` and `.mts` via `deno_ast` (opt-outable in Rust via `--no-default-features`) |
-| **Built-in Modules** | **80 total**: 41 `vael:*` (38 default + 3 opt-in messaging) + 39 `node:*` | **59 total**: 32 `vael:*` + 27 sync/pure-JS `node:*` |
+| **Built-in Modules** | **80 total**: 41 `vael:*` (38 default + 3 opt-in messaging) + 39 `node:*` | **62 default**: 32 `vael:*` + 30 `node:*` (+ opt-in `vael:db` & `vael:db/migrate` via `vael-db`..`vael-db-all`) |
 | **`vael.jsonc` & Workspaces** | Built-in discovery + `--config` / `--no-config` | Built-in discovery + `--config` / `--no-config` (opt-in `manifest` feature in core crate) |
 | **`npm:` & `package.json`** | Yes (offline-first CAS cache, `vael.lock` v1, `.npmrc`) | Yes (offline-first CAS cache, `vael.lock` v1, `.npmrc`, zero Tokio/hyper via blocking `ureq` + `rustls`) |
 | **Remote (`https:`, `gh:`, `jsr:`)** | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (blocking `ureq` + `rustls`) |
-| **Test Timeouts** | Default `30_000` ms (`test(name, fn, { timeout })`) | Rejected with `VAEL_TEST_NO_TIMER` |
-| **Rust Embedding Footprint** | Full V8 + Tokio + Hyper | Compact QuickJS-only; zero V8, Tokio, or Hyper |
+| **Test Timeouts** | Default `30_000` ms (`test(name, fn, { timeout })`) | Supported on native `vjs-lite` (`timers` feature); `wasm32` / `--no-default-features` reject with `VAEL_TEST_NO_TIMER` |
+| **Rust Embedding Footprint** | Full V8 + Tokio + Hyper (`vaeljs-core`, native-only; shares `HostModule` plugin API) | Compact QuickJS-only default (`vaeljs-lite-core`, zero V8/Tokio/Hyper; opt-in `tokio-reactor`/`vael-db*`; `wasm32` support) |
 
-## Complete Module Matrix (80 vs 59)
+## Complete Module Matrix (80 vs 62 Default)
 
 Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile::Lite`). Bare names never resolve to built-ins unless mapped explicitly in `vael.jsonc`.
 
-### `vael:*` Standard Library (41 vs 32)
+### `vael:*` Standard Library (41 vs 32 Default)
 
 | Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Notes |
 | --- | --- | --- | --- |
 | [`vael:age`](/modules/vael-age/) | Yes | — | X25519 binary age v1 encryption/decryption |
 | [`vael:amqp`](/modules/vael-amqp/) | Opt-in | — | Async AMQP 0-9-1 client (`vael-amqp` / `vael-messaging` Cargo feature) |
 | [`vael:ansi`](/modules/vael-ansi/) | Yes | Yes | SGR styling, 16/256/TrueColor, cursor/screen/OSC 8/DEC 2026, `visibleWidth`/`truncate`/`wrap` |
-| [`vael:archive`](/modules/vael-archive/) | Sync + Async | Sync only | Hardened `tar`, `tar.gz`, `tar.zst`, `zip` (`create`, `extract`, `list`, `readEntry` V8-only) |
+| [`vael:archive`](/modules/vael-archive/) | Sync + Async | Sync + Async (native) | Hardened `tar`, `tar.gz`, `tar.zst`, `zip` (8 sync + 4 `HostReactor`-backed async exports; unavailable on `wasm32`) |
 | [`vael:assert`](/modules/vael-assert/) | Yes | Yes | Callable `assert`, `equals`, `strictEquals`, `throws`, `rejects`, `AssertionError` |
 | [`vael:chars`](/modules/vael-chars/) | Yes | Yes | Unicode General_Category predicates and case conversion |
 | [`vael:concurrency`](/modules/vael-concurrency/) | Yes | Yes | Structured concurrency (`Scope`, `Task`, `CancellationSource`, `Semaphore`, `Mutex`, `Latch`, `Queue`, `sleep`, `timeout`; native `TimerQueue` on `vjs-lite`, `hasTimers === false` on `wasm32`) |
 | [`vael:console`](/modules/vael-console/) | Yes | Yes | `log`, `debug`, `info`, `warn`, `error` |
 | [`vael:cron`](/modules/vael-cron/) | Yes | — | UTC five-field `cron()` scheduler and `next()` |
-| [`vael:crypto`](/modules/vael-crypto/) | Sync + `*Async` | Sync only | AES-256, SHA-2, BLAKE2/BLAKE3, HMAC, PBKDF2, bcrypt, Shamir (`*Async` helpers V8-only) |
-| [`vael:db`](/modules/vael-db/) | Yes | — | Zero-ORM fluent SQL builder, `sql` templates, savepoints, rich types, SQLite + opt-in PostgreSQL/MySQL/MariaDB/MSSQL (`vael-db-*`) |
-| [`vael:db/migrate`](/modules/vael-db-migrate/) | Yes | — | Deterministic SQL migration loader, dry-run `plan()`, `up()`/`down()`, `verify()`, `flatten()`, and MySQL/MariaDB `reconcile()` |
+| [`vael:crypto`](/modules/vael-crypto/) | Sync + `*Async` | Sync + `*Async` | AES-256, SHA-2, BLAKE2/BLAKE3, HMAC, PBKDF2, bcrypt, Shamir (18 sync + 7 `*Async`; inline on `wasm32`) |
+| [`vael:db`](/modules/vael-db/) | Yes | Opt-in (`vael-db*`) | Zero-ORM fluent SQL builder, `sql` templates, savepoints, rich types; default in `vjs`, opt-in `vael-db`..`vael-db-all` (+ `tokio-reactor`) in `vjs-lite`/`vaeljs-lite-core`; unavailable on `wasm32` |
+| [`vael:db/migrate`](/modules/vael-db-migrate/) | Yes | Opt-in (`vael-db*`) | Deterministic SQL migration loader, dry-run `plan()`, `up()`/`down()`, `verify()`, `flatten()`, and MySQL/MariaDB `reconcile()` |
 | [`vael:error`](/modules/vael-error/) | Yes | Yes | Typed tagged errors (`VaelError`, `TaggedError`, `Panic`, `causeChain`, `matchError`, `formatError`) |
-| [`vael:exec`](/modules/vael-exec/) | Sync + Async/Stream | Sync only | Argv-only `Command`/`cmd`, `which*`, `PathFinder`/`pathFinder`, `addLogger`, `lockFile*` |
-| [`vael:fetch`](/modules/vael-fetch/) | Sync + Async | Sync only | SSRF-hardened `fetch`/`fetchSync` and SHA-256 atomic `download`/`downloadSync` |
+| [`vael:exec`](/modules/vael-exec/) | Sync + Async/Stream | Sync + Async/Stream (native) | Argv-only `Command`/`cmd`, `exec`/`run`/`spawn`/`ChildProcess`, `which*`, `PathFinder`/`pathFinder`, `addLogger`, `lockFile*` (unavailable on `wasm32`) |
+| [`vael:fetch`](/modules/vael-fetch/) | Sync + Async | Sync + Async (native) | SSRF-hardened `fetch`/`fetchSync` and SHA-256 atomic `download`/`downloadSync` with `AbortSignal` & progress (unavailable on `wasm32`) |
 | [`vael:fmt`](/modules/vael-fmt/) | Yes | Yes | `sprintf`, `printf`, `print`, `echo`, `echof`, `errorf`, `inspect`, `stripAnsiCode`, `setNoColor` |
 | [`vael:fmt/bytes`](/modules/vael-fmt-bytes/) | Yes | Yes | Human-readable decimal/IEC byte and bit `format()` |
 | [`vael:fmt/duration`](/modules/vael-fmt-duration/) | Yes | Yes | Human-readable millisecond duration `format()` |
 | [`vael:fmt/inspect`](/modules/vael-fmt-inspect/) | Yes | Yes | Focused subpath for `inspect` |
 | [`vael:fmt/printf`](/modules/vael-fmt-printf/) | Yes | Yes | Focused subpath for `sprintf`/`printf`/`echof`/`print`/`echo`/`errorf` |
 | [`vael:fmt/strip-ansi-code`](/modules/vael-fmt-strip-ansi-code/) | Yes | Yes | Focused subpath for `stripAnsiCode` |
-| [`vael:fs`](/modules/vael-fs/) | Yes | Yes | Synchronous file/dir ops + `writeFileAtomic` |
-| [`vael:fs/acl`](/modules/vael-fs-acl/) | Yes | Yes | Cross-platform POSIX modes/ACLs, Windows DACLs, and `xattr` (`capabilities()`, `*Sync`) |
+| [`vael:fs`](/modules/vael-fs/) | Yes | Yes | Synchronous file/dir ops + `writeFileAtomic` (`virtual-fs` in-memory on `wasm32`) |
+| [`vael:fs/acl`](/modules/vael-fs-acl/) | Yes | Yes (native) | Cross-platform POSIX modes/ACLs, Windows DACLs, and `xattr` (`capabilities()`, `*Sync`; unavailable on `wasm32`) |
 | [`vael:http`](/modules/vael-http/) | Yes | — | Go 1.22+ `ServeMux`, middleware, `.static()`, `serve()`, `.fetch()` |
 | [`vael:nats`](/modules/vael-nats/) | Opt-in | — | Async NATS & JetStream client (`vael-nats` / `vael-messaging` Cargo feature) |
 | [`vael:os`](/modules/vael-os/) | Yes | Yes | Build-time `platform`/`arch` constants + runtime host `release()` |
@@ -65,16 +65,16 @@ Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile:
 | [`vael:resilience/http`](/modules/vael-resilience-http/) | Yes | Yes | HTTP retry helpers (`retryStatus`, `mayRetryMethod`, `retryAfter`) |
 | [`vael:results`](/modules/vael-results/) | Yes | Yes | Typed `Result`/`Ok`/`Fail`, `tryCatch`, `match`, `gen`/`step`, `all`, `allSettled`, `partition` |
 | [`vael:slices`](/modules/vael-slices/) | Yes | Yes | Live mutable/read-only `Slice` and `CharSlice` views |
-| [`vael:ssh`](/modules/vael-ssh/) | Sync + Async | Sync only | Async-first (`connect`, `exec`, `close`, `sftp.*`, `await using`) + `*Sync` on `vjs`; `*Sync` subset (`connectSync`, `execSync`, `closeSync`, `sftp.*Sync`, `using`) on `vjs-lite` |
+| [`vael:ssh`](/modules/vael-ssh/) | Sync + Async | Sync + Async (native) | Async-first (`connect`, `exec`, `close`, `sftp.*`, `await using`) + `*Sync` on both `vjs` and native `vjs-lite` (unavailable on `wasm32`) |
 | [`vael:stdio`](/modules/vael-stdio/) | Yes | — | `Readable`, `Writable`, `stdout`, `stderr` |
 | [`vael:strings`](/modules/vael-strings/) | Yes | Yes | Unicode 16.0 case-folding search and trimming |
 | [`vael:template`](/modules/vael-template/) | Yes | Yes | Go `text/template` + Sprig helpers (`render`, `compile`, `createTemplateSet`, `escapeHtml`) |
-| [`vael:test`](/modules/vael-test/) | Yes | Yes | Registration test runner (`timeout` rejected in `vjs-lite`) |
+| [`vael:test`](/modules/vael-test/) | Yes | Yes | Registration test runner (`{ timeout }` supported on `vjs` and native `vjs-lite`; rejected with `VAEL_TEST_NO_TIMER` on `wasm32`) |
 | [`vael:uuid`](/modules/vael-uuid/) | Yes | Yes | RFC 9562 `v4` and `v7` |
 | [`vael:uuid/v4`](/modules/vael-uuid-v4/) | Yes | Yes | Subpath exporting `v4` (named and default) |
 | [`vael:uuid/v7`](/modules/vael-uuid-v7/) | Yes | Yes | Subpath exporting `v7` (named and default) |
 
-### `node:*` Compatibility Modules (39 vs 27)
+### `node:*` Compatibility Modules (39 vs 30)
 
 | Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Notes |
 | --- | --- | --- | --- |
@@ -82,15 +82,15 @@ Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile:
 | [`node:assert/strict`](/modules/node-assert-strict/) | Yes | Yes | Strict-mode alias |
 | [`node:async_hooks`](/modules/node-async-hooks/) | Yes | — | `AsyncLocalStorage`, `AsyncResource` |
 | [`node:buffer`](/modules/node-buffer/) | Yes | Yes | `Buffer` (`extends Uint8Array`) |
-| [`node:child_process`](/modules/node-child-process/) | `spawnSync`, `execFileSync`, `execFile` | `spawnSync`, `execFileSync` | Shell-free execution (`execFile` is V8-only) |
+| [`node:child_process`](/modules/node-child-process/) | `spawnSync`, `execFileSync`, `execFile` | `spawnSync`, `execFileSync`, `execFile` | Shell-free sync and `HostReactor`-backed async `execFile` |
 | [`node:console`](/modules/node-console/) | Yes | Yes | Adapter over `vael:console` + `Console` |
-| [`node:crypto`](/modules/node-crypto/) | Full | Sync + `webcrypto` | Async `scrypt`/`hkdf`/`pbkdf2`/`randomFill` V8-only; SHA-2 only |
+| [`node:crypto`](/modules/node-crypto/) | Full | Full | Sync, `webcrypto`, and `HostReactor`-backed async `scrypt`/`hkdf`/`pbkdf2`/`randomFill`; SHA-2 only |
 | [`node:diagnostics_channel`](/modules/node-diagnostics-channel/) | Yes | Yes | Pub-sub telemetry channels |
 | [`node:dns`](/modules/node-dns/) | Yes | — | Tokio async DNS (`lookup`, `resolve*`, `Resolver`) |
 | [`node:dns/promises`](/modules/node-dns-promises/) | Yes | — | Promise DNS API |
 | [`node:events`](/modules/node-events/) | Yes | Yes | `EventEmitter`, `once`, `on` |
-| [`node:fs`](/modules/node-fs/) | Sync + `.promises` | Sync only | Sync `*Sync` ops + `constants` (`fs.promises` V8-only) |
-| [`node:fs/promises`](/modules/node-fs-promises/) | Yes | — | Async filesystem promises (V8-only) |
+| [`node:fs`](/modules/node-fs/) | Sync + `.promises` | Sync + `.promises` | Sync `*Sync` ops, `constants`, and `fs.promises` (`HostReactor`) |
+| [`node:fs/promises`](/modules/node-fs-promises/) | Yes | Yes | Async filesystem promises (`HostReactor` on `vjs-lite`) |
 | [`node:http`](/modules/node-http/) | Yes | — | HTTP/1.1 client & server (`hyper` / Tokio) |
 | [`node:https`](/modules/node-https/) | Yes | — | HTTPS client & server (`rustls` + `http`) |
 | [`node:module`](/modules/node-module/) | Yes | Yes | `builtinModules`, `isBuiltin`, `findPackageJSON` (no `createRequire`) |
@@ -109,14 +109,33 @@ Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile:
 | [`node:stream/promises`](/modules/node-stream-promises/) | Yes | Yes | Promise `pipeline` and `finished` |
 | [`node:stream/web`](/modules/node-stream-web/) | Yes | Yes | WHATWG `ReadableStream`, `WritableStream`, `TransformStream` |
 | [`node:string_decoder`](/modules/node-string-decoder/) | Yes | Yes | `StringDecoder` |
-| [`node:timers`](/modules/node-timers/) | Yes | — | `setTimeout`, `setInterval`, `setImmediate` (V8-only) |
-| [`node:timers/promises`](/modules/node-timers-promises/) | Yes | — | Promise timers + `scheduler.wait` (V8-only) |
+| [`node:timers`](/modules/node-timers/) | Yes | Yes | `setTimeout`, `setInterval`, `setImmediate`, `clear*` (`TimerQueue` on `vjs-lite`) |
+| [`node:timers/promises`](/modules/node-timers-promises/) | Yes | Yes | Promise timers + `scheduler.wait` (`TimerQueue` on `vjs-lite`) |
 | [`node:tls`](/modules/node-tls/) | Yes | — | `TLSSocket`, `connect`, `createServer` (`rustls`) |
 | [`node:tty`](/modules/node-tty/) | Full | `isatty` only | `isatty(fd)` (`ReadStream`/`WriteStream` V8-only) |
 | [`node:url`](/modules/node-url/) | Yes | Yes | `fileURLToPath`, `pathToFileURL`, `URL`, `URLSearchParams` |
 | [`node:util`](/modules/node-util/) | Yes | Yes | `format`, `inspect`, `promisify`, `parseArgs`, `TextEncoder`/`TextDecoder` |
 | [`node:util/types`](/modules/node-util-types/) | Yes | Yes | Engine type-check predicates |
-| [`node:zlib`](/modules/node-zlib/) | Sync + Stream | Sync + `crc32` | `gzipSync`/`gunzipSync`/`deflateSync`/`brotli*`/`zstd*` + `crc32` |
+| [`node:zlib`](/modules/node-zlib/) | Sync + Async + Stream | Sync + Async + Stream | `gzip*`/`gunzip*`/`deflate*`/`brotli*`/`zstd*`, streaming classes, and `crc32` |
+
+## Wasm (`wasm32-unknown-unknown`) Compatibility Matrix
+
+While `vaeljs-core` (`vjs`) is native-only, `vaeljs-lite-core` compiles cleanly to `wasm32-unknown-unknown` (powering [`/playground/`](/playground/) via `vaeljs-playground-wasm`). All `tokio` and `vaeljs-dbapi` dependencies sit behind `[target.'cfg(not(target_arch = "wasm32"))']` and are compiled out automatically on Wasm.
+
+| Capability / Feature | `vaeljs-core` (V8 Native) | `vaeljs-lite-core` Native Default (Zero-Tokio) | `vaeljs-lite-core` Native + `tokio-reactor` / `vael-db-all` | `vaeljs-lite-core` (`wasm32-unknown-unknown`) |
+| --- | :---: | :---: | :---: | :---: |
+| **`HostModule` (`with_sync_fn`, `with_esm_wrapper`, `allow_override_builtin`)** | Yes | Yes | Yes | Yes |
+| **Multi-turn sessions (`load_source`, `call_export`, `JsFunctionHandle`)** | Yes | Yes | Yes | Yes |
+| **`HostModule::with_async_fn`** | Yes | Yes (`HostReactor` / `WorkerPool`) | Yes (Tokio handle) | **Ready-only** (`Poll::Pending` rejects) |
+| **`tokio-reactor` / `with_tokio_handle`** | N/A (always Tokio) | Off by default | Yes | **Compiled out** |
+| **`with_stdout` / `with_stderr` / `with_force_tty`** | Yes | Yes | Yes | Yes |
+| **`with_memory_limit` / `with_interrupt_budget` / `with_max_stack_size`** | Heap only (`8 MiB` floor) | Yes (`64 KiB` floor) | Yes (`64 KiB` floor) | Yes (`256 KiB` Wasm stack cap) |
+| **`load_file` / `run_file` / `virtual-fs`** | Physical FS only | Physical FS + `virtual-fs` | Physical FS + `virtual-fs` | **`virtual-fs` only** |
+| **27 pure `vael:*` modules** (`ansi`, `assert`, `chars`, `concurrency`, `console`, `crypto` sync, `error`, `fmt/*`, VFS `fs`, `os/*`, `path`, `resilience/*`, `results`, `slices`, `strings`, `template`, `test`, `uuid/*`) | Yes | Yes | Yes | Yes (`timers` / `{ timeout }` reject deterministically) |
+| **Native I/O built-ins** (`timers`, `vael:fs` host, `vael:fs/acl`, `vael:exec`, `vael:fetch`, `vael:ssh`, `vael:archive`) | Yes | Yes | Yes | **No** |
+| **`node:*` compatibility (`node-compat`)** | Yes (`39` modules) | Yes (`30` modules) | Yes (`30` modules) | **No** |
+| **`vael:db` & `vael:db/migrate`** | Yes (`sqlite`..`all`) | Off by default | Yes (`vael-db`..`vael-db-all`) | **No** |
+| **Native-only V8 modules** (`vael:age`, `vael:cron`, `vael:http`, `vael:stdio`, `vael:{redis,nats,amqp}`, `node:{async_hooks,dns*,http,https,net,readline*,tls}`) | Yes | No | No | **No** |
 
 ## CLI Flag Comparison
 
@@ -133,5 +152,6 @@ Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile:
 
 ## Decision Guide
 
-- **Use `vjs`** when you need Tokio async modules (`vael:http`, `vael:db`, `vael:age`, `vael:cron`, `vael:stdio`, async `vael:fetch`/`vael:exec`/`vael:archive`/`vael:ssh`, `vael:crypto` `*Async` helpers, `node:fs/promises`, `node:http`/`https`/`net`/`tls`/`dns`, `node:timers`), `test(..., { timeout })`, `vjs lsp`, or V8 JIT throughput.
-- **Use `vjs-lite`** when you want fast-starting synchronous automation scripts (`vael:fs`, `vael:fs/acl`, `vael:ssh` `*Sync` + SFTP, `vael:fetch` sync, `vael:exec` sync, `vael:archive` sync, `vael:ansi`, `vael:fmt`, `vael:template`, `vael:crypto` sync, `vael:error`, `vael:results`, `vael:concurrency`, `vael:resilience`, `npm:`, `jsr:`, `gh:`/`github:`, `https:`, `vael.jsonc`), shared cross-engine tests, or a lightweight embedded JS/TS engine (including `wasm32`) in Rust without V8, Tokio, or Hyper.
+- **Use `vjs`** when you need `vael:http`, `vael:age`, `vael:cron`, `vael:stdio`, opt-in messaging (`vael:redis`, `vael:nats`, `vael:amqp`), Tier 2 Node networking (`node:http`/`https`/`net`/`tls`/`dns`/`readline`/`async_hooks`), default `vael:db` + `vjs db migrate`, `vjs lsp`, or V8 JIT throughput.
+- **Use `vjs-lite`** when you want a compact, fast-starting runtime with **zero V8, Tokio, or Hyper** by default and full async/sync parity across `vael:fs`, `vael:fs/acl`, `vael:ssh` + SFTP, `vael:fetch`, `vael:exec` + `ChildProcess`, `vael:archive`, `vael:ansi`, `vael:fmt`, `vael:template`, `vael:crypto`, `vael:error`, `vael:results`, `vael:concurrency`, `vael:resilience`, `vael:test` (`{ timeout }`), `30` `node:*` modules (`node:timers*`, `node:fs/promises`, async `zlib`/`crypto`, `child_process.execFile`), `npm:` / remote loading, and `vael.jsonc` — or when targeting `wasm32` or building with opt-in `vael-db*` in Rust.
+- **Embed in Rust** via [`vaeljs-core`](https://github.com/neotales/vaeljs/blob/dev/vaeljs-core/README.md) (V8) or [`vaeljs-lite-core`](https://github.com/neotales/vaeljs/blob/dev/vaeljs-lite-core/README.md) (QuickJS) using the shared [`HostModule` Embedder Host Plugin API](/guides/embedding-vaeljs-lite/).

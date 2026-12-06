@@ -6,7 +6,9 @@ description: "Deterministic SQL migration loader, dry-run planner, multi-driver 
 Deterministic SQL migration loader, dry-run planner, multi-driver runner,
 and reconciliation API for `vael:db/migrate`.
 
-Available in the `vjs` (`vaeljs`) runtime only; absent in `vjs-lite`.
+Available in the `vjs` (`vaeljs`) runtime by default and in `vaeljs-lite-core` /
+`vjs-lite` via the opt-in `vael-db`..`vael-db-all` Cargo features (not
+available on `wasm32`).
 Supports paired `NNNN_name.up.sql` / `NNNN_name.down.sql` files and
 single-file `NNNN_name.sql` migrations (`-- migrate:up` / `-- migrate:down`),
 dialect identifier bindings, read-only `status()` / `plan()`, safe
@@ -17,8 +19,8 @@ dialect identifier bindings, read-only `status()` / `plan()`, safe
     <span class="vael-api-spec"><code>import ... from "vael:db/migrate"</code></span>
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span></div>
   </div>
-  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>vael-db</code> (SQLite enabled by default in <code>vaeljs-core</code>; opt-in network drivers <code>vael-db-postgres</code>, <code>vael-db-mysql</code>, <code>vael-db-mariadb</code>, <code>vael-db-mssql</code>, <code>vael-db-all</code>; absent in <code>vaeljs-lite-core</code>)</div>
-
+  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>vael-db</code> (SQLite enabled by default in <code>vaeljs-core</code>; opt-in network drivers <code>vael-db-postgres</code>, <code>vael-db-mysql</code>, <code>vael-db-mariadb</code>, <code>vael-db-mssql</code>, <code>vael-db-all</code>; off-by-default opt-in <code>vael-db</code>..<code>vael-db-all</code> + <code>tokio-reactor</code> in <code>vaeljs-lite-core</code> / <code>vjs-lite</code>)</div>
+  <div class="vael-api-note">Enabled by default in <code>vjs</code> (<code>vaeljs-core</code>) and available in <code>vjs-lite</code> / <code>vaeljs-lite-core</code> via opt-in <code>vael-db</code>..<code>vael-db-all</code> Cargo features (with <code>tokio-reactor</code> / <code>RuntimeOptions::with_tokio_handle</code>); not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example
@@ -106,6 +108,18 @@ Load and validate SQL migrations from a local directory.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;MIGRATION_INVALID&quot;</code>, <code>&quot;IO&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>) on invalid files or bounds.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { loadMigrations } from "vael:db/migrate";
+
+const migrations = await loadMigrations("./migrations", {
+  bindings: { app_schema: "public" },
+  dialect: "postgres",
+});
+console.log(migrations.map((m) => `${m.version}_${m.name}`));
+```
+
 ### status
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -120,6 +134,17 @@ Inspect applied, pending, drift, and dirty state without creating or modifying l
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>target</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#migrationtarget">MigrationTarget</a></code></td><td>Open <code>Database</code> handle, <code>DbConfig</code> object, or DSN string.</td></tr><tr><td><code>migrations</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#loadedmigration">LoadedMigration</a>[]</code></td><td>Directory path or pre-loaded <code>LoadedMigration[]</code>.</td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#migrateoptions">MigrateOptions</a></code></td><td>Optional ledger, schema, module, and binding configuration.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#migrationstatus">MigrationStatus</a>&gt;</code> — Read-only migration status snapshot.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+import { status } from "vael:db/migrate";
+
+await using db = await openSqlite("./app.db");
+const state = await status(db, "./migrations");
+console.log(state.currentVersion, state.pending.length, state.healthy);
+```
 
 ### plan
 
@@ -136,6 +161,19 @@ Validate history and render planned `up` or `down` steps without executing write
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#migrationplan">MigrationPlan</a>&gt;</code> — Ordered dry-run plan.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+import { plan } from "vael:db/migrate";
+
+await using db = await openSqlite("./app.db");
+const dryRun = await plan(db, "./migrations", { direction: "up", step: 2 });
+for (const step of dryRun.steps) {
+  console.log(step.version, step.sql);
+}
+```
+
 ### up
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -150,6 +188,31 @@ Apply pending `up` migrations (all, `--step`, or `--to`) atomically where suppor
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>target</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#migrationtarget">MigrationTarget</a></code></td><td>Open <code>Database</code> handle, <code>DbConfig</code> object, or DSN string.</td></tr><tr><td><code>migrations</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#loadedmigration">LoadedMigration</a>[]</code></td><td>Directory path or pre-loaded <code>LoadedMigration[]</code>.</td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#migrateupoptions">MigrateUpOptions</a></code></td><td>Optional <code>step</code>, <code>to</code>, and ledger configuration.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#migrationapplyresult">MigrationApplyResult</a>&gt;</code> — Applied migration summary.</div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { openSqlite } from "vael:db";
+import { up } from "vael:db/migrate";
+
+await using db = await openSqlite("./app.db");
+const result = await up(db, "./migrations");
+console.log("Head version:", result.currentVersion, "Applied:", result.applied.length);
+```
+
+```ts
+import { loadMigrations, up } from "vael:db/migrate";
+
+const migrations = await loadMigrations("./migrations", {
+  bindings: { tenant_schema: "billing" },
+});
+const result = await up("postgres://user:pass@127.0.0.1:5432/app", migrations, {
+  module: "billing",
+  step: 1,
+  bindings: { tenant_schema: "billing" },
+});
+console.log(result.applied);
+```
 
 ### down
 
@@ -166,6 +229,17 @@ Revert applied migrations (defaults to `step: 1`; never rolls back all implicitl
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#migrationapplyresult">MigrationApplyResult</a>&gt;</code> — Reverted migration summary.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+import { down } from "vael:db/migrate";
+
+await using db = await openSqlite("./app.db");
+const reverted = await down(db, "./migrations", { step: 1 });
+console.log("Reverted to:", reverted.currentVersion);
+```
+
 ### verify
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -181,6 +255,18 @@ Verify local migration files and optionally verify consistency with a target dat
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#migrationverifyresult">MigrationVerifyResult</a>&gt;</code> — Verification summary; throws <code>DbError</code> on drift, dirty state, or invalid files.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+import { verify } from "vael:db/migrate";
+
+const offline = await verify("./migrations");
+await using db = await openSqlite("./app.db");
+const live = await verify("./migrations", db);
+console.log(offline.localCount, live.pendingCount);
+```
+
 ### reconcile
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -194,6 +280,17 @@ Clear a dirty migration marker on MySQL or MariaDB after manual operator inspect
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;UNSUPPORTED&quot;</code>) on SQLite, PostgreSQL, and SQL Server.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { reconcile } from "vael:db/migrate";
+
+await reconcile("mysql://user:pass@127.0.0.1:3306/app", {
+  migrations: "./migrations",
+  outcome: "notApplied",
+});
+```
+
 ### flatten
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -206,6 +303,19 @@ Replace an exact applied legacy history with an irreversible baseline on SQLite 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;UNSUPPORTED&quot;</code>) on MySQL, MariaDB, and SQL Server.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+import { flatten } from "vael:db/migrate";
+
+await using db = await openSqlite("./app.db");
+await flatten(db, {
+  legacy: "./migrations-legacy",
+  baseline: "./migrations/0010_baseline.up.sql",
+});
+```
 
 ## Interfaces
 
@@ -232,6 +342,20 @@ regardless of schema generic parameter `DB`.
 Close the database pool handle.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+import { status } from "vael:db/migrate";
+
+const db = await openSqlite(":memory:");
+try {
+  console.log((await status(db, "./migrations")).pending.length);
+} finally {
+  await db.close();
+}
+```
 
 ### LoadedMigration
 

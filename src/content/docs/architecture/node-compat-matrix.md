@@ -1,32 +1,32 @@
 ---
 title: "Node.js Compatibility Matrix"
-description: Live audit of all 72 Node.js 22/24 LTS built-in modules in VaelJS (39 shipped in vjs and 27 in vjs-lite in v0.0.0-alpha.5), architectural divergences, and live Node v22.14.0 + WPT conformance scorecard.
+description: Live audit of all 72 Node.js 22/24 LTS built-in modules in VaelJS (39 shipped in vjs and 30 in vjs-lite in v0.0.0-alpha.7, plus wasm32 status), architectural divergences, and Node v22.14.0 + WPT conformance scorecard.
 ---
 
-VaelJS treats `node:*` compatibility as an **opt-outable automation and npm-ESM interoperability layer** rather than a drop-in Node.js clone. This reference audits every built-in specifier in **Node.js 22 LTS (*Jod*)** and **Node.js 24 LTS (*Krypton*)** against **`vjs`** (V8) and **`vjs-lite`** (QuickJS), backed by our pinned upstream conformance harness.
+VaelJS treats `node:*` compatibility as an **opt-outable automation and npm-ESM interoperability layer** rather than a drop-in Node.js clone. This reference audits every built-in specifier in **Node.js 22 LTS (*Jod*)** and **Node.js 24 LTS (*Krypton*)** against **`vjs`** (V8), **`vjs-lite`** (QuickJS), and **`wasm32`**, backed by our pinned upstream conformance harness.
 
-:::note[Release Scope (`v0.0.0-alpha.5`)]
-All **39 `vjs` / 27 `vjs-lite`** `node:*` modules below (Initial Core, Tier 1, and Tier 2) are live in **`v0.0.0-alpha.5`**.
+:::note[Release Scope (`v0.0.0-alpha.7`)]
+All **39 `vjs` / 30 `vjs-lite`** `node:*` modules below (Initial Core, Tier 1, and Tier 2 — now including `node:fs/promises`, `node:timers`, `node:timers/promises`, async `node:zlib`, async `node:crypto`, and `node:child_process.execFile` on native `vjs-lite` via `HostReactor` and `TimerQueue`) are live in **`v0.0.0-alpha.7`**. None of the `node:*` modules are available on `wasm32-unknown-unknown` (`vaeljs-node-core` requires native OS/filesystem/process surfaces).
 :::
 
 ## Summary Across 72 Node.js 22/24 Built-in Modules
 
-| Classification | Count | `vjs` (V8) | `vjs-lite` (QuickJS) | Scope |
-| --- | --- | --- | --- | --- |
-| **Shipped (Initial Core)** | **11** | 11 | 10 (sync) | Core automation & npm ESM primitives (`node:fs/promises` is V8-only) |
-| **Shipped (Tier 1 — CLI & ESM Core)** | **14** | 14 | 12 (sync / pure JS) | `assert`, `assert/strict`, `events`, `querystring`, `stream*`, `string_decoder`, `timers*` (V8-only), `util*`, `zlib` |
-| **Shipped (Tier 2 — Networking & Diagnostics)** | **14** | 14 | 5 (metadata / sync) | `async_hooks`, `console`, `diagnostics_channel`, `dns*`, `http`, `https`, `module`, `net`, `perf_hooks`, `readline*`, `tls`, `tty` |
-| **Not Planned (Public)** | **19** | 0 | 0 | Out of scope or replaced by `vael:*` / Rust embedding |
-| **Not Planned (Internal `node:_*`)** | **14** | 0 | 0 | Private Node internals coupled to `libuv` / OpenSSL / `http_parser` |
-| **Total (`module.builtinModules`)** | **72** | **39 shipped** | **27 shipped** | Plus 2 post-Node-24 experimental modules (`node:quic`, `node:ffi`) out of scope |
+| Classification | Count | `vjs` (V8) | `vjs-lite` (QuickJS Native) | `wasm32` | Scope |
+| --- | --- | --- | --- | --- | --- |
+| **Shipped (Initial Core)** | **11** | 11 | 11 (sync + async) | 0 | Core automation & npm ESM primitives (`node:fs/promises`, `child_process.execFile`, `crypto` async via `HostReactor` in `vjs-lite`) |
+| **Shipped (Tier 1 — CLI & ESM Core)** | **14** | 14 | 14 (sync + async) | 0 | `assert`, `assert/strict`, `events`, `querystring`, `stream*`, `string_decoder`, `timers*` (`TimerQueue` in `vjs-lite`), `util*`, `zlib` (sync + async/stream) |
+| **Shipped (Tier 2 — Networking & Diagnostics)** | **14** | 14 | 5 (metadata / sync) | 0 | `async_hooks`, `console`, `diagnostics_channel`, `dns*`, `http`, `https`, `module`, `net`, `perf_hooks`, `readline*`, `tls`, `tty` |
+| **Not Planned (Public)** | **19** | 0 | 0 | 0 | Out of scope or replaced by `vael:*` / Rust embedding |
+| **Not Planned (Internal `node:_*`)** | **14** | 0 | 0 | 0 | Private Node internals coupled to `libuv` / OpenSSL / `http_parser` |
+| **Total (`module.builtinModules`)** | **72** | **39 shipped** | **30 shipped** | **0** | Plus 2 post-Node-24 experimental modules (`node:quic`, `node:ffi`) out of scope |
 
 ## Architectural Invariants
 
 1. **Canonical `node:` specifiers only:** Bare specifiers like `"fs"` or `"path"` never alias `node:*` unless explicitly mapped in `vael.jsonc`. `node:*` modules are omitted from `Vael.getBuiltInModulesList()` and `Vael.getBuiltInModule("node:*")` returns `undefined`.
 2. **Zero ambient Node or Web globals:** `globalThis` exposes only `Vael` and `console`. `globalThis.process`, `globalThis.Buffer`, `globalThis.URL`, and `require` remain `undefined`.
 3. **Strict ESM-only, zero CJS, zero N-API:** `.cjs`, `.cts`, `.node` native addons, and `.js` inside packages without `"type": "module"` fail closed.
-4. **Engine isolation & zero-`unsafe` core:** `vaeljs-node-core` carries `#![forbid(unsafe_code)]` with zero JS-engine or Tokio dependencies; `vjs-lite` keeps a pure microtask queue (plus zero-Tokio native `TimerQueue` for `vael:concurrency`/`vael:resilience`, with no `node:timers` or TCP listeners).
-5. **Opt-outable at build and runtime:** Enabled by default via the `node-compat` Cargo feature; disable at build time with `--no-default-features` or per invocation with `--no-node-compat`. Live exports are verified 1:1 against `vaeljs-dts` by `dts_drift`.
+4. **Engine isolation & zero-`unsafe` core:** `vaeljs-node-core` carries `#![forbid(unsafe_code)]` with zero JS-engine or Tokio dependencies; `vjs-lite` runs a pure microtask queue plus the zero-Tokio `HostReactor` and `TimerQueue` (for `vael:*` and `node:timers*`/`node:fs/promises`/async `zlib`/`crypto`/`child_process.execFile`) without Tokio, Hyper, or TCP server listeners.
+5. **Opt-outable & native-only:** Enabled by default via the `node-compat` Cargo feature on native targets (disable at build time with `--no-default-features` or per invocation with `--no-node-compat`), and omitted on `wasm32-unknown-unknown`. Live exports are verified 1:1 against `vaeljs-dts` by `dts_drift`.
 
 ---
 
@@ -40,7 +40,7 @@ Conformance is verified against pinned upstream test corpora recorded in `tests/
 | **Upstream WPT** | `f420e4b755c5545f8751dbde5e8b70985e4b09f5` |
 | **SHA-256 Lock-Verified Files** | `39` (`37` `node/parallel/*.mjs` + `2` `wpt/url/*.json`) |
 | **`vjs` Scorecard (`linux`, live capture)** | **`16` passed**, **`23` categorized skips**, **`0` unexpected failures** (out of `39` entries) |
-| **`vjs-lite` Manifest Targets** | **`15` pass**, **`24` categorized skips** (`test-stream-pipeline-queued-end-in-destroy.mjs` skipped under `engine-scope` due to V8-only `node:timers`) |
+| **`vjs-lite` Manifest Targets** | **`15` pass**, **`24` categorized skips** (recorded in `node-compat-tests.jsonc`; `node:timers` is now shipped in `v0.0.0-alpha.7` via `TimerQueue`) |
 | **WPT `url` (`wpt_url.test.js`, `vjs` & `vjs-lite`)** | **`3 / 3` test suites passing** (`915` `urltestdata.json` cases + `284` `setters_tests.json` cases + `MAX_URL_BYTES`/NUL/zero-globals check) |
 
 ### `vjs` Live Scorecard Breakdown by Module
@@ -78,17 +78,17 @@ Every skipped upstream Node test in `node-compat-tests.jsonc` is explicitly cate
 
 ---
 
-## Shipped `node:*` Modules in `v0.0.0-alpha.5` (39 `vjs` / 27 `vjs-lite`)
+## Shipped `node:*` Modules in `v0.0.0-alpha.7` (39 `vjs` / 30 `vjs-lite`; 0 `wasm32`)
 
-### Initial Core (11 `vjs` / 10 `vjs-lite`)
+### Initial Core (11 `vjs` / 11 `vjs-lite`)
 
 | Module | `vjs` (V8) | `vjs-lite` (QuickJS) | Shipped Scope & Notes |
 | --- | --- | --- | --- |
 | [`node:buffer`](/modules/node-buffer/) | Yes | Yes (parity) | `Buffer` (`extends Uint8Array`), `from`, `alloc`, `allocUnsafe` (zero-filled), `concat`, `compare`, `equals`, `indexOf`, `swap16`/`32`/`64`, `isBuffer`, `isEncoding`, `byteLength`, `toString`, `toJSON`. Fails closed on invalid hex/base64 and invalid `latin1` > `U+00FF`. |
-| [`node:child_process`](/modules/node-child-process/) | `spawnSync`, `execFileSync`, `execFile` | `spawnSync`, `execFileSync` | Direct shell-free execution (`shell: true` throws `ERR_UNSUPPORTED`), 4,096 args/env cap, 10 MiB default `maxBuffer`. Async `execFile` is V8-only (`vjs`). |
-| [`node:crypto`](/modules/node-crypto/) | Full | Sync + `webcrypto` | `randomBytes`, `randomUUID`, `createHash`, `createHmac`, `createCipheriv`/`createDecipheriv`, `pbkdf2Sync`, `scryptSync`, `hkdfSync`, `timingSafeEqual`, `webcrypto`. Async `scrypt`/`hkdf`/`pbkdf2`/`randomFill` are V8-only. SHA-2 only (MD5/SHA-1 rejected). |
-| [`node:fs`](/modules/node-fs/) | Sync + `.promises` | Sync only | Sync file, dir, stat, link, `accessSync`, `chmodSync`, `mkdtempSync`, `constants`; `fs.promises` is V8-only. |
-| [`node:fs/promises`](/modules/node-fs-promises/) | Yes | — | Async filesystem promises via Tokio `spawn_blocking` (V8-only). |
+| [`node:child_process`](/modules/node-child-process/) | `spawnSync`, `execFileSync`, `execFile` | `spawnSync`, `execFileSync`, `execFile` | Direct shell-free execution (`shell: true` throws `ERR_UNSUPPORTED`), 4,096 args/env cap, 10 MiB default `maxBuffer`. Async `execFile` backed by `HostReactor` on `vjs-lite`. |
+| [`node:crypto`](/modules/node-crypto/) | Full | Full | `randomBytes`, `randomUUID`, `createHash`, `createHmac`, `createCipheriv`/`createDecipheriv`, `pbkdf2*`, `scrypt*`, `hkdf*`, `randomFill*`, `timingSafeEqual`, `webcrypto`. Async helpers backed by `HostReactor` on `vjs-lite`. SHA-2 only (MD5/SHA-1 rejected). |
+| [`node:fs`](/modules/node-fs/) | Sync + `.promises` | Sync + `.promises` | Sync file, dir, stat, link, `accessSync`, `chmodSync`, `mkdtempSync`, `constants`, and `fs.promises` (`HostReactor` on `vjs-lite`). |
+| [`node:fs/promises`](/modules/node-fs-promises/) | Yes | Yes | Async filesystem promises (Tokio `spawn_blocking` on `vjs`, `HostReactor` on `vjs-lite`). |
 | [`node:os`](/modules/node-os/) | Yes | Yes (parity) | `platform`, `arch`, `EOL`, `homedir`, `tmpdir`, `hostname`, `cpus`, `endianness`, `type`, `machine`, `release`, `availableParallelism`, `devNull`, `constants`. |
 | [`node:path`](/modules/node-path/) | Yes | Yes (parity) | Host dialect (`win32` or `posix`), `join`, `resolve`, `normalize`, `relative`, `dirname`, `basename`, `extname`, `parse`, `format`, `isAbsolute`, `posix`, `win32` (64 KiB path bound, NUL rejected). |
 | [`node:path/posix`](/modules/node-path-posix/) | Yes | Yes (parity) | Forced POSIX dialect (`sep = "/"`, `delimiter = ":"`). |
@@ -96,7 +96,7 @@ Every skipped upstream Node test in `node-compat-tests.jsonc` is explicitly cate
 | [`node:process`](/modules/node-process/) | Yes | Yes | `argv`, `cwd`, `chdir`, `env` (Proxy), `exit`, `exitCode`, `platform`, `arch`, `pid`, `version`, `versions`, `hrtime` (+ `.bigint()`). |
 | [`node:url`](/modules/node-url/) | Yes | Yes (parity) | `URL` (`canParse`, `parse`), `URLSearchParams`, `fileURLToPath`, `pathToFileURL` (64 KiB `MAX_URL_BYTES` cap, NUL rejected). |
 
-### Tier 1 — CLI & npm ESM Core (14 `vjs` / 12 `vjs-lite`)
+### Tier 1 — CLI & npm ESM Core (14 `vjs` / 14 `vjs-lite`)
 
 | Module | `vjs` (V8) | `vjs-lite` (QuickJS) | Shipped Scope |
 | --- | --- | --- | --- |
@@ -109,11 +109,11 @@ Every skipped upstream Node test in `node-compat-tests.jsonc` is explicitly cate
 | [`node:stream/promises`](/modules/node-stream-promises/) | Yes | Yes | Promise-returning `pipeline` and `finished`. |
 | [`node:stream/web`](/modules/node-stream-web/) | Yes | Yes | WHATWG `ReadableStream`, `WritableStream`, `TransformStream`, queuing strategies. |
 | [`node:string_decoder`](/modules/node-string-decoder/) | Yes | Yes | Pure-JS `StringDecoder` for multi-byte UTF-8/UTF-16LE sequences across chunks. |
-| [`node:timers`](/modules/node-timers/) | Yes (Tokio) | — | `setTimeout`, `setInterval`, `setImmediate`, `clear*` (`vjs-lite` omits `node:timers`; native `TimerQueue` is scoped to `vael:concurrency`/`vael:resilience`) |
-| [`node:timers/promises`](/modules/node-timers-promises/) | Yes (Tokio) | — | Promise-based `setTimeout`, `setInterval`, `setImmediate`, `scheduler.wait`. |
+| [`node:timers`](/modules/node-timers/) | Yes (Tokio) | Yes (`TimerQueue`) | `setTimeout`, `setInterval`, `setImmediate`, `clear*` (native builds with `timers` on `vjs-lite`; unavailable on `wasm32`). |
+| [`node:timers/promises`](/modules/node-timers-promises/) | Yes (Tokio) | Yes (`TimerQueue`) | Promise-based `setTimeout`, `setInterval`, `setImmediate`, `scheduler.wait` (native builds with `timers` on `vjs-lite`; unavailable on `wasm32`). |
 | [`node:util`](/modules/node-util/) | Yes | Yes | `format`, `inspect`, `promisify`, `callbackify`, `deprecate`, `inherits`, `parseArgs`, `styleText`, `TextEncoder`, `TextDecoder`, `types`. |
 | [`node:util/types`](/modules/node-util-types/) | Yes | Yes | Engine tag checks (`isUint8Array`, `isDate`, `isRegExp`, `isPromise`, `isNativeError`, `isProxy`, etc.). |
-| [`node:zlib`](/modules/node-zlib/) | Sync + Stream | Sync + `crc32` | Sync `gzipSync`/`gunzipSync`/`deflateSync`/`inflateSync`/`brotli*`/`zstd*` + `crc32`; async & streaming classes on `vjs`. |
+| [`node:zlib`](/modules/node-zlib/) | Sync + Async + Stream | Sync + Async + Stream | Sync `gzipSync`/`gunzipSync`/`deflateSync`/`inflateSync`/`brotli*`/`zstd*` + `crc32` + callback-async and streaming classes (`HostReactor` on `vjs-lite`). |
 
 ### Tier 2 — Networking & Diagnostics (14 `vjs` / 5 `vjs-lite`)
 

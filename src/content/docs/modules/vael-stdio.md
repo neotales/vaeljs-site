@@ -71,6 +71,7 @@ writer.close();
 }</code></pre>
 
 Synchronous reader over an owned snapshot copy of a `Uint8Array`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(bytes: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>);</code></pre>
 
@@ -79,6 +80,16 @@ Copy `bytes` (attached view, at most `MAX_BYTES`) into reader-owned storage.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>bytes</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Attached source byte view (at most <code>MAX_BYTES</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>bytes</code> is not a <code>Uint8Array</code> or arity is wrong.</li><li><code>Error</code> — (<code>name = &quot;StdioError&quot;</code>) with <code>code</code> <code>&quot;VAEL_STDIO_DETACHED&quot;</code> or <code>&quot;VAEL_STDIO_LIMIT&quot;</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "vael:stdio";
+
+const reader = new Readable(new Uint8Array([65, 66, 67]));
+console.log(reader.remaining); // 3
+reader.close();
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>remaining</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Remaining unread bytes (<code>0</code> at EOF and after <code>close()</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>close()</code> has been called.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
@@ -98,6 +109,8 @@ the number of bytes copied (`0` at EOF).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>target</code> is not a <code>Uint8Array</code> or arity is wrong.</li><li><code>Error</code> — (<code>name = &quot;StdioError&quot;</code>) with <code>code</code> <code>&quot;VAEL_STDIO_CLOSED&quot;</code>, <code>&quot;VAEL_STDIO_DETACHED&quot;</code>, or <code>&quot;VAEL_STDIO_ARGUMENT&quot;</code> (empty <code>target</code>).</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { Readable } from "vael:stdio";
 
@@ -116,6 +129,16 @@ Release the owned byte snapshot. Idempotent.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "vael:stdio";
+
+const reader = new Readable(new Uint8Array([1, 2]));
+reader.close();
+console.log(reader.closed, reader.remaining); // true 0
+```
+
 ### Writable
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -133,12 +156,23 @@ Release the owned byte snapshot. Idempotent.
 
 Synchronous byte writer (either a bounded in-memory buffer or a shared
 host stream `stdout`/`stderr`).
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>();</code></pre>
 
 Create an empty memory-backed writer (capacity bounded by `MAX_BYTES`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Writable } from "vael:stdio";
+
+const writer = new Writable();
+console.log(writer.kind, writer.length); // "memory" 0
+writer.close();
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>kind</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;memory&quot;</span> | <span class="vael-tok-str">&quot;stdout&quot;</span> | <span class="vael-tok-str">&quot;stderr&quot;</span></code></td><td>Stream backing kind.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>length</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Bytes retained by a memory writer (<code>0</code> for host streams or after <code>close()</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>close()</code> has been called.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>ended</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>end()</code> or <code>close()</code> has been called.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
@@ -158,6 +192,8 @@ the number of bytes accepted.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument type or arity.</li><li><code>Error</code> — (<code>name = &quot;StdioError&quot;</code>) with <code>code</code> <code>&quot;VAEL_STDIO_CLOSED&quot;</code>, <code>&quot;VAEL_STDIO_ENDED&quot;</code>, <code>&quot;VAEL_STDIO_DETACHED&quot;</code>, <code>&quot;VAEL_STDIO_LIMIT&quot;</code>, or <code>&quot;VAEL_STDIO_WRITE&quot;</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { Writable } from "vael:stdio";
 
@@ -175,6 +211,18 @@ Stop accepting writes while keeping memory-backed content readable. Idempotent.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Writable } from "vael:stdio";
+
+const writer = new Writable();
+writer.writeSync("done");
+writer.end();
+console.log(writer.ended, writer.toUint8Array().byteLength); // true 4
+writer.close();
+```
+
 #### Writable.toUint8Array
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -186,6 +234,18 @@ Return a fresh `Uint8Array` copy of a memory-backed writer's contents.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — (<code>name = &quot;StdioError&quot;</code>) with <code>code</code> <code>&quot;VAEL_STDIO_CLOSED&quot;</code> or <code>&quot;VAEL_STDIO_NOT_MEMORY&quot;</code> (when called on <code>stdout</code> or <code>stderr</code>).</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Writable } from "vael:stdio";
+
+const writer = new Writable();
+writer.writeSync(new Uint8Array([10, 20]));
+const copy = writer.toUint8Array();
+console.log(copy.byteLength); // 2
+writer.close();
+```
+
 #### Writable.close
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -195,6 +255,17 @@ Release memory-backed content and retire the writer. Idempotent.
 Does not close the underlying OS file descriptor for `stdout`/`stderr`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Writable } from "vael:stdio";
+
+const writer = new Writable();
+writer.writeSync("temp");
+writer.close();
+console.log(writer.closed, writer.length); // true 0
+```
 
 ## Type Aliases
 

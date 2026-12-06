@@ -65,6 +65,8 @@ Generate a new X25519 identity and its matching recipient using the OS CSPRNG.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li><li><code>Error</code> — with <code>code = &quot;VAEL_AGE_RANDOM&quot;</code> when the OS CSPRNG fails.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { generateIdentity } from "vael:age";
 
@@ -89,6 +91,8 @@ Non-X25519 identities (such as post-quantum keys) fail with
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — The corresponding <code>age1...</code> Bech32 public recipient string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>identity</code> is not a string or arity is wrong.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_AGE_IDENTITY&quot;</code>, <code>&quot;VAEL_AGE_UNSUPPORTED&quot;</code>, or <code>&quot;VAEL_AGE_INTERNAL&quot;</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { generateIdentity, identityToRecipient } from "vael:age";
@@ -115,6 +119,8 @@ not supported.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when an argument has the wrong type or arity is wrong.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_AGE_RECIPIENT&quot;</code>, <code>&quot;VAEL_AGE_UNSUPPORTED&quot;</code>, <code>&quot;VAEL_AGE_LIMIT&quot;</code>, <code>&quot;VAEL_AGE_RANDOM&quot;</code>, <code>&quot;VAEL_AGE_DETACHED&quot;</code>, or <code>&quot;VAEL_AGE_INTERNAL&quot;</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { encrypt, generateIdentity } from "vael:age";
 
@@ -140,6 +146,8 @@ at most 8 MiB.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Authenticated plaintext bytes.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when an argument has the wrong type or arity is wrong.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_AGE_AUTH&quot;</code>, <code>&quot;VAEL_AGE_FORMAT&quot;</code>, <code>&quot;VAEL_AGE_IDENTITY&quot;</code>, <code>&quot;VAEL_AGE_IDENTITY_MISMATCH&quot;</code>, <code>&quot;VAEL_AGE_UNSUPPORTED&quot;</code>, <code>&quot;VAEL_AGE_LIMIT&quot;</code>, <code>&quot;VAEL_AGE_DETACHED&quot;</code>, or <code>&quot;VAEL_AGE_INTERNAL&quot;</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { decrypt, encrypt, generateIdentity } from "vael:age";

@@ -19,17 +19,17 @@ Release archives are built for 6 targets across Linux, macOS, and Windows:
 | `windows-arm64` | `aarch64-pc-windows-msvc` | `vjs-<tag>-windows-arm64.zip` | `vjs-lite-<tag>-windows-arm64.zip` |
 
 :::note[Release Archive Count]
-`v0.0.0-alpha.5` (`.github/workflows/release.yml`) ships **24 release assets**: **20 archives** (`.tar.gz` and `.tar.zst` on Linux/macOS, `.zip` on Windows for both `vjs` and `vjs-lite`), **3 SBOMs** (CycloneDX for `vjs` and `vjs-lite` plus workspace SPDX), and **`SHA256SUMS.txt`**, alongside GitHub SLSA build provenance and SPDX SBOM attestations. All **15/15 workspace crates** are also published on [crates.io](https://crates.io/crates/vaeljs-lite-core) at `0.0.0-alpha.5`.
+`v0.0.0-alpha.7` (`.github/workflows/release.yml`) ships **24 release assets**: **20 archives** (`.tar.gz` and `.tar.zst` on Linux/macOS, `.zip` on Windows for both `vjs` and `vjs-lite`), **3 SBOMs** (CycloneDX for `vjs` and `vjs-lite` plus workspace SPDX), and **`SHA256SUMS.txt`**, alongside GitHub SLSA build provenance and SPDX SBOM attestations. All **15/15 workspace crates** are also published on [crates.io](https://crates.io/crates/vaeljs-lite-core) at `0.0.0-alpha.7`.
 :::
 
 ## Verify Checksums (`SHA256SUMS.txt`)
 
-Every GitHub Release includes `SHA256SUMS.txt` covering all release archives and SBOMs (20 archives + 3 SBOMs in `v0.0.0-alpha.5`). Always verify the download before extracting it onto your `PATH`.
+Every GitHub Release includes `SHA256SUMS.txt` covering all release archives and SBOMs (20 archives + 3 SBOMs in `v0.0.0-alpha.7`). Always verify the download before extracting it onto your `PATH`.
 
 ```sh
-# Example for v0.0.0-alpha.5 (latest release) on Linux amd64
-curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.5/vjs-v0.0.0-alpha.5-linux-amd64.tar.gz
-curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.5/SHA256SUMS.txt
+# Example for v0.0.0-alpha.7 (latest release) on Linux amd64
+curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.7/vjs-v0.0.0-alpha.7-linux-amd64.tar.gz
+curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.7/SHA256SUMS.txt
 
 sha256sum --ignore-missing -c SHA256SUMS.txt
 ```
@@ -79,12 +79,16 @@ Building from source requires Rust **`1.100.0`** (pinned in `Cargo.toml` and `en
 # Build the V8 runtime (default workspace)
 cargo build --release --locked -p vaeljs --bin vjs
 
-# Build the QuickJS Lite runtime (opt-in package)
+# Build the QuickJS Lite runtime (opt-in package; zero Tokio by default)
 cargo build --release --locked -p vaeljs-lite --bin vjs-lite
+
+# Optional: build vjs-lite with vael:db (SQLite) or all 5 SQL drivers
+cargo build --release --locked -p vaeljs-lite --bin vjs-lite --features vael-db
+cargo build --release --locked -p vaeljs-lite --bin vjs-lite --features vael-db-all
 
 # Or install locally to ~/.cargo/bin
 cargo install --locked --path vaeljs
 cargo install --locked --path vaeljs-lite
 ```
 
-The default `cargo build` builds only the V8 workspace crates so QuickJS (`rquickjs`) never enters the default dependency graph unless requested with `-p`.
+The default `cargo build` builds only the V8 workspace crates so QuickJS (`rquickjs`) never enters the default dependency graph unless requested with `-p`. Prebuilt `vjs-lite` binaries keep `vael:db` disabled to preserve the zero-Tokio default footprint; enable `--features vael-db` or `--features vael-db-all` when building `vaeljs-lite` from source if you need SQL drivers in `vjs-lite`.

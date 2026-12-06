@@ -91,6 +91,14 @@ Return `true` if `value` is an `ArrayBuffer` or `SharedArrayBuffer`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> ArrayBufferLike</code> — <code>true</code> if <code>value</code> is an <code>ArrayBuffer</code> or <code>SharedArrayBuffer</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isAnyArrayBuffer } from "node:util/types";
+
+console.log(isAnyArrayBuffer(new ArrayBuffer(8))); // true
+```
+
 ### isArgumentsObject
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -101,6 +109,17 @@ Return `true` if `value` is an `arguments` object.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is an <code>arguments</code> object.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isArgumentsObject } from "node:util/types";
+
+function inspectArgs(..._args: unknown[]) {
+  console.log(isArgumentsObject(arguments)); // true
+}
+inspectArgs(1, 2);
+```
 
 ### isArrayBuffer
 
@@ -113,6 +132,14 @@ Return `true` if `value` is an `ArrayBuffer` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a></code> — <code>true</code> if <code>value</code> is an <code>ArrayBuffer</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isArrayBuffer } from "node:util/types";
+
+console.log(isArrayBuffer(new ArrayBuffer(4))); // true
+```
+
 ### isArrayBufferView
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -123,6 +150,14 @@ Return `true` if `value` is an `ArrayBufferView` (`TypedArray` or `DataView`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code> — <code>true</code> if <code>value</code> is an <code>ArrayBufferView</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isArrayBufferView } from "node:util/types";
+
+console.log(isArrayBufferView(new Uint8Array(4))); // true
+```
 
 ### isAsyncFunction
 
@@ -135,6 +170,14 @@ Return `true` if `value` is an `async` function.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is an async function.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isAsyncFunction } from "node:util/types";
+
+console.log(isAsyncFunction(async () => {})); // true
+```
+
 ### isBigInt64Array
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -145,6 +188,14 @@ Return `true` if `value` is a `BigInt64Array` instance.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt64Array" target="_blank" rel="noopener">BigInt64Array</a></code> — <code>true</code> if <code>value</code> is a <code>BigInt64Array</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isBigInt64Array } from "node:util/types";
+
+console.log(isBigInt64Array(new BigInt64Array(2))); // true
+```
 
 ### isBigUint64Array
 
@@ -157,6 +208,14 @@ Return `true` if `value` is a `BigUint64Array` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigUint64Array" target="_blank" rel="noopener">BigUint64Array</a></code> — <code>true</code> if <code>value</code> is a <code>BigUint64Array</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isBigUint64Array } from "node:util/types";
+
+console.log(isBigUint64Array(new BigUint64Array(2))); // true
+```
+
 ### isBooleanObject
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -167,6 +226,15 @@ Return `true` if `value` is a boxed `Boolean` object.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a <code>Boolean</code> object wrapper.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isBooleanObject } from "node:util/types";
+
+console.log(isBooleanObject(new Boolean(true))); // true
+console.log(isBooleanObject(true)); // false
+```
 
 ### isBoxedPrimitive
 
@@ -179,6 +247,14 @@ Return `true` if `value` is any boxed primitive object (`Boolean`, `Number`, `St
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a boxed primitive object.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isBoxedPrimitive } from "node:util/types";
+
+console.log(isBoxedPrimitive(new Number(42))); // true
+```
+
 ### isDataView
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -189,6 +265,14 @@ Return `true` if `value` is a `DataView` instance.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> DataView</code> — <code>true</code> if <code>value</code> is a <code>DataView</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isDataView } from "node:util/types";
+
+console.log(isDataView(new DataView(new ArrayBuffer(8)))); // true
+```
 
 ### isDate
 
@@ -201,6 +285,14 @@ Return `true` if `value` is a `Date` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a></code> — <code>true</code> if <code>value</code> is a <code>Date</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isDate } from "node:util/types";
+
+console.log(isDate(new Date())); // true
+```
+
 ### isFloat32Array
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -211,6 +303,14 @@ Return `true` if `value` is a `Float32Array` instance.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Float32Array" target="_blank" rel="noopener">Float32Array</a></code> — <code>true</code> if <code>value</code> is a <code>Float32Array</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isFloat32Array } from "node:util/types";
+
+console.log(isFloat32Array(new Float32Array(4))); // true
+```
 
 ### isFloat64Array
 
@@ -223,6 +323,14 @@ Return `true` if `value` is a `Float64Array` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Float64Array" target="_blank" rel="noopener">Float64Array</a></code> — <code>true</code> if <code>value</code> is a <code>Float64Array</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isFloat64Array } from "node:util/types";
+
+console.log(isFloat64Array(new Float64Array(4))); // true
+```
+
 ### isGeneratorFunction
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -233,6 +341,15 @@ Return `true` if `value` is a generator function.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a generator function.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isGeneratorFunction } from "node:util/types";
+
+function* gen() { yield 1; }
+console.log(isGeneratorFunction(gen)); // true
+```
 
 ### isGeneratorObject
 
@@ -245,6 +362,15 @@ Return `true` if `value` is a generator object returned by a generator function.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a generator object.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isGeneratorObject } from "node:util/types";
+
+function* gen() { yield 1; }
+console.log(isGeneratorObject(gen())); // true
+```
+
 ### isInt8Array
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -255,6 +381,14 @@ Return `true` if `value` is an `Int8Array` instance.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Int8Array" target="_blank" rel="noopener">Int8Array</a></code> — <code>true</code> if <code>value</code> is an <code>Int8Array</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isInt8Array } from "node:util/types";
+
+console.log(isInt8Array(new Int8Array(4))); // true
+```
 
 ### isInt16Array
 
@@ -267,6 +401,14 @@ Return `true` if `value` is an `Int16Array` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Int16Array" target="_blank" rel="noopener">Int16Array</a></code> — <code>true</code> if <code>value</code> is an <code>Int16Array</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isInt16Array } from "node:util/types";
+
+console.log(isInt16Array(new Int16Array(4))); // true
+```
+
 ### isInt32Array
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -277,6 +419,14 @@ Return `true` if `value` is an `Int32Array` instance.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Int32Array" target="_blank" rel="noopener">Int32Array</a></code> — <code>true</code> if <code>value</code> is an <code>Int32Array</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isInt32Array } from "node:util/types";
+
+console.log(isInt32Array(new Int32Array(4))); // true
+```
 
 ### isMap
 
@@ -289,6 +439,14 @@ Return `true` if `value` is a `Map` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map" target="_blank" rel="noopener">Map</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>&gt;</code> — <code>true</code> if <code>value</code> is a <code>Map</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isMap } from "node:util/types";
+
+console.log(isMap(new Map())); // true
+```
+
 ### isMapIterator
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -299,6 +457,14 @@ Return `true` if `value` is an iterator returned by a `Map` instance.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a <code>Map</code> iterator.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isMapIterator } from "node:util/types";
+
+console.log(isMapIterator(new Map().entries())); // true
+```
 
 ### isModuleNamespaceObject
 
@@ -311,6 +477,14 @@ Return `true` if `value` is an ES module namespace object.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a module namespace object.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import * as typesNs from "node:util/types";
+
+console.log(typesNs.isModuleNamespaceObject(typesNs)); // true
+```
+
 ### isNativeError
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -321,6 +495,14 @@ Return `true` if `value` is a native `Error` instance.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a></code> — <code>true</code> if <code>value</code> is a native <code>Error</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isNativeError } from "node:util/types";
+
+console.log(isNativeError(new Error("boom"))); // true
+```
 
 ### isNumberObject
 
@@ -333,6 +515,15 @@ Return `true` if `value` is a boxed `Number` object.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a <code>Number</code> object wrapper.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isNumberObject } from "node:util/types";
+
+console.log(isNumberObject(new Number(1))); // true
+console.log(isNumberObject(1)); // false
+```
+
 ### isPromise
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -343,6 +534,14 @@ Return `true` if `value` is a native `Promise`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code> — <code>true</code> if <code>value</code> is a <code>Promise</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isPromise } from "node:util/types";
+
+console.log(isPromise(Promise.resolve(1))); // true
+```
 
 ### isProxy
 
@@ -355,6 +554,14 @@ Return `true` if `value` is a `Proxy` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a <code>Proxy</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isProxy } from "node:util/types";
+
+console.log(isProxy(new Proxy({}, {}))); // true
+```
+
 ### isRegExp
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -365,6 +572,14 @@ Return `true` if `value` is a `RegExp` instance.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp" target="_blank" rel="noopener">RegExp</a></code> — <code>true</code> if <code>value</code> is a <code>RegExp</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isRegExp } from "node:util/types";
+
+console.log(isRegExp(/abc/)); // true
+```
 
 ### isSet
 
@@ -377,6 +592,14 @@ Return `true` if `value` is a `Set` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set" target="_blank" rel="noopener">Set</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code> — <code>true</code> if <code>value</code> is a <code>Set</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isSet } from "node:util/types";
+
+console.log(isSet(new Set([1, 2]))); // true
+```
+
 ### isSetIterator
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -387,6 +610,14 @@ Return `true` if `value` is an iterator returned by a `Set` instance.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a <code>Set</code> iterator.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isSetIterator } from "node:util/types";
+
+console.log(isSetIterator(new Set().values())); // true
+```
 
 ### isSharedArrayBuffer
 
@@ -399,6 +630,14 @@ Return `true` if `value` is a `SharedArrayBuffer` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer" target="_blank" rel="noopener">SharedArrayBuffer</a></code> — <code>true</code> if <code>value</code> is a <code>SharedArrayBuffer</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isSharedArrayBuffer } from "node:util/types";
+
+console.log(isSharedArrayBuffer(new SharedArrayBuffer(8))); // true
+```
+
 ### isStringObject
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -409,6 +648,15 @@ Return `true` if `value` is a boxed `String` object.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a <code>String</code> object wrapper.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isStringObject } from "node:util/types";
+
+console.log(isStringObject(new String("hi"))); // true
+console.log(isStringObject("hi")); // false
+```
 
 ### isSymbolObject
 
@@ -421,6 +669,14 @@ Return `true` if `value` is a boxed `Symbol` object.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a <code>Symbol</code> object wrapper.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isSymbolObject } from "node:util/types";
+
+console.log(isSymbolObject(Object(Symbol("id")))); // true
+```
+
 ### isTypedArray
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -431,6 +687,14 @@ Return `true` if `value` is a built-in `TypedArray` instance.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code> — <code>true</code> if <code>value</code> is a <code>TypedArray</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isTypedArray } from "node:util/types";
+
+console.log(isTypedArray(new Int16Array(4))); // true
+```
 
 ### isUint8Array
 
@@ -443,6 +707,14 @@ Return `true` if `value` is a `Uint8Array` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — <code>true</code> if <code>value</code> is a <code>Uint8Array</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isUint8Array } from "node:util/types";
+
+console.log(isUint8Array(new Uint8Array(4))); // true
+```
+
 ### isUint8ClampedArray
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -453,6 +725,14 @@ Return `true` if `value` is a `Uint8ClampedArray` instance.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8ClampedArray" target="_blank" rel="noopener">Uint8ClampedArray</a></code> — <code>true</code> if <code>value</code> is a <code>Uint8ClampedArray</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isUint8ClampedArray } from "node:util/types";
+
+console.log(isUint8ClampedArray(new Uint8ClampedArray(4))); // true
+```
 
 ### isUint16Array
 
@@ -465,6 +745,14 @@ Return `true` if `value` is a `Uint16Array` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint16Array" target="_blank" rel="noopener">Uint16Array</a></code> — <code>true</code> if <code>value</code> is a <code>Uint16Array</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isUint16Array } from "node:util/types";
+
+console.log(isUint16Array(new Uint16Array(4))); // true
+```
+
 ### isUint32Array
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -475,6 +763,14 @@ Return `true` if `value` is a `Uint32Array` instance.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint32Array" target="_blank" rel="noopener">Uint32Array</a></code> — <code>true</code> if <code>value</code> is a <code>Uint32Array</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isUint32Array } from "node:util/types";
+
+console.log(isUint32Array(new Uint32Array(4))); // true
+```
 
 ### isWeakMap
 
@@ -487,6 +783,14 @@ Return `true` if `value` is a `WeakMap` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> WeakMap&lt;object, <span class="vael-tok-kw">unknown</span>&gt;</code> — <code>true</code> if <code>value</code> is a <code>WeakMap</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isWeakMap } from "node:util/types";
+
+console.log(isWeakMap(new WeakMap())); // true
+```
+
 ### isWeakSet
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -497,6 +801,14 @@ Return `true` if `value` is a `WeakSet` instance.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">value <span class="vael-tok-kw">is</span> WeakSet&lt;object&gt;</code> — <code>true</code> if <code>value</code> is a <code>WeakSet</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isWeakSet } from "node:util/types";
+
+console.log(isWeakSet(new WeakSet())); // true
+```
 
 ## Default Export
 

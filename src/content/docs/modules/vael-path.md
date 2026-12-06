@@ -85,6 +85,8 @@ Join and normalize path segments using the build host's path dialect.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any segment is not a string or contains NUL.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { join } from "vael:path";
 
@@ -104,6 +106,14 @@ Normalize `.` and `..` segments and separators using the host dialect.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string or contains NUL.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { normalize } from "vael:path";
+
+console.log(normalize("src/utils/../main.ts"));
+```
+
 ### basename
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -116,6 +126,8 @@ Return the final path component, optionally stripping `suffix`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Final path component.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string arguments or NUL bytes.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { basename } from "vael:path";
@@ -136,6 +148,14 @@ Return the directory portion of `path`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string <code>path</code> or NUL bytes.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { dirname } from "vael:path";
+
+console.log(dirname("/srv/app/config.json")); // "/srv/app"
+```
+
 ### extname
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -148,6 +168,14 @@ Return the extension (including leading `"."`) of the last component, or `""`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Extension string or <code>&quot;&quot;</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string <code>path</code> or NUL bytes.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { extname } from "vael:path";
+
+console.log(extname("README.md")); // ".md"
+```
 
 ### isAbsolute
 
@@ -162,6 +190,14 @@ Return `true` if `path` is absolute in the host dialect.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string <code>path</code> or NUL bytes.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isAbsolute } from "vael:path";
+
+console.log(isAbsolute("/etc/hosts"), isAbsolute("relative/file.txt"));
+```
+
 ### parse
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -174,6 +210,8 @@ Split `path` into `{ root, dir, base, ext, name }`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#parsedpath">ParsedPath</a></code> — <code>ParsedPath</code> component record.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string <code>path</code> or NUL bytes.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { parse } from "vael:path";
@@ -194,6 +232,14 @@ Format a `{ root, dir, base, ext, name }` object into a path string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>pathObject</code> or NUL bytes.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { format } from "vael:path";
+
+console.log(format({ dir: "/etc/nginx", base: "nginx.conf" }));
+```
+
 ### common
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -207,6 +253,14 @@ normalizing or folding case.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Shared component-boundary prefix string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid array or path strings.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { common } from "vael:path";
+
+console.log(common(["/srv/app/a.ts", "/srv/app/b.ts"]));
+```
 
 ### resolve
 
@@ -222,6 +276,8 @@ Reads the working directory at most once if inputs lack an absolute base.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Absolute resolved path string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string segments or NUL bytes.</li><li><code>Error</code> — with <code>code: PathErrorCode</code> if the working directory is unavailable.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { resolve } from "vael:path";
@@ -242,6 +298,14 @@ Compute the relative path from `from` to `to` in the host dialect.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string arguments or NUL bytes.</li><li><code>Error</code> — with <code>code: PathErrorCode</code> if the working directory is unavailable.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { relative } from "vael:path";
+
+console.log(relative("/srv/app/src", "/srv/app/README.md"));
+```
+
 ### toNamespacedPath
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -254,6 +318,14 @@ Convert `path` to a Windows `\\?\` namespaced path on Windows, or return `path` 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Namespaced path on Windows, or <code>path</code> unchanged on POSIX.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string <code>path</code> or NUL bytes.</li><li><code>Error</code> — with <code>code: PathErrorCode</code> if working directory resolution fails.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { toNamespacedPath } from "vael:path";
+
+console.log(toNamespacedPath("README.md"));
+```
 
 ## Interfaces
 
@@ -332,6 +404,15 @@ Join and normalize path segments using this dialect.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any segment is not a string or contains NUL.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { posix, win32 } from "vael:path";
+
+console.log(posix.join("/etc", "nginx", "conf.d")); // "/etc/nginx/conf.d"
+console.log(win32.join("C:\\app", "bin", "vjs.exe")); // "C:\\app\\bin\\vjs.exe"
+```
+
 #### PathDialect.normalize
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -344,6 +425,14 @@ Normalize `.` and `..` segments and separators using this dialect.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Normalized path string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string or contains NUL.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { posix } from "vael:path";
+
+console.log(posix.normalize("/var/log/../lib//app/")); // "/var/lib/app/"
+```
 
 #### PathDialect.basename
 
@@ -358,6 +447,14 @@ Return the final path component, optionally stripping `suffix`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string arguments or NUL bytes.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { posix } from "vael:path";
+
+console.log(posix.basename("/srv/app/server.ts", ".ts")); // "server"
+```
+
 #### PathDialect.dirname
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -370,6 +467,14 @@ Return the directory portion of `path`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Directory portion of <code>path</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string <code>path</code> or NUL bytes.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { posix } from "vael:path";
+
+console.log(posix.dirname("/srv/app/server.ts")); // "/srv/app"
+```
 
 #### PathDialect.extname
 
@@ -384,6 +489,14 @@ Return the extension (including leading `"."`) of the last component, or `""`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string <code>path</code> or NUL bytes.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { posix } from "vael:path";
+
+console.log(posix.extname("archive.tar.gz")); // ".gz"
+```
+
 #### PathDialect.isAbsolute
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -396,6 +509,15 @@ Return `true` if `path` is absolute in this dialect.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when <code>path</code> is absolute in this dialect.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string <code>path</code> or NUL bytes.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { posix, win32 } from "vael:path";
+
+console.log(posix.isAbsolute("/etc/hosts")); // true
+console.log(win32.isAbsolute("C:\\Windows")); // true
+```
 
 #### PathDialect.parse
 
@@ -410,6 +532,14 @@ Split `path` into `{ root, dir, base, ext, name }`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string <code>path</code> or NUL bytes.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { posix } from "vael:path";
+
+console.log(posix.parse("/home/user/notes.md"));
+```
+
 #### PathDialect.format
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -422,6 +552,14 @@ Format a `{ root, dir, base, ext, name }` object into a path string.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Formatted path string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>pathObject</code> or NUL bytes.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { posix } from "vael:path";
+
+console.log(posix.format({ dir: "/var/log", name: "app", ext: ".log" }));
+```
 
 #### PathDialect.common
 
@@ -436,6 +574,14 @@ Return the shared prefix at component boundaries across `paths`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid array or path strings.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { posix } from "vael:path";
+
+console.log(posix.common(["/srv/app/a.ts", "/srv/app/b/c.ts"])); // "/srv/app"
+```
+
 #### PathDialect.resolve
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -448,6 +594,14 @@ Resolve a sequence of paths into an absolute path in this dialect.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Absolute resolved path string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string segments or NUL bytes.</li><li><code>Error</code> — with <code>code: PathErrorCode</code> if working directory resolution fails.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { posix } from "vael:path";
+
+console.log(posix.resolve("/srv/app", "../config/app.json")); // "/srv/config/app.json"
+```
 
 #### PathDialect.relative
 
@@ -462,6 +616,14 @@ Compute the relative path from `from` to `to` in this dialect.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string arguments or NUL bytes.</li><li><code>Error</code> — with <code>code: PathErrorCode</code> if working directory resolution fails.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { posix } from "vael:path";
+
+console.log(posix.relative("/srv/app/src", "/srv/app/dist/main.js")); // "../dist/main.js"
+```
+
 #### PathDialect.toNamespacedPath
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -474,6 +636,14 @@ Convert `path` to a Windows `\\?\` namespaced path when applicable.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Namespaced path (on <code>win32</code>) or <code>path</code> unchanged (on <code>posix</code>).</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on non-string <code>path</code> or NUL bytes.</li><li><code>Error</code> — with <code>code: PathErrorCode</code> if working directory resolution fails.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { win32 } from "vael:path";
+
+console.log(win32.toNamespacedPath("C:\\data\\file.txt"));
+```
 
 ## Type Aliases
 

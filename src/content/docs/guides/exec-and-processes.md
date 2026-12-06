@@ -5,11 +5,10 @@ description: Practical guide to shell-free subprocess execution with Command and
 
 [`vael:exec`](/modules/vael-exec/) provides argv-only subprocess execution, `PATH` & fallback executable lookup (`which`/`PathFinder`), pre-spawn audit/veto logger hooks (`addLogger`), and OS advisory file locks (`lockFile`/`lockFileSync`).
 
-:::note[Release Scope & `vjs` vs `vjs-lite` Parity]
-`vael:exec` is live in `v0.0.0-alpha.5` (gated by the default `vael-exec` Cargo feature).
+:::note[Release Scope & `vjs` / `vjs-lite` Parity]
+`vael:exec` is live in `v0.0.0-alpha.7` (gated by the default `vael-exec` Cargo feature on native runtimes; not available on `wasm32`).
 
-- **`vjs` (V8):** Full async + streaming + sync surface (`exec`, `execSync`, `run`, `runSync`, `spawn`, `ChildProcess`, `which`, `whichSync`, `whichAll`, `whichAllSync`, `lockFile`, `lockFileSync`, `Command`, `cmd`, `PathFinder`, `pathFinder`, `addLogger`, `clearLoggers`).
-- **`vjs-lite` (QuickJS):** Exposes all synchronous APIs (`Command`, `cmd`, `execSync`, `runSync`, `whichSync`, `whichAllSync`, `lockFileSync`, `PathFinder`, `pathFinder`, `addLogger`, `clearLoggers`, `Output`, `CommandError`, `NotFoundOnPathError`, `FileLock`).
+- **Both `vjs` (V8) and native `vjs-lite` (QuickJS):** Expose the full async, streaming, and sync surface (`exec`, `execSync`, `run`, `runSync`, `spawn`, `ChildProcess`, `which`, `whichSync`, `whichAll`, `whichAllSync`, `lockFile`, `lockFileSync`, `Command`, `cmd`, `PathFinder`, `pathFinder`, `addLogger`, `clearLoggers`, `Output`, `CommandError`, `NotFoundOnPathError`, `FileLock`). On `vjs-lite`, async and streaming calls run via the zero-Tokio `HostReactor`.
 :::
 
 ## 1. Argv-Only Execution & Shell-Injection Immunity
@@ -39,7 +38,7 @@ console.log(out2.lines());
 
 - **`exec` / `execSync` (and `Command.output()` / `outputSync()`):** Defaults to `stdin: "null"`, `stdout: "piped"`, `stderr: "piped"`, capturing bounded bytes (default `16 MiB` per stream, hard max `64 MiB`) into an `Output` object with `.text()`, `.lines()`, `.json<T>()`, `.errorText()`, `.errorLines()`, and `.validate()`.
 - **`run` / `runSync` (and `Command.status()` / `statusSync()`):** Defaults to inherited `stdin`/`stdout`/`stderr` (`"inherit"`) for interactive or streaming terminal commands, returning `CommandStatus` (`{ code, signal, success, timedOut }`).
-- **Fluent helpers on `Command` (`vjs`):** `await cmd("git").arg("status").text()`, `.lines()`, or `.json<T>()` execute asynchronously, call `.validate()`, and decode `stdout`.
+- **Fluent helpers on `Command`:** `await cmd("git").arg("status").text()`, `.lines()`, or `.json<T>()` execute asynchronously, call `.validate()`, and decode `stdout`.
 
 ### Clean Environment & `stdin` Payloads
 
@@ -60,9 +59,9 @@ const res = await exec(
 console.log(res.validate().text());
 ```
 
-## 2. Streaming `spawn()` & `await using` (`vjs` only)
+## 2. Streaming `spawn()` & `await using`
 
-For long-running subprocesses where you want to write to `stdin` incrementally, stream `stdout`/`stderr`, or terminate on demand, use `spawn()` (available in `vjs` only). `ChildProcess` implements `[Symbol.asyncDispose]()` so `await using` automatically sends `SIGTERM` and reaps the child if an early return or exception occurs:
+For long-running subprocesses where you want to write to `stdin` incrementally, stream `stdout`/`stderr`, or terminate on demand, use `spawn()` (available in both `vjs` and native `vjs-lite`). `ChildProcess` implements `[Symbol.asyncDispose]()` so `await using` automatically sends `SIGTERM` and reaps the child if an early return or exception occurs:
 
 ```ts
 import { cmd } from "vael:exec";
@@ -122,7 +121,7 @@ Resolution order for `findExeSync(name)` / `findExe(name)`:
 3. `PATH` lookup (using `executable` or `name`).
 4. OS-specific fallback paths (`linux`, `darwin`, `windows` with `${VAR}` / `%VAR%` expansion).
 
-For simple one-off lookups without fallback arrays, use `whichSync("git")` / `whichAllSync("python3")` (or async `which` / `whichAll` in `vjs`).
+For simple one-off lookups without fallback arrays, use `whichSync("git")` / `whichAllSync("python3")` or async `which` / `whichAll`.
 
 ## 4. Audit & Veto Loggers (`addLogger`, `Command.log`)
 

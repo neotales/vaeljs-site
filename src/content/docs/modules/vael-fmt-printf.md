@@ -66,6 +66,8 @@ diagnostic markers.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>format</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { sprintf } from "vael:fmt/printf";
 
@@ -87,6 +89,8 @@ without appending a trailing newline.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>format</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { printf } from "vael:fmt/printf";
 
@@ -105,6 +109,8 @@ without a trailing newline.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { print } from "vael:fmt/printf";
 
@@ -122,6 +128,8 @@ Write `args` separated by single spaces to stdout, followed by a newline
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values converted via <code>String(...)</code>, joined with spaces, and written to stdout.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { echo } from "vael:fmt/printf";
@@ -143,6 +151,8 @@ followed by a newline (`\n`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>format</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { echof } from "vael:fmt/printf";
 
@@ -163,6 +173,8 @@ Format `args` according to `format` and return a new `Error` instance whose
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>format</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { errorf } from "vael:fmt/printf";
 
@@ -181,6 +193,8 @@ Enable or disable ANSI color output in `%i` and `%I` inspect formatting.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>noColor</code> is not a boolean.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { setNoColor, sprintf } from "vael:fmt/printf";

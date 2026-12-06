@@ -152,6 +152,18 @@ Convert an `Outcome<T, E>` into a `Result` (`Ok<T>` for `"success"`,
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>outcome</code> is not a valid <code>Outcome</code> object.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ok } from "vael:results";
+import { Pipeline, Policy, outcomeToResult } from "vael:resilience";
+
+const pipeline = new Pipeline([Policy.timeout(500)]);
+const outcome = await pipeline.execute(async () => ok("pong"));
+const res = outcomeToResult(outcome);
+console.log(res.valueOr("timeout")); // "pong"
+```
+
 ### retry
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -179,6 +191,20 @@ Unlike `Pipeline` + `Policy.retry`, does not need an `idempotent` flag.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;import(<span class="vael-tok-str">&quot;vael:results&quot;</span>).Result&lt;T, E&gt;&gt;</code> — Promise resolving to the winning <code>Ok&lt;T&gt;</code> or final <code>Fail&lt;never, E&gt;</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>operation</code> is not a function or returns a non-<code>Result</code>.</li><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when <code>options</code> are invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { fail, ok } from "vael:results";
+import { Delay, retry } from "vael:resilience";
+
+let calls = 0;
+const res = await retry(
+  async () => (++calls < 2 ? fail("E_TRANSIENT") : ok("connected")),
+  { maxAttempts: 3, delay: Delay.exponential({ baseMs: 10, maxMs: 100 }) },
+);
+console.log(res.valueOr("failed")); // "connected"
+```
 
 ### retrySync
 
@@ -211,6 +237,20 @@ Non-zero retry delays must supply a synchronous `sleeper`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>operation</code> is not a function or returns a non-<code>Result</code>.</li><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when returning a <code>PromiseLike</code> or retrying <code>delayMs &gt; 0</code> without a sync <code>sleeper</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { fail, ok } from "vael:results";
+import { Delay, retrySync } from "vael:resilience";
+
+let attempts = 0;
+const res = retrySync(
+  () => (++attempts < 2 ? fail("E_BUSY") : ok("ready")),
+  { maxAttempts: 3, delay: Delay.fixed(0) },
+);
+console.log(res.valueOr("unavailable")); // "ready"
+```
+
 ## Classes
 
 ### ResilienceError
@@ -229,6 +269,7 @@ Non-zero retry delays must supply a synchronous `sleeper`.
 
 Error raised by `vael:resilience` for invalid policy configuration or
 rejected execution outcomes (`breaker_open`, `bulkhead_full`, etc.).
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(
   code: <a class="vael-type-link" href="#resilienceerrorcode">ResilienceErrorCode</a>,
@@ -242,6 +283,17 @@ optional metadata.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>code</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#resilienceerrorcode">ResilienceErrorCode</a></code></td><td>Machine-readable error code.</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable error message (defaults to <code>code</code>).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#resilienceerroroptions">ResilienceErrorOptions</a></code></td><td>Optional <code>cause</code> and <code>reason</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>code</code> is not a non-empty string or <code>options</code> is invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ResilienceError } from "vael:resilience";
+
+const err = new ResilienceError("VAEL_RESILIENCE_REJECTED", "breaker open", {
+  reason: "breaker_open",
+});
+console.log(err.code, err.reason); // "VAEL_RESILIENCE_REJECTED" "breaker_open"
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;ResilienceError&quot;</span></code></td><td>Error class name (<code>&quot;ResilienceError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#resilienceerrorcode">ResilienceErrorCode</a></code></td><td>Machine-readable error code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>reason</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#resiliencereason">ResilienceReason</a></code></td><td>Rejection reason attached when <code>code === &quot;VAEL_RESILIENCE_REJECTED&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
@@ -257,6 +309,7 @@ optional metadata.
 
 Deterministic injectable clock whose time advances only via `advance()` or
 `set()`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(initialMs?: <span class="vael-tok-kw">number</span>);</code></pre>
 
@@ -265,6 +318,15 @@ Construct a `ManualClock` starting at `initialMs` (defaults to `0`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>initialMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Initial finite non-negative timestamp in milliseconds.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when <code>initialMs</code> is negative or non-finite.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ManualClock } from "vael:resilience";
+
+const clock = new ManualClock(1000);
+console.log(clock.nowMs()); // 1000
+```
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -276,6 +338,16 @@ Construct a `ManualClock` starting at `initialMs` (defaults to `0`).
 Return the current manual clock timestamp in milliseconds.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Current timestamp in milliseconds.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ManualClock } from "vael:resilience";
+
+const clock = new ManualClock();
+clock.advance(250);
+console.log(clock.nowMs()); // 250
+```
 
 #### ManualClock.advance
 
@@ -290,6 +362,16 @@ Advance the clock forward by `ms` milliseconds.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when <code>ms</code> is negative or non-finite.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ManualClock } from "vael:resilience";
+
+const clock = new ManualClock();
+clock.advance(500);
+console.log(clock.nowMs()); // 500
+```
+
 #### ManualClock.set
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
@@ -302,6 +384,16 @@ Set the clock timestamp to an absolute value `ms` (monotonic: `ms >= nowMs()`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when <code>ms</code> is negative, non-finite, or <code>&lt; nowMs()</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ManualClock } from "vael:resilience";
+
+const clock = new ManualClock(100);
+clock.set(500);
+console.log(clock.nowMs()); // 500
+```
 
 ### CircuitBreaker
 
@@ -328,6 +420,7 @@ Set the clock timestamp to an absolute value `ms` (monotonic: `ms >= nowMs()`).
 Isolate-local circuit breaker supporting `"consecutive"` (default) and
 `"rate"` failure modes, single `half_open` probe admission, `isolate()`,
 `reset()`, and direct `execute` / `executeSync`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options: <a class="vael-type-link" href="#circuitbreakeroptions">CircuitBreakerOptions</a>);</code></pre>
 
@@ -336,6 +429,30 @@ Construct a `CircuitBreaker` in `"closed"` state.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#circuitbreakeroptions">CircuitBreakerOptions</a></code></td><td>Consecutive or rate-based breaker configuration.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when options are invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { CircuitBreaker } from "vael:resilience";
+
+const breaker = new CircuitBreaker({ threshold: 3, breakForMs: 5000 });
+console.log(breaker.state); // "closed"
+```
+
+```ts
+import { CircuitBreaker, ManualClock } from "vael:resilience";
+
+const clock = new ManualClock();
+const breaker = new CircuitBreaker({
+  mode: "rate",
+  failureRateThreshold: 0.5,
+  minimumCalls: 4,
+  windowSize: 10,
+  breakForMs: 1000,
+  clock,
+});
+console.log(breaker.state); // "closed"
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>state</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#breakerstate">BreakerState</a></code></td><td>Current circuit state (<code>&quot;closed&quot;</code>, <code>&quot;open&quot;</code>, or <code>&quot;half_open&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
@@ -351,6 +468,17 @@ and manual isolation.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { CircuitBreaker } from "vael:resilience";
+
+const breaker = new CircuitBreaker({ threshold: 1, breakForMs: 5000 });
+breaker.isolate();
+breaker.reset();
+console.log(breaker.state); // "closed"
+```
+
 #### CircuitBreaker.isolate
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
@@ -360,6 +488,16 @@ Manually isolate the breaker in `"open"` state (rejecting all calls
 until `reset()` is called).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { CircuitBreaker } from "vael:resilience";
+
+const breaker = new CircuitBreaker({ threshold: 3, breakForMs: 5000 });
+breaker.isolate();
+console.log(breaker.state); // "open"
+```
 
 #### CircuitBreaker.execute
 
@@ -381,6 +519,28 @@ Execute an async or sync `Result`-returning operation through this breaker.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>operation</code> is not a function or does not return a <code>Result</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { ok } from "vael:results";
+import { CircuitBreaker, outcomeToResult } from "vael:resilience";
+
+const breaker = new CircuitBreaker({ threshold: 2, breakForMs: 5000 });
+const outcome = await breaker.execute(async () => ok("healthy"));
+console.log(outcomeToResult(outcome).valueOr("down")); // "healthy"
+```
+
+```ts
+import { fail } from "vael:results";
+import { CircuitBreaker } from "vael:resilience";
+
+const breaker = new CircuitBreaker({ threshold: 1, breakForMs: 1000 });
+await breaker.execute(async () => fail("404"), {
+  classify: (item) => (item.kind === "failure" && item.error === "404" ? "unhandled" : "handled"),
+});
+console.log(breaker.state); // "closed"
+```
+
 #### CircuitBreaker.executeSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
@@ -400,6 +560,27 @@ Synchronously execute a `Result`-returning operation through this breaker.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#outcome">Outcome</a>&lt;T, E&gt;</code> — Synchronous execution <code>Outcome&lt;T, E&gt;</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>operation</code> is not a function or does not return a <code>Result</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { ok } from "vael:results";
+import { CircuitBreaker } from "vael:resilience";
+
+const breaker = new CircuitBreaker({ threshold: 2, breakForMs: 5000 });
+const outcome = breaker.executeSync(() => ok(42));
+console.log(outcome.kind); // "success"
+```
+
+```ts
+import { fail } from "vael:results";
+import { CircuitBreaker, outcomeToResult } from "vael:resilience";
+
+const breaker = new CircuitBreaker({ threshold: 1, breakForMs: 5000 });
+breaker.executeSync(() => fail("E_DOWN"));
+const rejected = breaker.executeSync(() => fail("E_DOWN"));
+console.log(outcomeToResult(rejected).failed, breaker.state); // true "open"
+```
 
 ### Bulkhead
 
@@ -430,6 +611,7 @@ Synchronously execute a `Result`-returning operation through this breaker.
 
 Concurrency bulkhead with `maxInFlight` slots, optional bounded FIFO
 `maxQueue`, `tryAcquire()`, cancellable `acquire()`, and `execute`/`executeSync`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options: <a class="vael-type-link" href="#bulkheadoptions">BulkheadOptions</a>);</code></pre>
 
@@ -438,6 +620,15 @@ Construct a `Bulkhead` with `maxInFlight` and optional `maxQueue`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#bulkheadoptions">BulkheadOptions</a></code></td><td>Bulkhead capacity configuration.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when options are invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Bulkhead } from "vael:resilience";
+
+const bulkhead = new Bulkhead({ maxInFlight: 4, maxQueue: 8 });
+console.log(bulkhead.maxInFlight, bulkhead.maxQueue); // 4 8
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxInFlight</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Configured maximum concurrent slots.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>maxQueue</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Configured maximum waiting queue length.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>inFlight</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Current number of active in-flight slots.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>queued</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Current number of queued waiters.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
@@ -451,6 +642,16 @@ Construct a `Bulkhead` with `maxInFlight` and optional `maxQueue`.
 Attempt to acquire an execution slot immediately without queueing.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).Permit | <span class="vael-tok-kw">null</span></code> — Disposable <code>Permit</code> on success, or <code>null</code> if <code>inFlight &gt;= maxInFlight</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Bulkhead } from "vael:resilience";
+
+const bulkhead = new Bulkhead({ maxInFlight: 1 });
+using slot = bulkhead.tryAcquire();
+console.log(slot !== null, bulkhead.tryAcquire()); // true null
+```
 
 #### Bulkhead.acquire
 
@@ -470,6 +671,16 @@ waiters in FIFO order.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_REJECTED</code>, <code>reason: &quot;bulkhead_full&quot;</code>) when queue capacity is full.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Bulkhead } from "vael:resilience";
+
+const bulkhead = new Bulkhead({ maxInFlight: 2, maxQueue: 4 });
+using slot = await bulkhead.acquire();
+console.log(bulkhead.inFlight); // 1
+```
+
 #### Bulkhead.execute
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
@@ -487,6 +698,17 @@ Execute an async or sync `Result`-returning operation guarded by this bulkhead.
       ) =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;import(<span class="vael-tok-str">&quot;vael:results&quot;</span>).Result&lt;T, E&gt;&gt; | import(<span class="vael-tok-str">&quot;vael:results&quot;</span>).Result&lt;T, E&gt;</code></td><td>Function receiving the attempt <code>CancellationSignal</code> and returning a <code>Result</code>.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#guardexecoptions">GuardExecOptions</a>&lt;NoInfer&lt;E&gt;&gt;</code></td><td>Optional guard execution options (<code>signal</code>, <code>classify</code>, <code>onEvent</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#outcome">Outcome</a>&lt;T, E&gt;&gt;</code> — Promise resolving to the execution <code>Outcome&lt;T, E&gt;</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ok } from "vael:results";
+import { Bulkhead } from "vael:resilience";
+
+const bulkhead = new Bulkhead({ maxInFlight: 2, maxQueue: 2 });
+const outcome = await bulkhead.execute(async () => ok("processed"));
+console.log(outcome.kind); // "success"
+```
 
 #### Bulkhead.executeSync
 
@@ -507,6 +729,17 @@ using non-blocking `tryAcquire()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#outcome">Outcome</a>&lt;T, E&gt;</code> — Execution <code>Outcome&lt;T, E&gt;</code> (<code>kind: &quot;rejected&quot;, reason: &quot;bulkhead_full&quot;</code> if saturated).</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ok } from "vael:results";
+import { Bulkhead } from "vael:resilience";
+
+const bulkhead = new Bulkhead({ maxInFlight: 1 });
+const outcome = bulkhead.executeSync(() => ok("fast"));
+console.log(outcome.kind); // "success"
+```
+
 ### RateLimiter
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -520,6 +753,7 @@ using non-blocking `tryAcquire()`.
 
 Token-bucket and `fixed_window` rate limiter with injectable `Clock`,
 non-blocking `tryAcquire(cost?)`, and waiting `acquire(options?)`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options: <a class="vael-type-link" href="#ratelimiteroptions">RateLimiterOptions</a>);</code></pre>
 
@@ -528,6 +762,20 @@ Construct a `RateLimiter` using `"token_bucket"` or `"fixed_window"`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#ratelimiteroptions">RateLimiterOptions</a></code></td><td>Discriminated rate-limiter configuration.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when options are invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { RateLimiter } from "vael:resilience";
+
+const limiter = new RateLimiter({
+  algorithm: "token_bucket",
+  capacity: 10,
+  refill: 5,
+  intervalMs: 1000,
+});
+console.log(limiter.tryAcquire()); // true
+```
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -544,6 +792,15 @@ Construct a token-bucket `RateLimiter`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when options are invalid.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { RateLimiter } from "vael:resilience";
+
+const limiter = RateLimiter.tokenBucket({ capacity: 5, refill: 1, intervalMs: 200 });
+console.log(limiter.tryAcquire(2)); // true
+```
+
 #### RateLimiter.fixedWindow
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
@@ -556,6 +813,15 @@ Construct a `fixed_window` `RateLimiter`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#ratelimiter">RateLimiter</a></code> — Configured <code>RateLimiter</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when options are invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { RateLimiter } from "vael:resilience";
+
+const limiter = RateLimiter.fixedWindow({ limit: 3, windowMs: 1000 });
+console.log(limiter.tryAcquire(3), limiter.tryAcquire(1)); // true false
+```
 
 #### RateLimiter.tryAcquire
 
@@ -570,6 +836,15 @@ Attempt to consume `cost` tokens immediately without waiting.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when <code>cost</code> is invalid.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { RateLimiter } from "vael:resilience";
+
+const limiter = RateLimiter.fixedWindow({ limit: 2, windowMs: 1000 });
+console.log(limiter.tryAcquire(), limiter.tryAcquire(), limiter.tryAcquire()); // true true false
+```
+
 #### RateLimiter.acquire
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
@@ -582,6 +857,18 @@ Wait until `cost` tokens are available and consume them.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise resolving once the cost is admitted.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when <code>cost</code> is invalid or <code>refill === 0</code> with a deficit.</li><li><code>TypeError</code> — when <code>sleeper</code> or <code>signal</code> is invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ManualClock, RateLimiter } from "vael:resilience";
+
+const clock = new ManualClock();
+const limiter = RateLimiter.tokenBucket({ capacity: 1, refill: 1, intervalMs: 100, clock });
+await limiter.acquire({ sleeper: (ms) => clock.advance(ms) });
+await limiter.acquire({ sleeper: (ms) => clock.advance(ms) });
+console.log(clock.nowMs()); // 100
+```
 
 ### Pipeline
 
@@ -609,6 +896,7 @@ Wait until `cost` tokens are available and consume them.
 
 Ordered policy composition pipeline (outermost policy at index `0`),
 supporting both async `execute()` and synchronous `executeSync()`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(policies: Policies);</code></pre>
 
@@ -617,6 +905,20 @@ Construct a `Pipeline` from an ordered tuple/array of `Policy.*` specs.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>policies</code></td><td><code class="vael-type-inline">Policies</code></td><td>Ordered <code>PolicySpec</code> list (outermost first).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when <code>policies</code> is invalid or contains non-<code>PolicySpec</code> items.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ok } from "vael:results";
+import { Delay, Pipeline, Policy } from "vael:resilience";
+
+const pipeline = new Pipeline([
+  Policy.timeout(1000),
+  Policy.retry({ maxAttempts: 2, delay: Delay.fixed(20) }),
+]);
+const outcome = await pipeline.execute(async () => ok("ready"), { idempotent: true });
+console.log(outcome.kind); // "success"
+```
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -645,6 +947,20 @@ policy pipeline.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>operation</code> is not a function or does not return a <code>Result</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ok } from "vael:results";
+import { Pipeline, Policy, outcomeToResult } from "vael:resilience";
+
+const pipeline = new Pipeline([Policy.timeout(500)]);
+const outcome = await pipeline.execute(async (signal) => {
+  signal.throwIfAborted();
+  return ok(200);
+});
+console.log(outcomeToResult(outcome).valueOr(500)); // 200
+```
+
 #### Pipeline.executeSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
@@ -670,6 +986,22 @@ operations) settle as `{ kind: "rejected", reason: "async_only" }`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#outcome">Outcome</a>&lt;OpT | <a class="vael-type-link" href="#pipelineoutt">PipelineOutT</a>&lt;Policies&gt;, OpE | <a class="vael-type-link" href="#pipelineoute">PipelineOutE</a>&lt;Policies&gt;&gt;</code> — Final <code>Outcome</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>operation</code> is not a function or does not return a <code>Result</code>.</li><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when retrying with <code>delayMs &gt; 0</code> without a sync <code>sleeper</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { fail, ok } from "vael:results";
+import { Delay, Pipeline, Policy } from "vael:resilience";
+
+let tries = 0;
+const pipeline = new Pipeline([
+  Policy.retry({ maxAttempts: 2, delay: Delay.fixed(0) }),
+]);
+const outcome = pipeline.executeSync(() => (++tries < 2 ? fail("E_AGAIN") : ok("ok")), {
+  idempotent: true,
+});
+console.log(outcome.kind); // "success"
+```
 
 ## Interfaces
 
@@ -705,6 +1037,15 @@ Injectable monotonic clock contract used by `CircuitBreaker`,
 Return the current clock timestamp in milliseconds.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Non-negative timestamp in milliseconds.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { SystemClock } from "vael:resilience";
+
+const t0 = SystemClock.nowMs();
+console.log(t0 >= 0); // true
+```
 
 ### ExponentialDelayOptions
 
@@ -1187,164 +1528,382 @@ Monotonic-clamped system clock backed by the host monotonic timer (or
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> Delay: {
-  <span class="vael-tok-cmt">/**
-   * Constant delay of `ms` milliseconds between retry attempts.
-   *
-   * @param ms Finite non-negative delay in milliseconds.
-   * @returns Frozen `DelayConfig`.
-   * @throws {ResilienceError} (`VAEL_RESILIENCE_INVALID_POLICY`) when `ms` is invalid.
-   * @since 0.0.0-alpha.5
-   */</span>
   fixed(ms: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#delayconfig">DelayConfig</a>;
-
-  <span class="vael-tok-cmt">/**
-   * Deterministic doubling backoff starting at `baseMs` and capped at `maxMs`.
-   *
-   * @param options `{ baseMs, maxMs }` configuration.
-   * @returns Frozen `DelayConfig`.
-   * @throws {ResilienceError} (`VAEL_RESILIENCE_INVALID_POLICY`) when options are invalid.
-   * @since 0.0.0-alpha.5
-   */</span>
   exponential(options: <a class="vael-type-link" href="#exponentialdelayoptions">ExponentialDelayOptions</a>): <a class="vael-type-link" href="#delayconfig">DelayConfig</a>;
-
-  <span class="vael-tok-cmt">/**
-   * Decorrelated jittered exponential backoff bounded by `[baseMs, maxMs]`.
-   *
-   * @param options `{ baseMs, maxMs, random? }` configuration.
-   * @returns Frozen `DelayConfig`.
-   * @throws {ResilienceError} (`VAEL_RESILIENCE_INVALID_POLICY`) when options are invalid.
-   * @since 0.0.0-alpha.5
-   */</span>
   jitteredExponential(options: <a class="vael-type-link" href="#jitteredexponentialdelayoptions">JitteredExponentialDelayOptions</a>): <a class="vael-type-link" href="#delayconfig">DelayConfig</a>;
 };</code></pre>
 
 Retry backoff delay builders.
 
+<div class="vael-api-sublabel">Methods</div>
+
+#### Delay.fixed
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
+<pre class="vael-sig"><code>fixed(ms: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#delayconfig">DelayConfig</a>;</code></pre>
+
+Constant delay of `ms` milliseconds between retry attempts.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ms</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Finite non-negative delay in milliseconds.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#delayconfig">DelayConfig</a></code> — Frozen <code>DelayConfig</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when <code>ms</code> is invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Delay } from "vael:resilience";
+
+const backoff = Delay.fixed(100);
+console.log(backoff.kind); // "fixed"
+```
+
+#### Delay.exponential
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
+<pre class="vael-sig"><code>exponential(options: <a class="vael-type-link" href="#exponentialdelayoptions">ExponentialDelayOptions</a>): <a class="vael-type-link" href="#delayconfig">DelayConfig</a>;</code></pre>
+
+Deterministic doubling backoff starting at `baseMs` and capped at `maxMs`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#exponentialdelayoptions">ExponentialDelayOptions</a></code></td><td><code>{ baseMs, maxMs }</code> configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#delayconfig">DelayConfig</a></code> — Frozen <code>DelayConfig</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when options are invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Delay } from "vael:resilience";
+
+const backoff = Delay.exponential({ baseMs: 50, maxMs: 2000 });
+console.log(backoff.kind); // "exponential"
+```
+
+#### Delay.jitteredExponential
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
+<pre class="vael-sig"><code>jitteredExponential(options: <a class="vael-type-link" href="#jitteredexponentialdelayoptions">JitteredExponentialDelayOptions</a>): <a class="vael-type-link" href="#delayconfig">DelayConfig</a>;</code></pre>
+
+Decorrelated jittered exponential backoff bounded by `[baseMs, maxMs]`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#jitteredexponentialdelayoptions">JitteredExponentialDelayOptions</a></code></td><td><code>{ baseMs, maxMs, random? }</code> configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#delayconfig">DelayConfig</a></code> — Frozen <code>DelayConfig</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when options are invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Delay } from "vael:resilience";
+
+const backoff = Delay.jitteredExponential({ baseMs: 25, maxMs: 1000 });
+console.log(backoff.kind); // "jittered_exponential"
+```
+
 ### Policy
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> Policy: {
-  <span class="vael-tok-cmt">/**
-   * Create an async-mode retry policy with an explicit `AsyncSleeper`
-   * (requires `{ idempotent: true }` on `Pipeline.execute`; disallowed in
-   * `Pipeline.executeSync` at compile time).
-   *
-   * @param config Retry attempt limit, delay strategy, and `AsyncSleeper`.
-   * @returns Frozen async-mode `PolicySpec`.
-   * @throws {ResilienceError} (`VAEL_RESILIENCE_INVALID_POLICY`) when `config` is invalid.
-   * @since 0.0.0-alpha.5
-   */</span>
   retry&lt;InE = <span class="vael-tok-kw">unknown</span>&gt;(
     config: <a class="vael-type-link" href="#retryconfig">RetryConfig</a>&lt;InE&gt; &amp; { <span class="vael-tok-kw">readonly</span> sleeper: <a class="vael-type-link" href="#asyncsleeper">AsyncSleeper</a> },
   ): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, InE, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;async&quot;</span>&gt;;
-
-  <span class="vael-tok-cmt">/**
-   * Create a retry policy (requires `{ idempotent: true }` on `Pipeline.execute` / `executeSync`).
-   *
-   * @param config Retry attempt limit, delay strategy, and optional budget/hooks.
-   * @returns Frozen sync-compatible `PolicySpec`.
-   * @throws {ResilienceError} (`VAEL_RESILIENCE_INVALID_POLICY`) when `config` is invalid.
-   * @since 0.0.0-alpha.5
-   */</span>
   retry&lt;InE = <span class="vael-tok-kw">unknown</span>&gt;(
     config: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" target="_blank" rel="noopener">Omit</a>&lt;<a class="vael-type-link" href="#retryconfig">RetryConfig</a>&lt;InE&gt;, <span class="vael-tok-str">&quot;sleeper&quot;</span>&gt; &amp; { <span class="vael-tok-kw">readonly</span> sleeper?: <span class="vael-tok-kw">undefined</span> },
   ): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, InE, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;;
-
-  <span class="vael-tok-cmt">/**
-   * Create a retry policy from a generic `RetryConfig` (treated as async-mode
-   * when `sleeper` may be present).
-   *
-   * @param config Retry configuration.
-   * @returns Frozen async-mode `PolicySpec`.
-   * @throws {ResilienceError} (`VAEL_RESILIENCE_INVALID_POLICY`) when `config` is invalid.
-   * @since 0.0.0-alpha.5
-   */</span>
   retry&lt;InE = <span class="vael-tok-kw">unknown</span>&gt;(config: <a class="vael-type-link" href="#retryconfig">RetryConfig</a>&lt;InE&gt;): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, InE, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;async&quot;</span>&gt;;
-
-  <span class="vael-tok-cmt">/**
-   * Create a timeout policy bounding downstream execution to `timeoutMs` ms.
-   *
-   * @param timeoutMs Finite non-negative timeout duration in milliseconds.
-   * @returns Frozen `PolicySpec`.
-   * @throws {ResilienceError} (`VAEL_RESILIENCE_INVALID_POLICY`) when `timeoutMs` is invalid.
-   * @since 0.0.0-alpha.5
-   */</span>
   timeout(timeoutMs: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;;
-
-  <span class="vael-tok-cmt">/**
-   * Create a circuit-breaker policy wrapping an existing `CircuitBreaker` instance.
-   *
-   * @param breaker Shared isolate-local `CircuitBreaker`.
-   * @returns Frozen `PolicySpec`.
-   * @throws {ResilienceError} (`VAEL_RESILIENCE_INVALID_POLICY`) when `breaker` is not a `CircuitBreaker`.
-   * @since 0.0.0-alpha.5
-   */</span>
   breaker(breaker: <a class="vael-type-link" href="#circuitbreaker">CircuitBreaker</a>): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;;
-
-  <span class="vael-tok-cmt">/**
-   * Create a concurrency-limiting bulkhead policy wrapping a `Bulkhead` instance.
-   *
-   * @param bulkhead Shared `Bulkhead` instance.
-   * @returns Frozen `PolicySpec`.
-   * @throws {ResilienceError} (`VAEL_RESILIENCE_INVALID_POLICY`) when `bulkhead` is not a `Bulkhead`.
-   * @since 0.0.0-alpha.5
-   */</span>
   bulkhead(bulkhead: <a class="vael-type-link" href="#bulkhead">Bulkhead</a>): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;;
-
-  <span class="vael-tok-cmt">/**
-   * Create a rate-limit policy calling `limiter.tryAcquire(1)`.
-   *
-   * @param limiter Shared `RateLimiter` instance.
-   * @returns Frozen `PolicySpec`.
-   * @throws {ResilienceError} (`VAEL_RESILIENCE_INVALID_POLICY`) when `limiter` is not a `RateLimiter`.
-   * @since 0.0.0-alpha.5
-   */</span>
   rateLimit(limiter: <a class="vael-type-link" href="#ratelimiter">RateLimiter</a>): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;;
-
-  <span class="vael-tok-cmt">/**
-   * Create a hedging policy (async `Pipeline.execute` only; requires `{ idempotent: true }`).
-   *
-   * @param options `{ maxHedges, delayMs }` configuration.
-   * @returns Frozen async-mode `PolicySpec`.
-   * @throws {ResilienceError} (`VAEL_RESILIENCE_INVALID_POLICY`) when options are invalid.
-   * @since 0.0.0-alpha.5
-   */</span>
   hedge(options: {
     <span class="vael-tok-kw">readonly</span> maxHedges: <span class="vael-tok-kw">number</span>;
     <span class="vael-tok-kw">readonly</span> delayMs: <span class="vael-tok-kw">number</span>;
   }): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;async&quot;</span>&gt;;
-
-  <span class="vael-tok-cmt">/**
-   * Create an async fallback policy invoked when a downstream outcome is a
-   * handled failure, handled timeout, or handled rejection.
-   *
-   * Returning a `Result` preserves `Ok`/`Fail` semantics; returning any other
-   * value produces a `&quot;success&quot;` outcome.
-   *
-   * @param create Async fallback producer receiving the handled `Outcome`.
-   * @returns Frozen async-mode `PolicySpec`.
-   * @throws {ResilienceError} (`VAEL_RESILIENCE_INVALID_POLICY`) when `create` is not a function.
-   * @since 0.0.0-alpha.5
-   */</span>
   fallback&lt;InT = <span class="vael-tok-kw">unknown</span>, InE = <span class="vael-tok-kw">unknown</span>, R = <span class="vael-tok-kw">never</span>&gt;(
     create: (outcome: <a class="vael-type-link" href="#outcome">Outcome</a>&lt;InT, InE&gt;) =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;R&gt;,
   ): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;InT, InE, <a class="vael-type-link" href="#fallbackvalue">FallbackValue</a>&lt;R&gt;, <a class="vael-type-link" href="#fallbackerror">FallbackError</a>&lt;R&gt;, <span class="vael-tok-str">&quot;async&quot;</span>&gt;;
-
-  <span class="vael-tok-cmt">/**
-   * Create a synchronous fallback policy invoked when a downstream outcome is
-   * a handled failure, handled timeout, or handled rejection.
-   *
-   * Returning a `Result` preserves `Ok`/`Fail` semantics; returning any other
-   * value produces a `&quot;success&quot;` outcome.
-   *
-   * @param create Synchronous fallback producer receiving the handled `Outcome`.
-   * @returns Frozen sync-mode `PolicySpec`.
-   * @throws {ResilienceError} (`VAEL_RESILIENCE_INVALID_POLICY`) when `create` is not a function.
-   * @since 0.0.0-alpha.5
-   */</span>
   fallback&lt;InT = <span class="vael-tok-kw">unknown</span>, InE = <span class="vael-tok-kw">unknown</span>, R = <span class="vael-tok-kw">never</span>&gt;(
     create: (outcome: <a class="vael-type-link" href="#outcome">Outcome</a>&lt;InT, InE&gt;) =&gt; R <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; ? <span class="vael-tok-kw">never</span> : R,
   ): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;InT, InE, <a class="vael-type-link" href="#fallbackvalue">FallbackValue</a>&lt;R&gt;, <a class="vael-type-link" href="#fallbackerror">FallbackError</a>&lt;R&gt;, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;;
 };</code></pre>
 
 Policy factory constructors for `Pipeline`.
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### Policy.retry
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
+<pre class="vael-sig"><code>retry&lt;InE = <span class="vael-tok-kw">unknown</span>&gt;(
+  config: <a class="vael-type-link" href="#retryconfig">RetryConfig</a>&lt;InE&gt; &amp; { <span class="vael-tok-kw">readonly</span> sleeper: <a class="vael-type-link" href="#asyncsleeper">AsyncSleeper</a> },
+): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, InE, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;async&quot;</span>&gt;;
+retry&lt;InE = <span class="vael-tok-kw">unknown</span>&gt;(
+  config: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" target="_blank" rel="noopener">Omit</a>&lt;<a class="vael-type-link" href="#retryconfig">RetryConfig</a>&lt;InE&gt;, <span class="vael-tok-str">&quot;sleeper&quot;</span>&gt; &amp; { <span class="vael-tok-kw">readonly</span> sleeper?: <span class="vael-tok-kw">undefined</span> },
+): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, InE, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;;
+retry&lt;InE = <span class="vael-tok-kw">unknown</span>&gt;(config: <a class="vael-type-link" href="#retryconfig">RetryConfig</a>&lt;InE&gt;): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, InE, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;async&quot;</span>&gt;;</code></pre>
+
+Create an async-mode retry policy with an explicit `AsyncSleeper`
+(requires `{ idempotent: true }` on `Pipeline.execute`; disallowed in
+`Pipeline.executeSync` at compile time).
+
+Create a retry policy (requires `{ idempotent: true }` on `Pipeline.execute` / `executeSync`).
+
+Create a retry policy from a generic `RetryConfig` (treated as async-mode
+when `sleeper` may be present).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>config</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#retryconfig">RetryConfig</a>&lt;InE&gt; &amp; { <span class="vael-tok-kw">readonly</span> sleeper: <a class="vael-type-link" href="#asyncsleeper">AsyncSleeper</a> } | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" target="_blank" rel="noopener">Omit</a>&lt;<a class="vael-type-link" href="#retryconfig">RetryConfig</a>&lt;InE&gt;, <span class="vael-tok-str">&quot;sleeper&quot;</span>&gt; &amp; { <span class="vael-tok-kw">readonly</span> sleeper?: <span class="vael-tok-kw">undefined</span> } | <a class="vael-type-link" href="#retryconfig">RetryConfig</a>&lt;InE&gt;</code></td><td>Retry attempt limit, delay strategy, and <code>AsyncSleeper</code>; Retry attempt limit, delay strategy, and optional budget/hooks; Retry configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, InE, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;async&quot;</span>&gt;</code> — Frozen async-mode <code>PolicySpec</code>.</li><li><code class="vael-type-inline"><a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, InE, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;</code> — Frozen sync-compatible <code>PolicySpec</code>.</li></ul></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when <code>config</code> is invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { fail, ok } from "vael:results";
+import { Delay, Pipeline, Policy } from "vael:resilience";
+
+let calls = 0;
+const pipeline = new Pipeline([
+  Policy.retry({
+    maxAttempts: 3,
+    delay: Delay.exponential({ baseMs: 10, maxMs: 100 }),
+  }),
+]);
+const out = await pipeline.execute(async () => (++calls < 2 ? fail("E_TMP") : ok("ok")), {
+  idempotent: true,
+});
+console.log(out.kind); // "success"
+```
+
+```ts
+import { fail, ok } from "vael:results";
+import { Delay, ManualClock, Pipeline, Policy } from "vael:resilience";
+
+const clock = new ManualClock();
+const pipeline = new Pipeline([
+  Policy.retry<string>({
+    maxAttempts: 3,
+    delay: Delay.fixed(50),
+    shouldRetry: (err) => err === "RETRYABLE",
+    clock,
+    sleeper: (ms) => clock.advance(ms),
+  }),
+]);
+const out = await pipeline.execute(async () => ok("done"), { idempotent: true });
+console.log(out.kind); // "success"
+```
+
+#### Policy.timeout
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
+<pre class="vael-sig"><code>timeout(timeoutMs: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;;</code></pre>
+
+Create a timeout policy bounding downstream execution to `timeoutMs` ms.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>timeoutMs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Finite non-negative timeout duration in milliseconds.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;</code> — Frozen <code>PolicySpec</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when <code>timeoutMs</code> is invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ok } from "vael:results";
+import { Pipeline, Policy } from "vael:resilience";
+
+const pipeline = new Pipeline([Policy.timeout(250)]);
+const outcome = await pipeline.execute(async () => ok("fast"));
+console.log(outcome.kind); // "success"
+```
+
+#### Policy.breaker
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
+<pre class="vael-sig"><code>breaker(breaker: <a class="vael-type-link" href="#circuitbreaker">CircuitBreaker</a>): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;;</code></pre>
+
+Create a circuit-breaker policy wrapping an existing `CircuitBreaker` instance.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>breaker</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#circuitbreaker">CircuitBreaker</a></code></td><td>Shared isolate-local <code>CircuitBreaker</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;</code> — Frozen <code>PolicySpec</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when <code>breaker</code> is not a <code>CircuitBreaker</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { ok } from "vael:results";
+import { CircuitBreaker, Pipeline, Policy } from "vael:resilience";
+
+const breaker = new CircuitBreaker({ threshold: 3, breakForMs: 5000 });
+const pipeline = new Pipeline([Policy.breaker(breaker)]);
+const outcome = await pipeline.execute(async () => ok("connected"));
+console.log(outcome.kind); // "success"
+```
+
+```ts
+import { fail } from "vael:results";
+import { CircuitBreaker, Pipeline, Policy, outcomeToResult } from "vael:resilience";
+
+const breaker = new CircuitBreaker({ threshold: 1, breakForMs: 5000 });
+const pipeline = new Pipeline([Policy.breaker(breaker)]);
+pipeline.executeSync(() => fail("E_DOWN"));
+const second = pipeline.executeSync(() => fail("E_DOWN"));
+console.log(outcomeToResult(second).error);
+```
+
+#### Policy.bulkhead
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
+<pre class="vael-sig"><code>bulkhead(bulkhead: <a class="vael-type-link" href="#bulkhead">Bulkhead</a>): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;;</code></pre>
+
+Create a concurrency-limiting bulkhead policy wrapping a `Bulkhead` instance.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>bulkhead</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#bulkhead">Bulkhead</a></code></td><td>Shared <code>Bulkhead</code> instance.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;</code> — Frozen <code>PolicySpec</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when <code>bulkhead</code> is not a <code>Bulkhead</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ok } from "vael:results";
+import { Bulkhead, Pipeline, Policy } from "vael:resilience";
+
+const bulkhead = new Bulkhead({ maxInFlight: 4, maxQueue: 8 });
+const pipeline = new Pipeline([Policy.bulkhead(bulkhead)]);
+const outcome = await pipeline.execute(async () => ok("admitted"));
+console.log(outcome.kind); // "success"
+```
+
+#### Policy.rateLimit
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
+<pre class="vael-sig"><code>rateLimit(limiter: <a class="vael-type-link" href="#ratelimiter">RateLimiter</a>): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;;</code></pre>
+
+Create a rate-limit policy calling `limiter.tryAcquire(1)`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>limiter</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#ratelimiter">RateLimiter</a></code></td><td>Shared <code>RateLimiter</code> instance.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;</code> — Frozen <code>PolicySpec</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when <code>limiter</code> is not a <code>RateLimiter</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ok } from "vael:results";
+import { Pipeline, Policy, RateLimiter } from "vael:resilience";
+
+const limiter = RateLimiter.fixedWindow({ limit: 5, windowMs: 1000 });
+const pipeline = new Pipeline([Policy.rateLimit(limiter)]);
+const outcome = pipeline.executeSync(() => ok("ok"));
+console.log(outcome.kind); // "success"
+```
+
+#### Policy.hedge
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
+<pre class="vael-sig"><code>hedge(options: {
+  <span class="vael-tok-kw">readonly</span> maxHedges: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> delayMs: <span class="vael-tok-kw">number</span>;
+}): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;async&quot;</span>&gt;;</code></pre>
+
+Create a hedging policy (async `Pipeline.execute` only; requires `{ idempotent: true }`).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline">{
+      <span class="vael-tok-kw">readonly</span> maxHedges: <span class="vael-tok-kw">number</span>;
+      <span class="vael-tok-kw">readonly</span> delayMs: <span class="vael-tok-kw">number</span>;
+    }</code></td><td><code>{ maxHedges, delayMs }</code> configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-kw">never</span>, <span class="vael-tok-str">&quot;async&quot;</span>&gt;</code> — Frozen async-mode <code>PolicySpec</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when options are invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { ok } from "vael:results";
+import { Pipeline, Policy } from "vael:resilience";
+
+const pipeline = new Pipeline([Policy.hedge({ maxHedges: 2, delayMs: 25 })]);
+const outcome = await pipeline.execute(async () => ok("fast-replica"), {
+  idempotent: true,
+});
+console.log(outcome.kind); // "success"
+```
+
+```ts
+import { ok } from "vael:results";
+import { sleep } from "vael:concurrency";
+import { Pipeline, Policy } from "vael:resilience";
+
+let attempt = 0;
+const pipeline = new Pipeline([
+  Policy.timeout(500),
+  Policy.hedge({ maxHedges: 2, delayMs: 10 }),
+]);
+const out = await pipeline.execute(async (signal) => {
+  if (++attempt === 1) await sleep(200, { signal });
+  return ok(`attempt-${attempt}`);
+}, { idempotent: true });
+console.log(out.kind); // "success"
+```
+
+#### Policy.fallback
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
+<pre class="vael-sig"><code>fallback&lt;InT = <span class="vael-tok-kw">unknown</span>, InE = <span class="vael-tok-kw">unknown</span>, R = <span class="vael-tok-kw">never</span>&gt;(
+  create: (outcome: <a class="vael-type-link" href="#outcome">Outcome</a>&lt;InT, InE&gt;) =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;R&gt;,
+): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;InT, InE, <a class="vael-type-link" href="#fallbackvalue">FallbackValue</a>&lt;R&gt;, <a class="vael-type-link" href="#fallbackerror">FallbackError</a>&lt;R&gt;, <span class="vael-tok-str">&quot;async&quot;</span>&gt;;
+fallback&lt;InT = <span class="vael-tok-kw">unknown</span>, InE = <span class="vael-tok-kw">unknown</span>, R = <span class="vael-tok-kw">never</span>&gt;(
+  create: (outcome: <a class="vael-type-link" href="#outcome">Outcome</a>&lt;InT, InE&gt;) =&gt; R <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; ? <span class="vael-tok-kw">never</span> : R,
+): <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;InT, InE, <a class="vael-type-link" href="#fallbackvalue">FallbackValue</a>&lt;R&gt;, <a class="vael-type-link" href="#fallbackerror">FallbackError</a>&lt;R&gt;, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;;</code></pre>
+
+Create an async fallback policy invoked when a downstream outcome is a
+handled failure, handled timeout, or handled rejection.
+
+Returning a `Result` preserves `Ok`/`Fail` semantics; returning any other
+value produces a `"success"` outcome.
+
+Create a synchronous fallback policy invoked when a downstream outcome is
+a handled failure, handled timeout, or handled rejection.
+
+Returning a `Result` preserves `Ok`/`Fail` semantics; returning any other
+value produces a `"success"` outcome.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>create</code></td><td><code class="vael-type-inline">(outcome: <a class="vael-type-link" href="#outcome">Outcome</a>&lt;InT, InE&gt;) =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;R&gt; | (outcome: <a class="vael-type-link" href="#outcome">Outcome</a>&lt;InT, InE&gt;) =&gt; R <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; ? <span class="vael-tok-kw">never</span> : R</code></td><td>Async fallback producer receiving the handled <code>Outcome</code>; Synchronous fallback producer receiving the handled <code>Outcome</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;InT, InE, <a class="vael-type-link" href="#fallbackvalue">FallbackValue</a>&lt;R&gt;, <a class="vael-type-link" href="#fallbackerror">FallbackError</a>&lt;R&gt;, <span class="vael-tok-str">&quot;async&quot;</span>&gt;</code> — Frozen async-mode <code>PolicySpec</code>.</li><li><code class="vael-type-inline"><a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;InT, InE, <a class="vael-type-link" href="#fallbackvalue">FallbackValue</a>&lt;R&gt;, <a class="vael-type-link" href="#fallbackerror">FallbackError</a>&lt;R&gt;, <span class="vael-tok-str">&quot;sync&quot;</span>&gt;</code> — Frozen sync-mode <code>PolicySpec</code>.</li></ul></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ResilienceError</code> — (<code>VAEL_RESILIENCE_INVALID_POLICY</code>) when <code>create</code> is not a function.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { fail, ok } from "vael:results";
+import { Pipeline, Policy, outcomeToResult } from "vael:resilience";
+
+const pipeline = new Pipeline([
+  Policy.fallback(async () => ok("cached-value")),
+]);
+const outcome = await pipeline.execute(async () => fail("E_DOWN"));
+console.log(outcomeToResult(outcome).valueOr("")); // "cached-value"
+```
+
+```ts
+import { fail } from "vael:results";
+import { Pipeline, Policy, outcomeToResult } from "vael:resilience";
+
+const pipeline = new Pipeline([
+  Policy.fallback(() => "degraded-default"),
+]);
+const outcome = pipeline.executeSync(() => fail("E_CACHE"));
+console.log(outcomeToResult(outcome).valueOr("")); // "degraded-default"
+```

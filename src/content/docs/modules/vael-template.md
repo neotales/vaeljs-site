@@ -81,10 +81,22 @@ Compile and render a Go `text/template` once against optional JSON object
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: TemplateErrorCode</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
 ```ts
 import { render } from "vael:template";
 
 console.log(render("Items: {{ len .items }}", { items: [1, 2, 3] }));
+```
+
+```ts
+import { render } from "vael:template";
+
+const html = render("<p>{{ .text }}</p>", { text: "<ok>" }, {
+  htmlEscape: true,
+  hermetic: true,
+});
+console.log(html); // "<p>&lt;ok&gt;</p>"
 ```
 
 ### compile
@@ -103,6 +115,15 @@ Compile a Go `text/template` once for repeated rendering.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: TemplateErrorCode</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { compile } from "vael:template";
+
+const tpl = compile("{{ upper .env }}: {{ .port }}");
+console.log(tpl.render({ env: "prod", port: 8080 }));
+```
+
 ### createTemplateSet
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -116,6 +137,16 @@ Create an empty `TemplateSet` for composing layouts and partials.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code</code> <code>&quot;INVALID_DATA&quot;</code> on invalid options.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createTemplateSet } from "vael:template";
+
+const set = createTemplateSet({ hermetic: true })
+  .add("hello", "Hello {{ .who }}");
+console.log(set.render("hello", { who: "world" }));
+```
+
 ### escapeHtml
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -128,6 +159,8 @@ Escape HTML special characters (`&`, `<`, `>`, `"`, `'`) in `input`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — HTML-escaped string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code</code> <code>&quot;INVALID_DATA&quot;</code> if <code>input</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { escapeHtml } from "vael:template";
@@ -179,11 +212,20 @@ Render the compiled template against an optional JSON data object.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code: TemplateErrorCode</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
 ```ts
 import { compile } from "vael:template";
 
 const tpl = compile("Hi {{ .user }}");
 console.log(tpl.render({ user: "Ada" }));
+```
+
+```ts
+import { compile } from "vael:template";
+
+const tpl = compile("<p>{{ .bio }}</p>", { htmlEscape: true });
+console.log(tpl.render({ bio: "<script>" })); // "<p>&lt;script&gt;</p>"
 ```
 
 ### TemplateSet
@@ -214,6 +256,17 @@ entry with the same name. Returns `this` for chaining.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code</code> <code>&quot;INVALID_NAME&quot;</code>, <code>&quot;INVALID_DATA&quot;</code>, <code>&quot;LIMIT_EXCEEDED&quot;</code>, or <code>&quot;PARSE&quot;</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createTemplateSet } from "vael:template";
+
+const set = createTemplateSet()
+  .add("header", "=== {{ .title }} ===")
+  .add("doc", "{{ template \"header\" . }}\n{{ .body }}");
+console.log(set.names()); // ["doc", "header"]
+```
+
 #### TemplateSet.render
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -227,6 +280,25 @@ Render the registered template `name` against optional JSON object `data`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code</code> <code>&quot;TEMPLATE_NOT_FOUND&quot;</code>, <code>&quot;INVALID_NAME&quot;</code>, <code>&quot;INVALID_DATA&quot;</code>, <code>&quot;LIMIT_EXCEEDED&quot;</code>, <code>&quot;PARSE&quot;</code>, or <code>&quot;RENDER&quot;</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createTemplateSet } from "vael:template";
+
+const set = createTemplateSet()
+  .add("greet", "Hello, {{ .name }}!");
+console.log(set.render("greet", { name: "Ada" }));
+```
+
+```ts
+import { createTemplateSet } from "vael:template";
+
+const set = createTemplateSet({ htmlEscape: true })
+  .add("layout", "<div>{{ block \"body\" . }}{{ end }}</div>")
+  .add("page", "{{ template \"layout\" . }}{{ define \"body\" }}{{ .msg }}{{ end }}");
+console.log(set.render("page", { msg: "<b>ok</b>" }));
+```
+
 #### TemplateSet.names
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -235,6 +307,15 @@ Render the registered template `name` against optional JSON object `data`.
 Return the registered template names in sorted order.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code> — Lexicographically sorted list of registered template names.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createTemplateSet } from "vael:template";
+
+const set = createTemplateSet().add("z", "1").add("a", "2");
+console.log(set.names()); // ["a", "z"]
+```
 
 ## Type Aliases
 

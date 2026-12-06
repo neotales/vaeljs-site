@@ -67,6 +67,8 @@ values return `false`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when <code>value</code> is a valid Unicode scalar code point.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { isChar } from "vael:chars";
 
@@ -85,6 +87,15 @@ Return `true` if `value` is an ASCII scalar value (`0..=0x7F`). Total predicate.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when <code>value</code> is an integer in <code>0..=0x7F</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isAscii } from "vael:chars";
+
+console.log(isAscii(0x41)); // true
+console.log(isAscii(0xe9)); // false
+```
+
 ### isLatin1
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -95,6 +106,15 @@ Return `true` if `value` is a Latin-1 scalar value (`0..=0xFF`). Total predicate
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Candidate value to test.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when <code>value</code> is an integer in <code>0..=0xFF</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isLatin1 } from "vael:chars";
+
+console.log(isLatin1(0xe9)); // true ("é")
+console.log(isLatin1(0x100)); // false
+```
 
 ### isControl
 
@@ -107,6 +127,15 @@ Return `true` if `value` is a Unicode control character (category `Cc`). Total p
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when <code>value</code> is a Unicode control scalar.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isControl } from "vael:chars";
+
+console.log(isControl(0x0a)); // true ("\n")
+console.log(isControl(0x20)); // false (" ")
+```
+
 ### isDigit
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -117,6 +146,15 @@ Return `true` if `value` is a decimal digit (Unicode category `Nd`). Total predi
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Candidate value to test.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when <code>value</code> is a Unicode decimal digit scalar.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isDigit } from "vael:chars";
+
+console.log(isDigit("9".codePointAt(0))); // true
+console.log(isDigit("a".codePointAt(0))); // false
+```
 
 ### isLetter
 
@@ -129,6 +167,15 @@ Return `true` if `value` is a Unicode letter (category `L`: `Lu | Ll | Lt | Lm |
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when <code>value</code> is a Unicode letter scalar.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isLetter } from "vael:chars";
+
+console.log(isLetter("λ".codePointAt(0))); // true
+console.log(isLetter("5".codePointAt(0))); // false
+```
+
 ### isLetterOrDigit
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -139,6 +186,15 @@ Return `true` if `value` is a Unicode letter (`L`) or decimal digit (`Nd`). Tota
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Candidate value to test.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when <code>value</code> is a Unicode letter or decimal digit scalar.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isLetterOrDigit } from "vael:chars";
+
+console.log(isLetterOrDigit("7".codePointAt(0))); // true
+console.log(isLetterOrDigit("-".codePointAt(0))); // false
+```
 
 ### isLower
 
@@ -151,6 +207,15 @@ Return `true` if `value` is a lowercase letter (Unicode category `Ll`). Total pr
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when <code>value</code> is a Unicode lowercase letter scalar.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isLower } from "vael:chars";
+
+console.log(isLower("a".codePointAt(0))); // true
+console.log(isLower("A".codePointAt(0))); // false
+```
+
 ### isUpper
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -162,6 +227,15 @@ Return `true` if `value` is an uppercase letter (Unicode category `Lu`). Total p
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when <code>value</code> is a Unicode uppercase letter scalar.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isUpper } from "vael:chars";
+
+console.log(isUpper("A".codePointAt(0))); // true
+console.log(isUpper("a".codePointAt(0))); // false
+```
+
 ### isPunc
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -172,6 +246,15 @@ Return `true` if `value` is Unicode punctuation (category `P`). Total predicate.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Candidate value to test.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when <code>value</code> is a Unicode punctuation scalar.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isPunc } from "vael:chars";
+
+console.log(isPunc("!".codePointAt(0))); // true
+console.log(isPunc("a".codePointAt(0))); // false
+```
 
 ### isSpace
 
@@ -188,6 +271,15 @@ Total predicate.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when <code>value</code> is a Unicode whitespace scalar.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isSpace } from "vael:chars";
+
+console.log(isSpace("\t".codePointAt(0))); // true
+console.log(isSpace(0x200b)); // false
+```
+
 ### isSymbol
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -198,6 +290,15 @@ Return `true` if `value` is a Unicode symbol (category `S`, including emoji). To
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Candidate value to test.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when <code>value</code> is a Unicode symbol scalar.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isSymbol } from "vael:chars";
+
+console.log(isSymbol("+".codePointAt(0))); // true
+console.log(isSymbol("a".codePointAt(0))); // false
+```
 
 ### toLower
 
@@ -213,6 +314,8 @@ Multi-code-point expansions leave the scalar unchanged.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Lowercase Unicode scalar code point.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>value</code> is not a number.</li><li><code>RangeError</code> — when <code>value</code> is not a Unicode scalar value.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { toLower } from "vael:chars";
@@ -234,6 +337,8 @@ Multi-code-point expansions such as `U+00DF` (`ß`) leave the scalar unchanged.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Uppercase Unicode scalar code point.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>value</code> is not a number.</li><li><code>RangeError</code> — when <code>value</code> is not a Unicode scalar value.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { toUpper } from "vael:chars";

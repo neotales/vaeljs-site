@@ -5,9 +5,9 @@ description: "Node-compatible synchronous and async child process execution with
 
 Node-compatible synchronous and async child process execution without a shell.
 
-Available in `vjs` (`vjs-lite` omits async `execFile` and exposes only
-synchronous `spawnSync` and `execFileSync`). Enabled by default unless
-`--no-node-compat` is passed.
+Available in both `vjs` and native `vjs-lite` runtimes (including async
+`execFile`, `spawnSync`, and `execFileSync`; not available on `wasm32`).
+Enabled by default unless `--no-node-compat` is passed.
 
 For safety, executables are invoked directly without spawning a shell;
 passing `shell: true` fails with `ERR_UNSUPPORTED`.
@@ -18,7 +18,7 @@ passing `shell: true` fails with `ERR_UNSUPPORTED`.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-  <div class="vael-api-note">Async <code>execFile</code> is V8-only (<code>vjs</code>). <code>spawnSync</code> and <code>execFileSync</code> run on both <code>vjs</code> and <code>vjs-lite</code>.</div>
+  <div class="vael-api-note">Both async <code>execFile</code> and sync <code>spawnSync</code>/<code>execFileSync</code> run on <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code>); not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example
@@ -40,7 +40,7 @@ console.log(stdout.trim());
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#spawnsync"><div class="vael-api-toc-name"><code>spawnSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously spawn <code>command</code> returning raw <code>Uint8Array</code> stdout/stderr.</div></a>
 <a class="vael-api-toc-item" href="#execfilesync"><div class="vael-api-toc-name"><code>execFileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously execute <code>file</code> returning raw <code>Uint8Array</code> stdout.</div></a>
-<a class="vael-api-toc-item" href="#execfile"><div class="vael-api-toc-name"><code>execFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Executes <code>file</code> asynchronously without spawning a shell.</div></a>
+<a class="vael-api-toc-item" href="#execfile"><div class="vael-api-toc-name"><code>execFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Executes <code>file</code> asynchronously without spawning a shell.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (2)</div>
@@ -82,12 +82,28 @@ codes do not throw; inspect `status` and `error` on the returned object.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when arguments or options have invalid types, or <code>encoding</code> is unknown (<code>ERR_UNKNOWN_ENCODING</code>).</li><li><code>RangeError</code> — when <code>args</code>/<code>env</code> limits are exceeded or <code>timeout</code>/<code>maxBuffer</code> is invalid; when <code>env</code> limits are exceeded or <code>timeout</code>/<code>maxBuffer</code> is invalid.</li><li><code>Error</code> — with <code>code = &quot;ERR_UNSUPPORTED&quot;</code> if <code>shell</code> is enabled in <code>options</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
 ```ts
 import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
 
 const res = spawnSync("echo", ["raw-bytes"]);
 console.log(Buffer.from(res.stdout).toString("utf8").trim());
+```
+
+```ts
+import { spawnSync } from "node:child_process";
+
+const res = spawnSync("echo", ["hello"], { encoding: "utf8" });
+console.log(res.status, res.stdout.trim());
+```
+
+```ts
+import { spawnSync } from "node:child_process";
+
+const res = spawnSync("pwd", { encoding: "utf8" });
+console.log(res.stdout);
 ```
 
 ### execFileSync
@@ -111,6 +127,8 @@ or exits with a non-zero status.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when arguments or options have invalid types, or <code>encoding</code> is unknown (<code>ERR_UNKNOWN_ENCODING</code>).</li><li><code>RangeError</code> — when <code>args</code>/<code>env</code> limits are exceeded or <code>timeout</code>/<code>maxBuffer</code> is invalid; when <code>env</code> limits are exceeded or <code>timeout</code>/<code>maxBuffer</code> is invalid.</li><li><code>Error</code> — on non-zero exit, signal termination, timeout (<code>ETIMEDOUT</code>), spawn failure (<code>ENOENT</code>, <code>EACCES</code>, <code>EIO</code>), or <code>ERR_UNSUPPORTED</code> if <code>shell</code> is enabled.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
 ```ts
 import { execFileSync } from "node:child_process";
 
@@ -118,9 +136,23 @@ const out = execFileSync("echo", ["hello"], { encoding: "utf8" });
 console.log(out.trim());
 ```
 
+```ts
+import { execFileSync } from "node:child_process";
+
+const bytes = execFileSync("echo", ["raw"]);
+console.log(bytes.byteLength);
+```
+
+```ts
+import { execFileSync } from "node:child_process";
+
+const pwd = execFileSync("pwd", { encoding: "utf8" });
+console.log(pwd);
+```
+
 ### execFile
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> execFile(file: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#childprocessoptions">ChildProcessOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>; stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> }&gt;;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> execFile(file: <span class="vael-tok-kw">string</span>, args?: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[], options?: <a class="vael-type-link" href="#childprocessoptions">ChildProcessOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>; stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> }&gt;;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> execFile(
@@ -143,8 +175,8 @@ Executes `file` asynchronously without spawning a shell.
 
 Resolves to `{ stdout, stderr }` when called without a callback, or invokes
 `callback(err, stdout, stderr)` when a trailing callback is provided.
-Available in `vjs` only (`vjs-lite` provides synchronous `spawnSync` and
-`execFileSync` only).
+Available in both `vjs` and native `vjs-lite` runtimes (not available on
+`wasm32`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>execFile(file, options?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>file</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Executable name or path.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#childprocessoptions">ChildProcessOptions</a></code></td><td>Execution options.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>; stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> }&gt;</code> — Promise resolving to <code>{ stdout, stderr }</code>, or rejecting on spawn failure, timeout, or non-zero exit.</div></div>
 
@@ -158,6 +190,8 @@ Available in `vjs` only (`vjs-lite` provides synchronous `spawnSync` and
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — synchronously when <code>file</code> or <code>options</code> have invalid types, or <code>encoding</code> is unknown (<code>ERR_UNKNOWN_ENCODING</code>); synchronously when arguments or options have invalid types, or <code>encoding</code> is unknown (<code>ERR_UNKNOWN_ENCODING</code>); synchronously when <code>file</code> is not a string; synchronously when <code>file</code> or <code>args</code> have invalid types.</li><li><code>RangeError</code> — synchronously when <code>env</code> limits are exceeded or <code>timeout</code>/<code>maxBuffer</code> is invalid; synchronously when <code>args</code>/<code>env</code> limits are exceeded or <code>timeout</code>/<code>maxBuffer</code> is invalid; synchronously when <code>args</code> exceeds 4096 entries.</li><li><code>Error</code> — synchronously with <code>code = &quot;ERR_UNSUPPORTED&quot;</code> if <code>shell</code> is enabled; rejects asynchronously on non-zero exit, timeout (<code>ETIMEDOUT</code>), or spawn failure (<code>ENOENT</code>, <code>EACCES</code>, <code>EIO</code>).</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
 ```ts
 import { Buffer } from "node:buffer";
 import { execFile } from "node:child_process";
@@ -168,6 +202,21 @@ console.log(
     ? stdout.trim()
     : Buffer.from(stdout).toString("utf8").trim(),
 );
+```
+
+```ts
+import { execFile } from "node:child_process";
+
+const { stdout } = await execFile("pwd", { encoding: "utf8" });
+console.log(stdout);
+```
+
+```ts
+import { execFile } from "node:child_process";
+
+execFile("echo", ["cb"], { encoding: "utf8" }, (err, stdout) => {
+  if (!err) console.log(stdout);
+});
 ```
 
 ## Interfaces
@@ -227,7 +276,5 @@ Supported text encodings for child process output.
   execFile: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#execfile">execFile</a>;
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
-
-<div class="vael-api-note"><strong>vjs-lite parity:</strong> <code>execFile</code> is available in <code>vjs</code> (V8) only and omitted from the default export in <code>vjs-lite</code>.</div>
 
 Default export object providing `{ spawnSync, execFileSync, execFile }`.

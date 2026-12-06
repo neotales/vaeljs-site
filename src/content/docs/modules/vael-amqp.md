@@ -83,6 +83,30 @@ Connect asynchronously to an AMQP 0-9-1 broker (`vael-amqp` feature required).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>AmqpError</code> — on connection, authentication, TLS, or timeout failures.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1", port: 5672 });
+await using ch = await conn.createChannel();
+await ch.declareQueue("tasks", { durable: true });
+```
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({
+  host: "rmq.example.internal",
+  port: 5671,
+  tls: true,
+  vhost: "/prod",
+  username: "svc",
+  password: "secret",
+});
+await using ch = await conn.createChannel();
+```
+
 ## Classes
 
 ### AmqpError
@@ -95,12 +119,22 @@ Connect asynchronously to an AMQP 0-9-1 broker (`vael-amqp` feature required).
 }</code></pre>
 
 Redacted AMQP client error carrying a stable `AmqpErrorCode`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(code: <a class="vael-type-link" href="#amqperrorcode">AmqpErrorCode</a>, message: <span class="vael-tok-kw">string</span>);</code></pre>
 
 Construct an `AmqpError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>code</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#amqperrorcode">AmqpErrorCode</a></code></td><td>Machine-readable <code>AmqpErrorCode</code>.</td></tr><tr><td><code>message</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable redacted error description.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { AmqpError } from "vael:amqp";
+
+const err = new AmqpError("VAEL_AMQP_TIMEOUT", "Channel RPC timed out");
+console.log(err.name, err.code, err.message);
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;AmqpError&quot;</span></code></td><td>Error name (<code>&quot;AmqpError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>code</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#amqperrorcode">AmqpErrorCode</a></code></td><td>Machine-readable AMQP error code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -315,6 +349,16 @@ Declare or verify an exchange (`Exchange.Declare`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+await ch.declareExchange("events", "topic", { durable: true });
+```
+
 #### AmqpChannel.deleteExchange
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -325,6 +369,16 @@ Delete an exchange (`Exchange.Delete`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>exchange</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#amqpdeleteexchangeoptions">AmqpDeleteExchangeOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+await ch.deleteExchange("events", { ifUnused: true });
+```
 
 #### AmqpChannel.declareQueue
 
@@ -340,6 +394,17 @@ Declare or verify a queue (`Queue.Declare`), returning queue metadata.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ queue: <span class="vael-tok-kw">string</span>; messageCount: <span class="vael-tok-kw">number</span>; consumerCount: <span class="vael-tok-kw">number</span> }&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+const info = await ch.declareQueue("tasks", { durable: true });
+console.log(info.queue, info.messageCount);
+```
+
 #### AmqpChannel.deleteQueue
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -353,6 +418,17 @@ Delete a queue (`Queue.Delete`), returning purged message count.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>queue</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#amqpdeletequeueoptions">AmqpDeleteQueueOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ messageCount: <span class="vael-tok-kw">number</span> }&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+const res = await ch.deleteQueue("tasks.old", { ifEmpty: true });
+console.log(res.messageCount);
+```
 
 #### AmqpChannel.bindQueue
 
@@ -370,6 +446,18 @@ Bind `queue` to `exchange` using `routingKey` (`Queue.Bind`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+await ch.declareExchange("events", "topic", { durable: true });
+await ch.declareQueue("orders", { durable: true });
+await ch.bindQueue("orders", "events", "order.*");
+```
+
 #### AmqpChannel.publish
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -386,6 +474,19 @@ Publish a message to `exchange` with `routingKey` (`Basic.Publish`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+await ch.publish("events", "order.created", JSON.stringify({ id: 1 }), {
+  contentType: "application/json",
+  deliveryMode: 2,
+});
+```
+
 #### AmqpChannel.get
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -396,6 +497,20 @@ Poll a single message from `queue` (`Basic.Get`), or `null` if empty.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>queue</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ noAck?: <span class="vael-tok-kw">boolean</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#amqpmessage">AmqpMessage</a> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+const msg = await ch.get("tasks");
+if (msg) {
+  console.log(new TextDecoder().decode(msg.content));
+  await ch.ack(msg.deliveryTag);
+}
+```
 
 #### AmqpChannel.consume
 
@@ -412,6 +527,20 @@ Subscribe a callback consumer (`Basic.Consume`) and resolve with its consumer ta
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+const tag = await ch.consume("tasks", async (msg) => {
+  console.log(msg.routingKey);
+  await ch.ack(msg.deliveryTag);
+});
+console.log("Consumer:", tag);
+```
+
 #### AmqpChannel.cancel
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -422,6 +551,17 @@ Cancel an active consumer (`Basic.Cancel`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>consumerTag</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+const tag = await ch.consume("tasks", () => {});
+await ch.cancel(tag);
+```
 
 #### AmqpChannel.ack
 
@@ -434,6 +574,17 @@ Acknowledge one or more deliveries (`Basic.Ack`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+const msg = await ch.get("tasks");
+if (msg) await ch.ack(msg.deliveryTag);
+```
+
 #### AmqpChannel.nack
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -444,6 +595,17 @@ Negatively acknowledge one or more deliveries (`Basic.Nack`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>deliveryTag</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>multiple</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>requeue</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+const msg = await ch.get("tasks");
+if (msg) await ch.nack(msg.deliveryTag, false, true);
+```
 
 #### AmqpChannel.qos
 
@@ -456,6 +618,16 @@ Configure channel QoS prefetch count (`Basic.Qos`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+await ch.qos(10);
+```
+
 #### AmqpChannel.close
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -465,6 +637,16 @@ Close this AMQP channel. Idempotent.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+const ch = await conn.createChannel();
+await ch.close();
+```
+
 #### AmqpChannel.[Symbol.asyncDispose]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -473,6 +655,16 @@ Close this AMQP channel. Idempotent.
 Close the channel asynchronously when disposed via `await using`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+await ch.declareQueue("tasks");
+```
 
 ### AmqpConnection
 
@@ -496,6 +688,16 @@ Open a new multiplexed `AmqpChannel` on this connection.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#amqpchannel">AmqpChannel</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+await ch.qos(16);
+```
+
 #### AmqpConnection.close
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -505,6 +707,15 @@ Close the AMQP connection and all open channels. Idempotent.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+const conn = await connect({ host: "127.0.0.1" });
+await conn.close();
+```
+
 #### AmqpConnection.[Symbol.asyncDispose]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -513,6 +724,16 @@ Close the AMQP connection and all open channels. Idempotent.
 Close the connection asynchronously when disposed via `await using`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:amqp";
+
+await using conn = await connect({ host: "127.0.0.1" });
+await using ch = await conn.createChannel();
+await ch.publish("", "tasks", "hello");
+```
 
 ## Type Aliases
 

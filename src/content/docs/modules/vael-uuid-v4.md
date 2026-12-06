@@ -55,6 +55,8 @@ Identical function object to `v4` from `"vael:uuid"`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li><li><code>Error</code> — with <code>code = &quot;VAEL_UUID_RANDOM&quot;</code> when the OS CSPRNG fails.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { v4 } from "vael:uuid/v4";
 

@@ -82,6 +82,8 @@ Join path segments and normalize the result using POSIX rules.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any segment is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { join } from "node:path/posix";
 
@@ -101,6 +103,14 @@ Resolve a sequence of paths into an absolute POSIX path.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any segment is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { resolve } from "node:path/posix";
+
+console.log(resolve("/etc", "vael", "../nginx")); // "/etc/nginx"
+```
+
 ### normalize
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -113,6 +123,14 @@ Normalize a POSIX path, resolving `.` and `..` segments.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Normalized POSIX path string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { normalize } from "node:path/posix";
+
+console.log(normalize("/a/b//c/../d")); // "/a/b/d"
+```
 
 ### relative
 
@@ -127,6 +145,14 @@ Solve the relative POSIX path from `from` to `to`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>from</code> or <code>to</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { relative } from "node:path/posix";
+
+console.log(relative("/var/log", "/var/tmp/out.txt")); // "../tmp/out.txt"
+```
+
 ### dirname
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -139,6 +165,14 @@ Return the directory name of `path` using POSIX rules.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Parent directory portion of <code>path</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { dirname } from "node:path/posix";
+
+console.log(dirname("/usr/local/bin/vjs")); // "/usr/local/bin"
+```
 
 ### basename
 
@@ -153,6 +187,14 @@ Return the last portion of `path`, optionally stripping `suffix`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> or <code>suffix</code> (when provided) is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { basename } from "node:path/posix";
+
+console.log(basename("/tmp/archive.tar.gz", ".gz")); // "archive.tar"
+```
+
 ### extname
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -165,6 +207,14 @@ Return the extension of `path`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Extension including leading dot, or <code>&quot;&quot;</code> if none.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { extname } from "node:path/posix";
+
+console.log(extname("/home/dev/config.yaml")); // ".yaml"
+```
 
 ### parse
 
@@ -179,6 +229,14 @@ Parse `path` into `{ root, dir, base, ext, name }` using POSIX rules.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { parse } from "node:path/posix";
+
+console.log(parse("/etc/ssl/cert.pem"));
+```
+
 ### format
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -191,6 +249,14 @@ Format a `FormatInputPathObject` into a POSIX path string.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Formatted POSIX path string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>pathObject</code> is not an object or any component is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { format } from "node:path/posix";
+
+console.log(format({ dir: "/var/tmp", name: "pid", ext: ".lock" }));
+```
 
 ### isAbsolute
 
@@ -205,6 +271,14 @@ Return `true` if `path` is an absolute POSIX path.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isAbsolute } from "node:path/posix";
+
+console.log(isAbsolute("/etc/passwd")); // true
+```
+
 ### matchesGlob
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -218,6 +292,14 @@ Return `true` if `path` matches the glob `pattern` using POSIX rules.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> or <code>pattern</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { matchesGlob } from "node:path/posix";
+
+console.log(matchesGlob("lib/index.ts", "lib/*.ts")); // true
+```
+
 ### toNamespacedPath
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -230,6 +312,14 @@ Return `path` unchanged using POSIX rules.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — <code>path</code> unchanged.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { toNamespacedPath } from "node:path/posix";
+
+console.log(toNamespacedPath("/tmp/socket")); // "/tmp/socket"
+```
 
 ## Interfaces
 
@@ -304,6 +394,15 @@ Join all given path segments together and normalize the resulting path.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any segment is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import posix, { type PlatformPath } from "node:path/posix";
+
+const p: PlatformPath = posix;
+console.log(p.join("/usr", "local", "bin")); // "/usr/local/bin"
+```
+
 #### PlatformPath.resolve
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -316,6 +415,15 @@ Resolve a sequence of paths or path segments into an absolute path.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Resolved absolute path string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any segment is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import posix, { type PlatformPath } from "node:path/posix";
+
+const p: PlatformPath = posix;
+console.log(p.resolve("/var", "log", "../tmp")); // "/var/tmp"
+```
 
 #### PlatformPath.normalize
 
@@ -330,6 +438,15 @@ Normalize `path`, resolving `"."` and `".."` segments.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import posix, { type PlatformPath } from "node:path/posix";
+
+const p: PlatformPath = posix;
+console.log(p.normalize("/foo//bar/../baz")); // "/foo/baz"
+```
+
 #### PlatformPath.relative
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -342,6 +459,15 @@ Return the relative path from `from` to `to`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Relative path string from <code>from</code> to <code>to</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>from</code> or <code>to</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import posix, { type PlatformPath } from "node:path/posix";
+
+const p: PlatformPath = posix;
+console.log(p.relative("/a/b", "/a/c/d")); // "../c/d"
+```
 
 #### PlatformPath.dirname
 
@@ -356,6 +482,15 @@ Return the directory name of `path`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import posix, { type PlatformPath } from "node:path/posix";
+
+const p: PlatformPath = posix;
+console.log(p.dirname("/var/log/app.log")); // "/var/log"
+```
+
 #### PlatformPath.basename
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -368,6 +503,15 @@ Return the last portion of `path`, optionally stripping a trailing `suffix`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Final path component.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> or <code>suffix</code> (when provided) is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import posix, { type PlatformPath } from "node:path/posix";
+
+const p: PlatformPath = posix;
+console.log(p.basename("/tmp/report.json", ".json")); // "report"
+```
 
 #### PlatformPath.extname
 
@@ -382,6 +526,15 @@ Return the extension of `path`, from the last `"."` in the basename to end of st
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import posix, { type PlatformPath } from "node:path/posix";
+
+const p: PlatformPath = posix;
+console.log(p.extname("/etc/hosts.bak")); // ".bak"
+```
+
 #### PlatformPath.parse
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -394,6 +547,15 @@ Parse `path` into `{ root, dir, base, ext, name }`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#parsedpath">ParsedPath</a></code> — Object describing the constituent components of <code>path</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import posix, { type PlatformPath } from "node:path/posix";
+
+const p: PlatformPath = posix;
+console.log(p.parse("/home/dev/app.ts").base); // "app.ts"
+```
 
 #### PlatformPath.format
 
@@ -408,6 +570,15 @@ Format a `FormatInputPathObject` into a path string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>pathObject</code> is not an object or any present component is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import posix, { type PlatformPath } from "node:path/posix";
+
+const p: PlatformPath = posix;
+console.log(p.format({ dir: "/opt/app", base: "server.ts" }));
+```
+
 #### PlatformPath.isAbsolute
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -420,6 +591,15 @@ Return `true` if `path` is an absolute path.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>path</code> is absolute, otherwise <code>false</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import posix, { type PlatformPath } from "node:path/posix";
+
+const p: PlatformPath = posix;
+console.log(p.isAbsolute("/usr/bin")); // true
+```
 
 #### PlatformPath.matchesGlob
 
@@ -434,6 +614,15 @@ Return `true` if `path` matches the glob `pattern` using POSIX rules.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> or <code>pattern</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import posix, { type PlatformPath } from "node:path/posix";
+
+const p: PlatformPath = posix;
+console.log(p.matchesGlob("src/main.ts", "src/*.ts")); // true
+```
+
 #### PlatformPath.toNamespacedPath
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -446,6 +635,15 @@ Return `path` unchanged on POSIX.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — <code>path</code> unchanged.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import posix, { type PlatformPath } from "node:path/posix";
+
+const p: PlatformPath = posix;
+console.log(p.toNamespacedPath("/var/log/app.log"));
+```
 
 ## Constants
 

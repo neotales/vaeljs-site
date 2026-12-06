@@ -18,7 +18,7 @@ rejected with `ERR_CRYPTO_HASH_UNKNOWN` / `ERR_CRYPTO_INVALID_DIGEST`.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-  <div class="vael-api-note">Callback-async <code>scrypt</code>, <code>hkdf</code>, <code>pbkdf2</code>, and <code>randomFill</code> are V8-only (<code>vjs</code>). Synchronous exports and <code>webcrypto</code> run on both <code>vjs</code> and <code>vjs-lite</code>.</div>
+  <div class="vael-api-note">Full sync, <code>webcrypto</code>, and callback-async (<code>scrypt</code>, <code>hkdf</code>, <code>pbkdf2</code>, <code>randomFill</code>) surface runs on both <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code>); not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example
@@ -47,14 +47,14 @@ console.log(timingSafeEqual(mac, mac));
 <a class="vael-api-toc-item" href="#createcipheriv"><div class="vael-api-toc-name"><code>createCipheriv</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a symmetric <code>Cipher</code> object using <code>algorithm</code>, <code>key</code>, and <code>iv</code>.</div></a>
 <a class="vael-api-toc-item" href="#createdecipheriv"><div class="vael-api-toc-name"><code>createDecipheriv</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a symmetric <code>Decipher</code> object using <code>algorithm</code>, <code>key</code>, and <code>iv</code>.</div></a>
 <a class="vael-api-toc-item" href="#scryptsync"><div class="vael-api-toc-name"><code>scryptSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously derive a key using <code>scrypt</code>.</div></a>
-<a class="vael-api-toc-item" href="#scrypt"><div class="vael-api-toc-name"><code>scrypt</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously derive a key using <code>scrypt</code> and invoke <code>callback</code>.</div></a>
+<a class="vael-api-toc-item" href="#scrypt"><div class="vael-api-toc-name"><code>scrypt</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously derive a key using <code>scrypt</code> and invoke <code>callback</code>.</div></a>
 <a class="vael-api-toc-item" href="#hkdfsync"><div class="vael-api-toc-name"><code>hkdfSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously derive a key using HKDF (RFC 5869).</div></a>
-<a class="vael-api-toc-item" href="#hkdf"><div class="vael-api-toc-name"><code>hkdf</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously derive a key using HKDF (RFC 5869) and invoke <code>callback</code>.</div></a>
-<a class="vael-api-toc-item" href="#pbkdf2"><div class="vael-api-toc-name"><code>pbkdf2</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously derive a key using PBKDF2-HMAC and invoke <code>callback</code>.</div></a>
+<a class="vael-api-toc-item" href="#hkdf"><div class="vael-api-toc-name"><code>hkdf</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously derive a key using HKDF (RFC 5869) and invoke <code>callback</code>.</div></a>
+<a class="vael-api-toc-item" href="#pbkdf2"><div class="vael-api-toc-name"><code>pbkdf2</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously derive a key using PBKDF2-HMAC and invoke <code>callback</code>.</div></a>
 <a class="vael-api-toc-item" href="#hash"><div class="vael-api-toc-name"><code>hash</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">One-shot cryptographic hash returning an encoded string (default <code>&quot;hex&quot;</code>).</div></a>
 <a class="vael-api-toc-item" href="#randomint"><div class="vael-api-toc-name"><code>randomInt</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return a cryptographically random integer <code>n</code> in <code>0 &lt;= n &lt; max</code>.</div></a>
 <a class="vael-api-toc-item" href="#randomfillsync"><div class="vael-api-toc-name"><code>randomFillSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously fill <code>buffer</code> (or sub-range <code>[offset, offset + size)</code>) with random bytes.</div></a>
-<a class="vael-api-toc-item" href="#randomfill"><div class="vael-api-toc-name"><code>randomFill</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously fill <code>buffer</code> with cryptographically strong random bytes.</div></a>
+<a class="vael-api-toc-item" href="#randomfill"><div class="vael-api-toc-name"><code>randomFill</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously fill <code>buffer</code> with cryptographically strong random bytes.</div></a>
 <a class="vael-api-toc-item" href="#gethashes"><div class="vael-api-toc-name"><code>getHashes</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return an array of supported hash algorithm names.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -108,6 +108,8 @@ Backed by the operating system CSPRNG and bounded to 8 MiB per call.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when <code>size</code> is negative, not an integer, or exceeds 8 MiB (<code>VAEL_CRYPTO_LIMIT</code>).</li><li><code>Error</code> — if the operating system CSPRNG fails.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { Buffer } from "node:buffer";
 import { randomBytes } from "node:crypto";
@@ -126,6 +128,8 @@ Generate a random RFC 4122/9562 version 4 UUID string.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Lowercase hyphenated UUID v4 string (36 characters).</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code = &quot;ERR_UNAVAILABLE&quot;</code> if the operating system CSPRNG fails.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { randomUUID } from "node:crypto";
@@ -150,6 +154,8 @@ Supports `"sha256"`, `"sha384"`, and `"sha512"` (case-insensitive). Up to
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>algorithm</code> is not a string.</li><li><code>Error</code> — with <code>code = &quot;ERR_CRYPTO_HASH_UNKNOWN&quot;</code> when <code>algorithm</code> is unsupported.</li><li><code>RangeError</code> — with <code>code = &quot;ERR_CRYPTO_TOO_MANY_OBJECTS&quot;</code> if more than 1024 digest handles are open.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { createHash } from "node:crypto";
 
@@ -172,6 +178,8 @@ keys up to 1 MiB. Up to 1024 digest handles may be open simultaneously.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#hmac">Hmac</a></code> — Incremental <code>Hmac</code> instance.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>algorithm</code> is not a string or <code>key</code> has an invalid type.</li><li><code>Error</code> — with <code>code = &quot;ERR_CRYPTO_HASH_UNKNOWN&quot;</code> when <code>algorithm</code> is unsupported.</li><li><code>RangeError</code> — with <code>code = &quot;VAEL_CRYPTO_LIMIT&quot;</code> if <code>key</code> exceeds 1 MiB, or <code>&quot;ERR_CRYPTO_TOO_MANY_OBJECTS&quot;</code> if too many handles are open.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { createHmac } from "node:crypto";
@@ -202,6 +210,8 @@ Supports `"sha256"`, `"sha384"`, and `"sha512"` digests. Bounded to
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code = &quot;ERR_CRYPTO_INVALID_DIGEST&quot;</code> when <code>digest</code> is unsupported, or on invalid argument types.</li><li><code>RangeError</code> — when <code>iterations</code>, <code>keylen</code>, <code>password</code>, or <code>salt</code> is out of bounds.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { Buffer } from "node:buffer";
 import { pbkdf2Sync } from "node:crypto";
@@ -222,6 +232,8 @@ Constant-time equality comparison for equal-length byte buffers.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>a</code> and <code>b</code> contain identical bytes, otherwise <code>false</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>a</code> or <code>b</code> is not an <code>ArrayBufferView</code>.</li><li><code>RangeError</code> — with <code>code = &quot;ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH&quot;</code> when <code>a.byteLength !== b.byteLength</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { Buffer } from "node:buffer";
@@ -248,6 +260,16 @@ Create a symmetric `Cipher` object using `algorithm`, `key`, and `iv`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#cipher">Cipher</a></code> — Symmetric <code>Cipher</code> instance.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createCipheriv, randomBytes } from "node:crypto";
+
+const cipher = createCipheriv("aes-256-gcm", randomBytes(32), randomBytes(12));
+const ct = cipher.update("hello", "utf8", "hex") + cipher.final("hex");
+console.log(ct, cipher.getAuthTag?.().byteLength);
+```
+
 ### createDecipheriv
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -263,6 +285,19 @@ Create a symmetric `Decipher` object using `algorithm`, `key`, and `iv`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Cipher algorithm name (for example <code>&quot;aes-256-gcm&quot;</code> or <code>&quot;aes-256-cbc&quot;</code>).</td></tr><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td>Raw key bytes or UTF-8 string.</td></tr><tr><td><code>iv</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a> | <span class="vael-tok-kw">null</span></code></td><td>Initialization vector (or <code>null</code> for ECB modes).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#cipheroptions">CipherOptions</a></code></td><td>Optional cipher configuration (<code>authTagLength</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#decipher">Decipher</a></code> — Symmetric <code>Decipher</code> instance.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+
+const key = randomBytes(32);
+const iv = randomBytes(16);
+const enc = createCipheriv("aes-256-cbc", key, iv);
+const hex = enc.update("secret", "utf8", "hex") + enc.final("hex");
+const dec = createDecipheriv("aes-256-cbc", key, iv);
+console.log(dec.update(hex, "hex", "utf8") + dec.final("utf8")); // "secret"
+```
 
 ### scryptSync
 
@@ -280,9 +315,19 @@ Synchronously derive a key using `scrypt`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Derived key bytes as a <code>Buffer</code> (<code>Uint8Array</code> subclass).</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+import { scryptSync } from "node:crypto";
+
+const key = scryptSync("password", "salt", 32, { N: 16384, r: 8, p: 1 });
+console.log(Buffer.from(key).toString("hex"));
+```
+
 ### scrypt
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> scrypt(
   password: <a class="vael-type-link" href="#binarylike">BinaryLike</a>,
   salt: <a class="vael-type-link" href="#binarylike">BinaryLike</a>,
@@ -299,11 +344,29 @@ Synchronously derive a key using `scrypt`.
 
 Asynchronously derive a key using `scrypt` and invoke `callback`.
 
-Available in `vjs` only (`vjs-lite` provides synchronous `scryptSync` only).
+Available in both `vjs` and native `vjs-lite` runtimes.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>scrypt(password, salt, keylen, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>password</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td>Input password bytes or UTF-8 string.</td></tr><tr><td><code>salt</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td>Salt bytes or UTF-8 string.</td></tr><tr><td><code>keylen</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Derived key length in bytes.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, derivedKey: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback receiving <code>(err, derivedKey)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>scrypt(password, salt, keylen, options, callback)</code></div><p>Asynchronously derive a key using <code>scrypt</code> with <code>options</code> and invoke <code>callback</code>. Available in <code>vjs</code> only (<code>vjs-lite</code> provides synchronous <code>scryptSync</code> only).</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>password</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td>Input password bytes or UTF-8 string.</td></tr><tr><td><code>salt</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td>Salt bytes or UTF-8 string.</td></tr><tr><td><code>keylen</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Derived key length in bytes.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#scryptoptions">ScryptOptions</a></code></td><td>Cost parameters (<code>N</code>, <code>r</code>, <code>p</code>, <code>maxmem</code>).</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, derivedKey: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback receiving <code>(err, derivedKey)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>scrypt(password, salt, keylen, options, callback)</code></div><p>Asynchronously derive a key using <code>scrypt</code> with <code>options</code> and invoke <code>callback</code>. Available in both <code>vjs</code> and native <code>vjs-lite</code> runtimes.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>password</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td>Input password bytes or UTF-8 string.</td></tr><tr><td><code>salt</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td>Salt bytes or UTF-8 string.</td></tr><tr><td><code>keylen</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Derived key length in bytes.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#scryptoptions">ScryptOptions</a></code></td><td>Cost parameters (<code>N</code>, <code>r</code>, <code>p</code>, <code>maxmem</code>).</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, derivedKey: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback receiving <code>(err, derivedKey)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { scrypt } from "node:crypto";
+
+scrypt("password", "salt", 32, (err, derivedKey) => {
+  if (!err) console.log(derivedKey.byteLength); // 32
+});
+```
+
+```ts
+import { scrypt } from "node:crypto";
+
+scrypt("password", "salt", 32, { N: 16384, r: 8, p: 1 }, (err, key) => {
+  if (!err) console.log(key.byteLength); // 32
+});
+```
 
 ### hkdfSync
 
@@ -322,9 +385,18 @@ Synchronously derive a key using HKDF (RFC 5869).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a></code> — <code>ArrayBuffer</code> containing the derived key.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { hkdfSync } from "node:crypto";
+
+const key = hkdfSync("sha256", "ikm-secret", "salt", "app-info", 32);
+console.log(key.byteLength); // 32
+```
+
 ### hkdf
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> hkdf(
   digest: <span class="vael-tok-kw">string</span>,
   ikm: <a class="vael-type-link" href="#binarylike">BinaryLike</a>,
@@ -336,15 +408,25 @@ Synchronously derive a key using HKDF (RFC 5869).
 
 Asynchronously derive a key using HKDF (RFC 5869) and invoke `callback`.
 
-Available in `vjs` only (`vjs-lite` provides synchronous `hkdfSync` only).
+Available in both `vjs` and native `vjs-lite` runtimes.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>digest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Hash algorithm name (<code>&quot;sha256&quot;</code>, <code>&quot;sha384&quot;</code>, or <code>&quot;sha512&quot;</code>).</td></tr><tr><td><code>ikm</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td>Input keying material.</td></tr><tr><td><code>salt</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td>Salt bytes or UTF-8 string.</td></tr><tr><td><code>info</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td>Context/application-specific info bytes or UTF-8 string.</td></tr><tr><td><code>keylen</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Derived key length in bytes.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, derivedKey: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback receiving <code>(err, derivedKey)</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { hkdf } from "node:crypto";
+
+hkdf("sha256", "ikm-secret", "salt", "app-info", 32, (err, derivedKey) => {
+  if (!err) console.log(derivedKey.byteLength); // 32
+});
+```
+
 ### pbkdf2
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> pbkdf2(
   password: <a class="vael-type-link" href="#binarylike">BinaryLike</a>,
   salt: <a class="vael-type-link" href="#binarylike">BinaryLike</a>,
@@ -356,11 +438,21 @@ Available in `vjs` only (`vjs-lite` provides synchronous `hkdfSync` only).
 
 Asynchronously derive a key using PBKDF2-HMAC and invoke `callback`.
 
-Available in `vjs` only (`vjs-lite` provides synchronous `pbkdf2Sync` only).
+Available in both `vjs` and native `vjs-lite` runtimes.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>password</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td>Input password bytes or UTF-8 string.</td></tr><tr><td><code>salt</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td>Cryptographic salt bytes or UTF-8 string.</td></tr><tr><td><code>iterations</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Iteration count.</td></tr><tr><td><code>keylen</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Derived key length in bytes.</td></tr><tr><td><code>digest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Hash algorithm name (<code>&quot;sha256&quot;</code>, <code>&quot;sha384&quot;</code>, or <code>&quot;sha512&quot;</code>).</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, derivedKey: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback receiving <code>(err, derivedKey)</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { pbkdf2 } from "node:crypto";
+
+pbkdf2("passphrase", "salt", 10000, 32, "sha256", (err, derivedKey) => {
+  if (!err) console.log(derivedKey.byteLength); // 32
+});
+```
 
 ### hash
 
@@ -384,6 +476,21 @@ One-shot cryptographic hash returning raw digest bytes (`outputEncoding: "buffer
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Encoded digest string.</li><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Raw digest bytes as a <code>Buffer</code> (<code>Uint8Array</code> subclass).</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { hash } from "node:crypto";
+
+console.log(hash("sha256", "hello", "hex"));
+```
+
+```ts
+import { hash } from "node:crypto";
+
+const raw = hash("sha256", "hello", "buffer");
+console.log(raw.byteLength); // 32
+```
+
 ### randomInt
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -395,6 +502,20 @@ Return a cryptographically random integer `n` in `0 <= n < max`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>randomInt(max)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>max</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Exclusive upper bound.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Uniformly distributed random integer.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>randomInt(min, max)</code></div><p>Return a cryptographically random integer <code>n</code> in <code>min &lt;= n &lt; max</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>min</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Inclusive lower bound.</td></tr><tr><td><code>max</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Exclusive upper bound.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Uniformly distributed random integer.</div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { randomInt } from "node:crypto";
+
+console.log(randomInt(100));
+```
+
+```ts
+import { randomInt } from "node:crypto";
+
+console.log(randomInt(10, 20));
+```
 
 ### randomFillSync
 
@@ -411,9 +532,19 @@ Synchronously fill `buffer` (or sub-range `[offset, offset + size)`) with random
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code> — The mutated <code>buffer</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { randomFillSync } from "node:crypto";
+
+const buf = new Uint8Array(16);
+randomFillSync(buf, 4, 8);
+console.log(buf.byteLength); // 16
+```
+
 ### randomFill
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> randomFill&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(
   buffer: T,
   callback: (err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, buf: T) =&gt; <span class="vael-tok-kw">void</span>,
@@ -432,13 +563,31 @@ Synchronously fill `buffer` (or sub-range `[offset, offset + size)`) with random
 
 Asynchronously fill `buffer` with cryptographically strong random bytes.
 
-Available in `vjs` only (`vjs-lite` provides synchronous `randomFillSync` only).
+Available in both `vjs` and native `vjs-lite` runtimes.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>randomFill(buffer, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td>Destination <code>ArrayBufferView</code>.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, buf: T) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback receiving <code>(err, buf)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>randomFill(buffer, offset, callback)</code></div><p>Asynchronously fill <code>buffer</code> starting at <code>offset</code> with random bytes. Available in <code>vjs</code> only (<code>vjs-lite</code> provides synchronous <code>randomFillSync</code> only).</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td>Destination <code>ArrayBufferView</code>.</td></tr><tr><td><code>offset</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Byte/element offset.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, buf: T) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback receiving <code>(err, buf)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>randomFill(buffer, offset, callback)</code></div><p>Asynchronously fill <code>buffer</code> starting at <code>offset</code> with random bytes. Available in both <code>vjs</code> and native <code>vjs-lite</code> runtimes.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td>Destination <code>ArrayBufferView</code>.</td></tr><tr><td><code>offset</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Byte/element offset.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, buf: T) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback receiving <code>(err, buf)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>randomFill(buffer, offset, size, callback)</code></div><p>Asynchronously fill <code>size</code> units of <code>buffer</code> starting at <code>offset</code> with random bytes. Available in <code>vjs</code> only (<code>vjs-lite</code> provides synchronous <code>randomFillSync</code> only).</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td>Destination <code>ArrayBufferView</code>.</td></tr><tr><td><code>offset</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Byte/element offset.</td></tr><tr><td><code>size</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of elements/bytes to fill.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, buf: T) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback receiving <code>(err, buf)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>randomFill(buffer, offset, size, callback)</code></div><p>Asynchronously fill <code>size</code> units of <code>buffer</code> starting at <code>offset</code> with random bytes. Available in both <code>vjs</code> and native <code>vjs-lite</code> runtimes.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td>Destination <code>ArrayBufferView</code>.</td></tr><tr><td><code>offset</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Byte/element offset.</td></tr><tr><td><code>size</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of elements/bytes to fill.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, buf: T) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback receiving <code>(err, buf)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { randomFill } from "node:crypto";
+
+randomFill(new Uint8Array(16), (err, buf) => {
+  if (!err) console.log(buf.byteLength); // 16
+});
+```
+
+```ts
+import { randomFill } from "node:crypto";
+
+randomFill(new Uint8Array(16), 4, 8, (err, buf) => {
+  if (!err) console.log(buf.byteLength); // 16
+});
+```
 
 ### getHashes
 
@@ -448,6 +597,14 @@ Available in `vjs` only (`vjs-lite` provides synchronous `randomFillSync` only).
 Return an array of supported hash algorithm names.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code> — Array of hash algorithm identifiers (such as <code>[&quot;sha256&quot;, &quot;sha384&quot;, &quot;sha512&quot;]</code>).</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getHashes } from "node:crypto";
+
+console.log(getHashes());
+```
 
 ## Interfaces
 
@@ -480,6 +637,16 @@ digest object. Fails after `digest()` has been called.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — if <code>digest()</code> was already called, or with <code>code = &quot;VAEL_CRYPTO_LIMIT&quot;</code> if cumulative input exceeds 16 MiB.</li><li><code>TypeError</code> — when <code>data</code> has an invalid type or <code>inputEncoding</code> is unknown (<code>ERR_UNKNOWN_ENCODING</code>).</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createHash } from "node:crypto";
+
+const h = createHash("sha256");
+h.update("part-1").update("part-2");
+console.log(h.digest("hex"));
+```
+
 #### Hash.digest
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -499,6 +666,22 @@ Finalizes the hash state; subsequent `update()` or `digest()` calls throw.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Raw digest bytes as a <code>Buffer</code> (<code>Uint8Array</code> subclass).</li><li><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Encoded digest string.</li></ul></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — if <code>digest()</code> was already called.</li><li><code>TypeError</code> — with <code>code = &quot;ERR_UNKNOWN_ENCODING&quot;</code> when <code>encoding</code> is unsupported.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createHash } from "node:crypto";
+
+const raw = createHash("sha256").update("hello").digest();
+console.log(raw.byteLength); // 32
+```
+
+```ts
+import { createHash } from "node:crypto";
+
+const hex = createHash("sha256").update("hello").digest("hex");
+console.log(hex.length); // 64
+```
 
 ### Hmac
 
@@ -529,6 +712,15 @@ HMAC object. Fails after `digest()` has been called.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — if <code>digest()</code> was already called, or with <code>code = &quot;VAEL_CRYPTO_LIMIT&quot;</code> if cumulative input exceeds 16 MiB.</li><li><code>TypeError</code> — when <code>data</code> has an invalid type or <code>inputEncoding</code> is unknown (<code>ERR_UNKNOWN_ENCODING</code>).</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createHmac } from "node:crypto";
+
+const mac = createHmac("sha256", "secret").update("header.").update("body");
+console.log(mac.digest("hex"));
+```
+
 #### Hmac.digest
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -548,6 +740,22 @@ Finalizes the HMAC state; subsequent `update()` or `digest()` calls throw.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Raw HMAC tag bytes as a <code>Buffer</code> (<code>Uint8Array</code> subclass).</li><li><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Encoded HMAC tag string.</li></ul></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — if <code>digest()</code> was already called.</li><li><code>TypeError</code> — with <code>code = &quot;ERR_UNKNOWN_ENCODING&quot;</code> when <code>encoding</code> is unsupported.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createHmac } from "node:crypto";
+
+const tag = createHmac("sha256", "key").update("msg").digest();
+console.log(tag.byteLength); // 32
+```
+
+```ts
+import { createHmac } from "node:crypto";
+
+const b64 = createHmac("sha256", "key").update("msg").digest("base64url");
+console.log(b64);
+```
 
 ### CipherOptions
 
@@ -599,6 +807,24 @@ Encrypt `data` and encode ciphertext as a string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></li><li><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createCipheriv, randomBytes } from "node:crypto";
+
+const cipher = createCipheriv("aes-256-gcm", randomBytes(32), randomBytes(12));
+const chunk = cipher.update("secret payload", "utf8");
+console.log(chunk.byteLength);
+```
+
+```ts
+import { createCipheriv, randomBytes } from "node:crypto";
+
+const cipher = createCipheriv("aes-256-cbc", randomBytes(32), randomBytes(16));
+const hex = cipher.update("hello", "utf8", "hex") + cipher.final("hex");
+console.log(hex);
+```
+
 #### Cipher.final
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -613,6 +839,25 @@ Finalize encryption and encode remaining ciphertext as a string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></li><li><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createCipheriv, randomBytes } from "node:crypto";
+
+const cipher = createCipheriv("aes-256-gcm", randomBytes(32), randomBytes(12));
+const tail = cipher.final();
+console.log(tail.byteLength);
+```
+
+```ts
+import { createCipheriv, randomBytes } from "node:crypto";
+
+const cipher = createCipheriv("aes-256-cbc", randomBytes(32), randomBytes(16));
+cipher.update("data", "utf8", "base64");
+const tail = cipher.final("base64");
+console.log(tail);
+```
+
 #### Cipher.setAutoPadding
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -623,6 +868,16 @@ Enable or disable PKCS#7 automatic padding for block ciphers.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>autoPadding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createCipheriv, randomBytes } from "node:crypto";
+
+const cipher = createCipheriv("aes-256-cbc", randomBytes(32), randomBytes(16));
+cipher.setAutoPadding(false);
+console.log(cipher.update(new Uint8Array(16)).byteLength); // 16
+```
 
 #### Cipher.setAAD
 
@@ -635,6 +890,18 @@ Supply additional authenticated data (AAD) for AEAD ciphers (GCM).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+import { createCipheriv, randomBytes } from "node:crypto";
+
+const cipher = createCipheriv("aes-256-gcm", randomBytes(32), randomBytes(12));
+cipher.setAAD?.(Buffer.from("header-v1"));
+cipher.update("body");
+cipher.final();
+```
+
 #### Cipher.getAuthTag
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -643,6 +910,17 @@ Supply additional authenticated data (AAD) for AEAD ciphers (GCM).
 Return the AEAD authentication tag after `final()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createCipheriv, randomBytes } from "node:crypto";
+
+const cipher = createCipheriv("aes-256-gcm", randomBytes(32), randomBytes(12));
+cipher.update("secret");
+cipher.final();
+console.log(cipher.getAuthTag?.().byteLength); // 16
+```
 
 ### Decipher
 
@@ -683,6 +961,30 @@ Decrypt `data` and decode plaintext as a string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></li><li><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+
+const key = randomBytes(32);
+const iv = randomBytes(16);
+const enc = createCipheriv("aes-256-cbc", key, iv);
+const ct = enc.update("secret", "utf8");
+const dec = createDecipheriv("aes-256-cbc", key, iv);
+console.log(dec.update(ct).byteLength + dec.final().byteLength);
+```
+
+```ts
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+
+const key = randomBytes(32);
+const iv = randomBytes(16);
+const enc = createCipheriv("aes-256-cbc", key, iv);
+const hex = enc.update("hi", "utf8", "hex") + enc.final("hex");
+const dec = createDecipheriv("aes-256-cbc", key, iv);
+console.log(dec.update(hex, "hex", "utf8") + dec.final("utf8")); // "hi"
+```
+
 #### Decipher.final
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -697,6 +999,30 @@ Finalize decryption and decode remaining plaintext as a string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></li><li><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+
+const key = randomBytes(32);
+const iv = randomBytes(16);
+const enc = createCipheriv("aes-256-cbc", key, iv);
+const ct = Uint8Array.from([...enc.update("hello"), ...enc.final()]);
+const dec = createDecipheriv("aes-256-cbc", key, iv);
+console.log(dec.update(ct).byteLength + dec.final().byteLength);
+```
+
+```ts
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+
+const key = randomBytes(32);
+const iv = randomBytes(16);
+const enc = createCipheriv("aes-256-cbc", key, iv);
+const b64 = enc.update("hello", "utf8", "base64") + enc.final("base64");
+const dec = createDecipheriv("aes-256-cbc", key, iv);
+console.log(dec.update(b64, "base64", "utf8") + dec.final("utf8")); // "hello"
+```
+
 #### Decipher.setAutoPadding
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -707,6 +1033,15 @@ Enable or disable PKCS#7 automatic padding for block ciphers.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>autoPadding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createDecipheriv, randomBytes } from "node:crypto";
+
+const dec = createDecipheriv("aes-256-cbc", randomBytes(32), randomBytes(16));
+dec.setAutoPadding(false);
+```
 
 #### Decipher.setAAD
 
@@ -719,6 +1054,16 @@ Supply additional authenticated data (AAD) for AEAD ciphers (GCM).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Buffer } from "node:buffer";
+import { createDecipheriv, randomBytes } from "node:crypto";
+
+const dec = createDecipheriv("aes-256-gcm", randomBytes(32), randomBytes(12));
+dec.setAAD?.(Buffer.from("header-v1"));
+```
+
 #### Decipher.setAuthTag
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -729,6 +1074,22 @@ Set the expected AEAD authentication tag before calling `final()`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buffer</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+
+const key = randomBytes(32);
+const iv = randomBytes(12);
+const enc = createCipheriv("aes-256-gcm", key, iv);
+const ct = enc.update("msg");
+enc.final();
+const dec = createDecipheriv("aes-256-gcm", key, iv);
+dec.setAuthTag?.(enc.getAuthTag!());
+dec.update(ct);
+dec.final();
+```
 
 ### ScryptOptions
 
@@ -842,6 +1203,16 @@ Compute a cryptographic digest.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { webcrypto } from "node:crypto";
+
+const bytes = new TextEncoder().encode("hello");
+const sum = await webcrypto.subtle.digest("SHA-256", bytes);
+console.log(sum.byteLength); // 32
+```
+
 #### WebSubtleCrypto.encrypt
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -856,6 +1227,17 @@ Encrypt data using `key` and `algorithm`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { webcrypto, type WebCryptoKey } from "node:crypto";
+
+const key = (await webcrypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt"])) as WebCryptoKey;
+const iv = webcrypto.getRandomValues(new Uint8Array(12));
+const ct = await webcrypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode("hi"));
+console.log(ct.byteLength);
+```
 
 #### WebSubtleCrypto.decrypt
 
@@ -872,6 +1254,18 @@ Decrypt data using `key` and `algorithm`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { webcrypto, type WebCryptoKey } from "node:crypto";
+
+const key = (await webcrypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])) as WebCryptoKey;
+const iv = webcrypto.getRandomValues(new Uint8Array(12));
+const ct = await webcrypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode("hi"));
+const pt = await webcrypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+console.log(new TextDecoder().decode(pt)); // "hi"
+```
+
 #### WebSubtleCrypto.sign
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -886,6 +1280,16 @@ Generate a digital signature.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { webcrypto, type WebCryptoKey } from "node:crypto";
+
+const key = (await webcrypto.subtle.generateKey({ name: "HMAC", hash: "SHA-256" }, false, ["sign"])) as WebCryptoKey;
+const sig = await webcrypto.subtle.sign("HMAC", key, new TextEncoder().encode("payload"));
+console.log(sig.byteLength); // 32
+```
 
 #### WebSubtleCrypto.verify
 
@@ -903,6 +1307,17 @@ Verify a digital signature.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { webcrypto, type WebCryptoKey } from "node:crypto";
+
+const key = (await webcrypto.subtle.generateKey({ name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"])) as WebCryptoKey;
+const msg = new TextEncoder().encode("payload");
+const sig = await webcrypto.subtle.sign("HMAC", key, msg);
+console.log(await webcrypto.subtle.verify("HMAC", key, sig, msg)); // true
+```
+
 #### WebSubtleCrypto.deriveBits
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -917,6 +1332,16 @@ Derive raw bits from a base key.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>baseKey</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>length</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { webcrypto } from "node:crypto";
+
+const base = await webcrypto.subtle.importKey("raw", new TextEncoder().encode("pw"), "PBKDF2", false, ["deriveBits"]);
+const bits = await webcrypto.subtle.deriveBits({ name: "PBKDF2", salt: new Uint8Array(16), iterations: 1000, hash: "SHA-256" }, base, 256);
+console.log(bits.byteLength); // 32
+```
 
 #### WebSubtleCrypto.deriveKey
 
@@ -935,6 +1360,16 @@ Derive a `WebCryptoKey` from a base key.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { webcrypto } from "node:crypto";
+
+const base = await webcrypto.subtle.importKey("raw", new TextEncoder().encode("pw"), "PBKDF2", false, ["deriveKey"]);
+const aesKey = await webcrypto.subtle.deriveKey({ name: "PBKDF2", salt: new Uint8Array(16), iterations: 1000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+console.log(aesKey.type); // "secret"
+```
+
 #### WebSubtleCrypto.generateKey
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -949,6 +1384,15 @@ Generate a symmetric key or asymmetric key pair.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>extractable</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>keyUsages</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a> | <a class="vael-type-link" href="#webcryptokeypair">WebCryptoKeyPair</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { webcrypto, type WebCryptoKey } from "node:crypto";
+
+const key = (await webcrypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"])) as WebCryptoKey;
+console.log(key.extractable); // true
+```
 
 #### WebSubtleCrypto.importKey
 
@@ -967,6 +1411,15 @@ Import raw, PKCS#8, SPKI, or JWK key material.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { randomBytes, webcrypto } from "node:crypto";
+
+const key = await webcrypto.subtle.importKey("raw", randomBytes(32), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+console.log(key.type); // "secret"
+```
+
 #### WebSubtleCrypto.exportKey
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -980,6 +1433,24 @@ Export key material in JWK format.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>format</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;raw&quot;</span> | <span class="vael-tok-str">&quot;pkcs8&quot;</span> | <span class="vael-tok-str">&quot;spki&quot;</span> | <span class="vael-tok-str">&quot;jwk&quot;</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;</code></li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { webcrypto, type WebCryptoKey } from "node:crypto";
+
+const key = (await webcrypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"])) as WebCryptoKey;
+const raw = await webcrypto.subtle.exportKey("raw", key);
+console.log(raw.byteLength); // 32
+```
+
+```ts
+import { webcrypto, type WebCryptoKey } from "node:crypto";
+
+const key = (await webcrypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"])) as WebCryptoKey;
+const jwk = await webcrypto.subtle.exportKey("jwk", key);
+console.log(jwk.kty);
+```
 
 ### WebCrypto
 
@@ -1007,6 +1478,15 @@ Fill `typedArray` with cryptographically strong random values.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { webcrypto } from "node:crypto";
+
+const buf = webcrypto.getRandomValues(new Uint8Array(16));
+console.log(buf.byteLength); // 16
+```
+
 #### WebCrypto.randomUUID
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -1015,6 +1495,14 @@ Fill `typedArray` with cryptographically strong random values.
 Generate a random RFC 4122/9562 v4 UUID string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { webcrypto } from "node:crypto";
+
+console.log(webcrypto.randomUUID());
+```
 
 ## Type Aliases
 
@@ -1103,7 +1591,5 @@ Cryptographic constants map.
   <span class="vael-tok-kw">readonly</span> constants: <a class="vael-type-link" href="#cryptoconstants">CryptoConstants</a>;
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
-
-<div class="vael-api-note"><strong>vjs-lite parity:</strong> <code>scrypt</code>, <code>hkdf</code>, <code>pbkdf2</code>, <code>randomFill</code> are available in <code>vjs</code> (V8) only and omitted from the default export in <code>vjs-lite</code>.</div>
 
 Default export object providing all `node:crypto` functions.

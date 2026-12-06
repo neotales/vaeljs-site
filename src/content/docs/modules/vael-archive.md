@@ -6,9 +6,9 @@ description: "Hardened archive creation, listing, reading, and extraction (`tar`
 Hardened archive creation, listing, reading, and extraction (`tar`, `tar.gz`,
 `tar.zst`, `zip`).
 
-Available in the `vjs` (`vaeljs`) runtime with both synchronous and async
-worker-thread APIs (`create`, `extract`, `list`, `readEntry`); `vjs-lite`
-(`vaeljs-lite`) exposes the synchronous APIs only. Never installed on
+Available in both `vjs` (`vaeljs`) and native `vjs-lite` (`vaeljs-lite`)
+with both synchronous and async worker-thread APIs (`create`, `extract`,
+`list`, `readEntry`); not available on `wasm32`. Never installed on
 `globalThis` — import explicitly from `"vael:archive"`.
 
 Enforces path-traversal rejection, symlink/hardlink/special-entry blocking,
@@ -21,7 +21,7 @@ bounded streaming decompression, and compression-bomb ratio detection
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>vael-archive</code> (enabled by default in <code>vaeljs-core</code> and <code>vaeljs-lite-core</code>)</div>
-  <div class="vael-api-note">Worker-thread async APIs (<code>create</code>, <code>extract</code>, <code>list</code>, <code>readEntry</code>) are V8-only (<code>vjs</code>); <code>vjs-lite</code> exposes the 8 synchronous exports (<code>detectFormat</code>, <code>packBytesSync</code>, <code>unpackBytesSync</code>, <code>listSync</code>, <code>readEntrySync</code>, <code>extractSync</code>, <code>createSync</code>, <code>ArchiveError</code>).</div>
+  <div class="vael-api-note">Available in both <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code>-backed async <code>create</code>, <code>extract</code>, <code>list</code>, <code>readEntry</code> plus all 8 synchronous exports); not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example
@@ -46,13 +46,13 @@ console.log(entries[0].path, entries[0].size);
 <a class="vael-api-toc-item" href="#detectformat"><div class="vael-api-toc-name"><code>detectFormat</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Detect an <code>ArchiveFormat</code> from leading archive magic bytes or a filename extension (<code>.tar</code>, <code>.tar.gz</code>, <code>.tgz</code>, <code>.tar.zst</code>, <code>.tzst</code>, <code>.zip</code>).</div></a>
 <a class="vael-api-toc-item" href="#packbytessync"><div class="vael-api-toc-name"><code>packBytesSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously pack in-memory entries into a <code>tar</code>, <code>tar.gz</code>, <code>tar.zst</code>, or <code>zip</code> byte buffer.</div></a>
 <a class="vael-api-toc-item" href="#unpackbytessync"><div class="vael-api-toc-name"><code>unpackBytesSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously unpack an in-memory archive buffer into validated <code>UnpackedEntry</code> items.</div></a>
-<a class="vael-api-toc-item" href="#list"><div class="vael-api-toc-name"><code>list</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously list validated entry metadata in an archive file on disk without retaining entry payloads.</div></a>
+<a class="vael-api-toc-item" href="#list"><div class="vael-api-toc-name"><code>list</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously list validated entry metadata in an archive file on disk without retaining entry payloads.</div></a>
 <a class="vael-api-toc-item" href="#listsync"><div class="vael-api-toc-name"><code>listSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously list validated entry metadata in an archive file on disk without retaining entry payloads.</div></a>
-<a class="vael-api-toc-item" href="#readentry"><div class="vael-api-toc-name"><code>readEntry</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously read and verify a single regular file entry from an archive file on disk.</div></a>
+<a class="vael-api-toc-item" href="#readentry"><div class="vael-api-toc-name"><code>readEntry</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously read and verify a single regular file entry from an archive file on disk.</div></a>
 <a class="vael-api-toc-item" href="#readentrysync"><div class="vael-api-toc-name"><code>readEntrySync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously read and verify a single regular file entry from an archive file on disk.</div></a>
-<a class="vael-api-toc-item" href="#extract"><div class="vael-api-toc-name"><code>extract</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously extract an archive file into <code>destDir</code> with symlink guards, canonical containment checks, and atomic overwrite policy.</div></a>
+<a class="vael-api-toc-item" href="#extract"><div class="vael-api-toc-name"><code>extract</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously extract an archive file into <code>destDir</code> with symlink guards, canonical containment checks, and atomic overwrite policy.</div></a>
 <a class="vael-api-toc-item" href="#extractsync"><div class="vael-api-toc-name"><code>extractSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously extract an archive file into <code>destDir</code> with symlink guards, canonical containment checks, and atomic overwrite policy.</div></a>
-<a class="vael-api-toc-item" href="#create"><div class="vael-api-toc-name"><code>create</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously create an archive file at <code>destPath</code> from host files or directories without following symlinks, writing via a sibling temp...</div></a>
+<a class="vael-api-toc-item" href="#create"><div class="vael-api-toc-name"><code>create</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously create an archive file at <code>destPath</code> from host files or directories without following symlinks, writing via a sibling temp...</div></a>
 <a class="vael-api-toc-item" href="#createsync"><div class="vael-api-toc-name"><code>createSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously create an archive file at <code>destPath</code> from host files or directories without following symlinks, writing via a sibling temp...</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -99,6 +99,15 @@ extension (`.tar`, `.tar.gz`, `.tgz`, `.tar.zst`, `.tzst`, `.zip`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>input</code> is neither a <code>Uint8Array</code> nor a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { detectFormat } from "vael:archive";
+
+console.log(detectFormat("release.tar.zst")); // "tar.zst"
+console.log(detectFormat(new Uint8Array([0x50, 0x4b, 0x03, 0x04]))); // "zip"
+```
+
 ### packBytesSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -115,6 +124,18 @@ and enforces default archive limits.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Encoded archive bytes.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>ArchiveError</code> — on invalid format, unsafe path, duplicate entry, or limit exceeded.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { packBytesSync } from "vael:archive";
+
+const bytes = packBytesSync(
+  [{ path: "app/hello.txt", data: "hello\n", mode: 0o644 }],
+  { format: "tar.gz", level: 6 },
+);
+console.log(bytes.byteLength);
+```
 
 ### unpackBytesSync
 
@@ -136,21 +157,41 @@ compression-bomb (`VAEL_ARCHIVE_ZIP_BOMB`) protections.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>ArchiveError</code> — on invalid format, corrupt archive, unsafe path, limit exceeded, or zip bomb.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { packBytesSync, unpackBytesSync } from "vael:archive";
+
+const raw = packBytesSync([{ path: "note.txt", data: "hi" }], { format: "zip" });
+const entries = unpackBytesSync(raw, { limits: { maxEntries: 100 } });
+console.log(entries[0].path, entries[0].size);
+```
+
 ### list
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> list(path: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#unpackoptions">UnpackOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#archiveentryinfo">ArchiveEntryInfo</a>[]&gt;;</code></pre>
 
 Asynchronously list validated entry metadata in an archive file on disk
 without retaining entry payloads.
 
-Available in `vjs` (`vaeljs`) only; use `listSync` in `vjs-lite`.
+Available in both `vjs` (`vaeljs`) and native `vjs-lite` (`vaeljs-lite`);
+not available on `wasm32`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path to the archive file on disk.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#unpackoptions">UnpackOptions</a></code></td><td>Optional format override and resource limits.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#archiveentryinfo">ArchiveEntryInfo</a>[]&gt;</code> — Promise resolving to an array of <code>ArchiveEntryInfo</code> records.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>ArchiveError</code> — on invalid format, corrupt archive, unsafe path, limit exceeded, or I/O error.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { list } from "vael:archive";
+
+const entries = await list("./release.tar.gz");
+console.log(entries.map((e) => `${e.path} (${e.size})`));
+```
 
 ### listSync
 
@@ -166,9 +207,18 @@ without retaining entry payloads.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>ArchiveError</code> — on invalid format, corrupt archive, unsafe path, limit exceeded, or I/O error.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { listSync } from "vael:archive";
+
+const entries = listSync("./bundle.zip");
+console.log(entries.length);
+```
+
 ### readEntry
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> readEntry(
   path: <span class="vael-tok-kw">string</span>,
   entryPath: <span class="vael-tok-kw">string</span>,
@@ -178,13 +228,23 @@ without retaining entry payloads.
 Asynchronously read and verify a single regular file entry from an archive
 file on disk.
 
-Available in `vjs` (`vaeljs`) only; use `readEntrySync` in `vjs-lite`.
+Available in both `vjs` (`vaeljs`) and native `vjs-lite` (`vaeljs-lite`);
+not available on `wasm32`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path to the archive file on disk.</td></tr><tr><td><code>entryPath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Normalized archive-relative path of the regular file entry.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#unpackoptions">UnpackOptions</a></code></td><td>Optional format override and resource limits.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code> — Promise resolving to the uncompressed file bytes.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>ArchiveError</code> — on missing entry, directory entry, unsafe path, limit exceeded, zip bomb, or I/O error.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { readEntry } from "vael:archive";
+
+const bytes = await readEntry("./release.tar.gz", "pkg/manifest.json");
+console.log(new TextDecoder().decode(bytes));
+```
 
 ### readEntrySync
 
@@ -204,9 +264,18 @@ file on disk.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>ArchiveError</code> — on missing entry, directory entry, unsafe path, limit exceeded, zip bomb, or I/O error.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { readEntrySync } from "vael:archive";
+
+const bytes = readEntrySync("./bundle.zip", "README.md");
+console.log(bytes.byteLength);
+```
+
 ### extract
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> extract(
   archivePath: <span class="vael-tok-kw">string</span>,
   destDir: <span class="vael-tok-kw">string</span>,
@@ -216,13 +285,34 @@ file on disk.
 Asynchronously extract an archive file into `destDir` with symlink guards,
 canonical containment checks, and atomic overwrite policy.
 
-Available in `vjs` (`vaeljs`) only; use `extractSync` in `vjs-lite`.
+Available in both `vjs` (`vaeljs`) and native `vjs-lite` (`vaeljs-lite`);
+not available on `wasm32`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>archivePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path to the archive file on disk.</td></tr><tr><td><code>destDir</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Destination directory on disk.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#extractoptions">ExtractOptions</a></code></td><td>Optional format, overwrite policy, stripComponents, and limits.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#extractresult">ExtractResult</a>&gt;</code> — Promise resolving to <code>ExtractResult</code> summary counts.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>ArchiveError</code> — on unsafe path, existing target (<code>overwrite: false</code>), limit exceeded, zip bomb, or I/O error.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { extract } from "vael:archive";
+
+const res = await extract("./release.tar.gz", "./out");
+console.log(res.filesExtracted, res.totalBytes);
+```
+
+```ts
+import { extract } from "vael:archive";
+
+const res = await extract("./pkg.tar.zst", "./app", {
+  stripComponents: 1,
+  overwrite: true,
+  limits: { maxFileBytes: 16 * 1024 * 1024 },
+});
+console.log(res.dirsCreated, res.filesExtracted);
+```
 
 ### extractSync
 
@@ -242,9 +332,28 @@ canonical containment checks, and atomic overwrite policy.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>ArchiveError</code> — on unsafe path, existing target (<code>overwrite: false</code>), limit exceeded, zip bomb, or I/O error.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { extractSync } from "vael:archive";
+
+const res = extractSync("./bundle.zip", "./dist");
+console.log(res.filesExtracted, res.totalBytes);
+```
+
+```ts
+import { extractSync } from "vael:archive";
+
+const res = extractSync("./release.tar.gz", "./dist", {
+  stripComponents: 1,
+  overwrite: true,
+});
+console.log(res.filesExtracted);
+```
+
 ### create
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> create(
   destPath: <span class="vael-tok-kw">string</span>,
   sources: <span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#createsource">CreateSource</a>)[],
@@ -255,13 +364,33 @@ Asynchronously create an archive file at `destPath` from host files or
 directories without following symlinks, writing via a sibling temp file
 and atomic commit.
 
-Available in `vjs` (`vaeljs`) only; use `createSync` in `vjs-lite`.
+Available in both `vjs` (`vaeljs`) and native `vjs-lite` (`vaeljs-lite`);
+not available on `wasm32`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>destPath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Destination archive file path.</td></tr><tr><td><code>sources</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#createsource">CreateSource</a>)[]</code></td><td>Host file/directory paths or <code>CreateSource</code> mappings.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#createoptions">CreateOptions</a></code></td><td>Format, optional compression level, and overwrite flag.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#createresult">CreateResult</a>&gt;</code> — Promise resolving to <code>CreateResult</code> summary.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>ArchiveError</code> — on existing destination (<code>overwrite: false</code>), unsafe path, or I/O error.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { create } from "vael:archive";
+
+const res = await create("./dist.tar.gz", ["./build", "./README.md"]);
+console.log(res.entriesWritten, res.archiveBytes);
+```
+
+```ts
+import { create } from "vael:archive";
+
+const res = await create("./release.zip", [
+  { path: "./target/release/vjs", archivePath: "bin/vjs" },
+  { path: "./README.md", archivePath: "docs/README.md" },
+], { format: "zip", level: 9, overwrite: true });
+console.log(res.path, res.entriesWritten);
+```
 
 ### createSync
 
@@ -282,6 +411,24 @@ and atomic commit.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>ArchiveError</code> — on existing destination (<code>overwrite: false</code>), unsafe path, or I/O error.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createSync } from "vael:archive";
+
+const res = createSync("./backup.tar.zst", ["./config"], { level: 3 });
+console.log(res.entriesWritten, res.archiveBytes);
+```
+
+```ts
+import { createSync } from "vael:archive";
+
+const res = createSync("./artifact.zip", [
+  { path: "./dist/app.js", archivePath: "app/index.js" },
+], { overwrite: true });
+console.log(res.path);
+```
+
 ## Classes
 
 ### ArchiveError
@@ -295,12 +442,22 @@ and atomic commit.
 
 Error thrown by `vael:archive` operations carrying a stable
 `VAEL_ARCHIVE_*` error code.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(code: <a class="vael-type-link" href="#archiveerrorcode">ArchiveErrorCode</a>, message: <span class="vael-tok-kw">string</span>);</code></pre>
 
 Construct an `ArchiveError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>code</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archiveerrorcode">ArchiveErrorCode</a></code></td><td>Machine-readable <code>ArchiveErrorCode</code>.</td></tr><tr><td><code>message</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable error message.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ArchiveError } from "vael:archive";
+
+const err = new ArchiveError("VAEL_ARCHIVE_UNSAFE_PATH", "path traversal rejected");
+console.log(err.name, err.code);
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;ArchiveError&quot;</span></code></td><td>Error name (<code>&quot;ArchiveError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>code</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archiveerrorcode">ArchiveErrorCode</a></code></td><td>Machine-readable <code>VAEL_ARCHIVE_*</code> error classification.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 

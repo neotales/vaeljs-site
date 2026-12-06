@@ -79,6 +79,15 @@ Parse a URL query string `str` into a key/value object.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#parsedurlquery">ParsedUrlQuery</a></code> — Parsed query object.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { parse } from "node:querystring";
+
+console.log(parse("name=vael&tag=a&tag=b"));
+// { name: "vael", tag: ["a", "b"] }
+```
+
 ### stringify
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -95,6 +104,15 @@ Serialize `obj` into a URL query string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Serialized query string.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stringify } from "node:querystring";
+
+console.log(stringify({ name: "vael", tag: ["a", "b"] }));
+// "name=vael&tag=a&tag=b"
+```
+
 ### escape
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -106,6 +124,14 @@ Percent-encode `str` for use in a URL query string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Percent-encoded string.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { escape } from "node:querystring";
+
+console.log(escape("hello world&more=1")); // "hello%20world%26more%3D1"
+```
+
 ### unescape
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -116,6 +142,14 @@ Decode percent-encoded sequences and `"+"` spaces in `str`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>str</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Percent-encoded string to decode.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Decoded string.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { unescape } from "node:querystring";
+
+console.log(unescape("hello+world%21")); // "hello world!"
+```
 
 ## Interfaces
 

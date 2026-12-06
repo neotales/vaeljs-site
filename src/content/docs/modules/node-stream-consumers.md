@@ -71,6 +71,16 @@ Consume `stream` completely and resolve with an `ArrayBuffer` of its bytes.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;</code> — Promise resolving to the collected <code>ArrayBuffer</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+import { arrayBuffer } from "node:stream/consumers";
+
+const ab = await arrayBuffer(Readable.from(["hello"]));
+console.log(ab.byteLength); // 5
+```
+
 ### blob
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -81,6 +91,16 @@ Consume `stream` completely and resolve with a `Blob` of its bytes.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#streamconsumerinput">StreamConsumerInput</a></code></td><td>Readable Node stream, Web stream, or async iterable.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#bloblike">BlobLike</a>&gt;</code> — Promise resolving to a <code>Blob</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+import { blob } from "node:stream/consumers";
+
+const b = await blob(Readable.from(["payload"]));
+console.log(b.size, await b.text());
+```
 
 ### buffer
 
@@ -93,6 +113,16 @@ Consume `stream` completely and resolve with a `Buffer` (`Uint8Array` subclass).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code> — Promise resolving to the collected <code>Buffer</code> bytes.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+import { buffer } from "node:stream/consumers";
+
+const buf = await buffer(Readable.from(["hello"]));
+console.log(buf.byteLength); // 5
+```
+
 ### bytes
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -103,6 +133,16 @@ Consume `stream` completely and resolve with a `Uint8Array` of its bytes.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#streamconsumerinput">StreamConsumerInput</a></code></td><td>Readable Node stream, Web stream, or async iterable.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code> — Promise resolving to the collected <code>Uint8Array</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+import { bytes } from "node:stream/consumers";
+
+const raw = await bytes(Readable.from(["hello"]));
+console.log(raw.byteLength); // 5
+```
 
 ### json
 
@@ -115,6 +155,16 @@ Consume `stream` completely, decode as UTF-8, and parse with `JSON.parse`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code> — Promise resolving to the parsed JSON value.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+import { json } from "node:stream/consumers";
+
+const data = await json(Readable.from(['{"ok":true}']));
+console.log(data); // { ok: true }
+```
+
 ### text
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -125,6 +175,16 @@ Consume `stream` completely and decode as a UTF-8 string.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#streamconsumerinput">StreamConsumerInput</a></code></td><td>Readable Node stream, Web stream, or async iterable.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code> — Promise resolving to the decoded UTF-8 string.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+import { text } from "node:stream/consumers";
+
+const out = await text(Readable.from(["hello ", "world"]));
+console.log(out); // "hello world"
+```
 
 ## Interfaces
 
@@ -155,6 +215,17 @@ Read blob contents into a new `ArrayBuffer`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+import { blob } from "node:stream/consumers";
+
+const b = await blob(Readable.from(["abc"]));
+const ab = await b.arrayBuffer();
+console.log(ab.byteLength); // 3
+```
+
 #### BlobLike.bytes
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -164,6 +235,16 @@ Read blob contents into a `Uint8Array`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+import { blob } from "node:stream/consumers";
+
+const b = await blob(Readable.from(["abc"]));
+console.log(await b.bytes());
+```
+
 #### BlobLike.text
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -172,6 +253,16 @@ Read blob contents into a `Uint8Array`.
 Decode blob contents as UTF-8 text.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+import { blob } from "node:stream/consumers";
+
+const b = await blob(Readable.from(["hello"]));
+console.log(await b.text()); // "hello"
+```
 
 #### BlobLike.slice
 
@@ -183,6 +274,16 @@ Create a sliced `Blob` sharing the underlying data range.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>contentType</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#bloblike">BlobLike</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+import { blob } from "node:stream/consumers";
+
+const b = await blob(Readable.from(["abcdef"]));
+console.log(await b.slice(0, 3).text()); // "abc"
+```
 
 ## Type Aliases
 

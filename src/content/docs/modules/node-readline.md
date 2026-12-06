@@ -92,6 +92,17 @@ Clear the current line of `stream` in direction `dir`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>false</code> if stream backpressure is active, otherwise <code>true</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { clearLine } from "node:readline";
+
+clearLine(process.stdout, 0, () => {
+  process.stdout.write("cleared\n");
+});
+```
+
 ### clearScreenDown
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -105,6 +116,15 @@ Clear the screen of `stream` from the cursor position downward.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readlineoutputstream">ReadlineOutputStream</a></code></td><td>Target writable TTY stream.</td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional completion callback.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>false</code> if stream backpressure is active, otherwise <code>true</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { clearScreenDown } from "node:readline";
+
+clearScreenDown(process.stdout);
+```
 
 ### createInterface
 
@@ -123,6 +143,28 @@ Create a new callback-based `readline.Interface`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>createInterface(options)</code></div><p>Create a new callback-based <code>readline.Interface</code> from <code>options</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readlineoptions">ReadLineOptions</a></code></td><td>Interface configuration.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#interface">Interface</a></code> — New <code>Interface</code> instance.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface(process.stdin, process.stdout);
+rl.on("line", (line) => console.log(line));
+```
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({
+  input: process.stdin,
+  output: process.stdout,
+  prompt: "vjs> ",
+});
+rl.prompt();
+```
+
 ### cursorTo
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -139,6 +181,15 @@ Move the cursor to column `x` and optional row `y` on `stream`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>false</code> if stream backpressure is active, otherwise <code>true</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { cursorTo } from "node:readline";
+
+cursorTo(process.stdout, 0, 0);
+```
+
 ### emitKeypressEvents
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -152,6 +203,18 @@ Cause `stream` to emit `"keypress"` events for decoded input sequences.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readlineinputstream">ReadlineInputStream</a></code></td><td>Readable input stream.</td></tr><tr><td><code>readlineInterface</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#interface">Interface</a></code></td><td>Optional associated <code>Interface</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { emitKeypressEvents } from "node:readline";
+
+emitKeypressEvents(process.stdin);
+process.stdin.on("keypress", (_str, key) => {
+  console.log(key);
+});
+```
 
 ### moveCursor
 
@@ -168,6 +231,15 @@ Move the cursor relative to its current position by `(dx, dy)` on `stream`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readlineoutputstream">ReadlineOutputStream</a></code></td><td>Target writable TTY stream.</td></tr><tr><td><code>dx</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Horizontal column delta.</td></tr><tr><td><code>dy</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Vertical row delta.</td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional completion callback.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>false</code> if stream backpressure is active, otherwise <code>true</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { moveCursor } from "node:readline";
+
+moveCursor(process.stdout, 2, -1);
+```
 
 ## Classes
 
@@ -215,6 +287,17 @@ Return the current prompt string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin, prompt: "app> " });
+console.log(rl.getPrompt()); // "app> "
+rl.close();
+```
+
 #### Interface.setPrompt
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -226,6 +309,17 @@ Set the prompt string rendered by `prompt()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin, output: process.stdout });
+rl.setPrompt("cli> ");
+rl.prompt();
+```
+
 #### Interface.prompt
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -236,6 +330,16 @@ Write the configured prompt to `output` and await user input.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>preserveCursor</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin, output: process.stdout, prompt: "$ " });
+rl.prompt(true);
+```
 
 #### Interface.question
 
@@ -253,6 +357,31 @@ Display `query` as a prompt and pass the user's answer line to `callback`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>question(query, options, callback)</code></div><p>Display <code>query</code> with abort options and pass the answer line to <code>callback</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>query</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline">{ signal?: <a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a> }</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(answer: <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin, output: process.stdout });
+rl.question("Name? ", (answer) => {
+  console.log(`Hello, ${answer}`);
+  rl.close();
+});
+```
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const ac = new AbortController();
+const rl = createInterface({ input: process.stdin, output: process.stdout });
+rl.question("Token? ", { signal: ac.signal }, (answer) => {
+  console.log(answer);
+  rl.close();
+});
+```
+
 #### Interface.pause
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -261,6 +390,16 @@ Display `query` as a prompt and pass the user's answer line to `callback`.
 Pause reading from `input`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin });
+rl.pause();
+```
 
 #### Interface.resume
 
@@ -271,6 +410,16 @@ Resume reading from `input`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin });
+rl.pause().resume();
+```
+
 #### Interface.close
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -279,6 +428,16 @@ Resume reading from `input`.
 Close the interface and release ownership of `input` and `output`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin });
+rl.close();
+```
 
 #### Interface.write
 
@@ -291,6 +450,17 @@ Simulate writing `data` or `key` input to the interface.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin, output: process.stdout });
+rl.write("help\n");
+rl.close();
+```
+
 #### Interface.getCursorPos
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -299,6 +469,18 @@ Simulate writing `data` or `key` input to the interface.
 Return the current prompt cursor `{ rows, cols }`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#cursorpos">CursorPos</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin, output: process.stdout });
+const { rows, cols } = rl.getCursorPos();
+console.log(rows, cols);
+rl.close();
+```
 
 #### Interface.on
 
@@ -311,6 +493,16 @@ Register an event listener (`"line"`, `"close"`, `"pause"`, `"resume"`, `"SIGINT
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin });
+rl.on("line", (line) => console.log("line:", line));
+```
+
 #### Interface.once
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -321,6 +513,16 @@ Register a one-time event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin });
+rl.once("close", () => console.log("closed"));
+```
 
 #### Interface.off
 
@@ -333,6 +535,17 @@ Remove an event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin });
+const onLine = (line: string) => console.log(line);
+rl.on("line", onLine).off("line", onLine);
+```
+
 #### Interface.emit
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -344,6 +557,17 @@ Synchronously emit an event.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin });
+rl.on("pause", () => console.log("paused"));
+rl.emit("pause");
+```
+
 #### Interface.[Symbol.asyncIterator]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -353,6 +577,18 @@ Iterate asynchronously over input lines.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+const rl = createInterface({ input: process.stdin });
+for await (const line of rl) {
+  console.log(line);
+}
+```
+
 #### Interface.[Symbol.dispose]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -361,6 +597,18 @@ Iterate asynchronously over input lines.
 Close the interface when disposed via `using`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import { createInterface } from "node:readline";
+
+{
+  using rl = createInterface({ input: process.stdin });
+  rl.setPrompt("> ");
+}
+```
 
 ## Interfaces
 
@@ -391,6 +639,16 @@ Register an `"abort"` listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "node:readline";
+
+const controller = new AbortController();
+const signal: AbortSignalLike = controller.signal;
+signal.addEventListener("abort", () => console.log("aborted"), { once: true });
+```
+
 #### AbortSignalLike.removeEventListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -401,6 +659,18 @@ Unregister an `"abort"` listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "node:readline";
+
+const controller = new AbortController();
+const signal: AbortSignalLike = controller.signal;
+const onAbort = () => console.log("aborted");
+signal.addEventListener("abort", onAbort);
+signal.removeEventListener?.("abort", onAbort);
+```
 
 ### ReadlineInputStream
 
@@ -426,6 +696,16 @@ Register a stream event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import type { ReadlineInputStream } from "node:readline";
+
+const input: ReadlineInputStream = process.stdin;
+input.on("data", (chunk) => console.log(chunk));
+```
+
 #### ReadlineInputStream.pause
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -435,6 +715,16 @@ Pause stream reading.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import type { ReadlineInputStream } from "node:readline";
+
+const input: ReadlineInputStream = process.stdin;
+input.pause?.();
+```
+
 #### ReadlineInputStream.resume
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -443,6 +733,16 @@ Pause stream reading.
 Resume stream reading.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import type { ReadlineInputStream } from "node:readline";
+
+const input: ReadlineInputStream = process.stdin;
+input.resume?.();
+```
 
 ### ReadlineOutputStream
 
@@ -465,6 +765,16 @@ Write text or bytes to the destination stream.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import process from "node:process";
+import type { ReadlineOutputStream } from "node:readline";
+
+const output: ReadlineOutputStream = process.stdout;
+output.write("Prompt> ");
+```
 
 ### Key
 

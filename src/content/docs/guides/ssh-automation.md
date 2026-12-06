@@ -1,13 +1,13 @@
 ---
 title: "SSH Automation, Agents & SFTP (vael:ssh)"
-description: Practical guide to vael:ssh — async-first vjs and synchronous vjs-lite profiles, mandatory host-key pinning, Unix/Windows OpenSSH ssh-agent & agentSocket, encrypted private keys, VAEL_SSH_BUSY concurrency, and native SFTP transfers.
+description: Practical guide to vael:ssh — async-first and *Sync parity across vjs and native vjs-lite, mandatory host-key pinning, Unix/Windows OpenSSH ssh-agent & agentSocket, encrypted private keys, VAEL_SSH_BUSY concurrency, and native SFTP transfers.
 ---
 
-[`vael:ssh`](/modules/vael-ssh/) provides async-first (`vjs`) and synchronous (`vjs` & `vjs-lite`) SSH-2 command execution and native SFTP v3 (`conn.sftp`) without spawning a shell or reading implicit user config files (`~/.ssh/config` or `~/.ssh/known_hosts`).
+[`vael:ssh`](/modules/vael-ssh/) provides async-first and synchronous SSH-2 command execution and native SFTP v3 (`conn.sftp`) across both **`vjs`** (V8) and native **`vjs-lite`** (QuickJS) without spawning a shell or reading implicit user config files (`~/.ssh/config` or `~/.ssh/known_hosts`).
 
-:::note[Runtime Profiles (`vjs` vs `vjs-lite`)]
-- **`vjs` (V8):** Async worker-pool defaults (`connect`, `conn.exec`, `conn.close`, `conn.sftp.*`, `[Symbol.asyncDispose]()`) plus `*Sync` counterparts (`connectSync`, `conn.execSync`, `conn.closeSync`, `conn.sftp.*Sync`, `[Symbol.dispose]()`).
-- **`vjs-lite` (QuickJS):** Strict synchronous subset only (`connectSync`, `conn.execSync`, `conn.closeSync`, `conn.sftp.*Sync`, `[Symbol.dispose]()`, and constants). Async methods (`connect`, `exec`, `close`, `conn.sftp.stat`, etc.) are omitted in `vjs-lite`.
+:::note[Runtime Profiles (`vjs`, `vjs-lite` & `wasm32`)]
+- **Both `vjs` (V8) and native `vjs-lite` (QuickJS):** Expose the full async-first surface (`connect`, `conn.exec`, `conn.close`, `conn.sftp.*`, `[Symbol.asyncDispose]()`) via worker pools (`HostReactor` on `vjs-lite`, zero Tokio) alongside `*Sync` counterparts (`connectSync`, `conn.execSync`, `conn.closeSync`, `conn.sftp.*Sync`, `[Symbol.dispose]()`).
+- **`wasm32`:** `vael:ssh` requires native TCP/socket/agent I/O and is unavailable on `wasm32-unknown-unknown`.
 :::
 
 ## 1. Mandatory Host-Key Pinning
@@ -19,7 +19,7 @@ description: Practical guide to vael:ssh — async-first vjs and synchronous vjs
 
 Omitting both throws `VAEL_SSH_HOST_KEY_REQUIRED`, and providing both throws `TypeError`.
 
-### Async-First (`vjs` with `await using`)
+### Async-First (`vjs` & native `vjs-lite` with `await using`)
 
 ```ts
 import { readTextFile } from "vael:fs";
@@ -37,7 +37,7 @@ const res = await conn.exec("uname -srm");
 console.log("Exit status:", res.status);
 ```
 
-### Synchronous (`vjs-lite` & `vjs` with `using`)
+### Synchronous (`*Sync` with `using`)
 
 ```ts
 import { readTextFile } from "vael:fs";
@@ -121,7 +121,7 @@ console.log((await conn.exec("systemctl is-active myapp")).status);
 
 - **Dispose explicitly with `await using` / `using` or `close()` / `closeSync()`:** Closing is idempotent and does not send a graceful SSH disconnect packet. Calling `close()`, `closeSync()`, or exiting an `await using` / `using` block **immediately aborts any in-flight operation** on that connection with `VAEL_SSH_CLOSED`. Subsequent calls also fail with `VAEL_SSH_CLOSED`.
 - **Per-connection serialization (`VAEL_SSH_BUSY`):** A single `SshConnection` executes one operation at a time. Starting a concurrent operation on the same connection — either async+async or a `*Sync` call while an async operation is still in flight — fails closed with non-fatal **`VAEL_SSH_BUSY`** while keeping `conn.closed === false`.
-- **Concurrent multi-host fan-out (`vjs`):** Independent `SshConnection` instances run concurrently on a dedicated bounded blocking pool without stalling the V8 event loop:
+- **Concurrent multi-host fan-out:** Independent `SshConnection` instances run concurrently on a dedicated bounded worker pool without stalling the JS event loop:
 
 ```ts
 import { readTextFile } from "vael:fs";
@@ -152,9 +152,9 @@ console.log(results);
 
 ## 4. Native SFTP (`conn.sftp`)
 
-`conn.sftp` exposes an SFTP v3 client scoped to the authenticated `SshConnection` — async methods plus `*Sync` counterparts in `vjs`, and `*Sync` methods only in `vjs-lite`:
+`conn.sftp` exposes an SFTP v3 client scoped to the authenticated `SshConnection` — both async methods and `*Sync` counterparts are available in `vjs` and native `vjs-lite`:
 
-| Async (`vjs`) | Sync (`vjs` & `vjs-lite`) | Purpose & Options |
+| Async (`vjs` & `vjs-lite`) | Sync (`vjs` & `vjs-lite`) | Purpose & Options |
 | --- | --- | --- |
 | `conn.sftp.stat(remotePath)` | `conn.sftp.statSync(remotePath)` | Query metadata (`size`, `isFile`, `isDir`, `isSymlink`, `permissions`, `uid`, `gid`, `atime`, `mtime`), following symlinks. |
 | `conn.sftp.readDir(remotePath, opts?)` | `conn.sftp.readDirSync(remotePath, opts?)` | List entries (`name`, `longName`, `stat`), excluding `.` and `..` (`maxEntries` default `100_000`). |

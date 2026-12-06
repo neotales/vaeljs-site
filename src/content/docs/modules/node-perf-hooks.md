@@ -92,6 +92,17 @@ Create an event-loop delay histogram monitor (`vjs` only).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#intervalhistogram">IntervalHistogram</a></code> — An <code>IntervalHistogram</code> monitor (call <code>.enable()</code> to begin sampling).</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { monitorEventLoopDelay } from "node:perf_hooks";
+
+const h = monitorEventLoopDelay({ resolution: 10 });
+h.enable();
+console.log(h.mean, h.max);
+h.disable();
+```
+
 ## Classes
 
 ### PerformanceEntry
@@ -139,6 +150,15 @@ Return a plain JSON-serializable representation of this entry.
       detail?: <span class="vael-tok-kw">unknown</span>;
     }</code> — Entry summary object.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { performance } from "node:perf_hooks";
+
+const mark = performance.mark("checkpoint");
+console.log(JSON.stringify(mark.toJSON()));
+```
+
 ### PerformanceMark
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -149,12 +169,22 @@ Return a plain JSON-serializable representation of this entry.
 }</code></pre>
 
 Performance timeline mark created by `performance.mark()`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(name: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#performancemarkoptions">PerformanceMarkOptions</a>);</code></pre>
 
 Construct a `PerformanceMark`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Mark identifier.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#performancemarkoptions">PerformanceMarkOptions</a></code></td><td>Optional mark timestamp and detail payload.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PerformanceMark } from "node:perf_hooks";
+
+const mark = new PerformanceMark("task:start", { detail: { step: 1 } });
+console.log(mark.name, mark.entryType, mark.detail);
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>entryType</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;mark&quot;</span></code></td><td>Always <code>&quot;mark&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>duration</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-num">0</span></code></td><td>Always <code>0</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -182,12 +212,24 @@ Performance timeline duration measurement created by `performance.measure()`.
 
 Observer receiving notifications as new `PerformanceEntry` records are
 added to the timeline.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(callback: <a class="vael-type-link" href="#performanceobservercallback">PerformanceObserverCallback</a>);</code></pre>
 
 Construct a `PerformanceObserver`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#performanceobservercallback">PerformanceObserverCallback</a></code></td><td>Callback invoked with matching performance entries.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PerformanceObserver } from "node:perf_hooks";
+
+const observer = new PerformanceObserver((list) => {
+  console.log(list.getEntries().length);
+});
+observer.observe({ entryTypes: ["measure"] });
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>supportedEntryTypes</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>List of entry types supported by this runtime.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -204,6 +246,18 @@ Begin observing entries matching `options`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PerformanceObserver, performance } from "node:perf_hooks";
+
+const observer = new PerformanceObserver((list) => {
+  console.log(list.getEntries().map((e) => e.name));
+});
+observer.observe({ type: "mark", buffered: true });
+performance.mark("ready");
+```
+
 #### PerformanceObserver.disconnect
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -213,6 +267,16 @@ Stop receiving performance entry notifications.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PerformanceObserver } from "node:perf_hooks";
+
+const observer = new PerformanceObserver(() => {});
+observer.observe({ entryTypes: ["mark"] });
+observer.disconnect();
+```
+
 #### PerformanceObserver.takeRecords
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -221,6 +285,18 @@ Stop receiving performance entry notifications.
 Drain and return any queued entries not yet delivered to the callback.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#performanceentry">PerformanceEntry</a>[]</code> — Array of buffered <code>PerformanceEntry</code> items.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PerformanceObserver, performance } from "node:perf_hooks";
+
+const observer = new PerformanceObserver(() => {});
+observer.observe({ entryTypes: ["mark"] });
+performance.mark("queued");
+const pending = observer.takeRecords();
+console.log(pending.length);
+```
 
 ## Interfaces
 
@@ -272,6 +348,19 @@ Return all observed entries in chronological order.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#performanceentry">PerformanceEntry</a>[]</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PerformanceObserver } from "node:perf_hooks";
+
+const observer = new PerformanceObserver((list) => {
+  for (const entry of list.getEntries()) {
+    console.log(entry.name, entry.duration);
+  }
+});
+observer.observe({ entryTypes: ["mark"] });
+```
+
 #### PerformanceObserverEntryList.getEntriesByName
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -283,6 +372,18 @@ Return observed entries matching `name` and optional `type`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#performanceentry">PerformanceEntry</a>[]</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PerformanceObserver } from "node:perf_hooks";
+
+const observer = new PerformanceObserver((list) => {
+  const matches = list.getEntriesByName("init", "mark");
+  console.log(matches.length);
+});
+observer.observe({ entryTypes: ["mark"] });
+```
+
 #### PerformanceObserverEntryList.getEntriesByType
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -293,6 +394,18 @@ Return observed entries matching `type`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#performanceentry">PerformanceEntry</a>[]</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PerformanceObserver } from "node:perf_hooks";
+
+const observer = new PerformanceObserver((list) => {
+  const measures = list.getEntriesByType("measure");
+  console.log(measures.length);
+});
+observer.observe({ entryTypes: ["measure"] });
+```
 
 ### PerformanceObserverObserveOptions
 
@@ -362,6 +475,16 @@ Return current high-resolution monotonic timestamp in milliseconds.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { performance } from "node:perf_hooks";
+
+const t0 = performance.now();
+const t1 = performance.now();
+console.log(t1 - t0);
+```
+
 #### Performance.mark
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -372,6 +495,15 @@ Record a named timestamp mark in the performance timeline.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#performancemarkoptions">PerformanceMarkOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#performancemark">PerformanceMark</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { performance } from "node:perf_hooks";
+
+const mark = performance.mark("db:start", { detail: { query: "SELECT 1" } });
+console.log(mark.startTime);
+```
 
 #### Performance.measure
 
@@ -388,6 +520,25 @@ Record a duration measurement between marks or timestamps.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#performancemeasure">PerformanceMeasure</a></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { performance } from "node:perf_hooks";
+
+performance.mark("a");
+performance.mark("b");
+const entry = performance.measure("a-to-b", "a", "b");
+console.log(entry.duration);
+```
+
+```ts
+import { performance } from "node:perf_hooks";
+
+const start = performance.now();
+const entry = performance.measure("explicit", { start, duration: 12.5 });
+console.log(entry.duration); // 12.5
+```
+
 #### Performance.clearMarks
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -398,6 +549,15 @@ Remove named mark(s) or all marks from the timeline.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { performance } from "node:perf_hooks";
+
+performance.mark("temp");
+performance.clearMarks("temp");
+```
 
 #### Performance.clearMeasures
 
@@ -410,6 +570,15 @@ Remove named measure(s) or all measures from the timeline.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { performance } from "node:perf_hooks";
+
+performance.measure("op");
+performance.clearMeasures("op");
+```
+
 #### Performance.getEntries
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -418,6 +587,15 @@ Remove named measure(s) or all measures from the timeline.
 Return all recorded entries in chronological order.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#performanceentry">PerformanceEntry</a>[]</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { performance } from "node:perf_hooks";
+
+performance.mark("step-1");
+console.log(performance.getEntries().length);
+```
 
 #### Performance.getEntriesByName
 
@@ -430,6 +608,15 @@ Return recorded entries matching `name` and optional `type`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#performanceentry">PerformanceEntry</a>[]</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { performance } from "node:perf_hooks";
+
+performance.mark("render");
+console.log(performance.getEntriesByName("render", "mark").length);
+```
+
 #### Performance.getEntriesByType
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -441,6 +628,15 @@ Return recorded entries matching `type`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#performanceentry">PerformanceEntry</a>[]</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { performance } from "node:perf_hooks";
+
+performance.mark("boot");
+console.log(performance.getEntriesByType("mark").length);
+```
+
 #### Performance.toJSON
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -449,6 +645,14 @@ Return recorded entries matching `type`.
 Return a JSON representation containing `timeOrigin`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">{ timeOrigin: <span class="vael-tok-kw">number</span> }</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { performance } from "node:perf_hooks";
+
+console.log(performance.toJSON().timeOrigin);
+```
 
 ### EventLoopDelayMonitorOptions
 
@@ -493,6 +697,16 @@ Start collecting event-loop delay samples.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { monitorEventLoopDelay } from "node:perf_hooks";
+
+const histogram = monitorEventLoopDelay({ resolution: 20 });
+console.log(histogram.enable());
+histogram.disable();
+```
+
 #### IntervalHistogram.disable
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -502,6 +716,16 @@ Stop collecting event-loop delay samples.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { monitorEventLoopDelay } from "node:perf_hooks";
+
+const histogram = monitorEventLoopDelay();
+histogram.enable();
+console.log(histogram.disable());
+```
+
 #### IntervalHistogram.reset
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -510,6 +734,17 @@ Stop collecting event-loop delay samples.
 Reset all collected histogram statistics.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { monitorEventLoopDelay } from "node:perf_hooks";
+
+const histogram = monitorEventLoopDelay();
+histogram.enable();
+histogram.reset();
+histogram.disable();
+```
 
 #### IntervalHistogram.percentile
 
@@ -521,6 +756,17 @@ Return the delay value at the given `percentile` (`0 < percentile <= 100`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>percentile</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { monitorEventLoopDelay } from "node:perf_hooks";
+
+const histogram = monitorEventLoopDelay();
+histogram.enable();
+console.log(histogram.percentile(99));
+histogram.disable();
+```
 
 ## Type Aliases
 

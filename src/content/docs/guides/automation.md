@@ -3,7 +3,7 @@ title: Automation Recipes
 description: Practical automation scripts using vael:fs, node:child_process, vael:ssh, vael:age, vael:template, vael:cron, and shared vael:test suites.
 ---
 
-VaelJS is built for deterministic, shell-free operational scripting. Core automation modules (`vael:fs`, `vael:template`, `vael:crypto`, `node:child_process`, `vael:test`, and synchronous `vael:ssh` `*Sync`) work identically on both **`vjs`** and **`vjs-lite`**, while async worker-pool `vael:ssh` (`connect`, `exec`, `sftp.*`), async scheduling (`vael:cron`), and binary encryption (`vael:age`) target **`vjs`**.
+VaelJS is built for deterministic, shell-free operational scripting. Core automation modules (`vael:fs`, `vael:template`, `vael:crypto`, `node:child_process`, `vael:test`, and async + `*Sync` `vael:ssh` / `vael:fetch` / `vael:exec` / `vael:archive`) work identically on both **`vjs`** and native **`vjs-lite`**, while async scheduling (`vael:cron`) and binary encryption (`vael:age`) target **`vjs`** (and pure `vael:*` subsets run on `wasm32` without native I/O).
 
 ## Atomic Filesystem Operations (`vael:fs`)
 
@@ -59,10 +59,10 @@ Because no shell is invoked, arguments containing spaces or metacharacters are n
 
 ## Remote SSH Execution (`vael:ssh`)
 
-`vael:ssh` connects with **mandatory host-key verification** (`hostKey` or `knownHosts`) and never reads `~/.ssh/config` or `~/.ssh/known_hosts`. On `vjs`, use the async-first API (`connect`, `conn.exec`, `await using`); on `vjs-lite`, use the synchronous subset (`connectSync`, `conn.execSync`, `using`):
+`vael:ssh` connects with **mandatory host-key verification** (`hostKey` or `knownHosts`) and never reads `~/.ssh/config` or `~/.ssh/known_hosts`. Both `vjs` and native `vjs-lite` expose the async-first API (`connect`, `conn.exec`, `await using`) and `*Sync` counterparts (`connectSync`, `conn.execSync`, `using`) — not available on `wasm32`:
 
 ```ts
-// vjs (V8): async-first with await using
+// Runs identically on both vjs and native vjs-lite (async-first with await using)
 import { connect } from "vael:ssh";
 import { readFile } from "vael:fs";
 import { Buffer } from "node:buffer";
@@ -85,7 +85,7 @@ if (res.status !== 0) {
 console.log(Buffer.from(res.stdout).toString("utf8").trim());
 ```
 
-For `vjs-lite` (or synchronous scripts on `vjs`), swap in `using conn = connectSync(...)` and `conn.execSync("uptime")`. Auth requires exactly one of `password`, `privateKey` (in-memory PKCS#8 or OpenSSH key bytes), or SSH agent (`agent: true` / `agentSocket`). Output is bounded to `MAX_OUTPUT_BYTES` (`8 MiB`), remote `stderr` is discarded, and concurrent calls on the same connection fail closed with `VAEL_SSH_BUSY` (while `conn.closed` remains `false`).
+For synchronous scripts on either `vjs` or `vjs-lite`, swap in `using conn = connectSync(...)` and `conn.execSync("uptime")`. Auth requires exactly one of `password`, `privateKey` (in-memory PKCS#8 or OpenSSH key bytes), or SSH agent (`agent: true` / `agentSocket`). Output is bounded to `MAX_OUTPUT_BYTES` (`8 MiB`), remote `stderr` is discarded, and concurrent calls on the same connection fail closed with `VAEL_SSH_BUSY` (while `conn.closed` remains `false`).
 
 ## Age-Encrypted Secrets (`vael:age`, `vjs` only)
 
@@ -164,4 +164,4 @@ test("template renders default port", () => {
 });
 ```
 
-Avoid `test(name, fn, { timeout })` in shared suites: even though native `vjs-lite` ships zero-Tokio timers for `vael:concurrency` and `vael:resilience`, `vael:test` `{ timeout }` remains V8-only and rejects with `VAEL_TEST_NO_TIMER` in `vjs-lite`.
+Per-test `{ timeout }` options work in both `vjs` and native `vjs-lite` (`timers` feature); avoid `{ timeout }` only when targeting `wasm32` (or `--no-default-features` builds without `timers`), which reject `{ timeout }` with `VAEL_TEST_NO_TIMER`.

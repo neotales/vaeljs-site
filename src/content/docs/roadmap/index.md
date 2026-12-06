@@ -1,6 +1,6 @@
 ---
 title: Public Roadmap
-description: Transparent release status for VaelJS v0.0.0-alpha.5 (latest tagged release), crates.io publication, M1–M10 shipped deliverables, and gated future milestones.
+description: Transparent release status for VaelJS v0.0.0-alpha.7 (latest full release), v0.0.0-alpha.6 crates-only release, historical alpha.0–alpha.5 milestones, crates.io publication, and gated future milestones.
 ---
 
 VaelJS is developed openly with an explicit contract: ship verified features cleanly, document limits honestly, and avoid promising unbuilt integrations before their foundations exist.
@@ -9,18 +9,32 @@ VaelJS is developed openly with an explicit contract: ship verified features cle
 VaelJS is **MIT-licensed and open source**. No paid support tiers are offered right now; community sponsorships and Bitcoin funding options will be considered after a few releases.
 :::
 
-## Shipped in `v0.0.0-alpha.5` (Latest Tagged Release)
+## Shipped in `v0.0.0-alpha.7` (Latest Full Release)
 
-`v0.0.0-alpha.5` is live on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.5) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets** (20 archives including `.tar.zst`, 3 SBOMs, and `SHA256SUMS.txt`), SLSA build provenance, SPDX SBOM attestations, and **15/15 workspace crates published on [crates.io](https://crates.io/crates/vaeljs-lite-core)** at `0.0.0-alpha.5` via automated GitHub OIDC Trusted Publishing.
+`v0.0.0-alpha.7` is the latest full release on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.7) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets**, CycloneDX/SPDX SBOMs, SLSA build provenance, and all **15/15 workspace crates** (`0.0.0-alpha.7`) on [crates.io](https://crates.io/crates/vaeljs-lite-core). It supersedes `v0.0.0-alpha.6` — which published all 15/15 workspace crates (`0.0.0-alpha.6`) to `crates.io` before hitting an isolated Lite CycloneDX SBOM bug in `.github/workflows/release.yml` — delivering the workflow fix alongside the shared Embedder Host Plugin API, unified zero-Tokio `HostReactor` async parity on `vjs-lite`, opt-in `tokio-reactor` / `vael-db*` on `vaeljs-lite-core` / `vjs-lite`, 100% JSDoc `@example` coverage, and explicit `wasm32` compatibility matrices:
+
+| Area | What Shipped in `v0.0.0-alpha.7` (Superseding `v0.0.0-alpha.6` Crates-Only Release) |
+| --- | --- |
+| **Release Pipeline (`.github/workflows/release.yml` SBOM Fix)** | Fixes the isolated `vjs-lite` CycloneDX SBOM generation bug that blocked GitHub Release asset publication on `v0.0.0-alpha.6`, shipping full **24 release assets** (20 binary archives, 3 SBOMs, `SHA256SUMS.txt`), SLSA build provenance, SPDX SBOM attestations, and **15/15** `crates.io` packages at `0.0.0-alpha.7`. |
+| **Shared Embedder Host Plugin API** | Engine-neutral `HostModule`, `HostValue`, `HostBigInt`, `HostError`, `HostCallContext`, `HostMarshalLimits`, and `JsFunctionHandle` (`vaeljs_module_policy::host`) implemented identically in `vaeljs-core` (V8) and `vaeljs-lite-core` (QuickJS), with isolated `"vael-host-native:<specifier>"` bridges, `allow_override_builtin(true)`, multi-turn sessions (`load_file`/`load_source`/`call_function`/`call_export`/`release_function`), unified `Arc<Mutex<W>>` `with_stdout`/`with_stderr`/`with_force_tty`, non-aborting `with_memory_limit`, and standalone `examples/embed-v8/` & `examples/embed-lite-tokio/`. |
+| **VaelJS Lite Async Parity (`62` Default Modules)** | Unified zero-Tokio `HostReactor` + `WorkerPool` + `TimerQueue` expands default `vjs-lite` to **62 modules (`32 vael:*` + `30 node:*`)** — adding async parity across `vael:fetch`, `vael:ssh`, `vael:archive`, `vael:crypto`, `vael:exec` + `ChildProcess`, `vael:test { timeout }`, `node:timers`, `node:timers/promises`, `node:fs/promises`, async `node:zlib`, async `node:crypto`, and `node:child_process.execFile`. |
+| **Opt-In `tokio-reactor` & `vael:db*` on `vaeljs-lite-core`** | Off-by-default Cargo features (`tokio-reactor`, `RuntimeOptions::with_tokio_handle`, `vael-db`..`vael-db-all`) unlock `vael:db` & `vael:db/migrate` on `vaeljs-lite-core` / source-built `vjs-lite` while keeping default `vjs-lite` zero-Tokio and compiling out cleanly on `wasm32`. |
+| **100% JSDoc `@example` & Wasm Matrix** | Added TypeScript `@example` blocks across every exported function, method, constructor, and namespace callable in `vaeljs-dts`, plus explicit `wasm32-unknown-unknown` compatibility matrices across [`EMBEDDING.md`](https://github.com/neotales/vaeljs/blob/dev/EMBEDDING.md) and the [Embedding Guide](/guides/embedding-vaeljs-lite/). |
+
+## Earlier Alpha Releases (`v0.0.0-alpha.0`–`v0.0.0-alpha.5`)
+
+### Shipped in `v0.0.0-alpha.5`
+
+`v0.0.0-alpha.5` shipped on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.5) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets** (20 archives including `.tar.zst`, 3 SBOMs, and `SHA256SUMS.txt`), SLSA build provenance, SPDX SBOM attestations, and **15/15 workspace crates published on [crates.io](https://crates.io/crates/vaeljs-lite-core)** at `0.0.0-alpha.5` via automated GitHub OIDC Trusted Publishing.
 
 | Area | What Shipped in `v0.0.0-alpha.5` |
 | --- | --- |
 | **Five Shared Resilience & Concurrency Modules** | [`vael:error`](/modules/vael-error/) (15 exports), [`vael:results`](/modules/vael-results/) (23 exports), [`vael:concurrency`](/modules/vael-concurrency/) (19 exports), [`vael:resilience`](/modules/vael-resilience/) (12 exports), and [`vael:resilience/http`](/modules/vael-resilience-http/) (3 exports) — enabled by default in both `vaeljs-core`, `vaeljs-lite-core`, and `vaeljs-playground-wasm` (27 `vael:*` modules in Playground). |
-| **Zero-Tokio Native Timers in `vjs-lite`** | `TimerQueue` (`timers` feature, default on native `vaeljs-lite-core`) enables `sleep`, `timeout`, and `CancellationSignal.timeout` on native `vjs-lite` (`hasTimers === true`) without pulling Tokio (`wasm32` / `--no-default-features` report `hasTimers === false` and reject with `VAEL_CONCURRENCY_NO_TIMER`). |
+| **Zero-Tokio Native Timers in `vjs-lite`** | `TimerQueue` (`timers` feature, default on native `vaeljs-lite-core`) enabled `sleep`, `timeout`, and `CancellationSignal.timeout` on native `vjs-lite` (`hasTimers === true`) without pulling Tokio (`wasm32` / `--no-default-features` report `hasTimers === false` and reject with `VAEL_CONCURRENCY_NO_TIMER`). |
 | **crates.io Trusted Publishing (15/15 Crates)** | All **15/15** workspace crates published on `crates.io` at `0.0.0-alpha.5` via automated GitHub OIDC Trusted Publishing (`vaeljs-core`, `vaeljs-lite-core`, `vaeljs-std`, `vaeljs-dts`, `vaeljs-manifest`, `vaeljs-npm`, and sibling workspace crates). |
 | **Full `vael:*` & `node:*` Surface + Tooling** | **80 modules** in `vjs` (41 `vael:*` + 39 `node:*`) and **59 modules** in `vjs-lite` (32 `vael:*` + 27 sync/pure-JS `node:*`), `.ts`/`.mts` stripping via `deno_ast`, `vael.jsonc` workspaces, `vjs types`, `vjs lsp`, and `vjs db migrate`. |
 
-## Earlier Alpha Releases (`v0.0.0-alpha.4` & M1–M9 in `v0.0.0-alpha.3`)
+### Shipped in `v0.0.0-alpha.0`–`v0.0.0-alpha.4` (Including M1–M9)
 
 `v0.0.0-alpha.4` shipped async-first [`vael:ssh`](/modules/vael-ssh/) on `vjs` with `*Sync` parity on `vjs-lite` (`VAEL_SSH_BUSY`, `ShutdownHandle`, `FinalizationRegistry` cleanup), consolidation of 9 stdlib crates into `vaeljs-std` (`23 -> 15` workspace crates), stock `deno_core 0.413.0` (dropping `vendor/deno_core`), `rsa 0.10.0` (eliminating `RUSTSEC-2023-0071`), isolated `vjs-lite` CycloneDX SBOM generation, and initial 15-crate `crates.io` publication & OIDC Trusted Publishing setup. Earlier `v0.0.0-alpha.1` shipped `vjs-lite` `npm:`/`remote` parity via blocking `ureq` + `rustls` and normalized `vael:os` target names, and `v0.0.0-alpha.3` delivered the `.tar.zst` / 24-asset release matrix and M1–M9 stdlib, Node.js compatibility, multi-driver SQL, messaging, and LSP deliverables:
 
@@ -51,5 +65,5 @@ VaelJS is **MIT-licensed and open source**. No paid support tiers are offered ri
 ## Verification & Architecture Docs
 
 - **[Module Reference Overview](/modules/overview/):** Complete index of all 80 `vael:*` and `node:*` modules.
-- **[Node.js Compatibility Matrix](/architecture/node-compat-matrix/):** Live Node `v22.14.0` & WPT URL conformance scorecard across all 39 `vjs` / 27 `vjs-lite` modules.
+- **[Node.js Compatibility Matrix](/architecture/node-compat-matrix/):** Live Node `v22.14.0` & WPT URL conformance scorecard across all 39 `vjs` / 30 `vjs-lite` modules.
 - **[Validation, QA & Security Gates](/architecture/validation-and-security/):** 3-tier QA gates, Known Answer Test (KAT) targets, `cargo-fuzz` parser harnesses, SBOM/SLSA provenance, and release signing architecture.

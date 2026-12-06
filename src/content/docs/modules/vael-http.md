@@ -114,6 +114,8 @@ Create a new `ServeMux` router instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — New empty <code>ServeMux</code> router.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
 ```ts
 import { createRouter, json } from "vael:http";
 
@@ -121,6 +123,16 @@ const router = createRouter();
 router.get("/", () => json({ hello: "vael" }));
 const res = await router.fetch("/");
 console.log(res.json());
+```
+
+```ts
+import { createRouter, json, recover, requestId } from "vael:http";
+
+const router = createRouter();
+router.use(recover(), requestId());
+router.group("/v1", (v1) => {
+  v1.get("/status", () => json({ ok: true }));
+});
 ```
 
 ### response
@@ -136,6 +148,18 @@ Create an immutable `HttpResponse`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid status code or unsafe header values.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { response } from "vael:http";
+
+const res = response("Created", {
+  status: 201,
+  headers: { "content-type": "text/plain; charset=utf-8" },
+});
+console.log(res.status, res.text());
+```
+
 ### json
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -146,6 +170,8 @@ Create an immutable JSON `HttpResponse` (`content-type: application/json; charse
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>JSON-serializable value.</td></tr><tr><td><code>init</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#responseinit">ResponseInit</a></code></td><td>Optional status code and headers.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable JSON <code>HttpResponse</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { json } from "vael:http";
@@ -165,6 +191,15 @@ Create an immutable HTML `HttpResponse` (`content-type: text/html; charset=utf-8
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable HTML <code>HttpResponse</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { html } from "vael:http";
+
+const res = html("<h1>Welcome</h1>");
+console.log(res.status, res.header("content-type"));
+```
+
 ### text
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -175,6 +210,15 @@ Create an immutable plain-text `HttpResponse` (`content-type: text/plain; charse
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>body</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Plain-text body string.</td></tr><tr><td><code>init</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#responseinit">ResponseInit</a></code></td><td>Optional status code and headers.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable plain-text <code>HttpResponse</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { text } from "vael:http";
+
+const res = text("pong");
+console.log(res.status, res.text());
+```
 
 ### redirect
 
@@ -189,6 +233,15 @@ Create an immutable redirect `HttpResponse` (default `302`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid status code or unsafe <code>location</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { redirect } from "vael:http";
+
+const res = redirect("/login", 303);
+console.log(res.status, res.header("location"));
+```
+
 ### noContent
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -199,6 +252,15 @@ Create an immutable `204 No Content` `HttpResponse`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>init</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#responseinit">ResponseInit</a></code></td><td>Optional status/headers overrides (defaults to status <code>204</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable empty <code>HttpResponse</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { noContent } from "vael:http";
+
+const res = noContent({ headers: { "x-deleted": "true" } });
+console.log(res.status, res.body.byteLength); // 204 0
+```
 
 ### setCookie
 
@@ -213,6 +275,20 @@ Return a new `HttpResponse` with an RFC 6265 / CRLF-safe `Set-Cookie` header app
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when cookie name, value, or attributes fail validation.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { json, setCookie } from "vael:http";
+
+const res = setCookie(json({ signedIn: true }), {
+  name: "session",
+  value: "tok_123",
+  path: "/",
+  httpOnly: true,
+  sameSite: "Lax",
+});
+```
+
 ### httpError
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -223,6 +299,14 @@ Construct an `HttpError`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>status</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HTTP status code (<code>400..=599</code>).</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional machine-readable error code.</td></tr><tr><td><code>details</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Optional structured error details.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — New <code>HttpError</code> instance.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { httpError } from "vael:http";
+
+throw httpError(429, "Rate limit exceeded", "RATE_LIMITED", { retryAfter: 60 });
+```
 
 ### badRequest
 
@@ -235,6 +319,14 @@ Construct a `400 Bad Request` `HttpError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — <code>HttpError</code> with <code>status = 400</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { badRequest } from "vael:http";
+
+throw badRequest("Missing query parameter 'id'", "MISSING_ID");
+```
+
 ### unauthorized
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -245,6 +337,14 @@ Construct a `401 Unauthorized` `HttpError`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional machine-readable error code.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — <code>HttpError</code> with <code>status = 401</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { unauthorized } from "vael:http";
+
+throw unauthorized("Authentication required", "AUTH_REQUIRED");
+```
 
 ### forbidden
 
@@ -257,6 +357,14 @@ Construct a `403 Forbidden` `HttpError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — <code>HttpError</code> with <code>status = 403</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { forbidden } from "vael:http";
+
+throw forbidden("Admin role required", "FORBIDDEN");
+```
+
 ### notFound
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -267,6 +375,14 @@ Construct a `404 Not Found` `HttpError`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional machine-readable error code.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — <code>HttpError</code> with <code>status = 404</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { notFound } from "vael:http";
+
+throw notFound("User not found", "USER_NOT_FOUND");
+```
 
 ### conflict
 
@@ -279,6 +395,14 @@ Construct a `409 Conflict` `HttpError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — <code>HttpError</code> with <code>status = 409</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { conflict } from "vael:http";
+
+throw conflict("Email already registered", "EMAIL_TAKEN");
+```
+
 ### methodNotAllowed
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -289,6 +413,14 @@ Construct a `405 Method Not Allowed` `HttpError` with optional `Allow` methods.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>allow</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td>Optional list of allowed HTTP methods for the <code>Allow</code> header.</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — <code>HttpError</code> with <code>status = 405</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { methodNotAllowed } from "vael:http";
+
+throw methodNotAllowed(["GET", "HEAD"]);
+```
 
 ### recover
 
@@ -301,6 +433,15 @@ Middleware that converts `HttpError` to its response and unexpected throws to `5
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#middleware">Middleware</a></code> — Composable <code>Middleware</code> function.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, recover } from "vael:http";
+
+const router = createRouter();
+router.use(recover({ onError: (err, req) => console.error(req.path, err) }));
+```
+
 ### requestId
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -311,6 +452,16 @@ Middleware that propagates or generates a safe `x-request-id` on `ctx.state.requ
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#requestidoptions">RequestIdOptions</a></code></td><td>Optional <code>{ headerName, generator }</code> configuration.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#middleware">Middleware</a></code> — Composable <code>Middleware</code> function.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json, requestId } from "vael:http";
+
+const router = createRouter();
+router.use(requestId());
+router.get("/", (_req, ctx) => json({ requestId: ctx.state.requestId }));
+```
 
 ### logger
 
@@ -323,6 +474,15 @@ Middleware that logs request method, path, status, and duration.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#middleware">Middleware</a></code> — Composable <code>Middleware</code> function.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, logger } from "vael:http";
+
+const router = createRouter();
+router.use(logger({ sink: (entry) => console.log(JSON.stringify(entry)) }));
+```
+
 ### securityHeaders
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -333,6 +493,15 @@ Middleware that attaches `x-content-type-options`, `x-frame-options`, and `refer
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#securityheadersoptions">SecurityHeadersOptions</a></code></td><td>Optional header overrides or <code>false</code> flags to disable individual headers.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#middleware">Middleware</a></code> — Composable <code>Middleware</code> function.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, securityHeaders } from "vael:http";
+
+const router = createRouter();
+router.use(securityHeaders({ frameOptions: "SAMEORIGIN" }));
+```
 
 ### cors
 
@@ -345,6 +514,15 @@ Middleware that handles CORS preflight requests and `Access-Control-*` response 
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#middleware">Middleware</a></code> — Composable <code>Middleware</code> function.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cors, createRouter } from "vael:http";
+
+const router = createRouter();
+router.use(cors({ origin: ["https://app.example.com"], credentials: true }));
+```
+
 ### compose
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -355,6 +533,16 @@ Compose middleware functions left-to-right into a single `Middleware`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...middlewares</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#middleware">Middleware</a>[]</code></td><td>Middleware functions to compose.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#middleware">Middleware</a></code> — Combined <code>Middleware</code> function.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { compose, createRouter, logger, recover, requestId } from "vael:http";
+
+const standardStack = compose(recover(), requestId(), logger());
+const router = createRouter();
+router.use(standardStack);
+```
 
 ### serve
 
@@ -370,14 +558,25 @@ Start a live HTTP/1.1 server backed by `hyper` and `tokio::net::TcpListener`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid handler/router; on invalid options or handler/router.</li><li><code>Error</code> — on bind failure.</li><li><code>RangeError</code> — when <code>port</code> or <code>maxBodyBytes</code> is out of range.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { serve, text } from "vael:http";
+
+await using server = serve((req) => text(`Hello ${req.path}`));
+console.log(server.url);
+```
+
 ```ts
 import { createRouter, serve, text } from "vael:http";
 
 const router = createRouter();
 router.get("/", () => text("ok"));
-const server = serve({ host: "127.0.0.1", port: 0 }, router);
+const ac = new AbortController();
+const server = serve({ host: "127.0.0.1", port: 0, signal: ac.signal }, router);
 console.log(server.url);
-await server.close();
+ac.abort();
+await server.finished;
 ```
 
 ### parseCookies
@@ -391,6 +590,15 @@ Parse an HTTP `Cookie` request header into `{ name: value }` pairs.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code> — Record mapping cookie names to decoded string values.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { parseCookies } from "vael:http";
+
+const cookies = parseCookies("sid=abc123; theme=dark");
+console.log(cookies.sid, cookies.theme);
+```
+
 ### formatSetCookie
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -403,6 +611,21 @@ Format and validate an RFC 6265 / CRLF-safe `Set-Cookie` header value.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Formatted <code>Set-Cookie</code> header string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when cookie name, value, or attributes fail validation.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { formatSetCookie } from "vael:http";
+
+const header = formatSetCookie({
+  name: "sid",
+  value: "abc123",
+  httpOnly: true,
+  secure: true,
+  sameSite: "Strict",
+});
+console.log(header);
+```
 
 ## Classes
 
@@ -443,6 +666,17 @@ Case-insensitive header lookup.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span></code> — Header value, or <code>undefined</code> if not present.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, text } from "vael:http";
+
+const router = createRouter();
+router.get("/ua", (req) => text(req.header("User-Agent") ?? "unknown"));
+const res = await router.fetch("/ua", { headers: { "user-agent": "vael-test" } });
+console.log(res.text()); // "vael-test"
+```
+
 #### HttpRequest.param
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -454,6 +688,17 @@ Route path parameter lookup.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span></code> — Captured parameter string, or <code>undefined</code> if absent.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.get("/users/{id}", (req) => json({ id: req.param("id") }));
+const res = await router.fetch("/users/42");
+console.log(res.json()); // { id: "42" }
+```
+
 #### HttpRequest.bodyBytes
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -462,6 +707,17 @@ Route path parameter lookup.
 Return a fresh copy of the raw request body bytes.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Fresh <code>Uint8Array</code> copy of the request body.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.post("/upload", (req) => json({ bytes: req.bodyBytes().byteLength }));
+const res = await router.fetch("/upload", { method: "POST", body: "abc" });
+console.log(res.json()); // { bytes: 3 }
+```
 
 #### HttpRequest.text
 
@@ -474,6 +730,17 @@ Decode the request body as strict UTF-8 text.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>HttpError</code> — with <code>status = 400</code> on invalid UTF-8 bytes.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, text } from "vael:http";
+
+const router = createRouter();
+router.post("/echo", async (req) => text(await req.text()));
+const res = await router.fetch("/echo", { method: "POST", body: "hello" });
+console.log(res.text()); // "hello"
+```
+
 #### HttpRequest.json
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -485,6 +752,18 @@ Decode and parse a JSON request body.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>HttpError</code> — with <code>status = 400</code> on invalid UTF-8 or malformed JSON.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.post("/users", async (req) => {
+  const body = await req.json<{ name: string }>();
+  return json({ created: body.name }, { status: 201 });
+});
+```
+
 #### HttpRequest.form
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -495,6 +774,18 @@ Decode an `application/x-www-form-urlencoded` body into `QueryParams`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#queryparams">QueryParams</a>&gt;</code> — Promise resolving to parsed form parameters.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>HttpError</code> — with <code>status = 400</code> on invalid UTF-8 or malformed form data.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.post("/login", async (req) => {
+  const form = await req.form();
+  return json({ user: form.get("username") });
+});
+```
 
 ### HttpResponse
 
@@ -527,6 +818,15 @@ Case-insensitive lookup for the collapsed header value.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span></code> — Header value, or <code>undefined</code> if absent.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { json } from "vael:http";
+
+const res = json({ ok: true });
+console.log(res.header("Content-Type"));
+```
+
 #### HttpResponse.headerValues
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -538,6 +838,16 @@ Case-insensitive lookup returning all header values for `name` (e.g. `set-cookie
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code> — Array of header values in emission order.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { noContent, setCookie } from "vael:http";
+
+let res = setCookie(noContent(), { name: "sid", value: "abc", httpOnly: true });
+res = setCookie(res, { name: "theme", value: "dark" });
+console.log(res.headerValues("set-cookie").length); // 2
+```
+
 #### HttpResponse.bytes
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -546,6 +856,15 @@ Case-insensitive lookup returning all header values for `name` (e.g. `set-cookie
 Return a fresh copy of the response body bytes.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Fresh <code>Uint8Array</code> copy of the response body.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { text } from "vael:http";
+
+const res = text("hello");
+console.log(res.bytes().byteLength); // 5
+```
 
 #### HttpResponse.text
 
@@ -558,6 +877,17 @@ Decode the response body as strict UTF-8 text.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — if the response body is not valid UTF-8.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, text } from "vael:http";
+
+const router = createRouter();
+router.get("/hi", () => text("hello"));
+const res = await router.fetch("/hi");
+console.log(res.text()); // "hello"
+```
+
 #### HttpResponse.json
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -568,6 +898,17 @@ Decode and parse the response body as JSON.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code> — Parsed JSON value.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>SyntaxError</code> — if the body is not valid JSON.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.get("/health", () => json({ ok: true }));
+const res = await router.fetch("/health");
+console.log(res.json<{ ok: boolean }>().ok); // true
+```
 
 ### HttpError
 
@@ -582,12 +923,23 @@ Decode and parse the response body as JSON.
 }</code></pre>
 
 Structured HTTP error converted into an HTTP response by `ServeMux` and `recover()`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(status: <span class="vael-tok-kw">number</span>, message?: <span class="vael-tok-kw">string</span>, code?: <span class="vael-tok-kw">string</span>, details?: <span class="vael-tok-kw">unknown</span>);</code></pre>
 
 Construct an `HttpError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>status</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HTTP status code.</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional machine-readable error code.</td></tr><tr><td><code>details</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Optional structured error details.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { HttpError } from "vael:http";
+
+throw new HttpError(422, "Invalid payload", "VALIDATION_FAILED", {
+  field: "email",
+});
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;HttpError&quot;</span></code></td><td>Error name (<code>&quot;HttpError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>status</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HTTP status code (<code>400..=599</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional machine-readable error code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>details</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Optional structured error details.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;&gt;</code></td><td>Optional extra response headers (for example <code>Allow</code> on <code>405</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
@@ -610,10 +962,20 @@ Construct an `HttpError`.
 
 Go 1.22+ `ServeMux`-style HTTP router with middleware, route groups,
 traversal-safe static file serving, and zero-socket `.fetch()` testing.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>();</code></pre>
 
 Create an empty `ServeMux` router.
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ServeMux, text } from "vael:http";
+
+const mux = new ServeMux();
+mux.get("/health", () => text("ok"));
+```
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -630,6 +992,16 @@ Register a Go 1.22+ pattern (`"GET /users/{id}"`, `"/files/{path...}"`, etc.).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>pattern</code> is invalid or conflicts with an existing route.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json, text } from "vael:http";
+
+const router = createRouter()
+  .handle("GET /users/{id}", (req) => json({ id: req.param("id") }))
+  .handle("/files/{path...}", (req) => text(req.param("path") ?? ""));
+```
+
 #### ServeMux.get
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -640,6 +1012,15 @@ Register a `GET` (and automatic `HEAD`) route.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Route path pattern.</td></tr><tr><td><code>handler</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#handler">Handler</a></code></td><td>Route handler function.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.get("/items/{id}", (req) => json({ id: req.param("id") }));
+```
 
 #### ServeMux.post
 
@@ -652,6 +1033,15 @@ Register a `POST` route.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.post("/items", async (req) => json(await req.json(), { status: 201 }));
+```
+
 #### ServeMux.put
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -662,6 +1052,15 @@ Register a `PUT` route.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Route path pattern.</td></tr><tr><td><code>handler</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#handler">Handler</a></code></td><td>Route handler function.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.put("/items/{id}", async (req) => json({ id: req.param("id"), body: await req.json() }));
+```
 
 #### ServeMux.patch
 
@@ -674,6 +1073,15 @@ Register a `PATCH` route.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.patch("/items/{id}", async (req) => json({ id: req.param("id"), patch: await req.json() }));
+```
+
 #### ServeMux.delete
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -684,6 +1092,15 @@ Register a `DELETE` route.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Route path pattern.</td></tr><tr><td><code>handler</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#handler">Handler</a></code></td><td>Route handler function.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, noContent } from "vael:http";
+
+const router = createRouter();
+router.delete("/items/{id}", () => noContent());
+```
 
 #### ServeMux.use
 
@@ -696,6 +1113,15 @@ Attach middleware to this router (or current route group).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, logger, recover, requestId } from "vael:http";
+
+const router = createRouter();
+router.use(recover(), requestId(), logger());
+```
+
 #### ServeMux.group
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -706,6 +1132,8 @@ Mount a prefixed route group with optional group-local `.use()` middleware.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>prefix</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path prefix for all routes registered inside <code>fn</code>.</td></tr><tr><td><code>fn</code></td><td><code class="vael-type-inline">(sub: <a class="vael-type-link" href="#servemux">ServeMux</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Builder callback receiving the scoped <code>ServeMux</code> group.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { createRouter, json } from "vael:http";
@@ -727,6 +1155,22 @@ Serve static files from `rootDir` under `urlPrefix` with traversal/symlink prote
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createRouter } from "vael:http";
+
+const router = createRouter();
+router.static("/assets", "./public");
+```
+
+```ts
+import { createRouter } from "vael:http";
+
+const router = createRouter();
+router.static("/downloads", "./files", { index: null });
+```
+
 #### ServeMux.fetch
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -738,6 +1182,8 @@ Dispatch a direct in-memory request through the router with zero sockets.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#httpresponse">HttpResponse</a>&gt;</code> — Promise resolving to the produced <code>HttpResponse</code>.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
 ```ts
 import { createRouter, text } from "vael:http";
 
@@ -745,6 +1191,19 @@ const router = createRouter();
 router.get("/ping", () => text("pong"));
 const res = await router.fetch("/ping");
 console.log(res.status, res.text());
+```
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.post("/echo", async (req) => json(await req.json()));
+const res = await router.fetch("/echo", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ hello: "world" }),
+});
+console.log(res.json());
 ```
 
 ## Interfaces
@@ -782,6 +1241,17 @@ Return the first value associated with `name`, or `null` if absent.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code> — First parameter value, or <code>null</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, text } from "vael:http";
+
+const router = createRouter();
+router.get("/search", (req) => text(req.query.get("q") ?? ""));
+const res = await router.fetch("/search?q=vael");
+console.log(res.text()); // "vael"
+```
+
 #### QueryParams.getAll
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -792,6 +1262,17 @@ Return all values associated with `name` in insertion order.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Parameter name.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code> — Array of matching parameter values.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.get("/items", (req) => json(req.query.getAll("tag")));
+const res = await router.fetch("/items?tag=a&tag=b");
+console.log(res.json()); // ["a", "b"]
+```
 
 #### QueryParams.has
 
@@ -804,6 +1285,17 @@ Return `true` if `name` is present at least once.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>name</code> exists.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.get("/items", (req) => json({ debug: req.query.has("debug") }));
+const res = await router.fetch("/items?debug=1");
+console.log(res.json()); // { debug: true }
+```
+
 #### QueryParams.keys
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -812,6 +1304,17 @@ Return `true` if `name` is present at least once.
 Iterate parameter names in insertion order.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code> — Iterator over parameter names.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.get("/echo", (req) => json([...req.query.keys()]));
+const res = await router.fetch("/echo?a=1&b=2");
+console.log(res.json()); // ["a", "b"]
+```
 
 #### QueryParams.values
 
@@ -822,6 +1325,17 @@ Iterate parameter values in insertion order.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code> — Iterator over parameter values.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.get("/echo", (req) => json([...req.query.values()]));
+const res = await router.fetch("/echo?a=1&b=2");
+console.log(res.json()); // ["1", "2"]
+```
+
 #### QueryParams.entries
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -831,6 +1345,17 @@ Iterate `[name, value]` pairs in insertion order.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;[<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>]&gt;</code> — Iterator over <code>[name, value]</code> entries.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.get("/echo", (req) => json([...req.query.entries()]));
+const res = await router.fetch("/echo?a=1");
+console.log(res.json()); // [["a", "1"]]
+```
+
 #### QueryParams.[Symbol.iterator]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -839,6 +1364,17 @@ Iterate `[name, value]` pairs in insertion order.
 Default iterator yielding `[name, value]` pairs in insertion order.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator" target="_blank" rel="noopener">IterableIterator</a>&lt;[<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>]&gt;</code> — Iterator over <code>[name, value]</code> entries.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, json } from "vael:http";
+
+const router = createRouter();
+router.get("/echo", (req) => json(Object.fromEntries(req.query)));
+const res = await router.fetch("/echo?a=1&b=2");
+console.log(res.json()); // { a: "1", b: "2" }
+```
 
 #### QueryParams.forEach
 
@@ -851,6 +1387,18 @@ Invoke `callback` once for each `[name, value]` entry in insertion order.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, text } from "vael:http";
+
+const router = createRouter();
+router.get("/log", (req) => {
+  req.query.forEach((value, key) => console.log(key, value));
+  return text("ok");
+});
+```
+
 #### QueryParams.toString
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -859,6 +1407,17 @@ Invoke `callback` once for each `[name, value]` entry in insertion order.
 Serialize all parameters as a URL-encoded query string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — URL-encoded query string without a leading <code>&quot;?&quot;</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, text } from "vael:http";
+
+const router = createRouter();
+router.get("/qs", (req) => text(req.query.toString()));
+const res = await router.fetch("/qs?a=1&b=hello+world");
+console.log(res.text());
+```
 
 ### AbortSignalLike
 
@@ -886,6 +1445,18 @@ Register an `"abort"` listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { serve, text } from "vael:http";
+
+const ac = new AbortController();
+ac.signal.addEventListener("abort", () => console.log("shutting down"), { once: true });
+const server = serve({ port: 0, signal: ac.signal }, () => text("ok"));
+ac.abort();
+await server.finished;
+```
+
 #### AbortSignalLike.removeEventListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -896,6 +1467,16 @@ Unregister a previously registered `"abort"` listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;abort&quot;</span></code></td><td>Event type (<code>&quot;abort&quot;</code>).</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td>Listener callback to remove.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "vael:http";
+
+function detach(signal: AbortSignalLike, onAbort: () => void) {
+  signal.removeEventListener?.("abort", onAbort);
+}
+```
 
 ### ResponseInit
 
@@ -1100,6 +1681,16 @@ Gracefully stop accepting connections and close the HTTP server.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise resolving once shutdown finishes.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { serve, text } from "vael:http";
+
+const server = serve({ port: 0 }, () => text("ok"));
+console.log("Listening on", server.url);
+await server.close();
+```
+
 #### Server.[Symbol.asyncDispose]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
@@ -1108,6 +1699,15 @@ Gracefully stop accepting connections and close the HTTP server.
 Async disposal hook (`await using`) delegating to `close()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise resolving once the server has closed.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { serve, text } from "vael:http";
+
+await using server = serve({ port: 0 }, () => text("ok"));
+console.log(server.port);
+```
 
 ## Type Aliases
 

@@ -62,6 +62,15 @@ Non-integer or non-numeric values return `false`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>status</code> is <code>408</code>, <code>429</code>, or <code>500..=599</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { retryStatus } from "vael:resilience/http";
+
+console.log(retryStatus(429)); // true
+console.log(retryStatus(404)); // false
+```
+
 ### retryAfter
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -82,6 +91,16 @@ malformed, or in the past relative to `nowMs`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>headerValue</code> is not a string, <code>null</code>, or <code>undefined</code>, or <code>options</code> is invalid.</li><li><code>RangeError</code> — when <code>nowMs</code> is non-finite or <code>maxMs</code> is negative or <code>NaN</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { retryAfter } from "vael:resilience/http";
+
+console.log(retryAfter("30")); // 30000
+console.log(retryAfter("120", { maxMs: 60_000 })); // 60000
+console.log(retryAfter(null)); // null
+```
+
 ### mayRetryMethod
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -98,6 +117,16 @@ Input is trimmed and matched case-insensitively.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if the method is safe to retry.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>method</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { mayRetryMethod } from "vael:resilience/http";
+
+console.log(mayRetryMethod("GET")); // true
+console.log(mayRetryMethod("POST")); // false
+console.log(mayRetryMethod("PUT", true)); // true
+```
 
 ## Interfaces
 

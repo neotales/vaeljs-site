@@ -94,6 +94,8 @@ or rejects on `"error"` or `options.signal` abort.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>emitter</code> is invalid.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { EventEmitter, once } from "node:events";
 
@@ -120,6 +122,22 @@ Return an `AsyncIterableIterator` that iterates over `name` events emitted by `e
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>emitter</code> is invalid.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter, on } from "node:events";
+
+const ee = new EventEmitter();
+const ac = new AbortController();
+queueMicrotask(() => {
+  ee.emit("item", "a");
+  ac.abort();
+});
+for await (const [item] of on(ee, "item", { signal: ac.signal })) {
+  console.log(item);
+}
+```
+
 ### getEventListeners
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -133,6 +151,16 @@ Return a copy of the array of listeners for `name` on `emitter`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>emitter</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventemitter">EventEmitter</a> | <a class="vael-type-link" href="#eventtargetlike">EventTargetLike</a></code></td><td>Emitter or event target to inspect.</td></tr><tr><td><code>name</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventname">EventName</a></code></td><td>Event name to query.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#eventlistener">EventListener</a>[]</code> — Array of registered listener functions.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter, getEventListeners } from "node:events";
+
+const ee = new EventEmitter();
+ee.on("log", () => {});
+console.log(getEventListeners(ee, "log").length); // 1
+```
 
 ### setMaxListeners
 
@@ -150,6 +178,16 @@ Set the maximum listener limit globally (`n` with no targets) or on `eventTarget
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when <code>n</code> is negative or <code>NaN</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter, setMaxListeners } from "node:events";
+
+const ee = new EventEmitter();
+setMaxListeners(25, ee);
+console.log(ee.getMaxListeners()); // 25
+```
+
 ### addAbortListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -166,6 +204,17 @@ Attach an abort listener to `signal` and return a disposable that removes it.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>signal</code> or <code>resource</code> is invalid.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { addAbortListener } from "node:events";
+
+const ac = new AbortController();
+const d = addAbortListener(ac.signal, () => console.log("aborted"));
+ac.abort();
+d[Symbol.dispose]();
+```
+
 ### listenerCount
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -176,6 +225,16 @@ Return the number of listeners listening for `eventName` on `emitter`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>emitter</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventemitter">EventEmitter</a></code></td><td>Emitter instance to inspect.</td></tr><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventname">EventName</a></code></td><td>Event name to count.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Number of registered listeners.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter, listenerCount } from "node:events";
+
+const ee = new EventEmitter();
+ee.on("data", () => {});
+console.log(listenerCount(ee, "data")); // 1
+```
 
 ## Classes
 
@@ -231,6 +290,8 @@ Return the number of listeners listening for `eventName` on `emitter`.
 
 Node-compatible synchronous and async event emitter class.
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { EventEmitter } from "node:events";
 
@@ -238,12 +299,22 @@ const bus = new EventEmitter();
 bus.once("ready", () => console.log("ready"));
 bus.emit("ready");
 ```
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#eventemitteroptions">EventEmitterOptions</a>);</code></pre>
 
 Construct a new `EventEmitter`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventemitteroptions">EventEmitterOptions</a></code></td><td>Optional emitter configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter({ captureRejections: true });
+ee.on("error", (err: unknown) => console.error(err));
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>EventEmitter</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#eventemitter">EventEmitter</a></code></td><td>Self-referential <code>EventEmitter</code> constructor property.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>defaultMaxListeners</code> <span class="vael-pill vael-pill-kind">static</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default maximum listeners per event.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>errorMonitor</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#errormonitor">errorMonitor</a></code></td><td>Non-consuming error monitor symbol.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>captureRejectionSymbol</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#capturerejectionsymbol">captureRejectionSymbol</a></code></td><td>Symbol key for custom async rejection handlers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>captureRejections</code> <span class="vael-pill vael-pill-kind">static</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Global default <code>captureRejections</code> flag.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -264,6 +335,17 @@ Wait for the next `name` event emitted by `emitter`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">any</span>[]&gt;</code> — Promise resolving with the array of event arguments.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+queueMicrotask(() => ee.emit("ready", "ok"));
+const [status] = await EventEmitter.once(ee, "ready");
+console.log(status); // "ok"
+```
+
 #### EventEmitter.on
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -279,6 +361,22 @@ Return an async iterator yielding argument arrays for each `name` event.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;<span class="vael-tok-kw">any</span>[]&gt;</code> — Async iterator of emitted argument arrays.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+const ac = new AbortController();
+queueMicrotask(() => {
+  ee.emit("tick", 1);
+  ac.abort();
+});
+for await (const [n] of EventEmitter.on(ee, "tick", { signal: ac.signal })) {
+  console.log(n);
+}
+```
+
 #### EventEmitter.getEventListeners
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -292,6 +390,16 @@ Return a shallow copy of listeners registered on `emitter` for `name`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>emitter</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventemitter">EventEmitter</a> | <a class="vael-type-link" href="#eventtargetlike">EventTargetLike</a></code></td><td>Emitter or event target to inspect.</td></tr><tr><td><code>name</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventname">EventName</a></code></td><td>Event name to query.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#eventlistener">EventListener</a>[]</code> — Array of registered listener functions.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+ee.on("msg", () => {});
+console.log(EventEmitter.getEventListeners(ee, "msg").length); // 1
+```
 
 #### EventEmitter.setMaxListeners
 
@@ -307,6 +415,16 @@ Set the maximum listener threshold globally or on specific targets.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+EventEmitter.setMaxListeners(20, ee);
+console.log(ee.getMaxListeners()); // 20
+```
+
 #### EventEmitter.addAbortListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -321,6 +439,16 @@ Attach an abort listener to `signal` and return a disposable handle.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#abortlistenerdisposable">AbortListenerDisposable</a></code> — Disposable handle that removes the listener on disposal.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ac = new AbortController();
+const handle = EventEmitter.addAbortListener(ac.signal, () => console.log("aborted"));
+handle[Symbol.dispose]();
+```
+
 #### EventEmitter.listenerCount
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -331,6 +459,16 @@ Return the number of listeners registered on `emitter` for `eventName`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>emitter</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventemitter">EventEmitter</a></code></td><td>Emitter instance to inspect.</td></tr><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventname">EventName</a></code></td><td>Event name to count.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Number of registered listeners.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+ee.on("ping", () => {});
+console.log(EventEmitter.listenerCount(ee, "ping")); // 1
+```
 
 #### EventEmitter.addListener
 
@@ -343,6 +481,16 @@ Alias for `on(eventName, listener)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+ee.addListener("open", () => console.log("opened"));
+ee.emit("open");
+```
+
 #### EventEmitter.on
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -353,6 +501,16 @@ Append `listener` to the listener list for `eventName`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventname">EventName</a></code></td><td>Event name to subscribe to.</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventlistener">EventListener</a></code></td><td>Callback invoked when <code>eventName</code> is emitted.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+ee.on("message", (text: string) => console.log(text));
+ee.emit("message", "hello");
+```
 
 #### EventEmitter.once
 
@@ -365,6 +523,16 @@ Register a one-time `listener` removed automatically before its first invocation
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+ee.once("connect", () => console.log("connected"));
+ee.emit("connect");
+```
+
 #### EventEmitter.removeListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -375,6 +543,17 @@ Remove a single occurrence of `listener` for `eventName`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventname">EventName</a></code></td><td>Event name.</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventlistener">EventListener</a></code></td><td>Listener function to remove.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+const fn = () => {};
+ee.on("data", fn);
+ee.removeListener("data", fn);
+```
 
 #### EventEmitter.off
 
@@ -387,6 +566,16 @@ Alias for `removeListener(eventName, listener)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+const fn = () => {};
+ee.on("data", fn).off("data", fn);
+```
+
 #### EventEmitter.removeAllListeners
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -397,6 +586,15 @@ Remove all listeners, or those matching `eventName`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventname">EventName</a></code></td><td>Optional event name to clear.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+ee.on("close", () => {}).removeAllListeners("close");
+```
 
 #### EventEmitter.setMaxListeners
 
@@ -409,6 +607,15 @@ Set the maximum listener count for this `EventEmitter` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter().setMaxListeners(50);
+console.log(ee.getMaxListeners()); // 50
+```
+
 #### EventEmitter.getMaxListeners
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -417,6 +624,15 @@ Set the maximum listener count for this `EventEmitter` instance.
 Return the current maximum listener limit for this `EventEmitter` instance.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Maximum listener count.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+console.log(ee.getMaxListeners());
+```
 
 #### EventEmitter.listeners
 
@@ -429,6 +645,16 @@ Return a copy of the array of listeners for `eventName` (unwrapping `once` wrapp
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#eventlistener">EventListener</a>[]</code> — Array of listener functions.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+ee.once("init", () => {});
+console.log(ee.listeners("init").length); // 1
+```
+
 #### EventEmitter.rawListeners
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -439,6 +665,16 @@ Return a copy of the raw listener wrappers for `eventName`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventname">EventName</a></code></td><td>Event name to query.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#eventlistener">EventListener</a>[]</code> — Array of raw listener functions and wrappers.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+ee.once("init", () => {});
+console.log(ee.rawListeners("init").length); // 1
+```
 
 #### EventEmitter.emit
 
@@ -451,6 +687,16 @@ Synchronously invoke each listener registered for `eventName` with `args`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if the event had listeners, otherwise <code>false</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+ee.on("sum", (a: number, b: number) => console.log(a + b));
+console.log(ee.emit("sum", 2, 3)); // true
+```
+
 #### EventEmitter.listenerCount
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -461,6 +707,16 @@ Return the number of listeners listening for `eventName` (optionally matching `l
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventname">EventName</a></code></td><td>Event name to count.</td></tr><tr><td><code>listener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventlistener">EventListener</a></code></td><td>Optional specific listener to count.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Number of matching listeners.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+ee.on("tick", () => {});
+console.log(ee.listenerCount("tick")); // 1
+```
 
 #### EventEmitter.prependListener
 
@@ -473,6 +729,17 @@ Prepend `listener` to the beginning of the listener list for `eventName`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+ee.on("step", () => console.log("second"));
+ee.prependListener("step", () => console.log("first"));
+ee.emit("step");
+```
+
 #### EventEmitter.prependOnceListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -484,6 +751,16 @@ Prepend a one-time `listener` to the beginning of the listener list for `eventNa
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+ee.prependOnceListener("boot", () => console.log("early init"));
+ee.emit("boot");
+```
+
 #### EventEmitter.eventNames
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -492,6 +769,16 @@ Prepend a one-time `listener` to the beginning of the listener list for `eventNa
 Return an array listing the events for which the emitter has registered listeners.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#eventname">EventName</a>[]</code> — Array of event names and symbols.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+ee.on("start", () => {}).on("stop", () => {});
+console.log(ee.eventNames()); // ["start", "stop"]
+```
 
 ## Interfaces
 
@@ -533,6 +820,16 @@ Register an `"abort"` event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "node:events";
+
+const ac = new AbortController();
+const signal: AbortSignalLike = ac.signal;
+signal.addEventListener("abort", () => console.log("aborted"), { once: true });
+```
+
 #### AbortSignalLike.removeEventListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -543,6 +840,18 @@ Unregister a previously registered `"abort"` listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Event type (<code>&quot;abort&quot;</code>).</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback to remove.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { AbortSignalLike } from "node:events";
+
+const ac = new AbortController();
+const signal: AbortSignalLike = ac.signal;
+const onAbort = () => console.log("aborted");
+signal.addEventListener("abort", onAbort);
+signal.removeEventListener?.("abort", onAbort);
+```
 
 ### EventTargetLike
 
@@ -567,6 +876,15 @@ Register an event listener on the target.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { EventTargetLike } from "node:events";
+
+const target: EventTargetLike = new EventTarget();
+target.addEventListener("ping", () => console.log("pong"), { once: true });
+```
+
 #### EventTargetLike.removeEventListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -577,6 +895,17 @@ Remove a previously registered event listener from the target.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Event type name.</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback to remove.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { EventTargetLike } from "node:events";
+
+const target: EventTargetLike = new EventTarget();
+const onPing = () => console.log("pong");
+target.addEventListener("ping", onPing);
+target.removeEventListener("ping", onPing);
+```
 
 ### StaticEventEmitterOptions
 
@@ -608,6 +937,17 @@ Disposable handle returned by `addAbortListener()`.
 Remove the abort listener when disposed via `using`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { addAbortListener } from "node:events";
+
+const ac = new AbortController();
+{
+  using _sub = addAbortListener(ac.signal, () => console.log("aborted"));
+}
+```
 
 ## Type Aliases
 

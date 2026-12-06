@@ -74,6 +74,8 @@ Return the operating system platform identifier.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Node-compatible platform string such as <code>&quot;linux&quot;</code>, <code>&quot;darwin&quot;</code>, or <code>&quot;win32&quot;</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { platform } from "node:os";
 
@@ -88,6 +90,8 @@ console.log(platform());
 Return the operating system CPU architecture identifier.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Node-compatible architecture string such as <code>&quot;x64&quot;</code> or <code>&quot;arm64&quot;</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { arch } from "node:os";
@@ -106,6 +110,8 @@ Return the current user's home directory path.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code = &quot;ERR_UNAVAILABLE&quot;</code> or <code>&quot;EINVAL&quot;</code> if the home directory cannot be determined or is not valid UTF-8.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { homedir } from "node:os";
 
@@ -122,6 +128,8 @@ Return the operating system's default directory for temporary files.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Path string of the system temporary directory.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code = &quot;EINVAL&quot;</code> if the temporary directory path is not valid UTF-8.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { tmpdir } from "node:os";
@@ -140,6 +148,8 @@ Return the host name of the operating system.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code = &quot;ERR_UNAVAILABLE&quot;</code> or <code>&quot;EINVAL&quot;</code> if querying the hostname fails or returns invalid UTF-8.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { hostname } from "node:os";
 
@@ -154,6 +164,8 @@ console.log(hostname());
 Return an array of objects containing information about each logical CPU core.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#cpuinfo">CpuInfo</a>[]</code> — Array of <code>CpuInfo</code> descriptors matching the host logical CPU count.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { cpus } from "node:os";
@@ -170,6 +182,8 @@ Return the CPU endianness (`"BE"` or `"LE"`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-str">&quot;BE&quot;</span> | <span class="vael-tok-str">&quot;LE&quot;</span></code> — <code>&quot;BE&quot;</code> for big-endian or <code>&quot;LE&quot;</code> for little-endian architectures.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { endianness } from "node:os";
 
@@ -184,6 +198,8 @@ console.log(endianness());
 Return the operating system name.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — OS name such as <code>&quot;Linux&quot;</code>, <code>&quot;Darwin&quot;</code>, or <code>&quot;Windows_NT&quot;</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { type } from "node:os";
@@ -200,6 +216,8 @@ Return the machine type string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Machine hardware identifier such as <code>&quot;x86_64&quot;</code> or <code>&quot;arm64&quot;</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { machine } from "node:os";
 
@@ -215,6 +233,14 @@ Return an estimate of the default amount of parallelism a program should use.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Positive integer count of available parallel execution units.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { availableParallelism } from "node:os";
+
+console.log(availableParallelism());
+```
+
 ### release
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -223,6 +249,14 @@ Return an estimate of the default amount of parallelism a program should use.
 Return the operating system release string.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — OS release version string (for example <code>&quot;6.8.0&quot;</code> or <code>&quot;23.4.0&quot;</code>).</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { release } from "node:os";
+
+console.log(release());
+```
 
 ## Interfaces
 

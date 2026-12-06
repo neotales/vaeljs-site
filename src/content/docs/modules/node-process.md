@@ -96,6 +96,8 @@ Return the current working directory.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code = &quot;EIO&quot;</code> or <code>&quot;EINVAL&quot;</code> if the working directory cannot be queried or is not valid UTF-8.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { cwd } from "node:process";
 
@@ -115,6 +117,16 @@ Change the current working directory to `directory`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>directory</code> is not a string.</li><li><code>Error</code> — with <code>code</code> <code>&quot;ENOENT&quot;</code>, <code>&quot;ENOTDIR&quot;</code>, <code>&quot;EACCES&quot;</code>, <code>&quot;EINVAL&quot;</code>, or <code>&quot;EIO&quot;</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { chdir, cwd } from "node:process";
+
+const prev = cwd();
+chdir("/tmp");
+chdir(prev);
+```
+
 ### exit
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -129,6 +141,8 @@ Uses `process.exitCode` (default `0`) when `code` is `undefined`. Never returns.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">never</span></code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>code</code> is provided and is not a finite number.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { exit } from "node:process";
@@ -152,6 +166,16 @@ Schedule `callback` to run on the next-tick queue after the current synchronous 
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>callback</code> is not a function.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { nextTick } from "node:process";
+
+nextTick((label: string) => {
+  console.log(label);
+}, "deferred");
+```
+
 ### uptime
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -160,6 +184,14 @@ Schedule `callback` to run on the next-tick queue after the current synchronous 
 Return the number of seconds the current process has been running.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Process uptime in seconds.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { uptime } from "node:process";
+
+console.log(uptime().toFixed(3));
+```
 
 ### on
 
@@ -175,6 +207,16 @@ Register a listener for process event `eventName`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#processobject">ProcessObject</a></code> — The <code>process</code> object for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { on } from "node:process";
+
+on("beforeExit", (code) => {
+  console.log("exiting with", code);
+});
+```
+
 ### once
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -188,6 +230,16 @@ Register a one-time listener for process event `eventName`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td>Event name or symbol.</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback invoked at most once.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#processobject">ProcessObject</a></code> — The <code>process</code> object for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { once } from "node:process";
+
+once("exit", (code) => {
+  console.log("exited", code);
+});
+```
 
 ### off
 
@@ -203,6 +255,16 @@ Remove `listener` from process event `eventName`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#processobject">ProcessObject</a></code> — The <code>process</code> object for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { on, off } from "node:process";
+
+const handler = () => {};
+on("custom", handler);
+off("custom", handler);
+```
+
 ### emit
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -213,6 +275,15 @@ Synchronously emit process event `eventName` with `args`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td>Event name or symbol.</td></tr><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">any</span>[]</code></td><td>Arguments passed to listeners.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if any listeners ran, otherwise <code>false</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { on, emit } from "node:process";
+
+on("app:ready", (port) => console.log("listening on", port));
+emit("app:ready", 3000);
+```
 
 ### addListener
 
@@ -228,6 +299,16 @@ Alias for `on(eventName, listener)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#processobject">ProcessObject</a></code> — The <code>process</code> object for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { addListener } from "node:process";
+
+addListener("unhandledRejection", (reason) => {
+  console.error(reason);
+});
+```
+
 ### removeListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -242,6 +323,16 @@ Alias for `off(eventName, listener)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#processobject">ProcessObject</a></code> — The <code>process</code> object for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { addListener, removeListener } from "node:process";
+
+const fn = () => {};
+addListener("custom", fn);
+removeListener("custom", fn);
+```
+
 ### removeAllListeners
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -253,6 +344,15 @@ Remove all listeners, or all listeners for `eventName`, from `process`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#processobject">ProcessObject</a></code> — The <code>process</code> object for chaining.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { on, removeAllListeners } from "node:process";
+
+on("custom", () => {});
+removeAllListeners("custom");
+```
+
 ### listeners
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -263,6 +363,15 @@ Return a copy of the array of listeners for `eventName` on `process`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td>Event name or symbol.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span>&gt;</code> — Array of registered listener functions.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { on, listeners } from "node:process";
+
+on("custom", () => {});
+console.log(listeners("custom").length);
+```
 
 ### listenerCount
 
@@ -277,6 +386,15 @@ Return the number of listeners registered for `eventName` on `process`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td>Event name or symbol.</td></tr><tr><td><code>listener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional specific listener to count.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Number of matching listeners.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { on, listenerCount } from "node:process";
+
+on("custom", () => {});
+console.log(listenerCount("custom")); // 1
+```
 
 ## Interfaces
 
@@ -301,6 +419,8 @@ Return `[seconds, nanoseconds]` tuple relative to an arbitrary time or `time`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>time</code> is supplied and is not a two-element <code>[number, number]</code> array.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { hrtime } from "node:process";
 
@@ -319,6 +439,8 @@ console.log(diff[0], diff[1]);
 Return current high-resolution time in nanoseconds as a `bigint`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">bigint</span></code> — Monotonic clock reading in nanoseconds.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { hrtime } from "node:process";
@@ -361,6 +483,14 @@ Set character encoding for decoded data events.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stdin } from "node:process";
+
+stdin.setEncoding("utf8");
+```
+
 #### ProcessReadableStream.read
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -372,6 +502,15 @@ Read buffered data synchronously if available.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stdin } from "node:process";
+
+const chunk = stdin.read(64);
+console.log(chunk);
+```
+
 #### ProcessReadableStream.pause
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -381,6 +520,14 @@ Pause data events.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stdin } from "node:process";
+
+stdin.pause();
+```
+
 #### ProcessReadableStream.resume
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -389,6 +536,14 @@ Pause data events.
 Resume data events.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stdin } from "node:process";
+
+stdin.resume();
+```
 
 #### ProcessReadableStream.on
 
@@ -401,6 +556,14 @@ Register a stream event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stdin } from "node:process";
+
+stdin.on("data", (chunk) => console.log(chunk));
+```
+
 #### ProcessReadableStream.once
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -411,6 +574,14 @@ Register a one-time stream event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stdin } from "node:process";
+
+stdin.once("end", () => console.log("EOF"));
+```
 
 #### ProcessReadableStream.off
 
@@ -423,6 +594,16 @@ Remove a stream event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stdin } from "node:process";
+
+const onData = (chunk: unknown) => console.log(chunk);
+stdin.on("data", onData);
+stdin.off("data", onData);
+```
+
 #### ProcessReadableStream.[Symbol.asyncIterator]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -431,6 +612,16 @@ Remove a stream event listener.
 Iterate asynchronously over stdin chunks.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;<span class="vael-tok-kw">any</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stdin } from "node:process";
+
+for await (const chunk of stdin) {
+  console.log(chunk);
+}
+```
 
 ### ProcessWritableStream
 
@@ -473,6 +664,22 @@ Write string or byte data to the stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>write(chunk, encoding, callback?)</code></div><p>Write string data with an explicit encoding to the stream.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>String to write.</td></tr><tr><td><code>encoding</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Character encoding.</td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(err?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional completion callback.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if flushed immediately, <code>false</code> under backpressure.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { stdout } from "node:process";
+
+stdout.write("hello\n");
+```
+
+```ts
+import { stdout } from "node:process";
+
+stdout.write("hello\n", "utf8", () => {
+  console.log("flushed");
+});
+```
+
 #### ProcessWritableStream.on
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -483,6 +690,14 @@ Register a stream event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stdout } from "node:process";
+
+stdout.on("drain", () => console.log("drained"));
+```
 
 #### ProcessWritableStream.once
 
@@ -495,6 +710,14 @@ Register a one-time stream event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stderr } from "node:process";
+
+stderr.once("drain", () => console.log("stderr ready"));
+```
+
 #### ProcessWritableStream.off
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -505,6 +728,16 @@ Remove a stream event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stdout } from "node:process";
+
+const onDrain = () => {};
+stdout.on("drain", onDrain);
+stdout.off("drain", onDrain);
+```
 
 ### ProcessObject
 

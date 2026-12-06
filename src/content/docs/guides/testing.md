@@ -51,7 +51,7 @@ test("async promise resolution", async () => {
 ### Selecting Subsets & Per-Test Timeouts
 
 - **Running a subset:** Pass the specific file or glob to `vjs test tests/auth.test.ts` (each file is already isolated).
-- **Per-test timeouts (`vjs` only):** Pass `{ timeout: ms }` (`1..=2_147_483_647`, default `30_000` ms in `vjs`). Even though `vjs-lite` ships zero-Tokio native timers for `vael:concurrency`, `vael:test` `{ timeout }` remains V8-only and rejects with `VAEL_TEST_NO_TIMER` in `vjs-lite`.
+- **Per-test timeouts (`vjs` & native `vjs-lite`):** Pass `{ timeout: ms }` (`1..=2_147_483_647`, default `30_000` ms in `vjs`). Both `vjs` and native `vjs-lite` (`timers` feature) support `{ timeout }`; `wasm32` and `--no-default-features` builds without `timers` reject `{ timeout }` with `VAEL_TEST_NO_TIMER`.
 - **No generator tests:** Generator functions (`function* () {}`) are rejected with `VAEL_TEST_UNSUPPORTED`.
 
 ## 3. Assertions with `vael:assert`
@@ -165,7 +165,7 @@ test("writes and reads config inside isolated temp dir", () => {
 
 ## 6. Running Shared Suites on Both `vjs` and `vjs-lite`
 
-Keep unit tests that exercise portable modules (`vael:fs`, `vael:path`, `vael:crypto` sync, `vael:exec` sync, `vael:fetch` sync, `vael:ansi`, `vael:fmt`, `vael:template`, `vael:archive` sync, `vael:ssh`, and sync `node:*` modules) free of `vjs`-only APIs and `{ timeout }` options, then run the same files in CI on both engines:
+Keep unit tests that exercise portable modules (`vael:fs`, `vael:path`, `vael:crypto`, `vael:exec`, `vael:fetch`, `vael:ansi`, `vael:fmt`, `vael:template`, `vael:archive`, `vael:ssh`, `vael:error`, `vael:results`, `vael:concurrency`, `vael:resilience`, and the 30 shared `node:*` modules) free of V8-only APIs (`vael:http`, `vael:cron`, `vael:age`, `vael:stdio`), then run the same files in CI on both engines (omit `{ timeout }` if also running under `wasm32`):
 
 ```sh
 vjs test "tests/shared/**/*.test.ts"

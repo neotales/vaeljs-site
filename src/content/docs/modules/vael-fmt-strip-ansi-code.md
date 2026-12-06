@@ -51,6 +51,8 @@ Remove all ANSI escape sequences from `text`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { stripAnsiCode } from "vael:fmt/strip-ansi-code";
 

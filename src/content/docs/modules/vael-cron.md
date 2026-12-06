@@ -82,6 +82,8 @@ time; returned Promises are awaited before the next tick is eligible.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid arguments or unknown options.</li><li><code>CronError</code> — with <code>code</code> <code>&quot;VAEL_CRON_EXPRESSION&quot;</code>, <code>&quot;VAEL_CRON_LIMIT&quot;</code>, <code>&quot;VAEL_CRON_NO_OCCURRENCE&quot;</code>, or <code>&quot;VAEL_CRON_ARGUMENT&quot;</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { cron } from "vael:cron";
 
@@ -107,6 +109,8 @@ exists within the 100-year (`366 * 100` days) search span or `Date` range.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>expression</code> or <code>after</code> has an invalid type.</li><li><code>RangeError</code> — when <code>after</code> is an invalid <code>Date</code> or non-finite number.</li><li><code>CronError</code> — with <code>code</code> <code>&quot;VAEL_CRON_EXPRESSION&quot;</code> or <code>&quot;VAEL_CRON_ARGUMENT&quot;</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { next } from "vael:cron";
 
@@ -127,12 +131,22 @@ console.log(next("30 12 * * *", after)?.toISOString());
 
 Error thrown for invalid cron expressions, job limits, missing future
 occurrences, or invalid cron arguments.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(code: <a class="vael-type-link" href="#cronerrorcode">CronErrorCode</a>, message: <span class="vael-tok-kw">string</span>);</code></pre>
 
 Construct a `CronError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>code</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#cronerrorcode">CronErrorCode</a></code></td><td>Machine-readable <code>CronErrorCode</code>.</td></tr><tr><td><code>message</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable error message.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { CronError } from "vael:cron";
+
+const err = new CronError("VAEL_CRON_EXPRESSION", "invalid minute field");
+console.log(err.name, err.code); // "CronError" "VAEL_CRON_EXPRESSION"
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;CronError&quot;</span></code></td><td>Error name (<code>&quot;CronError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>code</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#cronerrorcode">CronErrorCode</a></code></td><td>Machine-readable cron error code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
@@ -172,6 +186,17 @@ Cancel any pending timer wait and release the host job resource.
 Idempotent; does not interrupt a callback that is already running.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cron } from "vael:cron";
+
+const job = cron("5 * * * *", () => {
+  console.log("check");
+});
+job.dispose();
+```
 
 ## Type Aliases
 

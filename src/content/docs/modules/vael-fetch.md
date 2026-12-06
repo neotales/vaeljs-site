@@ -5,9 +5,8 @@ description: "SSRF-hardened HTTP/HTTPS client and streaming atomic file download
 
 SSRF-hardened HTTP/HTTPS client and streaming atomic file downloader.
 
-Available in the `vjs` (`vaeljs`) runtime (`fetch`, `fetchSync`, `download`,
-`downloadSync`); `vjs-lite` (`vaeljs-lite`) exposes synchronous `fetchSync`
-and `downloadSync` only. Never installed on `globalThis` — import explicitly
+Available in both the `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`)
+runtimes. Never installed on `globalThis` — import explicitly
 from `"vael:fetch"`.
 
 Enforces `http:`/`https:`-only URLs without embedded credentials, blocks
@@ -21,7 +20,7 @@ sensitive credentials across origins, and bounds response/download memory.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>vael-fetch</code> (enabled by default in <code>vaeljs-core</code> and <code>vaeljs-lite-core</code>)</div>
-  <div class="vael-api-note">Async <code>fetch</code> and <code>download</code> are V8-only (<code>vjs</code>). Synchronous <code>fetchSync</code> and <code>downloadSync</code> run on both <code>vjs</code> and <code>vjs-lite</code> via blocking <code>ureq</code> + <code>rustls</code>.</div>
+  <div class="vael-api-note">Both async (<code>fetch</code>, <code>download</code> with <code>AbortSignal</code> and progress) and synchronous (<code>fetchSync</code>, <code>downloadSync</code>) APIs run on <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code> + <code>ureq</code> + <code>rustls</code>); not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example
@@ -50,9 +49,9 @@ console.log(dl.bytesWritten, dl.sha256);
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (4)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#fetch"><div class="vael-api-toc-name"><code>fetch</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Perform an asynchronous SSRF-hardened HTTP/HTTPS request on a worker thread and buffer the bounded response.</div></a>
+<a class="vael-api-toc-item" href="#fetch"><div class="vael-api-toc-name"><code>fetch</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Perform an asynchronous SSRF-hardened HTTP/HTTPS request on a worker thread and buffer the bounded response.</div></a>
 <a class="vael-api-toc-item" href="#fetchsync"><div class="vael-api-toc-name"><code>fetchSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Perform a synchronous SSRF-hardened HTTP/HTTPS request and buffer the bounded response.</div></a>
-<a class="vael-api-toc-item" href="#download"><div class="vael-api-toc-name"><code>download</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Stream an HTTP/HTTPS <code>GET</code> response directly to a sibling temporary file, verify optional SHA-256 integrity, and atomically commit to...</div></a>
+<a class="vael-api-toc-item" href="#download"><div class="vael-api-toc-name"><code>download</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Stream an HTTP/HTTPS <code>GET</code> response directly to a sibling temporary file, verify optional SHA-256 integrity, and atomically commit to...</div></a>
 <a class="vael-api-toc-item" href="#downloadsync"><div class="vael-api-toc-name"><code>downloadSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously stream an HTTP/HTTPS <code>GET</code> response directly to a sibling temporary file, verify optional SHA-256 integrity, and atomically...</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -81,13 +80,14 @@ console.log(dl.bytesWritten, dl.sha256);
 
 ### fetch
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> fetch(url: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#fetchoptions">FetchOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#fetchresponse">FetchResponse</a>&gt;;</code></pre>
 
 Perform an asynchronous SSRF-hardened HTTP/HTTPS request on a worker thread
 and buffer the bounded response.
 
-Available in `vjs` (`vaeljs`) only; use `fetchSync` in `vjs-lite`.
+Available in both `vjs` (`vaeljs`) and native `vjs-lite` (`vaeljs-lite`);
+not available on `wasm32`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Target <code>http:</code> or <code>https:</code> URL without embedded userinfo.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fetchoptions">FetchOptions</a></code></td><td>Optional request method, headers, query, body, and limits.</td></tr></tbody></table></div>
 
@@ -95,11 +95,25 @@ Available in `vjs` (`vaeljs`) only; use `fetchSync` in `vjs-lite`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>FetchError</code> — on invalid URL/options, SSRF block, timeout, redirect limit, body limit, or network error.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { fetch } from "vael:fetch";
+
+const res = await fetch("https://example.com/search", {
+  query: { q: "vael", page: "1" },
+  headers: { accept: "application/json" },
+  timeoutMs: 10_000,
+});
+console.log(res.status, res.json());
+```
+
 ```ts
 import { fetch } from "vael:fetch";
 
 const res = await fetch("https://example.com/api", {
   method: "POST",
+  bearerToken: "tok_live_example",
   json: { ping: true },
 });
 console.log(res.status, res.text());
@@ -121,6 +135,8 @@ Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>FetchError</code> — on invalid URL/options, SSRF block, timeout, redirect limit, body limit, or network error.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
 ```ts
 import { fetchSync } from "vael:fetch";
 
@@ -128,9 +144,20 @@ const res = fetchSync("https://example.com/health");
 console.log(res.ok, res.status);
 ```
 
+```ts
+import { fetchSync } from "vael:fetch";
+
+const res = fetchSync("https://example.com/events", {
+  method: "POST",
+  bearerToken: "tok_live_example",
+  json: { event: "deploy" },
+});
+console.log(res.status, res.text());
+```
+
 ### download
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> download(
   url: <span class="vael-tok-kw">string</span>,
   destPath: <span class="vael-tok-kw">string</span>,
@@ -142,14 +169,16 @@ verify optional SHA-256 integrity, and atomically commit to `destPath` on a
 worker thread.
 
 Non-2xx status codes reject with `FetchError` (`"VAEL_FETCH_HTTP_STATUS"`)
-without creating or modifying `destPath`. Available in `vjs` (`vaeljs`)
-only; use `downloadSync` in `vjs-lite`.
+without creating or modifying `destPath`. Available in both `vjs` (`vaeljs`)
+and native `vjs-lite` (`vaeljs-lite`); not available on `wasm32`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Target <code>http:</code> or <code>https:</code> URL without embedded userinfo.</td></tr><tr><td><code>destPath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Destination regular file path (parent must be a non-symlink directory).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#downloadoptions">DownloadOptions</a></code></td><td>Optional headers, timeout, size limit, SHA-256 digest, overwrite, and progress callback.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#downloadresult">DownloadResult</a>&gt;</code> — Promise resolving to <code>DownloadResult</code> metadata.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>FetchError</code> — on invalid URL/options, SSRF block, non-2xx status, checksum mismatch, existing target, or I/O error.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
 
 ```ts
 import { download } from "vael:fetch";
@@ -159,6 +188,18 @@ const res = await download("https://example.com/release.bin", "./release.bin", {
   overwrite: true,
 });
 console.log(res.bytesWritten, res.sha256);
+```
+
+```ts
+import { download } from "vael:fetch";
+
+const res = await download("https://example.com/bundle.tar.gz", "./bundle.tar.gz", {
+  maxBytes: 64 * 1024 * 1024,
+  onProgress: ({ bytesWritten, totalBytes }) => {
+    console.log(bytesWritten, totalBytes);
+  },
+});
+console.log(res.path, res.etag);
 ```
 
 ### downloadSync
@@ -184,6 +225,8 @@ without creating or modifying `destPath`. Available in both `vjs`
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>FetchError</code> — on invalid URL/options, SSRF block, non-2xx status, checksum mismatch, existing target, or I/O error.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
 ```ts
 import { downloadSync } from "vael:fetch";
 
@@ -191,6 +234,16 @@ const res = downloadSync("https://example.com/release.bin", "./release.bin", {
   overwrite: true,
 });
 console.log(res.bytesWritten, res.sha256);
+```
+
+```ts
+import { downloadSync } from "vael:fetch";
+
+const res = downloadSync("https://example.com/checksums.txt", "./checksums.txt", {
+  expectedSha256: "0".repeat(64),
+  timeoutMs: 15_000,
+});
+console.log(res.status, res.sha256);
 ```
 
 ## Classes
@@ -211,12 +264,22 @@ error code.
 
 Error messages redact URL query strings, embedded credentials, bearer
 tokens, and sensitive header values.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(code: <a class="vael-type-link" href="#fetcherrorcode">FetchErrorCode</a>, message: <span class="vael-tok-kw">string</span>);</code></pre>
 
 Construct a `FetchError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>code</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fetcherrorcode">FetchErrorCode</a></code></td><td>Machine-readable <code>FetchErrorCode</code>.</td></tr><tr><td><code>message</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable redacted error message.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { FetchError } from "vael:fetch";
+
+const err = new FetchError("VAEL_FETCH_TIMEOUT", "request timed out");
+console.log(err.name, err.code); // "FetchError" "VAEL_FETCH_TIMEOUT"
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;FetchError&quot;</span></code></td><td>Error name (<code>&quot;FetchError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>code</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fetcherrorcode">FetchErrorCode</a></code></td><td>Machine-readable <code>VAEL_FETCH_*</code> error classification.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>status</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HTTP status code when the error resulted from a non-2xx download status (<code>VAEL_FETCH_HTTP_STATUS</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>url</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Redacted target URL (<code>scheme://host[:port]/path</code>) associated with the failure, when applicable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -281,6 +344,15 @@ Look up the first header value matching `name` case-insensitively.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span></code> — Header value, or <code>undefined</code> if absent.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { fetch } from "vael:fetch";
+
+const res = await fetch("https://example.com");
+console.log(res.header("Content-Type"));
+```
+
 #### FetchResponse.headerValues
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -293,6 +365,15 @@ emission order (useful for multi-value headers like `set-cookie`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code> — Array of matching header values.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { fetch } from "vael:fetch";
+
+const res = await fetch("https://example.com");
+console.log(res.headerValues("set-cookie"));
+```
+
 #### FetchResponse.bytes
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -301,6 +382,15 @@ emission order (useful for multi-value headers like `set-cookie`).
 Return a defensive copy of the buffered response body bytes.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Freshly copied <code>Uint8Array</code> of the response body.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { fetchSync } from "vael:fetch";
+
+const res = fetchSync("https://example.com/logo.png");
+console.log(res.bytes().byteLength);
+```
 
 #### FetchResponse.text
 
@@ -313,6 +403,15 @@ Decode `body` as strict UTF-8 text.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>FetchError</code> — with code <code>&quot;VAEL_FETCH_INVALID_UTF8&quot;</code> if <code>body</code> is not valid UTF-8.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { fetch } from "vael:fetch";
+
+const res = await fetch("https://example.com");
+console.log(res.text());
+```
+
 #### FetchResponse.json
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -323,6 +422,16 @@ Parse `body` as JSON.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code> — Parsed JSON value.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>FetchError</code> — with code <code>&quot;VAEL_FETCH_INVALID_JSON&quot;</code> if <code>body</code> is not valid JSON.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { fetch } from "vael:fetch";
+
+const res = await fetch("https://example.com/status.json");
+const data = res.json<{ ok: boolean }>();
+console.log(data.ok);
+```
 
 ### DownloadProgress
 

@@ -81,6 +81,30 @@ Connect asynchronously to a NATS server (`vael-nats` feature required).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>NatsError</code> — on connection, authentication, TLS, or timeout failures.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1", port: 4222 });
+await nc.publish("greetings", "hello");
+await nc.flush();
+```
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({
+  host: "nats.example.internal",
+  port: 4222,
+  tls: true,
+  token: "s3cr3t",
+  name: "billing-service",
+  requestTimeoutMs: 5_000,
+});
+console.log((await nc.request("health")).string());
+```
+
 ## Classes
 
 ### NatsError
@@ -93,12 +117,22 @@ Connect asynchronously to a NATS server (`vael-nats` feature required).
 }</code></pre>
 
 Redacted NATS client error carrying a stable `NatsErrorCode`.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(code: <a class="vael-type-link" href="#natserrorcode">NatsErrorCode</a>, message: <span class="vael-tok-kw">string</span>);</code></pre>
 
 Construct a `NatsError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>code</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#natserrorcode">NatsErrorCode</a></code></td><td>Machine-readable <code>NatsErrorCode</code>.</td></tr><tr><td><code>message</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable redacted error description.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { NatsError } from "vael:nats";
+
+const err = new NatsError("VAEL_NATS_TIMEOUT", "Request timed out");
+console.log(err.name, err.code, err.message);
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;NatsError&quot;</span></code></td><td>Error name (<code>&quot;NatsError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>code</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#natserrorcode">NatsErrorCode</a></code></td><td>Machine-readable NATS error code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -192,6 +226,17 @@ Decode `data` as UTF-8 text.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const sub = nc.subscribe("logs", { max: 1 });
+const msg = await sub.next();
+if (msg) console.log(msg.string());
+```
+
 #### NatsMessage.json
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -200,6 +245,16 @@ Decode `data` as UTF-8 text.
 Decode `data` as UTF-8 and parse as JSON.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const reply = await nc.request("math.add", JSON.stringify({ a: 2, b: 3 }));
+console.log(reply.json<{ sum: number }>().sum);
+```
 
 #### NatsMessage.respond
 
@@ -212,6 +267,17 @@ Publish a reply to `msg.reply`. Throws `NatsError` if no `reply` is present.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const sub = nc.subscribe("ping");
+const msg = await sub.next();
+if (msg) await msg.respond("pong");
+```
+
 #### NatsMessage.ack
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -220,6 +286,18 @@ Publish a reply to `msg.reply`. Throws `NatsError` if no `reply` is present.
 Send a JetStream positive acknowledgment (`+ACK`) if `reply` is present.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const msgs = await nc.jetstream().fetch("ORDERS", "worker", { maxMessages: 1 });
+for (const msg of msgs) {
+  await msg.ack();
+}
+```
 
 #### NatsMessage.nak
 
@@ -230,6 +308,18 @@ Send a JetStream negative acknowledgment (`-NAK`) if `reply` is present.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const msgs = await nc.jetstream().fetch("ORDERS", "worker", { maxMessages: 1 });
+for (const msg of msgs) {
+  await msg.nak();
+}
+```
+
 #### NatsMessage.term
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -239,6 +329,18 @@ Send a JetStream terminal acknowledgment (`+TERM`) if `reply` is present.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const msgs = await nc.jetstream().fetch("ORDERS", "worker", { maxMessages: 1 });
+for (const msg of msgs) {
+  await msg.term();
+}
+```
+
 #### NatsMessage.inProgress
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -247,6 +349,19 @@ Send a JetStream terminal acknowledgment (`+TERM`) if `reply` is present.
 Notify JetStream that work is still in progress (`+WPI`) to reset ack wait if `reply` is present.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const msgs = await nc.jetstream().fetch("ORDERS", "worker", { maxMessages: 1 });
+for (const msg of msgs) {
+  await msg.inProgress();
+  await msg.ack();
+}
+```
 
 ### NatsSubscription
 
@@ -270,6 +385,17 @@ Await the next delivered message, or `null` once unsubscribed or exhausted.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const sub = nc.subscribe("events.created", { max: 1 });
+const msg = await sub.next();
+console.log(msg?.string());
+```
+
 #### NatsSubscription.unsubscribe
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -279,6 +405,16 @@ Unsubscribe and stop receiving further messages.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const sub = nc.subscribe("events.*");
+await sub.unsubscribe();
+```
+
 #### NatsSubscription.[Symbol.asyncIterator]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -287,6 +423,18 @@ Unsubscribe and stop receiving further messages.
 Iterate asynchronously over incoming messages (`for await (const msg of sub)`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const sub = nc.subscribe("events.*", { max: 3 });
+for await (const msg of sub) {
+  console.log(msg.subject, msg.string());
+}
+```
 
 ### JetStreamPublishOptions
 
@@ -367,6 +515,19 @@ Publish a message to a JetStream subject and await server acknowledgment.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#jetstreamack">JetStreamAck</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const js = nc.jetstream();
+const ack = await js.publish("orders.new", JSON.stringify({ id: 7 }), {
+  msgId: "order-7",
+});
+console.log(ack.stream, ack.seq, ack.duplicate);
+```
+
 #### JetStreamClient.streamInfo
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -377,6 +538,16 @@ Retrieve JetStream stream metadata via `$JS.API.STREAM.INFO`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const info = await nc.jetstream().streamInfo("ORDERS");
+console.log(info.state);
+```
 
 #### JetStreamClient.createStream
 
@@ -389,6 +560,18 @@ Create or update a JetStream stream via `$JS.API.STREAM.CREATE`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+await nc.jetstream().createStream({
+  name: "ORDERS",
+  subjects: ["orders.*"],
+});
+```
+
 #### JetStreamClient.deleteStream
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -399,6 +582,15 @@ Delete a JetStream stream via `$JS.API.STREAM.DELETE`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+await nc.jetstream().deleteStream("ORDERS");
+```
 
 #### JetStreamClient.createConsumer
 
@@ -414,6 +606,18 @@ Create or update a JetStream durable/ephemeral consumer.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+await nc.jetstream().createConsumer("ORDERS", {
+  durable_name: "worker",
+  ack_policy: "explicit",
+});
+```
+
 #### JetStreamClient.fetch
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -428,6 +632,22 @@ Pull up to `options.maxMessages` messages from a JetStream pull consumer.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>consumer</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#jetstreamfetchoptions">JetStreamFetchOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a>[]&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const batch = await nc.jetstream().fetch("ORDERS", "worker", {
+  maxMessages: 10,
+  expiresMs: 2_000,
+});
+for (const msg of batch) {
+  console.log(msg.subject, msg.string());
+  await msg.ack();
+}
+```
 
 ### NatsClient
 
@@ -469,6 +689,17 @@ Publish `payload` to `subject`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+await nc.publish("jobs.created", JSON.stringify({ id: 1 }), {
+  headers: { "x-trace-id": "abc" },
+});
+```
+
 #### NatsClient.request
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -484,6 +715,16 @@ Send a request to `subject` and await a single `NatsMessage` reply.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const reply = await nc.request("auth.verify", "token-123", { timeoutMs: 2_000 });
+console.log(reply.json());
+```
+
 #### NatsClient.subscribe
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -495,6 +736,18 @@ Synchronously create a subscription to `subject` (supporting `*` and `>` wildcar
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#natssubscription">NatsSubscription</a></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const sub = nc.subscribe("jobs.*", { queue: "workers" });
+for await (const msg of sub) {
+  console.log(msg.subject, msg.string());
+}
+```
+
 #### NatsClient.flush
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -503,6 +756,16 @@ Synchronously create a subscription to `subject` (supporting `*` and `>` wildcar
 Send `PING` and await `PONG` round-trip to flush outbound frames.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+await nc.publish("audit.events", "boot");
+await nc.flush();
+```
 
 #### NatsClient.jetstream
 
@@ -513,6 +776,16 @@ Return a `JetStreamClient` bound to this NATS connection.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#jetstreamclient">JetStreamClient</a></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const js = nc.jetstream();
+await js.publish("orders.paid", "order-1");
+```
+
 #### NatsClient.close
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -522,6 +795,16 @@ Close the NATS connection immediately. Idempotent.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+const nc = await connect({ host: "127.0.0.1" });
+await nc.flush();
+await nc.close();
+```
+
 #### NatsClient.[Symbol.asyncDispose]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -530,6 +813,15 @@ Close the NATS connection immediately. Idempotent.
 Close the connection asynchronously when disposed via `await using`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+await nc.publish("heartbeat", "ok");
+```
 
 ## Type Aliases
 

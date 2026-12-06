@@ -176,6 +176,8 @@ bold/dim state if nested.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { bold } from "vael:ansi";
 
@@ -195,6 +197,14 @@ Wrap `text` in dim/faint SGR codes (`\x1b[2m...\x1b[22m`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { dim } from "vael:ansi";
+
+console.log(dim("secondary note"));
+```
+
 ### italic
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -207,6 +217,14 @@ Wrap `text` in italic SGR codes (`\x1b[3m...\x1b[23m`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { italic } from "vael:ansi";
+
+console.log(italic("emphasis"));
+```
 
 ### underline
 
@@ -221,6 +239,14 @@ Wrap `text` in underline SGR codes (`\x1b[4m...\x1b[24m`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { underline } from "vael:ansi";
+
+console.log(underline("Section Title"));
+```
+
 ### blink
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -233,6 +259,14 @@ Wrap `text` in blink SGR codes (`\x1b[5m...\x1b[25m`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { blink } from "vael:ansi";
+
+console.log(blink("ATTENTION"));
+```
 
 ### inverse
 
@@ -247,6 +281,14 @@ Wrap `text` in inverse/reverse-video SGR codes (`\x1b[7m...\x1b[27m`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { inverse } from "vael:ansi";
+
+console.log(inverse(" SELECTED "));
+```
+
 ### hidden
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -259,6 +301,14 @@ Wrap `text` in hidden/conceal SGR codes (`\x1b[8m...\x1b[28m`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { hidden } from "vael:ansi";
+
+console.log(hidden("secret"));
+```
 
 ### strikethrough
 
@@ -273,6 +323,14 @@ Wrap `text` in strikethrough SGR codes (`\x1b[9m...\x1b[29m`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { strikethrough } from "vael:ansi";
+
+console.log(strikethrough("deprecated"));
+```
+
 ### overline
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -285,6 +343,14 @@ Wrap `text` in overline SGR codes (`\x1b[53m...\x1b[55m`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { overline } from "vael:ansi";
+
+console.log(overline("header"));
+```
 
 ### reset
 
@@ -299,6 +365,14 @@ Wrap `text` with full SGR reset (`\x1b[0m...\x1b[0m`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { reset } from "vael:ansi";
+
+console.log(reset("plain text"));
+```
+
 ### black
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -311,6 +385,14 @@ Style `text` with black foreground color (SGR 30).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { black } from "vael:ansi";
+
+console.log(black("ink"));
+```
 
 ### red
 
@@ -325,6 +407,14 @@ Style `text` with red foreground color (SGR 31).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { red } from "vael:ansi";
+
+console.log(red("ERROR"));
+```
+
 ### green
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -337,6 +427,14 @@ Style `text` with green foreground color (SGR 32).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { green } from "vael:ansi";
+
+console.log(green("PASS"));
+```
 
 ### yellow
 
@@ -351,6 +449,14 @@ Style `text` with yellow foreground color (SGR 33).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { yellow } from "vael:ansi";
+
+console.log(yellow("WARN"));
+```
+
 ### blue
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -363,6 +469,14 @@ Style `text` with blue foreground color (SGR 34).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { blue } from "vael:ansi";
+
+console.log(blue("INFO"));
+```
 
 ### magenta
 
@@ -377,6 +491,14 @@ Style `text` with magenta foreground color (SGR 35).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { magenta } from "vael:ansi";
+
+console.log(magenta("DEBUG"));
+```
+
 ### cyan
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -389,6 +511,14 @@ Style `text` with cyan foreground color (SGR 36).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cyan } from "vael:ansi";
+
+console.log(cyan("https://vaeljs.com"));
+```
 
 ### white
 
@@ -403,6 +533,14 @@ Style `text` with white foreground color (SGR 37).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { white } from "vael:ansi";
+
+console.log(white("foreground"));
+```
+
 ### gray
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -415,6 +553,14 @@ Style `text` with gray (bright black) foreground color (SGR 90).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { gray } from "vael:ansi";
+
+console.log(gray("muted"));
+```
 
 ### brightBlack
 
@@ -429,6 +575,14 @@ Style `text` with bright black foreground color (SGR 90).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { brightBlack } from "vael:ansi";
+
+console.log(brightBlack("comment"));
+```
+
 ### brightRed
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -441,6 +595,14 @@ Style `text` with bright red foreground color (SGR 91).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { brightRed } from "vael:ansi";
+
+console.log(brightRed("FAIL"));
+```
 
 ### brightGreen
 
@@ -455,6 +617,14 @@ Style `text` with bright green foreground color (SGR 92).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { brightGreen } from "vael:ansi";
+
+console.log(brightGreen("OK"));
+```
+
 ### brightYellow
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -467,6 +637,14 @@ Style `text` with bright yellow foreground color (SGR 93).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { brightYellow } from "vael:ansi";
+
+console.log(brightYellow("NOTICE"));
+```
 
 ### brightBlue
 
@@ -481,6 +659,14 @@ Style `text` with bright blue foreground color (SGR 94).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { brightBlue } from "vael:ansi";
+
+console.log(brightBlue("link"));
+```
+
 ### brightMagenta
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -493,6 +679,14 @@ Style `text` with bright magenta foreground color (SGR 95).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { brightMagenta } from "vael:ansi";
+
+console.log(brightMagenta("tag"));
+```
 
 ### brightCyan
 
@@ -507,6 +701,14 @@ Style `text` with bright cyan foreground color (SGR 96).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { brightCyan } from "vael:ansi";
+
+console.log(brightCyan("hint"));
+```
+
 ### brightWhite
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -519,6 +721,14 @@ Style `text` with bright white foreground color (SGR 97).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { brightWhite } from "vael:ansi";
+
+console.log(brightWhite("heading"));
+```
 
 ### bgBlack
 
@@ -533,6 +743,14 @@ Style `text` with black background color (SGR 40).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgBlack, white } from "vael:ansi";
+
+console.log(bgBlack(white("badge")));
+```
+
 ### bgRed
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -545,6 +763,14 @@ Style `text` with red background color (SGR 41).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgRed, white } from "vael:ansi";
+
+console.log(bgRed(white(" ERR ")));
+```
 
 ### bgGreen
 
@@ -559,6 +785,14 @@ Style `text` with green background color (SGR 42).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgGreen, black } from "vael:ansi";
+
+console.log(bgGreen(black(" PASS ")));
+```
+
 ### bgYellow
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -571,6 +805,14 @@ Style `text` with yellow background color (SGR 43).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgYellow, black } from "vael:ansi";
+
+console.log(bgYellow(black(" WARN ")));
+```
 
 ### bgBlue
 
@@ -585,6 +827,14 @@ Style `text` with blue background color (SGR 44).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgBlue, white } from "vael:ansi";
+
+console.log(bgBlue(white(" INFO ")));
+```
+
 ### bgMagenta
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -597,6 +847,14 @@ Style `text` with magenta background color (SGR 45).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgMagenta, white } from "vael:ansi";
+
+console.log(bgMagenta(white(" TAG ")));
+```
 
 ### bgCyan
 
@@ -611,6 +869,14 @@ Style `text` with cyan background color (SGR 46).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgCyan, black } from "vael:ansi";
+
+console.log(bgCyan(black(" NOTE ")));
+```
+
 ### bgWhite
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -623,6 +889,14 @@ Style `text` with white background color (SGR 47).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgWhite, black } from "vael:ansi";
+
+console.log(bgWhite(black(" LABEL ")));
+```
 
 ### bgBrightBlack
 
@@ -637,6 +911,14 @@ Style `text` with bright black background color (SGR 100).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgBrightBlack } from "vael:ansi";
+
+console.log(bgBrightBlack(" chip "));
+```
+
 ### bgBrightRed
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -649,6 +931,14 @@ Style `text` with bright red background color (SGR 101).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgBrightRed, black } from "vael:ansi";
+
+console.log(bgBrightRed(black(" ALERT ")));
+```
 
 ### bgBrightGreen
 
@@ -663,6 +953,14 @@ Style `text` with bright green background color (SGR 102).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgBrightGreen, black } from "vael:ansi";
+
+console.log(bgBrightGreen(black(" DONE ")));
+```
+
 ### bgBrightYellow
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -675,6 +973,14 @@ Style `text` with bright yellow background color (SGR 103).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgBrightYellow, black } from "vael:ansi";
+
+console.log(bgBrightYellow(black(" HIGHLIGHT ")));
+```
 
 ### bgBrightBlue
 
@@ -689,6 +995,14 @@ Style `text` with bright blue background color (SGR 104).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgBrightBlue, black } from "vael:ansi";
+
+console.log(bgBrightBlue(black(" STEP ")));
+```
+
 ### bgBrightMagenta
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -701,6 +1015,14 @@ Style `text` with bright magenta background color (SGR 105).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgBrightMagenta, black } from "vael:ansi";
+
+console.log(bgBrightMagenta(black(" META ")));
+```
 
 ### bgBrightCyan
 
@@ -715,6 +1037,14 @@ Style `text` with bright cyan background color (SGR 106).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgBrightCyan, black } from "vael:ansi";
+
+console.log(bgBrightCyan(black(" TIP ")));
+```
+
 ### bgBrightWhite
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -728,6 +1058,14 @@ Style `text` with bright white background color (SGR 107).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgBrightWhite, black } from "vael:ansi";
+
+console.log(bgBrightWhite(black(" INVERTED ")));
+```
+
 ### rgb256
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -740,6 +1078,8 @@ Style `text` with an ANSI 256-color palette foreground index (`0..=255`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string (<code>\x1b[38;5;&lt;code&gt;m...\x1b[39m</code>).</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>code</code> is not a number or <code>text</code> is not a string.</li><li><code>RangeError</code> — when <code>code</code> is not an integer in <code>0..=255</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { rgb256 } from "vael:ansi";
@@ -760,6 +1100,14 @@ Style `text` with an ANSI 256-color palette background index (`0..=255`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>code</code> is not a number or <code>text</code> is not a string.</li><li><code>RangeError</code> — when <code>code</code> is not an integer in <code>0..=255</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgRgb256 } from "vael:ansi";
+
+console.log(bgRgb256(24, "Status"));
+```
+
 ### rgb24
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -772,6 +1120,8 @@ Style `text` with a 24-bit RGB truecolor foreground (`\x1b[38;2;r;g;bm`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any channel is not a number or <code>text</code> is not a string.</li><li><code>RangeError</code> — when any channel is not an integer in <code>0..=255</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { rgb24 } from "vael:ansi";
@@ -792,6 +1142,14 @@ Style `text` with a 24-bit RGB truecolor background (`\x1b[48;2;r;g;bm`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any channel is not a number or <code>text</code> is not a string.</li><li><code>RangeError</code> — when any channel is not an integer in <code>0..=255</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgRgb24 } from "vael:ansi";
+
+console.log(bgRgb24(30, 60, 90, "Header"));
+```
+
 ### hex
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -804,6 +1162,8 @@ Style `text` with a 24-bit foreground color parsed from `#rgb` or `#rrggbb`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>color</code> or <code>text</code> is not a string.</li><li><code>RangeError</code> — when <code>color</code> is not a valid hex color.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { hex } from "vael:ansi";
@@ -824,6 +1184,14 @@ Style `text` with a 24-bit background color parsed from `#rgb` or `#rrggbb`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>color</code> or <code>text</code> is not a string.</li><li><code>RangeError</code> — when <code>color</code> is not a valid hex color.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bgHex } from "vael:ansi";
+
+console.log(bgHex("#113355", "Panel"));
+```
+
 ### style
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -837,6 +1205,8 @@ in a single builder call.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled string (or <code>text</code> unchanged when <code>options</code> is <code>undefined</code>).</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string or <code>options</code> is provided and not an object.</li><li><code>RangeError</code> — when a color specification in <code>options</code> is invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { style } from "vael:ansi";
@@ -857,6 +1227,14 @@ Move the cursor up by `n` rows (`\x1b[<n>A`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>n</code> is defined and not a number.</li><li><code>RangeError</code> — when <code>n</code> is negative, <code>NaN</code>, infinite, or non-integer.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cursorUp } from "vael:ansi";
+
+console.log(cursorUp(2).length > 0);
+```
+
 ### cursorDown
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -869,6 +1247,14 @@ Move the cursor down by `n` rows (`\x1b[<n>B`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — CSI cursor-down escape sequence.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>n</code> is defined and not a number.</li><li><code>RangeError</code> — when <code>n</code> is negative, <code>NaN</code>, infinite, or non-integer.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cursorDown } from "vael:ansi";
+
+console.log(JSON.stringify(cursorDown(3))); // "\\u001b[3B"
+```
 
 ### cursorForward
 
@@ -883,6 +1269,14 @@ Move the cursor forward (right) by `n` columns (`\x1b[<n>C`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>n</code> is defined and not a number.</li><li><code>RangeError</code> — when <code>n</code> is negative, <code>NaN</code>, infinite, or non-integer.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cursorForward } from "vael:ansi";
+
+console.log(JSON.stringify(cursorForward(4))); // "\\u001b[4C"
+```
+
 ### cursorBack
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -895,6 +1289,14 @@ Move the cursor back (left) by `n` columns (`\x1b[<n>D`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — CSI cursor-back escape sequence.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>n</code> is defined and not a number.</li><li><code>RangeError</code> — when <code>n</code> is negative, <code>NaN</code>, infinite, or non-integer.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cursorBack } from "vael:ansi";
+
+console.log(JSON.stringify(cursorBack(2))); // "\\u001b[2D"
+```
 
 ### cursorNextLine
 
@@ -909,6 +1311,14 @@ Move the cursor down `n` lines to column 1 (`\x1b[<n>E`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>n</code> is defined and not a number.</li><li><code>RangeError</code> — when <code>n</code> is negative, <code>NaN</code>, infinite, or non-integer.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cursorNextLine } from "vael:ansi";
+
+console.log(JSON.stringify(cursorNextLine(2))); // "\\u001b[2E"
+```
+
 ### cursorPrevLine
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -922,6 +1332,14 @@ Move the cursor up `n` lines to column 1 (`\x1b[<n>F`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>n</code> is defined and not a number.</li><li><code>RangeError</code> — when <code>n</code> is negative, <code>NaN</code>, infinite, or non-integer.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cursorPrevLine } from "vael:ansi";
+
+console.log(JSON.stringify(cursorPrevLine(1))); // "\\u001b[1F"
+```
+
 ### cursorHorizontalAbsolute
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -934,6 +1352,14 @@ Move the cursor to 1-based column `col` on the current line (`\x1b[<col>G`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — CSI cursor-horizontal-absolute escape sequence.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>col</code> is defined and not a number.</li><li><code>RangeError</code> — when <code>col</code> is <code>&lt; 1</code>, <code>NaN</code>, infinite, or non-integer.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cursorHorizontalAbsolute } from "vael:ansi";
+
+console.log(JSON.stringify(cursorHorizontalAbsolute(10))); // "\\u001b[10G"
+```
 
 ### cursorTo
 
@@ -949,6 +1375,14 @@ Position the cursor at 1-based column `col` and optional 1-based `row`
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>col</code> or defined <code>row</code> is not a number.</li><li><code>RangeError</code> — when coordinates are <code>&lt; 1</code>, <code>NaN</code>, infinite, or non-integer.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cursorTo } from "vael:ansi";
+
+console.log(JSON.stringify(cursorTo(5, 2))); // "\\u001b[2;5H"
+```
+
 ### cursorMove
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -963,6 +1397,14 @@ rows (`dy` defaults to `0`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>dx</code> or defined <code>dy</code> is not a number.</li><li><code>RangeError</code> — when <code>dx</code> or <code>dy</code> is <code>NaN</code>, infinite, or non-integer.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cursorMove } from "vael:ansi";
+
+console.log(JSON.stringify(cursorMove(3, -1))); // "\\u001b[3C\\u001b[1A"
+```
+
 ### cursorHome
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -971,6 +1413,14 @@ rows (`dy` defaults to `0`).
 Move the cursor to the top-left home position (`\x1b[H`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — CSI cursor-home escape sequence.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cursorHome } from "vael:ansi";
+
+console.log(JSON.stringify(cursorHome())); // "\\u001b[H"
+```
 
 ### cursorSave
 
@@ -981,6 +1431,15 @@ Save the current cursor position (`\x1b7` / DECSC or `\x1b[s`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Cursor-save escape sequence.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cursorRestore, cursorSave, cursorTo } from "vael:ansi";
+
+const seq = cursorSave() + cursorTo(1, 1) + "Header" + cursorRestore();
+console.log(seq.length > 0);
+```
+
 ### cursorRestore
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -989,6 +1448,15 @@ Save the current cursor position (`\x1b7` / DECSC or `\x1b[s`).
 Restore the previously saved cursor position (`\x1b8` / DECRC or `\x1b[u`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Cursor-restore escape sequence.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cursorRestore, cursorSave } from "vael:ansi";
+
+const frame = cursorSave() + "status" + cursorRestore();
+console.log(frame.includes("status"));
+```
 
 ### cursorHide
 
@@ -999,6 +1467,15 @@ Hide the terminal cursor (`\x1b[?25l`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — DEC private mode hide-cursor escape sequence.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cursorHide, cursorShow } from "vael:ansi";
+
+const spinnerFrame = cursorHide() + "Loading..." + cursorShow();
+console.log(spinnerFrame.includes("Loading..."));
+```
+
 ### cursorShow
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1007,6 +1484,14 @@ Hide the terminal cursor (`\x1b[?25l`).
 Show the terminal cursor (`\x1b[?25h`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — DEC private mode show-cursor escape sequence.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cursorShow } from "vael:ansi";
+
+console.log(JSON.stringify(cursorShow())); // "\\u001b[?25h"
+```
 
 ### cursorShape
 
@@ -1021,6 +1506,14 @@ Set the terminal cursor shape via DECSCUSR (`\x1b[<shape> q`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>shape</code> is defined and not a number.</li><li><code>RangeError</code> — when <code>shape</code> is not an integer in <code>0..=6</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { CursorShape, cursorShape } from "vael:ansi";
+
+console.log(JSON.stringify(cursorShape(CursorShape.BAR))); // "\\u001b[6 q"
+```
+
 ### eraseScreen
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1029,6 +1522,14 @@ Set the terminal cursor shape via DECSCUSR (`\x1b[<shape> q`).
 Erase the entire screen (`\x1b[2J`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — CSI erase-screen escape sequence.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { eraseScreen } from "vael:ansi";
+
+console.log(JSON.stringify(eraseScreen())); // "\\u001b[2J"
+```
 
 ### eraseScreenToEnd
 
@@ -1039,6 +1540,14 @@ Erase from the cursor to the end of the screen (`\x1b[0J` or `\x1b[J`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — CSI erase-to-end-of-screen escape sequence.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { eraseScreenToEnd } from "vael:ansi";
+
+console.log(eraseScreenToEnd().startsWith("\x1b["));
+```
+
 ### eraseScreenToStart
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1047,6 +1556,14 @@ Erase from the cursor to the end of the screen (`\x1b[0J` or `\x1b[J`).
 Erase from the start of the screen to the cursor (`\x1b[1J`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — CSI erase-to-start-of-screen escape sequence.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { eraseScreenToStart } from "vael:ansi";
+
+console.log(JSON.stringify(eraseScreenToStart())); // "\\u001b[1J"
+```
 
 ### eraseScrollback
 
@@ -1057,6 +1574,14 @@ Erase the terminal scrollback buffer (`\x1b[3J`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — CSI erase-scrollback escape sequence.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { eraseScrollback } from "vael:ansi";
+
+console.log(JSON.stringify(eraseScrollback())); // "\\u001b[3J"
+```
+
 ### clearScreen
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1065,6 +1590,14 @@ Erase the terminal scrollback buffer (`\x1b[3J`).
 Clear the screen and move the cursor home (`\x1b[2J\x1b[3J\x1b[H` or `\x1b[2J\x1b[H`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Screen-clear escape sequence.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { clearScreen } from "vael:ansi";
+
+console.log(clearScreen().endsWith("\x1b[H")); // true
+```
 
 ### eraseLine
 
@@ -1075,6 +1608,14 @@ Erase the entire current line (`\x1b[2K`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — CSI erase-line escape sequence.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { eraseLine } from "vael:ansi";
+
+console.log(JSON.stringify(eraseLine())); // "\\u001b[2K"
+```
+
 ### eraseLineToEnd
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1084,6 +1625,14 @@ Erase from the cursor to the end of the current line (`\x1b[0K` or `\x1b[K`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — CSI erase-to-end-of-line escape sequence.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { eraseLineToEnd } from "vael:ansi";
+
+console.log(eraseLineToEnd().startsWith("\x1b["));
+```
+
 ### eraseLineToStart
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1092,6 +1641,14 @@ Erase from the cursor to the end of the current line (`\x1b[0K` or `\x1b[K`).
 Erase from the start of the current line to the cursor (`\x1b[1K`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — CSI erase-to-start-of-line escape sequence.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { eraseLineToStart } from "vael:ansi";
+
+console.log(JSON.stringify(eraseLineToStart())); // "\\u001b[1K"
+```
 
 ### eraseLines
 
@@ -1107,6 +1664,14 @@ to column 1.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>n</code> is not a number.</li><li><code>RangeError</code> — when <code>n</code> is negative, <code>NaN</code>, infinite, or non-integer.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { eraseLines } from "vael:ansi";
+
+console.log(eraseLines(3).length > 0); // true
+```
+
 ### scrollUp
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1119,6 +1684,14 @@ Scroll the viewport up by `n` lines (`\x1b[<n>S`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — CSI scroll-up escape sequence.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>n</code> is defined and not a number.</li><li><code>RangeError</code> — when <code>n</code> is negative, <code>NaN</code>, infinite, or non-integer.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { scrollUp } from "vael:ansi";
+
+console.log(JSON.stringify(scrollUp(2))); // "\\u001b[2S"
+```
 
 ### scrollDown
 
@@ -1133,6 +1706,14 @@ Scroll the viewport down by `n` lines (`\x1b[<n>T`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>n</code> is defined and not a number.</li><li><code>RangeError</code> — when <code>n</code> is negative, <code>NaN</code>, infinite, or non-integer.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { scrollDown } from "vael:ansi";
+
+console.log(JSON.stringify(scrollDown(2))); // "\\u001b[2T"
+```
+
 ### enterAltScreen
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1141,6 +1722,15 @@ Scroll the viewport down by `n` lines (`\x1b[<n>T`).
 Switch to the terminal alternate screen buffer (`\x1b[?1049h`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Alternate screen enter escape sequence.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { enterAltScreen, exitAltScreen } from "vael:ansi";
+
+const session = enterAltScreen() + "TUI View" + exitAltScreen();
+console.log(session.includes("TUI View"));
+```
 
 ### exitAltScreen
 
@@ -1151,6 +1741,14 @@ Return from the terminal alternate screen buffer (`\x1b[?1049l`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Alternate screen exit escape sequence.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { exitAltScreen } from "vael:ansi";
+
+console.log(JSON.stringify(exitAltScreen())); // "\\u001b[?1049l"
+```
+
 ### enableLineWrap
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1160,6 +1758,14 @@ Enable automatic terminal line wrapping (`\x1b[?7h`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — DEC private mode enable-line-wrap escape sequence.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { enableLineWrap } from "vael:ansi";
+
+console.log(JSON.stringify(enableLineWrap())); // "\\u001b[?7h"
+```
+
 ### disableLineWrap
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1168,6 +1774,14 @@ Enable automatic terminal line wrapping (`\x1b[?7h`).
 Disable automatic terminal line wrapping (`\x1b[?7l`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — DEC private mode disable-line-wrap escape sequence.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { disableLineWrap } from "vael:ansi";
+
+console.log(JSON.stringify(disableLineWrap())); // "\\u001b[?7l"
+```
 
 ### setTitle
 
@@ -1183,6 +1797,14 @@ stripping control characters from `title` to prevent terminal injection.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>title</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setTitle } from "vael:ansi";
+
+console.log(setTitle("VaelJS Build").includes("VaelJS Build")); // true
+```
+
 ### hyperlink
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1196,6 +1818,8 @@ characters from `url` and optional `id` to prevent terminal injection.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Sanitized OSC 8 hyperlink sequence wrapping <code>text</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code>, <code>url</code>, or defined <code>id</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { hyperlink } from "vael:ansi";
@@ -1217,6 +1841,14 @@ Wrap `content` in DEC 2026 synchronized output markers
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>content</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { syncOutput } from "vael:ansi";
+
+console.log(syncOutput("Frame 1").includes("Frame 1")); // true
+```
+
 ### syncOutputStart
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1225,6 +1857,15 @@ Wrap `content` in DEC 2026 synchronized output markers
 Begin a DEC 2026 synchronized output frame (`\x1b[?2026h`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Synchronized output start escape sequence.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { syncOutputEnd, syncOutputStart } from "vael:ansi";
+
+const frame = syncOutputStart() + "tick" + syncOutputEnd();
+console.log(frame.includes("tick")); // true
+```
 
 ### syncOutputEnd
 
@@ -1235,6 +1876,14 @@ End a DEC 2026 synchronized output frame (`\x1b[?2026l`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Synchronized output end escape sequence.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { syncOutputEnd } from "vael:ansi";
+
+console.log(JSON.stringify(syncOutputEnd())); // "\\u001b[?2026l"
+```
+
 ### beep
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1243,6 +1892,14 @@ End a DEC 2026 synchronized output frame (`\x1b[?2026l`).
 Return the terminal audible/visual bell character (`"\x07"`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — ASCII BEL sequence.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { beep } from "vael:ansi";
+
+console.log(beep() === "\x07"); // true
+```
 
 ### stripAnsi
 
@@ -1256,6 +1913,8 @@ Remove all ANSI CSI, OSC, and escape sequences from `text`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Plain string without ANSI escape sequences.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { red, stripAnsi } from "vael:ansi";
@@ -1278,6 +1937,8 @@ emoji graphemes as width `2`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { bold, visibleWidth } from "vael:ansi";
 
@@ -1297,6 +1958,8 @@ ANSI escape sequences and closing any active SGR styles before `ellipsis`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Truncated string whose visible width is <code>&lt;= maxWidth</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>input</code> is not a string, <code>maxWidth</code> is not a number, or <code>options</code> is invalid.</li><li><code>RangeError</code> — when <code>maxWidth</code> is negative, <code>NaN</code>, infinite, or non-integer.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { green, truncate } from "vael:ansi";
@@ -1318,6 +1981,8 @@ ANSI SGR styles across line breaks.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>input</code> is not a string, <code>maxWidth</code> is not a number, or <code>options</code> is invalid.</li><li><code>RangeError</code> — when <code>maxWidth</code> is <code>&lt; 1</code>, <code>NaN</code>, infinite, or non-integer.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { cyan, wrap } from "vael:ansi";
 
@@ -1334,6 +1999,16 @@ environment and TTY capabilities.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#colorlevelvalue">ColorLevelValue</a></code> — Detected <code>ColorLevelValue</code> (<code>0</code>, <code>1</code>, <code>2</code>, or <code>3</code>).</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ColorLevel, detectColorLevel } from "vael:ansi";
+
+if (detectColorLevel() >= ColorLevel.TRUECOLOR) {
+  console.log("24-bit RGB supported");
+}
+```
+
 ### isColorEnabled
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1343,6 +2018,15 @@ Return `true` when ANSI color output is enabled in the current environment
 (`detectColorLevel() > 0`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — Whether ANSI color output is enabled.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { green, isColorEnabled } from "vael:ansi";
+
+const label = isColorEnabled() ? green("OK") : "OK";
+console.log(label);
+```
 
 ## Interfaces
 
@@ -1494,36 +2178,29 @@ SGR full attribute reset sequence (`"\x1b[0m"`).
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> ColorLevel: {
-  <span class="vael-tok-cmt">/** No color support (`0`). @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> NONE: <span class="vael-tok-num">0</span>;
-  <span class="vael-tok-cmt">/** Basic 16-color ANSI support (`1`). @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> BASIC: <span class="vael-tok-num">1</span>;
-  <span class="vael-tok-cmt">/** 256-color palette support (`2`). @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> ANSI256: <span class="vael-tok-num">2</span>;
-  <span class="vael-tok-cmt">/** 24-bit RGB truecolor support (`3`). @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> TRUECOLOR: <span class="vael-tok-num">3</span>;
 };</code></pre>
 
 Terminal color support levels returned by `detectColorLevel`.
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>NONE</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-num">0</span></code></td><td>No color support (<code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>BASIC</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-num">1</span></code></td><td>Basic 16-color ANSI support (<code>1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>ANSI256</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-num">2</span></code></td><td>256-color palette support (<code>2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>TRUECOLOR</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-num">3</span></code></td><td>24-bit RGB truecolor support (<code>3</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+
 ### CursorShape
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> CursorShape: {
-  <span class="vael-tok-cmt">/** Terminal default cursor (`0`). @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> DEFAULT: <span class="vael-tok-num">0</span>;
-  <span class="vael-tok-cmt">/** Blinking block cursor (`1`). @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> BLOCK_BLINK: <span class="vael-tok-num">1</span>;
-  <span class="vael-tok-cmt">/** Steady block cursor (`2`). @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> BLOCK: <span class="vael-tok-num">2</span>;
-  <span class="vael-tok-cmt">/** Blinking underline cursor (`3`). @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> UNDERLINE_BLINK: <span class="vael-tok-num">3</span>;
-  <span class="vael-tok-cmt">/** Steady underline cursor (`4`). @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> UNDERLINE: <span class="vael-tok-num">4</span>;
-  <span class="vael-tok-cmt">/** Blinking bar / I-beam cursor (`5`). @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> BAR_BLINK: <span class="vael-tok-num">5</span>;
-  <span class="vael-tok-cmt">/** Steady bar / I-beam cursor (`6`). @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> BAR: <span class="vael-tok-num">6</span>;
 };</code></pre>
 
 DECSCUSR terminal cursor shape constants accepted by `cursorShape`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>DEFAULT</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-num">0</span></code></td><td>Terminal default cursor (<code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>BLOCK_BLINK</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-num">1</span></code></td><td>Blinking block cursor (<code>1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>BLOCK</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-num">2</span></code></td><td>Steady block cursor (<code>2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>UNDERLINE_BLINK</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-num">3</span></code></td><td>Blinking underline cursor (<code>3</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>UNDERLINE</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-num">4</span></code></td><td>Steady underline cursor (<code>4</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>BAR_BLINK</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-num">5</span></code></td><td>Blinking bar / I-beam cursor (<code>5</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>BAR</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-num">6</span></code></td><td>Steady bar / I-beam cursor (<code>6</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>

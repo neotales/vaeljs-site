@@ -72,6 +72,18 @@ always throws an `Error` with `code = "ERR_UNSUPPORTED"`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — Always throws with <code>code = &quot;ERR_UNSUPPORTED&quot;</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRequire } from "node:module";
+
+try {
+  createRequire(import.meta.url);
+} catch (err) {
+  console.error((err as { code?: string }).code); // "ERR_UNSUPPORTED"
+}
+```
+
 ### findPackageJSON
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -86,6 +98,22 @@ Locate the nearest `package.json` file starting from `specifier`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span></code> — Path to the nearest <code>package.json</code>, or <code>undefined</code> if none is found.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { findPackageJSON } from "node:module";
+
+const pkgPath = findPackageJSON(import.meta.url);
+console.log(pkgPath);
+```
+
+```ts
+import { findPackageJSON } from "node:module";
+
+const depPkg = findPackageJSON("some-package", import.meta.url);
+console.log(depPkg);
+```
+
 ### isBuiltin
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -97,6 +125,15 @@ Return `true` if `moduleName` names a built-in module (with or without `"node:"`
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if built-in, otherwise <code>false</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isBuiltin } from "node:module";
+
+console.log(isBuiltin("node:fs")); // true
+console.log(isBuiltin("lodash")); // false
+```
+
 ### syncBuiltinESMExports
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -105,6 +142,14 @@ Return `true` if `moduleName` names a built-in module (with or without `"node:"`
 Synchronize live bindings between ESM and CommonJS views of built-in modules.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { syncBuiltinESMExports } from "node:module";
+
+syncBuiltinESMExports();
+```
 
 ## Interfaces
 
@@ -127,6 +172,19 @@ Resolve a module specifier relative to the base path of `createRequire()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Resolved filesystem path or built-in specifier.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRequire } from "node:module";
+
+try {
+  const req = createRequire(import.meta.url);
+  console.log(req.resolve("./config.json"));
+} catch (err) {
+  console.error((err as NodeJS.ErrnoException).code); // "ERR_UNSUPPORTED" in VaelJS
+}
+```
+
 <div class="vael-api-sublabel">Methods</div>
 
 #### RequireResolve.paths
@@ -140,6 +198,16 @@ when `request` is a core module.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>request</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Module specifier.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[] | <span class="vael-tok-kw">null</span></code> — Array of lookup paths, or <code>null</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { RequireResolve } from "node:module";
+
+function inspectPaths(resolve: RequireResolve, id: string): string[] | null {
+  return resolve.paths(id);
+}
+```
 
 ### NodeRequire
 
@@ -167,6 +235,16 @@ Always throws `ERR_UNSUPPORTED` because CommonJS loading is not supported in Vae
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">never</span></code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code = &quot;ERR_UNSUPPORTED&quot;</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { NodeRequire } from "node:module";
+
+function tryRequire(req: NodeRequire, id: string): void {
+  req(id); // Always throws ERR_UNSUPPORTED in VaelJS
+}
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>resolve</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#requireresolve">RequireResolve</a></code></td><td>Module path resolver (throws <code>ERR_UNSUPPORTED</code> when invoked).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>cache</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td>Empty read-only placeholder cache map.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>extensions</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td>Empty read-only extension handler map.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>main</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Always <code>undefined</code> (ESM runtime).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 

@@ -130,6 +130,14 @@ Return the default result ordering used by `dns.lookup()` (`"verbatim"`,
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#resultorder">ResultOrder</a></code> — Current default <code>ResultOrder</code>.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getDefaultResultOrder } from "node:dns";
+
+console.log(getDefaultResultOrder());
+```
+
 ### setDefaultResultOrder
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -141,6 +149,14 @@ Set the default result ordering used by `dns.lookup()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setDefaultResultOrder } from "node:dns";
+
+setDefaultResultOrder("ipv4first");
+```
+
 ### getServers
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -149,6 +165,14 @@ Set the default result ordering used by `dns.lookup()`.
 Return the array of IP address strings currently configured for DNS resolution.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code> — Array of DNS server IP strings.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getServers } from "node:dns";
+
+console.log(getServers());
+```
 
 ### setServers
 
@@ -160,6 +184,14 @@ Replace the array of DNS server IP addresses used by default queries.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>servers</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>Array of IPv4 or IPv6 server strings (with optional <code>:port</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { setServers } from "node:dns";
+
+setServers(["1.1.1.1", "8.8.8.8"]);
+```
 
 ### lookup
 
@@ -194,6 +226,32 @@ Resolve `hostname` into the first found A (IPv4) or AAAA (IPv6) record via `geta
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 4 — <code>lookup(hostname, options, callback)</code></div><p>Resolve <code>hostname</code> with explicit <code>LookupOptions</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Hostname or IP literal to resolve.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#lookupoptions">LookupOptions</a></code></td><td>Lookup options.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, address: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#lookupaddress">LookupAddress</a>[], family?: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback invoked with <code>(err, addressOrList, family)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { lookup } from "node:dns";
+
+lookup("localhost", (err, address, family) => {
+  if (!err) console.log(address, family);
+});
+```
+
+```ts
+import { lookup } from "node:dns";
+
+lookup("localhost", 4, (err, address, family) => {
+  if (!err) console.log(address, family);
+});
+```
+
+```ts
+import { lookup } from "node:dns";
+
+lookup("localhost", { all: true }, (err, addresses) => {
+  if (!err) console.log(addresses);
+});
+```
+
 ### lookupService
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -208,6 +266,16 @@ Resolve `(address, port)` into a hostname and service name via `getnameinfo`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>address</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>IPv4 or IPv6 address string.</td></tr><tr><td><code>port</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Numeric port (<code>0..=65535</code>).</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, hostname: <span class="vael-tok-kw">string</span>, service: <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback invoked with <code>(err, hostname, service)</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { lookupService } from "node:dns";
+
+lookupService("127.0.0.1", 80, (err, hostname, service) => {
+  if (!err) console.log(hostname, service);
+});
+```
 
 ### resolve
 
@@ -228,6 +296,24 @@ Resolve DNS records of `rrtype` (default `"A"`) for `hostname`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>resolve(hostname, rrtype, callback)</code></div><p>Resolve DNS records of explicit <code>rrtype</code> for <code>hostname</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Domain name to query.</td></tr><tr><td><code>rrtype</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>DNS resource record type (<code>&quot;A&quot;</code>, <code>&quot;AAAA&quot;</code>, <code>&quot;MX&quot;</code>, <code>&quot;TXT&quot;</code>, etc.).</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, addresses: <span class="vael-tok-kw">unknown</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback invoked with <code>(err, addresses)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { resolve } from "node:dns";
+
+resolve("example.com", (err, addresses) => {
+  if (!err) console.log(addresses);
+});
+```
+
+```ts
+import { resolve } from "node:dns";
+
+resolve("example.com", "TXT", (err, records) => {
+  if (!err) console.log(records);
+});
+```
+
 ### resolve4
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -246,6 +332,24 @@ Resolve IPv4 (`A`) records for `hostname`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>resolve4(hostname, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, addresses: <span class="vael-tok-kw">string</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>resolve4(hostname, options, callback)</code></div><p>Resolve IPv4 (<code>A</code>) records with options for <code>hostname</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#resolveoptions">ResolveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, addresses: <span class="vael-tok-kw">string</span>[] | <a class="vael-type-link" href="#recordwithttl">RecordWithTtl</a>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { resolve4 } from "node:dns";
+
+resolve4("example.com", (err, addresses) => {
+  if (!err) console.log(addresses);
+});
+```
+
+```ts
+import { resolve4 } from "node:dns";
+
+resolve4("example.com", { ttl: true }, (err, records) => {
+  if (!err) console.log(records);
+});
+```
 
 ### resolve6
 
@@ -266,6 +370,24 @@ Resolve IPv6 (`AAAA`) records for `hostname`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>resolve6(hostname, options, callback)</code></div><p>Resolve IPv6 (<code>AAAA</code>) records with options for <code>hostname</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#resolveoptions">ResolveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, addresses: <span class="vael-tok-kw">string</span>[] | <a class="vael-type-link" href="#recordwithttl">RecordWithTtl</a>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { resolve6 } from "node:dns";
+
+resolve6("example.com", (err, addresses) => {
+  if (!err) console.log(addresses);
+});
+```
+
+```ts
+import { resolve6 } from "node:dns";
+
+resolve6("example.com", { ttl: true }, (err, records) => {
+  if (!err) console.log(records);
+});
+```
+
 ### resolveAny
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -279,6 +401,16 @@ Resolve all available (`ANY`) records for `hostname`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, addresses: <a class="vael-type-link" href="#anyrecord">AnyRecord</a>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { resolveAny } from "node:dns";
+
+resolveAny("example.com", (err, records) => {
+  if (!err) console.log(records);
+});
+```
 
 ### resolveCname
 
@@ -294,6 +426,16 @@ Resolve `CNAME` records for `hostname`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { resolveCname } from "node:dns";
+
+resolveCname("www.example.com", (err, aliases) => {
+  if (!err) console.log(aliases);
+});
+```
+
 ### resolveMx
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -307,6 +449,16 @@ Resolve `MX` records for `hostname`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, addresses: <a class="vael-type-link" href="#mxrecord">MxRecord</a>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { resolveMx } from "node:dns";
+
+resolveMx("example.com", (err, records) => {
+  if (!err) console.log(records);
+});
+```
 
 ### resolveNaptr
 
@@ -322,6 +474,16 @@ Resolve `NAPTR` records for `hostname`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { resolveNaptr } from "node:dns";
+
+resolveNaptr("example.com", (err, records) => {
+  if (!err) console.log(records);
+});
+```
+
 ### resolveNs
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -335,6 +497,16 @@ Resolve `NS` records for `hostname`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, addresses: <span class="vael-tok-kw">string</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { resolveNs } from "node:dns";
+
+resolveNs("example.com", (err, nameservers) => {
+  if (!err) console.log(nameservers);
+});
+```
 
 ### resolvePtr
 
@@ -350,6 +522,16 @@ Resolve `PTR` records for `hostname`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { resolvePtr } from "node:dns";
+
+resolvePtr("1.0.0.127.in-addr.arpa", (err, names) => {
+  if (!err) console.log(names);
+});
+```
+
 ### resolveSoa
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -363,6 +545,16 @@ Resolve the `SOA` record for `hostname`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, address: <a class="vael-type-link" href="#soarecord">SoaRecord</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { resolveSoa } from "node:dns";
+
+resolveSoa("example.com", (err, soa) => {
+  if (!err) console.log(soa.nsname, soa.serial);
+});
+```
 
 ### resolveSrv
 
@@ -378,6 +570,16 @@ Resolve `SRV` records for `hostname`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { resolveSrv } from "node:dns";
+
+resolveSrv("_xmpp._tcp.example.com", (err, records) => {
+  if (!err) console.log(records);
+});
+```
+
 ### resolveTxt
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -392,6 +594,16 @@ Resolve `TXT` records for `hostname`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { resolveTxt } from "node:dns";
+
+resolveTxt("example.com", (err, records) => {
+  if (!err) console.log(records);
+});
+```
+
 ### reverse
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -405,6 +617,16 @@ Reverse-resolve IP address `ip` to hostnames.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ip</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, hostnames: <span class="vael-tok-kw">string</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { reverse } from "node:dns";
+
+reverse("127.0.0.1", (err, hostnames) => {
+  if (!err) console.log(hostnames);
+});
+```
 
 ## Classes
 
@@ -451,12 +673,22 @@ Reverse-resolve IP address `ip` to hostnames.
 }</code></pre>
 
 Independent callback-based DNS resolver instance.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#resolveroptions">ResolverOptions</a>);</code></pre>
 
 Construct a new DNS `Resolver`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#resolveroptions">ResolverOptions</a></code></td><td>Optional timeout and retry configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver({ timeout: 2000, tries: 2 });
+resolver.setServers(["1.1.1.1"]);
+```
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -469,6 +701,16 @@ Cancel all outstanding DNS queries on this resolver.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolve4("example.com", (err) => console.log(err?.message));
+resolver.cancel();
+```
+
 #### Resolver.getServers
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -477,6 +719,15 @@ Cancel all outstanding DNS queries on this resolver.
 Return the list of configured DNS server IP addresses.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+console.log(resolver.getServers());
+```
 
 #### Resolver.setServers
 
@@ -489,6 +740,15 @@ Set the DNS server IP addresses used by this resolver.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.setServers(["8.8.8.8", "[2001:4860:4860::8888]"]);
+```
+
 #### Resolver.setLocalAddress
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -499,6 +759,15 @@ Set local source IPv4/IPv6 addresses for outgoing DNS queries.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ipv4</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>ipv6</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.setLocalAddress("0.0.0.0");
+```
 
 #### Resolver.resolve
 
@@ -516,6 +785,26 @@ Resolve DNS records of `rrtype` (default `"A"`) for `hostname`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>resolve(hostname, rrtype, callback)</code></div><p>Resolve DNS records of explicit <code>rrtype</code> for <code>hostname</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rrtype</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, addresses: <span class="vael-tok-kw">unknown</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolve("example.com", (err, addresses) => {
+  if (!err) console.log(addresses);
+});
+```
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolve("example.com", "MX", (err, records) => {
+  if (!err) console.log(records);
+});
+```
+
 #### Resolver.resolve4
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -531,6 +820,26 @@ Resolve IPv4 (`A`) records for `hostname`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>resolve4(hostname, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, addresses: <span class="vael-tok-kw">string</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>resolve4(hostname, options, callback)</code></div><p>Resolve IPv4 (<code>A</code>) records with options for <code>hostname</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#resolveoptions">ResolveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, addresses: <span class="vael-tok-kw">string</span>[] | <a class="vael-type-link" href="#recordwithttl">RecordWithTtl</a>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolve4("example.com", (err, addresses) => {
+  if (!err) console.log(addresses);
+});
+```
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolve4("example.com", { ttl: true }, (err, records) => {
+  if (!err) console.log(records);
+});
+```
 
 #### Resolver.resolve6
 
@@ -548,6 +857,26 @@ Resolve IPv6 (`AAAA`) records for `hostname`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>resolve6(hostname, options, callback)</code></div><p>Resolve IPv6 (<code>AAAA</code>) records with options for <code>hostname</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#resolveoptions">ResolveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, addresses: <span class="vael-tok-kw">string</span>[] | <a class="vael-type-link" href="#recordwithttl">RecordWithTtl</a>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolve6("example.com", (err, addresses) => {
+  if (!err) console.log(addresses);
+});
+```
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolve6("example.com", { ttl: true }, (err, records) => {
+  if (!err) console.log(records);
+});
+```
+
 #### Resolver.resolveAny
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -558,6 +887,17 @@ Resolve all available DNS records (`ANY`) for `hostname`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, addresses: <a class="vael-type-link" href="#anyrecord">AnyRecord</a>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolveAny("example.com", (err, records) => {
+  if (!err) console.log(records);
+});
+```
 
 #### Resolver.resolveCname
 
@@ -570,6 +910,17 @@ Resolve `CNAME` records for `hostname`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolveCname("www.example.com", (err, aliases) => {
+  if (!err) console.log(aliases);
+});
+```
+
 #### Resolver.resolveMx
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -580,6 +931,17 @@ Resolve `MX` records for `hostname`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, addresses: <a class="vael-type-link" href="#mxrecord">MxRecord</a>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolveMx("example.com", (err, records) => {
+  if (!err) console.log(records);
+});
+```
 
 #### Resolver.resolveNaptr
 
@@ -595,6 +957,17 @@ Resolve `NAPTR` records for `hostname`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolveNaptr("example.com", (err, records) => {
+  if (!err) console.log(records);
+});
+```
+
 #### Resolver.resolveNs
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -605,6 +978,17 @@ Resolve `NS` records for `hostname`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, addresses: <span class="vael-tok-kw">string</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolveNs("example.com", (err, nameservers) => {
+  if (!err) console.log(nameservers);
+});
+```
 
 #### Resolver.resolvePtr
 
@@ -617,6 +1001,17 @@ Resolve `PTR` records for `hostname`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolvePtr("1.0.0.127.in-addr.arpa", (err, names) => {
+  if (!err) console.log(names);
+});
+```
+
 #### Resolver.resolveSoa
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -627,6 +1022,17 @@ Resolve `SOA` record for `hostname`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hostname</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, address: <a class="vael-type-link" href="#soarecord">SoaRecord</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolveSoa("example.com", (err, soa) => {
+  if (!err) console.log(soa.nsname, soa.serial);
+});
+```
 
 #### Resolver.resolveSrv
 
@@ -639,6 +1045,17 @@ Resolve `SRV` records for `hostname`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolveSrv("_xmpp._tcp.example.com", (err, records) => {
+  if (!err) console.log(records);
+});
+```
+
 #### Resolver.resolveTxt
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -650,6 +1067,17 @@ Resolve `TXT` records for `hostname`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.resolveTxt("example.com", (err, records) => {
+  if (!err) console.log(records);
+});
+```
+
 #### Resolver.reverse
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -660,6 +1088,17 @@ Reverse-resolve IP address `ip` to hostnames.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ip</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, hostnames: <span class="vael-tok-kw">string</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Resolver } from "node:dns";
+
+const resolver = new Resolver();
+resolver.reverse("127.0.0.1", (err, hostnames) => {
+  if (!err) console.log(hostnames);
+});
+```
 
 ## Interfaces
 

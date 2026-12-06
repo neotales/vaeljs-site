@@ -76,6 +76,14 @@ Return the current user's home directory, or `null` if unavailable.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { homeDir } from "vael:os/dirs";
+
+console.log(homeDir());
+```
+
 ### configDir
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -88,6 +96,14 @@ Return the user's configuration directory (`$XDG_CONFIG_HOME` /
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code> — Configuration directory path, or <code>null</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { configDir } from "vael:os/dirs";
+
+console.log(configDir());
+```
 
 ### dataDir
 
@@ -102,6 +118,14 @@ Return the user's roaming data directory (`$XDG_DATA_HOME` /
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { dataDir } from "vael:os/dirs";
+
+console.log(dataDir());
+```
+
 ### localDataDir
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -114,6 +138,14 @@ Return the user's local (non-roaming) data directory (`$XDG_DATA_HOME` /
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code> — Local data directory path, or <code>null</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { localDataDir } from "vael:os/dirs";
+
+console.log(localDataDir());
+```
 
 ### cacheDir
 
@@ -128,6 +160,14 @@ Linux, `~/Library/Caches` on macOS, `%LOCALAPPDATA%` on Windows), or
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { cacheDir } from "vael:os/dirs";
+
+console.log(cacheDir());
+```
+
 ### stateDir
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -139,6 +179,14 @@ on Linux, `null` on macOS and Windows).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code> — State directory path, or <code>null</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stateDir } from "vael:os/dirs";
+
+console.log(stateDir());
+```
 
 ### runtimeDir
 
@@ -152,6 +200,14 @@ set to a valid absolute path; `null` otherwise).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { runtimeDir } from "vael:os/dirs";
+
+console.log(runtimeDir());
+```
+
 ### tempDir
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -162,6 +218,8 @@ Return the host temporary files directory.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Non-empty temporary directory path.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { tempDir } from "vael:os/dirs";
@@ -180,6 +238,14 @@ Return the user's Desktop directory, or `null` if unavailable.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { desktopDir } from "vael:os/dirs";
+
+console.log(desktopDir());
+```
+
 ### documentsDir
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -190,6 +256,14 @@ Return the user's Documents directory, or `null` if unavailable.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code> — Documents directory path, or <code>null</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { documentsDir } from "vael:os/dirs";
+
+console.log(documentsDir());
+```
 
 ### downloadsDir
 
@@ -202,6 +276,14 @@ Return the user's Downloads directory, or `null` if unavailable.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { downloadsDir } from "vael:os/dirs";
+
+console.log(downloadsDir());
+```
+
 ### picturesDir
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -212,6 +294,14 @@ Return the user's Pictures directory, or `null` if unavailable.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code> — Pictures directory path, or <code>null</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { picturesDir } from "vael:os/dirs";
+
+console.log(picturesDir());
+```
 
 ### xdgDirs
 
@@ -224,6 +314,8 @@ current host.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#xdgdirs-1">XdgDirs</a></code> — Frozen <code>XdgDirs</code> object with frozen <code>dataDirs</code> and <code>configDirs</code> arrays.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { xdgDirs } from "vael:os/dirs";
@@ -250,11 +342,20 @@ Unknown folder names throw `TypeError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>folder</code> is not a string or not a recognized <code>SpecialFolder</code> name.</li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
 ```ts
 import { specialFolder } from "vael:os/dirs";
 
 const tmp = specialFolder("Temp");
 console.log(tmp);
+```
+
+```ts
+import { specialFolder } from "vael:os/dirs";
+
+const appData = specialFolder("ApplicationData");
+console.log(appData ?? "unavailable");
 ```
 
 ## Interfaces

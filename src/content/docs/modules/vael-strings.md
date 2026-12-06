@@ -62,6 +62,8 @@ Lone surrogates fold to themselves and never match half of a surrogate pair.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> or <code>other</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { equalFold } from "vael:strings";
 
@@ -82,6 +84,14 @@ folding.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> or <code>prefix</code> is not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { startsWithFold } from "vael:strings";
+
+console.log(startsWithFold("Bearer token", "bearer ")); // true
+```
+
 ### endsWithFold
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -95,6 +105,14 @@ folding.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>text</code> ends with <code>suffix</code> under case folding.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> or <code>suffix</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { endsWithFold } from "vael:strings";
+
+console.log(endsWithFold("README.MD", ".md")); // true
+```
 
 ### indexOfFold
 
@@ -110,6 +128,8 @@ Return the UTF-16 code-unit index of the first occurrence of `search` in
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — UTF-16 code-unit index of the first match, or <code>-1</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> or <code>search</code> is not a string, or <code>fromIndex</code> is defined and not a number.</li><li><code>RangeError</code> — when <code>fromIndex</code> is <code>NaN</code> or a non-integer finite number.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { indexOfFold } from "vael:strings";
@@ -132,6 +152,14 @@ folding, or `-1` if not found.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> or <code>search</code> is not a string, or <code>fromIndex</code> is defined and not a number.</li><li><code>RangeError</code> — when <code>fromIndex</code> is <code>NaN</code> or a non-integer finite number.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { lastIndexOfFold } from "vael:strings";
+
+console.log(lastIndexOfFold("foo FOO foo", "FOO", 7)); // 4
+```
+
 ### trim
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -147,6 +175,8 @@ Preserves lone surrogates in the retained interior.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Trimmed string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string, or <code>chars</code> is defined and not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { trim } from "vael:strings";
@@ -168,6 +198,14 @@ when `chars` is omitted).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string, or <code>chars</code> is defined and not a string.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { trimStart } from "vael:strings";
+
+console.log(trimStart("///usr/bin", "/")); // "usr/bin"
+```
+
 ### trimEnd
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -181,3 +219,11 @@ when `chars` is omitted).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — String with matching trailing code points removed.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code> is not a string, or <code>chars</code> is defined and not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { trimEnd } from "vael:strings";
+
+console.log(trimEnd("hello!!!", "!")); // "hello"
+```

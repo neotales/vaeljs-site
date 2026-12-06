@@ -89,6 +89,17 @@ Verify that `cert` is valid for `hostname` according to RFC 6125 / SAN rules.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">undefined</span></code> — <code>undefined</code> when valid, or an <code>Error</code> describing the mismatch.</div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { checkServerIdentity, connect } from "node:tls";
+
+const socket = connect(443, "example.com", () => {
+  const err = checkServerIdentity("example.com", socket.getPeerCertificate());
+  console.log(err === undefined);
+});
+```
+
 ### connect
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -116,6 +127,33 @@ Open an encrypted TLS client connection using `options`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>connect(port, options?, secureConnectListener?)</code></div><p>Open an encrypted TLS client connection to <code>port</code> on localhost with <code>options</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>port</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Remote TCP port.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#connectionoptions">ConnectionOptions</a></code></td><td>Optional TLS connection options.</td></tr><tr><td><code>secureConnectListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional <code>&quot;secureConnect&quot;</code> listener.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#tlssocket">TLSSocket</a></code> — Connected <code>TLSSocket</code>.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect({ host: "example.com", port: 443, servername: "example.com" }, () => {
+  console.log("authorized:", socket.authorized);
+  socket.end();
+});
+```
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com", { minVersion: "TLSv1.2" }, () => {
+  console.log(socket.getProtocol());
+});
+```
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(8443, { rejectUnauthorized: false }, () => {
+  socket.end("hello\n");
+});
+```
+
 ### createSecureContext
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -126,6 +164,15 @@ Create a reusable `SecureContext` from PEM certificates, keys, and TLS policy.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#securecontextoptions">SecureContextOptions</a></code></td><td>Secure context configuration.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#securecontext">SecureContext</a></code> — Initialized <code>SecureContext</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createSecureContext } from "node:tls";
+
+const ctx = createSecureContext({ minVersion: "TLSv1.2", maxVersion: "TLSv1.3" });
+console.log(ctx.context !== undefined);
+```
 
 ### createServer
 
@@ -142,6 +189,25 @@ Create a new TLS `Server`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>createServer(options, secureConnectionListener?)</code></div><p>Create a new TLS <code>Server</code> with explicit <code>options</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#tlsoptions">TlsOptions</a></code></td><td>TLS server configuration.</td></tr><tr><td><code>secureConnectionListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(socket: <a class="vael-type-link" href="#tlssocket">TLSSocket</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional <code>&quot;secureConnection&quot;</code> listener.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#server">Server</a></code> — New <code>tls.Server</code> instance.</div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer((socket) => {
+  socket.end("connected\n");
+});
+```
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "...", minVersion: "TLSv1.2" }, (socket) => {
+  socket.end("ok\n");
+});
+server.listen(0, "127.0.0.1");
+```
+
 ### getCiphers
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -150,6 +216,14 @@ Create a new TLS `Server`.
 Return the list of supported TLS cipher suite names in lowercase.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code> — Array of cipher suite names.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getCiphers } from "node:tls";
+
+console.log(getCiphers().slice(0, 5));
+```
 
 ## Classes
 
@@ -198,12 +272,24 @@ Return the list of supported TLS cipher suite names in lowercase.
 }</code></pre>
 
 Encrypted duplex TLS socket wrapping a TCP or duplex stream.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(socket: <span class="vael-tok-kw">unknown</span>, options?: <a class="vael-type-link" href="#tlssocketoptions">TLSSocketOptions</a>);</code></pre>
 
 Wrap an existing stream or socket in TLS encryption.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>socket</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Underlying TCP socket or duplex stream.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#tlssocketoptions">TLSSocketOptions</a></code></td><td>Optional TLS socket configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Socket } from "node:net";
+import { TLSSocket } from "node:tls";
+
+const raw = new Socket();
+const tlsSocket = new TLSSocket(raw, { servername: "example.com" });
+console.log(tlsSocket.encrypted); // true
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>encrypted</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Always <code>true</code> for a <code>TLSSocket</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>authorized</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><code>true</code> if the peer certificate passed verification.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>authorizationError</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a></code></td><td>Error describing why peer verification failed, if unauthorized.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>alpnProtocol</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">false</span> | <span class="vael-tok-kw">null</span></code></td><td>Negotiated ALPN protocol string, <code>false</code>, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>servername</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">false</span></code></td><td>Requested SNI server name, if present.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>localAddress</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Bound local IP address.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>localPort</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Bound local port.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>remoteAddress</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote peer IP address.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>remotePort</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Remote peer port.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>destroyed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>destroy()</code> has been called.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>readable</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the socket is readable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writable</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the socket is writable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -224,6 +310,25 @@ Return the peer certificate object.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#detailedpeercertificate">DetailedPeerCertificate</a></code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#peercertificate">PeerCertificate</a></code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#peercertificate">PeerCertificate</a> | <a class="vael-type-link" href="#detailedpeercertificate">DetailedPeerCertificate</a></code></li></ul></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com", () => {
+  const cert = socket.getPeerCertificate(true);
+  console.log(cert.subject, cert.issuerCertificate?.subject);
+});
+```
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com", () => {
+  console.log(socket.getPeerCertificate().fingerprint256);
+});
+```
+
 #### TLSSocket.getCipher
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -232,6 +337,17 @@ Return the peer certificate object.
 Return negotiated cipher suite and TLS version details.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#ciphernameandprotocol">CipherNameAndProtocol</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com", () => {
+  const cipher = socket.getCipher();
+  console.log(cipher.name, cipher.version);
+});
+```
 
 #### TLSSocket.getProtocol
 
@@ -242,6 +358,16 @@ Return the negotiated TLS protocol string (for example `"TLSv1.3"`), or `null`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com", () => {
+  console.log(socket.getProtocol());
+});
+```
+
 #### TLSSocket.getSession
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -250,6 +376,17 @@ Return the negotiated TLS protocol string (for example `"TLSv1.3"`), or `null`.
 Return serialized TLS session data, if available.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">undefined</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com");
+socket.on("session", () => {
+  console.log(socket.getSession()?.byteLength);
+});
+```
 
 #### TLSSocket.renegotiate
 
@@ -265,6 +402,18 @@ Initiate TLS renegotiation where supported.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span> | <span class="vael-tok-kw">undefined</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com", () => {
+  socket.renegotiate({ rejectUnauthorized: true }, (err) => {
+    if (err) console.error(err);
+  });
+});
+```
+
 #### TLSSocket.setMaxSendFragment
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -276,6 +425,15 @@ Configure maximum plaintext fragment size per TLS record.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com");
+socket.setMaxSendFragment(1024);
+```
+
 #### TLSSocket.setTimeout
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -286,6 +444,15 @@ Set socket inactivity timeout in milliseconds.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>timeout</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com");
+socket.setTimeout(5000, () => socket.destroy());
+```
 
 #### TLSSocket.write
 
@@ -299,6 +466,24 @@ Write encrypted data to the socket.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>write(chunk, encoding, callback?)</code></div><p>Write string data with encoding to the socket.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(err?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com", () => {
+  socket.write("GET / HTTP/1.1\r\nHost: example.com\r\n\r\n");
+});
+```
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com", () => {
+  socket.write("PING\r\n", "utf8", () => console.log("sent"));
+});
+```
+
 #### TLSSocket.end
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -311,6 +496,24 @@ Half-close the TLS socket.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>end(chunk, callback?)</code></div><p>Write a final chunk and half-close the TLS socket.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com", () => {
+  socket.end();
+});
+```
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com", () => {
+  socket.end("QUIT\r\n", () => console.log("closed"));
+});
+```
+
 #### TLSSocket.destroy
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -322,6 +525,15 @@ Destroy the TLS socket immediately.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com");
+socket.destroy();
+```
+
 #### TLSSocket.pause
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -331,6 +543,15 @@ Pause `"data"` event emission.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com");
+socket.pause();
+```
+
 #### TLSSocket.resume
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -339,6 +560,15 @@ Pause `"data"` event emission.
 Resume `"data"` event emission.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com");
+socket.pause().resume();
+```
 
 #### TLSSocket.setEncoding
 
@@ -351,6 +581,15 @@ Set encoding for decoded `"data"` chunks.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com");
+socket.setEncoding("utf8");
+```
+
 #### TLSSocket.on
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -361,6 +600,15 @@ Register an event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com");
+socket.on("data", (chunk) => console.log(chunk));
+```
 
 #### TLSSocket.once
 
@@ -373,6 +621,15 @@ Register a one-time event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com");
+socket.once("secureConnect", () => console.log("TLS ready"));
+```
+
 #### TLSSocket.off
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -383,6 +640,16 @@ Remove an event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com");
+const onData = (chunk: unknown) => console.log(chunk);
+socket.on("data", onData).off("data", onData);
+```
 
 #### TLSSocket.emit
 
@@ -395,6 +662,16 @@ Synchronously emit an event.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com");
+socket.on("custom", (msg) => console.log(msg));
+socket.emit("custom", "ready");
+```
+
 #### TLSSocket.[Symbol.asyncIterator]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -403,6 +680,17 @@ Synchronously emit an event.
 Iterate asynchronously over decrypted chunks.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;<span class="vael-tok-kw">any</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "node:tls";
+
+const socket = connect(443, "example.com");
+for await (const chunk of socket) {
+  console.log(chunk);
+}
+```
 
 ### Server
 
@@ -433,6 +721,7 @@ Iterate asynchronously over decrypted chunks.
 }</code></pre>
 
 TLS-enabled TCP server accepting inbound `TLSSocket` connections.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(secureConnectionListener?: (socket: <a class="vael-type-link" href="#tlssocket">TLSSocket</a>) =&gt; <span class="vael-tok-kw">void</span>);
 <span class="vael-tok-kw">constructor</span>(
@@ -445,6 +734,25 @@ Construct a `tls.Server` with an optional `"secureConnection"` listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>new Server(secureConnectionListener?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>secureConnectionListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(socket: <a class="vael-type-link" href="#tlssocket">TLSSocket</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback invoked with each authenticated <code>TLSSocket</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>new Server(options, secureConnectionListener?)</code></div><p>Construct a <code>tls.Server</code> with explicit <code>options</code> and optional listener.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#tlsoptions">TlsOptions</a></code></td><td>TLS server certificates and handshake options.</td></tr><tr><td><code>secureConnectionListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(socket: <a class="vael-type-link" href="#tlssocket">TLSSocket</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback invoked with each authenticated <code>TLSSocket</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { Server } from "node:tls";
+
+const server = new Server((socket) => {
+  socket.end("hello\n");
+});
+```
+
+```ts
+import { Server } from "node:tls";
+
+const server = new Server({ key: "...", cert: "..." }, (socket) => {
+  socket.end("secure\n");
+});
+server.listen(0, "127.0.0.1");
+```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>listening</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><code>true</code> while the server is listening.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -465,6 +773,22 @@ Start listening for TLS connections on `port`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>listen(options, listeningListener?)</code></div><p>Start listening using explicit options.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline">{ port?: <span class="vael-tok-kw">number</span>; host?: <span class="vael-tok-kw">string</span>; backlog?: <span class="vael-tok-kw">number</span>; path?: <span class="vael-tok-kw">string</span> }</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listeningListener</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "..." });
+server.listen(8443, "127.0.0.1", () => console.log("listening"));
+```
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "..." });
+server.listen({ port: 0, host: "127.0.0.1" }, () => console.log(server.address()));
+```
+
 #### Server.close
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -476,6 +800,15 @@ Stop accepting new TLS connections.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "..." }).listen(0);
+server.close(() => console.log("closed"));
+```
+
 #### Server.address
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -484,6 +817,16 @@ Stop accepting new TLS connections.
 Return bound local address metadata or `null`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">{ address: <span class="vael-tok-kw">string</span>; family: <span class="vael-tok-kw">string</span>; port: <span class="vael-tok-kw">number</span> } | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "..." }).listen(0, "127.0.0.1", () => {
+  console.log(server.address());
+});
+```
 
 #### Server.addContext
 
@@ -496,6 +839,15 @@ Register an SNI hostname-specific `SecureContextOptions`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "..." });
+server.addContext("api.example.com", { key: "...", cert: "..." });
+```
+
 #### Server.setSecureContext
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -507,6 +859,15 @@ Replace the server's default TLS credentials and options.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "..." });
+server.setSecureContext({ key: "...", cert: "..." });
+```
+
 #### Server.getTicketKeys
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -515,6 +876,16 @@ Replace the server's default TLS credentials and options.
 Return the current 48-byte TLS session ticket keys.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "..." });
+const keys = server.getTicketKeys();
+console.log(keys.byteLength); // 48
+```
 
 #### Server.setTicketKeys
 
@@ -527,6 +898,15 @@ Replace the 48-byte TLS session ticket keys.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "..." });
+server.setTicketKeys(new Uint8Array(48));
+```
+
 #### Server.ref
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -536,6 +916,15 @@ Keep the event loop active while listening.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "..." }).listen(0);
+server.unref().ref();
+```
+
 #### Server.unref
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -544,6 +933,15 @@ Keep the event loop active while listening.
 Allow the event loop to exit if the server is the only active handle.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "..." }).listen(0);
+server.unref();
+```
 
 #### Server.on
 
@@ -556,6 +954,15 @@ Register an event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "..." });
+server.on("secureConnection", (socket) => socket.end("ok\n"));
+```
+
 #### Server.once
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -566,6 +973,15 @@ Register a one-time event listener.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>eventName</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "..." });
+server.once("listening", () => console.log("TLS server listening"));
+```
 
 #### Server.off
 
@@ -578,6 +994,16 @@ Remove an event listener.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "..." });
+const onErr = (err: Error) => console.error(err);
+server.on("tlsClientError", onErr).off("tlsClientError", onErr);
+```
+
 #### Server.emit
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -589,6 +1015,16 @@ Synchronously emit an event.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:tls";
+
+const server = createServer({ key: "...", cert: "..." });
+server.on("keylog", (line) => console.log(line));
+server.emit("keylog", new Uint8Array());
+```
+
 #### Server.[Symbol.asyncDispose]
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -597,6 +1033,17 @@ Synchronously emit an event.
 Close the server asynchronously when disposed via `await using`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createServer } from "node:tls";
+
+{
+  await using server = createServer({ key: "...", cert: "..." }).listen(0);
+  console.log(server.address());
+}
+```
 
 ## Interfaces
 

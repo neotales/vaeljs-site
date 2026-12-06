@@ -90,6 +90,8 @@ exceeding `options.maxBytes` with `VAEL_FS_TOO_LARGE`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: FsErrorCode</code> on filesystem or validation failure.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { readFile } from "vael:fs";
 
@@ -113,6 +115,8 @@ lossy replacement). Also enforces `options.maxBytes` (`VAEL_FS_TOO_LARGE`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Decoded strict UTF-8 string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: FsErrorCode</code> on filesystem, UTF-8, or validation failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { readTextFile } from "vael:fs";
@@ -138,6 +142,8 @@ when all-or-nothing replacement is required.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: FsErrorCode</code> (<code>VAEL_FS_INVALID_ARGUMENT</code> if both <code>createNew</code> and <code>append</code> are <code>true</code>).</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { writeFile } from "vael:fs";
 
@@ -157,6 +163,8 @@ truncates by default).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: FsErrorCode</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { writeTextFile } from "vael:fs";
@@ -186,6 +194,8 @@ are cleaned up on failure without masking the original error.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: FsErrorCode</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { writeFileAtomic } from "vael:fs";
 
@@ -209,6 +219,8 @@ invalid paths throw rather than returning `false`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: FsErrorCode</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { exists } from "vael:fs";
 
@@ -228,6 +240,15 @@ Synchronously return metadata for `path`, following symbolic links.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: FsErrorCode</code> (<code>VAEL_FS_NOT_FOUND</code> if missing or dangling symlink).</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stat } from "vael:fs";
+
+const info = stat("README.md");
+console.log(info.isFile, info.size, info.modifiedMs);
+```
+
 ### lstat
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -245,6 +266,15 @@ directories are inspected directly; trailing `/.` segments fail with
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: FsErrorCode</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { lstat } from "vael:fs";
+
+const info = lstat("README.md");
+console.log(info.isSymlink, info.readonly);
+```
+
 ### readDir
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -261,6 +291,8 @@ Excludes `.` and `..` and does not follow symbolic links. Fails closed with
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#direntry">DirEntry</a>[]</code> — Sorted array of <code>DirEntry</code> records.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: FsErrorCode</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { readDir } from "vael:fs";
@@ -286,6 +318,14 @@ Default `recursive: false` fails with `VAEL_FS_ALREADY_EXISTS` if present or
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: FsErrorCode</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { mkdir } from "vael:fs";
+
+mkdir("/tmp/vael-build/assets", { recursive: true });
+```
+
 ### remove
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -303,6 +343,14 @@ non-empty directories. Trailing `/.` segments fail with `VAEL_FS_INVALID_PATH`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: FsErrorCode</code>.</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { remove } from "vael:fs";
+
+remove("/tmp/vael-build", { recursive: true });
+```
+
 ### rename
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -315,6 +363,14 @@ Synchronously rename or move a file or directory from `from` to `to`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: FsErrorCode</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { rename } from "vael:fs";
+
+rename("/tmp/draft.txt", "/tmp/published.txt");
+```
 
 ### copyFile
 
@@ -333,6 +389,14 @@ and `from`/`to` resolve to the same underlying file, returns without truncating.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: FsErrorCode</code> (<code>VAEL_FS_IS_A_DIRECTORY</code> if <code>from</code> is a directory).</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { copyFile } from "vael:fs";
+
+copyFile("/tmp/source.bin", "/tmp/backup.bin", { overwrite: true });
+```
+
 ### realpath
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -346,6 +410,14 @@ following all symbolic links and normalizing `.` and `..` components.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Canonical absolute path string.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>Error</code> — with <code>code: FsErrorCode</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { realpath } from "vael:fs";
+
+console.log(realpath("./README.md"));
+```
 
 ## Interfaces
 

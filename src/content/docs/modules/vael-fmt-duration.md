@@ -62,6 +62,8 @@ Negative durations are formatted using their absolute value. Throws a
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options.style</code> is invalid or <code>milliseconds</code> is not a number.</li><li><code>RangeError</code> — when <code>milliseconds</code> is not finite (<code>NaN</code>, <code>Infinity</code>, or <code>-Infinity</code>).</li></ul></div>
 
+<div class="vael-api-sublabel">Example</div>
+
 ```ts
 import { format } from "vael:fmt/duration";
 
