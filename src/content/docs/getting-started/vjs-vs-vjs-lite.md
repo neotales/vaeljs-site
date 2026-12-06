@@ -1,12 +1,12 @@
 ---
 title: vjs vs vjs-lite
-description: Complete technical comparison of vjs (V8) and vjs-lite (QuickJS), including the 75 vs 54 module matrix and decision guide.
+description: Complete technical comparison of vjs (V8) and vjs-lite (QuickJS), including the 80 vs 59 module matrix and decision guide.
 ---
 
 VaelJS provides two compatible runtimes built on shared module policy, TypeScript stripping, and core Rust crates: **`vjs`** (V8) and **`vjs-lite`** (QuickJS).
 
-:::note[Release Scope (`v0.0.0-alpha.4`)]
-The full **75-module `vjs` / 54-module `vjs-lite`** matrix, `vjs lsp`, and `vjs db migrate` documented below are live in the latest GitHub release (**`v0.0.0-alpha.4`**).
+:::note[Release Scope (`v0.0.0-alpha.5`)]
+The full **80-module `vjs` / 59-module `vjs-lite`** matrix (including `vael:error`, `vael:results`, `vael:concurrency`, `vael:resilience`, and `vael:resilience/http` plus zero-Tokio native timers in `vjs-lite`), `vjs lsp`, and `vjs db migrate` documented below are live in the latest GitHub release (**`v0.0.0-alpha.5`**).
 :::
 
 ## Runtime Comparison
@@ -15,20 +15,20 @@ The full **75-module `vjs` / 54-module `vjs-lite`** matrix, `vjs lsp`, and `vjs 
 | --- | --- | --- |
 | **JS Engine** | V8 via `deno_core 0.413.0` | QuickJS-NG via `rquickjs 0.15.0` |
 | **`Vael.engine`** | `"vael"` | `"vael-lite"` |
-| **Async / Event Loop** | Full Tokio multi-thread + current-thread event loop (`hyper` HTTP, `vael:db`, `vael:fetch`, `vael:exec`, `vael:archive`, `vael:ssh`, `vael:cron`, `*Async` crypto) | QuickJS job queue only (max 100,000 jobs; no host timers or external async I/O event loop) |
+| **Async / Event Loop** | Full Tokio multi-thread + current-thread event loop (`hyper` HTTP, `vael:db`, `vael:fetch`, `vael:exec`, `vael:archive`, `vael:ssh`, `vael:cron`, `vael:concurrency`, `vael:resilience`, `*Async` crypto) | QuickJS job queue (max 100,000 jobs) + zero-Tokio native `TimerQueue` (`timers` feature, default on native builds) for `vael:concurrency` and `vael:resilience`; no external async I/O event loop |
 | **TypeScript Stripping** | `.ts` and `.mts` via `deno_ast` (always enabled) | `.ts` and `.mts` via `deno_ast` (opt-outable in Rust via `--no-default-features`) |
-| **Built-in Modules** | **75 total**: 36 `vael:*` (33 default + 3 opt-in messaging) + 39 `node:*` | **54 total**: 27 sync `vael:*` + 27 sync/pure-JS `node:*` |
+| **Built-in Modules** | **80 total**: 41 `vael:*` (38 default + 3 opt-in messaging) + 39 `node:*` | **59 total**: 32 `vael:*` + 27 sync/pure-JS `node:*` |
 | **`vael.jsonc` & Workspaces** | Built-in discovery + `--config` / `--no-config` | Built-in discovery + `--config` / `--no-config` (opt-in `manifest` feature in core crate) |
 | **`npm:` & `package.json`** | Yes (offline-first CAS cache, `vael.lock` v1, `.npmrc`) | Yes (offline-first CAS cache, `vael.lock` v1, `.npmrc`, zero Tokio/hyper via blocking `ureq` + `rustls`) |
 | **Remote (`https:`, `gh:`, `jsr:`)** | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (blocking `ureq` + `rustls`) |
 | **Test Timeouts** | Default `30_000` ms (`test(name, fn, { timeout })`) | Rejected with `VAEL_TEST_NO_TIMER` |
 | **Rust Embedding Footprint** | Full V8 + Tokio + Hyper | Compact QuickJS-only; zero V8, Tokio, or Hyper |
 
-## Complete Module Matrix (75 vs 54)
+## Complete Module Matrix (80 vs 59)
 
 Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile::Lite`). Bare names never resolve to built-ins unless mapped explicitly in `vael.jsonc`.
 
-### `vael:*` Standard Library (36 vs 27)
+### `vael:*` Standard Library (41 vs 32)
 
 | Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Notes |
 | --- | --- | --- | --- |
@@ -38,11 +38,13 @@ Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile:
 | [`vael:archive`](/modules/vael-archive/) | Sync + Async | Sync only | Hardened `tar`, `tar.gz`, `tar.zst`, `zip` (`create`, `extract`, `list`, `readEntry` V8-only) |
 | [`vael:assert`](/modules/vael-assert/) | Yes | Yes | Callable `assert`, `equals`, `strictEquals`, `throws`, `rejects`, `AssertionError` |
 | [`vael:chars`](/modules/vael-chars/) | Yes | Yes | Unicode General_Category predicates and case conversion |
+| [`vael:concurrency`](/modules/vael-concurrency/) | Yes | Yes | Structured concurrency (`Scope`, `Task`, `CancellationSource`, `Semaphore`, `Mutex`, `Latch`, `Queue`, `sleep`, `timeout`; native `TimerQueue` on `vjs-lite`, `hasTimers === false` on `wasm32`) |
 | [`vael:console`](/modules/vael-console/) | Yes | Yes | `log`, `debug`, `info`, `warn`, `error` |
 | [`vael:cron`](/modules/vael-cron/) | Yes | — | UTC five-field `cron()` scheduler and `next()` |
 | [`vael:crypto`](/modules/vael-crypto/) | Sync + `*Async` | Sync only | AES-256, SHA-2, BLAKE2/BLAKE3, HMAC, PBKDF2, bcrypt, Shamir (`*Async` helpers V8-only) |
 | [`vael:db`](/modules/vael-db/) | Yes | — | Zero-ORM fluent SQL builder, `sql` templates, savepoints, rich types, SQLite + opt-in PostgreSQL/MySQL/MariaDB/MSSQL (`vael-db-*`) |
 | [`vael:db/migrate`](/modules/vael-db-migrate/) | Yes | — | Deterministic SQL migration loader, dry-run `plan()`, `up()`/`down()`, `verify()`, `flatten()`, and MySQL/MariaDB `reconcile()` |
+| [`vael:error`](/modules/vael-error/) | Yes | Yes | Typed tagged errors (`VaelError`, `TaggedError`, `Panic`, `causeChain`, `matchError`, `formatError`) |
 | [`vael:exec`](/modules/vael-exec/) | Sync + Async/Stream | Sync only | Argv-only `Command`/`cmd`, `which*`, `PathFinder`/`pathFinder`, `addLogger`, `lockFile*` |
 | [`vael:fetch`](/modules/vael-fetch/) | Sync + Async | Sync only | SSRF-hardened `fetch`/`fetchSync` and SHA-256 atomic `download`/`downloadSync` |
 | [`vael:fmt`](/modules/vael-fmt/) | Yes | Yes | `sprintf`, `printf`, `print`, `echo`, `echof`, `errorf`, `inspect`, `stripAnsiCode`, `setNoColor` |
@@ -59,6 +61,9 @@ Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile:
 | [`vael:os/dirs`](/modules/vael-os-dirs/) | Yes | Yes | Cross-platform XDG Base Directories and `.NET SpecialFolder` resolution |
 | [`vael:path`](/modules/vael-path/) | Yes | Yes | Lexical `posix`, `win32`, `join`, `resolve`, `relative`, `common` |
 | [`vael:redis`](/modules/vael-redis/) | Opt-in | — | Async Redis client & Pub/Sub (`vael-redis` / `vael-messaging` Cargo feature) |
+| [`vael:resilience`](/modules/vael-resilience/) | Yes | Yes | Retry, circuit breaker, bulkhead, rate limiter, `Policy`, `Pipeline`, `SystemClock`, `ManualClock` |
+| [`vael:resilience/http`](/modules/vael-resilience-http/) | Yes | Yes | HTTP retry helpers (`retryStatus`, `mayRetryMethod`, `retryAfter`) |
+| [`vael:results`](/modules/vael-results/) | Yes | Yes | Typed `Result`/`Ok`/`Fail`, `tryCatch`, `match`, `gen`/`step`, `all`, `allSettled`, `partition` |
 | [`vael:slices`](/modules/vael-slices/) | Yes | Yes | Live mutable/read-only `Slice` and `CharSlice` views |
 | [`vael:ssh`](/modules/vael-ssh/) | Sync + Async | Sync only | Async-first (`connect`, `exec`, `close`, `sftp.*`, `await using`) + `*Sync` on `vjs`; `*Sync` subset (`connectSync`, `execSync`, `closeSync`, `sftp.*Sync`, `using`) on `vjs-lite` |
 | [`vael:stdio`](/modules/vael-stdio/) | Yes | — | `Readable`, `Writable`, `stdout`, `stderr` |
@@ -129,4 +134,4 @@ Every module below is verified against `vaeljs-dts` (`Profile::V8` and `Profile:
 ## Decision Guide
 
 - **Use `vjs`** when you need Tokio async modules (`vael:http`, `vael:db`, `vael:age`, `vael:cron`, `vael:stdio`, async `vael:fetch`/`vael:exec`/`vael:archive`/`vael:ssh`, `vael:crypto` `*Async` helpers, `node:fs/promises`, `node:http`/`https`/`net`/`tls`/`dns`, `node:timers`), `test(..., { timeout })`, `vjs lsp`, or V8 JIT throughput.
-- **Use `vjs-lite`** when you want fast-starting synchronous automation scripts (`vael:fs`, `vael:fs/acl`, `vael:ssh` `*Sync` + SFTP, `vael:fetch` sync, `vael:exec` sync, `vael:archive` sync, `vael:ansi`, `vael:fmt`, `vael:template`, `vael:crypto` sync, `npm:`, `jsr:`, `gh:`/`github:`, `https:`, `vael.jsonc`), shared cross-engine tests, or a lightweight embedded JS/TS engine (including `wasm32`) in Rust without V8, Tokio, or Hyper.
+- **Use `vjs-lite`** when you want fast-starting synchronous automation scripts (`vael:fs`, `vael:fs/acl`, `vael:ssh` `*Sync` + SFTP, `vael:fetch` sync, `vael:exec` sync, `vael:archive` sync, `vael:ansi`, `vael:fmt`, `vael:template`, `vael:crypto` sync, `vael:error`, `vael:results`, `vael:concurrency`, `vael:resilience`, `npm:`, `jsr:`, `gh:`/`github:`, `https:`, `vael.jsonc`), shared cross-engine tests, or a lightweight embedded JS/TS engine (including `wasm32`) in Rust without V8, Tokio, or Hyper.

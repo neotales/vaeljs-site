@@ -164,4 +164,4 @@ test("template renders default port", () => {
 });
 ```
 
-Avoid `test(name, fn, { timeout })` in shared suites because `vjs-lite` has no host timers and rejects `timeout` with `VAEL_TEST_NO_TIMER`.
+Avoid `test(name, fn, { timeout })` in shared suites: even though native `vjs-lite` ships zero-Tokio timers for `vael:concurrency` and `vael:resilience`, `vael:test` `{ timeout }` remains V8-only and rejects with `VAEL_TEST_NO_TIMER` in `vjs-lite`.

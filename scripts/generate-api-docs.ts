@@ -2,7 +2,7 @@
  * TypeScript AST-powered Node / JSR-style API Reference Generator for VaelJS.
  *
  * Parses `vaeljs-dts/types/**\/*.d.ts` via the TypeScript Compiler API and emits
- * one Starlight reference page per module (all 75 modules + globals + overview)
+ * one Starlight reference page per module (all 80 modules + globals + overview)
  * under `src/content/docs/modules/`.
  *
  * Usage:
@@ -167,7 +167,7 @@ const BUILTIN_TYPE_URLS: Record<string, string> = {
 };
 
 const MODULE_META: Record<string, ModuleMeta> = {
-  // vael:* Standard Library (36 modules)
+  // vael:* Standard Library (41 modules)
   "vael:age": {
     cargoFeature: "Always enabled in `vaeljs-core` (absent in `vaeljs-lite-core`)",
   },
@@ -187,6 +187,10 @@ const MODULE_META: Record<string, ModuleMeta> = {
   "vael:chars": {
     cargoFeature: "`vael-chars` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
   },
+  "vael:concurrency": {
+    cargoFeature: "`vael-concurrency` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`; requires `vael-error` and `vael-results`)",
+    notes: "Zero-Tokio native `TimerQueue` (`timers` feature, enabled by default on native `vaeljs-lite-core`) enables `sleep`, `timeout`, and `CancellationSignal.timeout` on native `vjs-lite` with `hasTimers === true`; `wasm32` and `--no-default-features` builds without `timers` expose `hasTimers === false` and reject timer calls with `VAEL_CONCURRENCY_NO_TIMER`.",
+  },
   "vael:console": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-console` (default) in `vaeljs-lite-core`",
   },
@@ -202,6 +206,9 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "vael:db/migrate": {
     cargoFeature: "`vael-db` (SQLite enabled by default in `vaeljs-core`; opt-in network drivers `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, `vael-db-all`; absent in `vaeljs-lite-core`)",
+  },
+  "vael:error": {
+    cargoFeature: "`vael-error` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
   },
   "vael:exec": {
     cargoFeature: "`vael-exec` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
@@ -253,12 +260,22 @@ const MODULE_META: Record<string, ModuleMeta> = {
   "vael:redis": {
     cargoFeature: "`vael-redis` / `vael-messaging` (opt-in in `vaeljs-core`, disabled by default; absent in `vaeljs-lite-core`)",
   },
+  "vael:resilience": {
+    cargoFeature: "`vael-resilience` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`; requires `vael-error`, `vael-results`, and `vael-concurrency`)",
+    notes: "Delayed retries, hedges, and timeouts use native timers on `vjs` and `vjs-lite` (`timers` feature) and support `ManualClock` or custom sleepers on `wasm32`.",
+  },
+  "vael:resilience/http": {
+    cargoFeature: "`vael-resilience` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+  },
+  "vael:results": {
+    cargoFeature: "`vael-results` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`; requires `vael-error`)",
+  },
   "vael:slices": {
     cargoFeature: "`vael-slices` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`; requires `vael-chars`)",
   },
   "vael:ssh": {
-    cargoFeature: "Always enabled in `vaeljs-core`; `vael-ssh` (default) in `vaeljs-lite-core`",
-    notes: "Supports synchronous SSH command execution, native SFTP (`conn.sftp`), and `agentSocket` (Unix sockets and Windows OpenSSH named pipes) on both `vjs` and `vjs-lite`.",
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-ssh` (default) in `vaeljs-lite-core` (backed by `vaeljs-std/ssh`)",
+    notes: "Async worker-pool APIs (`connect`, `SshConnection.exec`, `SshConnection.close`, `[Symbol.asyncDispose]`, and async `conn.sftp.*`) are V8-only (`vjs`). `vjs-lite` exposes the synchronous subset only (`connectSync`, `execSync`, `closeSync`, `[Symbol.dispose]`, `conn.sftp.*Sync`, and constants).",
   },
   "vael:stdio": {
     cargoFeature: "Always enabled in `vaeljs-core` (absent in `vaeljs-lite-core`)",
@@ -1968,7 +1985,7 @@ VaelJS exposes a canonical, explicit module surface across both the full V8 runt
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| \`v0.0.0-alpha.0\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} modules) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} modules) | Per-module features (enabled by default; \`--no-default-features\` to strip) |
+| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.5\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} modules) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} modules) | Per-module features (enabled by default; \`--no-default-features\` to strip) |
 
 ## Canonical \`vael:*\` Specifier Rules
 
@@ -2032,7 +2049,7 @@ function resolveDtsDir(): string {
   if (process.env.VAELJS_DTS_DIR) {
     return path.resolve(process.env.VAELJS_DTS_DIR);
   }
-  return path.resolve(process.cwd(), "../neojs/vaeljs-dts/types");
+  return path.resolve(process.cwd(), "../vaeljs/vaeljs-dts/types");
 }
 
 function parseIndexRefs(indexPath: string): Set<string> {

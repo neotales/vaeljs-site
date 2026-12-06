@@ -1,12 +1,12 @@
 ---
 title: "Node.js Compatibility Matrix"
-description: Live audit of all 72 Node.js 22/24 LTS built-in modules in VaelJS (39 shipped in vjs and 27 in vjs-lite in v0.0.0-alpha.4), architectural divergences, and live Node v22.14.0 + WPT conformance scorecard.
+description: Live audit of all 72 Node.js 22/24 LTS built-in modules in VaelJS (39 shipped in vjs and 27 in vjs-lite in v0.0.0-alpha.5), architectural divergences, and live Node v22.14.0 + WPT conformance scorecard.
 ---
 
 VaelJS treats `node:*` compatibility as an **opt-outable automation and npm-ESM interoperability layer** rather than a drop-in Node.js clone. This reference audits every built-in specifier in **Node.js 22 LTS (*Jod*)** and **Node.js 24 LTS (*Krypton*)** against **`vjs`** (V8) and **`vjs-lite`** (QuickJS), backed by our pinned upstream conformance harness.
 
-:::note[Release Scope (`v0.0.0-alpha.4`)]
-All **39 `vjs` / 27 `vjs-lite`** `node:*` modules below (Initial Core, Tier 1, and Tier 2) are live in **`v0.0.0-alpha.4`**.
+:::note[Release Scope (`v0.0.0-alpha.5`)]
+All **39 `vjs` / 27 `vjs-lite`** `node:*` modules below (Initial Core, Tier 1, and Tier 2) are live in **`v0.0.0-alpha.5`**.
 :::
 
 ## Summary Across 72 Node.js 22/24 Built-in Modules
@@ -25,7 +25,7 @@ All **39 `vjs` / 27 `vjs-lite`** `node:*` modules below (Initial Core, Tier 1, a
 1. **Canonical `node:` specifiers only:** Bare specifiers like `"fs"` or `"path"` never alias `node:*` unless explicitly mapped in `vael.jsonc`. `node:*` modules are omitted from `Vael.getBuiltInModulesList()` and `Vael.getBuiltInModule("node:*")` returns `undefined`.
 2. **Zero ambient Node or Web globals:** `globalThis` exposes only `Vael` and `console`. `globalThis.process`, `globalThis.Buffer`, `globalThis.URL`, and `require` remain `undefined`.
 3. **Strict ESM-only, zero CJS, zero N-API:** `.cjs`, `.cts`, `.node` native addons, and `.js` inside packages without `"type": "module"` fail closed.
-4. **Engine isolation & zero-`unsafe` core:** `vaeljs-node-core` carries `#![forbid(unsafe_code)]` with zero JS-engine or Tokio dependencies; `vjs-lite` keeps a pure microtask queue with no host timers or TCP listeners.
+4. **Engine isolation & zero-`unsafe` core:** `vaeljs-node-core` carries `#![forbid(unsafe_code)]` with zero JS-engine or Tokio dependencies; `vjs-lite` keeps a pure microtask queue (plus zero-Tokio native `TimerQueue` for `vael:concurrency`/`vael:resilience`, with no `node:timers` or TCP listeners).
 5. **Opt-outable at build and runtime:** Enabled by default via the `node-compat` Cargo feature; disable at build time with `--no-default-features` or per invocation with `--no-node-compat`. Live exports are verified 1:1 against `vaeljs-dts` by `dts_drift`.
 
 ---
@@ -78,7 +78,7 @@ Every skipped upstream Node test in `node-compat-tests.jsonc` is explicitly cate
 
 ---
 
-## Shipped `node:*` Modules in `v0.0.0-alpha.4` (39 `vjs` / 27 `vjs-lite`)
+## Shipped `node:*` Modules in `v0.0.0-alpha.5` (39 `vjs` / 27 `vjs-lite`)
 
 ### Initial Core (11 `vjs` / 10 `vjs-lite`)
 
@@ -109,7 +109,7 @@ Every skipped upstream Node test in `node-compat-tests.jsonc` is explicitly cate
 | [`node:stream/promises`](/modules/node-stream-promises/) | Yes | Yes | Promise-returning `pipeline` and `finished`. |
 | [`node:stream/web`](/modules/node-stream-web/) | Yes | Yes | WHATWG `ReadableStream`, `WritableStream`, `TransformStream`, queuing strategies. |
 | [`node:string_decoder`](/modules/node-string-decoder/) | Yes | Yes | Pure-JS `StringDecoder` for multi-byte UTF-8/UTF-16LE sequences across chunks. |
-| [`node:timers`](/modules/node-timers/) | Yes (Tokio) | — | `setTimeout`, `setInterval`, `setImmediate`, `clear*` (`vjs-lite` deliberately omits host timers). |
+| [`node:timers`](/modules/node-timers/) | Yes (Tokio) | — | `setTimeout`, `setInterval`, `setImmediate`, `clear*` (`vjs-lite` omits `node:timers`; native `TimerQueue` is scoped to `vael:concurrency`/`vael:resilience`) |
 | [`node:timers/promises`](/modules/node-timers-promises/) | Yes (Tokio) | — | Promise-based `setTimeout`, `setInterval`, `setImmediate`, `scheduler.wait`. |
 | [`node:util`](/modules/node-util/) | Yes | Yes | `format`, `inspect`, `promisify`, `callbackify`, `deprecate`, `inherits`, `parseArgs`, `styleText`, `TextEncoder`, `TextDecoder`, `types`. |
 | [`node:util/types`](/modules/node-util-types/) | Yes | Yes | Engine tag checks (`isUint8Array`, `isDate`, `isRegExp`, `isPromise`, `isNativeError`, `isProxy`, etc.). |

@@ -14,9 +14,9 @@ import { formatBanner } from "./greet.ts";
 
 console.log(formatBanner({ target: "wasm32-unknown-unknown", version: "vael-lite" }));
 console.log(ansi.rgb24(182, 147, 247, "TypeScript stripped & executed 100% client-side!"));
-console.log(sprintf("Bundle size: %s (%s)", formatBytes(1_750_000), formatBytes(1_750_000, { binary: true })));
+console.log(sprintf("Bundle size: %s (%s)", formatBytes(1_737_869), formatBytes(1_737_869, { binary: true })));
 console.log(sprintf("Cold start:  %s", formatDuration(42, { ignoreZero: true })));
-console.log("Inspect:", inspect({ engine: "QuickJS-NG", sandbox: "WebWorker", modules: 22 }));
+console.log("Inspect:", inspect({ engine: "QuickJS-NG", sandbox: "WebWorker", modules: 27 }));
 `,
       "/greet.ts": `import * as ansi from "vael:ansi";
 import { sprintf } from "vael:fmt";
@@ -204,6 +204,113 @@ const buf = new Uint8Array([10, 20, 30, 40, 50]);
 const mid = slice(buf, 1, 4);
 mid.set(1, 99);
 console.log("Slice zero-copy mutation:", Array.from(buf).join(", "));
+`,
+    },
+  },
+  {
+    id: "results-resilience",
+    label: "7. Results, Errors, Concurrency & Resilience",
+    description: "Typed TaggedError, vael:results gen()/tuple destructuring, vael:concurrency Scope, and vael:resilience retry with ManualClock.",
+    entry: "/main.ts",
+    mode: "run",
+    files: {
+      "/main.ts": `import { TaggedError, matchError } from "vael:error";
+import { fail, gen, ok } from "vael:results";
+import { Scope, hasTimers } from "vael:concurrency";
+import { Delay, ManualClock, Pipeline, Policy, outcomeToResult } from "vael:resilience";
+import { retryAfter, retryStatus } from "vael:resilience/http";
+
+class TransientError extends TaggedError("TransientError", { code: "E_TRANSIENT" })<{
+  readonly status: number;
+}> {}
+
+class ConfigError extends TaggedError("ConfigError", { code: "E_CONFIG" })<{
+  readonly key: string;
+}> {}
+
+type AppError = TransientError | ConfigError;
+
+function parseEndpoint(url: string) {
+  return url.startsWith("https://")
+    ? ok(url)
+    : fail(new ConfigError({ key: "endpoint", message: "HTTPS required" }));
+}
+
+// 1. Deterministic generator short-circuiting with vael:results + vael:error
+const parsed = gen(function* ($) {
+  const endpoint = yield* $(parseEndpoint("https://api.vaeljs.dev/v1"));
+  return ok({ endpoint, maxAttempts: 3 });
+});
+const [cfgErr, cfg] = parsed.tuple;
+if (cfgErr !== null) {
+  throw cfgErr;
+}
+console.log("Config ok:", cfg.endpoint);
+
+const badResult = parseEndpoint("http://insecure.local");
+const [badErr] = badResult.tuple;
+if (badErr !== null) {
+  console.log(
+    "Matched error:",
+    matchError(badErr as AppError, {
+      TransientError: (e) => \`retryable \${e.status}\`,
+      ConfigError: (e) => \`\${e.code} (\${e.key}): \${e.message}\`,
+    }),
+  );
+}
+
+// 2. Structured concurrency Scope + ManualClock retry (hasTimers is false in Wasm)
+console.log("hasTimers:", hasTimers);
+console.log("retryStatus(503):", retryStatus(503), "retryAfter('2'):", retryAfter("2"));
+
+const clock = new ManualClock(0);
+const pipeline = new Pipeline([
+  Policy.retry({
+    maxAttempts: cfg.maxAttempts,
+    delay: Delay.exponential({ baseMs: 50, maxMs: 500 }),
+    onRetry: (attempt, delayMs) => {
+      console.log(\`Retry attempt \${attempt} after \${delayMs}ms\`);
+    },
+  }),
+]);
+
+const scope = new Scope({ concurrency: 2 });
+try {
+  scope.defer(() => {
+    console.log("Scope closed cleanly");
+  });
+
+  let attempts = 0;
+  const fetchTask = scope.spawn(async (signal) => {
+    const outcome = await pipeline.execute(
+      async (attemptSignal) => {
+        attemptSignal.throwIfAborted();
+        attempts += 1;
+        if (attempts < 3) {
+          return fail(new TransientError({ status: 503, message: "Upstream busy" }));
+        }
+        return ok({ status: 200, attempts });
+      },
+      {
+        idempotent: true,
+        signal,
+        clock,
+        sleeper: async (ms) => {
+          clock.advance(ms);
+        },
+      },
+    );
+    return outcomeToResult(outcome);
+  });
+
+  const [execErr, response] = (await fetchTask.join()).tuple;
+  if (execErr !== null) {
+    throw execErr;
+  }
+  console.log("Pipeline result:", response.status, "attempts:", response.attempts, "clockMs:", clock.nowMs());
+} finally {
+  await scope.close();
+}
 `,
     },
   },

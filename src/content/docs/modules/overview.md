@@ -1,13 +1,13 @@
 ---
 title: Modules Overview
-description: Complete index of all 75 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
+description: Complete index of all 80 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
 ---
 
 VaelJS exposes a canonical, explicit module surface across both the full V8 runtime (`vjs`) and the QuickJS runtime (`vjs-lite`). Built-in modules use the `vael:*` scheme, and opt-outable Node.js automation compatibility modules use the `node:*` scheme.
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0` | `vjs` (V8: 75 modules) & `vjs-lite` (QuickJS: 54 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
+| `v0.0.0-alpha.0`–`v0.0.0-alpha.5` | `vjs` (V8: 80 modules) & `vjs-lite` (QuickJS: 59 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
 
 ## Canonical `vael:*` Specifier Rules
 
@@ -43,7 +43,7 @@ vjs-lite types --profile v8 > vjs.d.ts
 vjs types --out-dir ./types
 ```
 
-## `vael:*` Standard Library (36 Modules)
+## `vael:*` Standard Library (41 Modules)
 
 | Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Summary | Since |
 | --- | --- | --- | --- | --- |
@@ -53,11 +53,13 @@ vjs types --out-dir ./types
 | [`vael:archive`](/modules/vael-archive/) | Yes | Yes | Hardened archive creation, listing, reading, and extraction (`tar`, `tar.gz`, `tar.zst`, `zip`). | `0.0.0-alpha.2` |
 | [`vael:assert`](/modules/vael-assert/) | Yes | Yes | Structural equality, identity, error, and rejection assertions. | `0.0.0-alpha.0` |
 | [`vael:chars`](/modules/vael-chars/) | Yes | Yes | Unicode scalar character classification and single-code-point case conversion predicates. | `0.0.0-alpha.0` |
+| [`vael:concurrency`](/modules/vael-concurrency/) | Yes | Yes | Structured concurrency, cancellation tokens, synchronization primitives, bounded async queues, parallel combinators, and timer utilities. | `0.0.0-alpha.5` |
 | [`vael:console`](/modules/vael-console/) | Yes | Yes | Standard console output methods mirroring `globalThis.console`. | `0.0.0-alpha.0` |
 | [`vael:cron`](/modules/vael-cron/) | Yes | No | UTC five-field cron scheduler and next-occurrence calculator. | `0.0.0-alpha.0` |
 | [`vael:crypto`](/modules/vael-crypto/) | Yes | Yes | Symmetric AES-256 encryption, SHA-2 hashes/HMACs, PBKDF2, bcrypt, and Shamir secret sharing. | `0.0.0-alpha.0` |
 | [`vael:db`](/modules/vael-db/) | Yes | No | Zero-ORM fluent SQL query builder, safe tagged templates, savepoints, rich SQL types, and strict JSON configuration for `vael:db`. | `0.0.0-alpha.0` |
 | [`vael:db/migrate`](/modules/vael-db-migrate/) | Yes | No | Deterministic SQL migration loader, dry-run planner, multi-driver runner, and reconciliation API for `vael:db/migrate`. | `0.0.0-alpha.2` |
+| [`vael:error`](/modules/vael-error/) | Yes | Yes | Structured error modeling, unforgeable `TaggedError` and `Panic` branding, exhaustive `_tag` matching, and bounded cycle-safe cause chain... | `0.0.0-alpha.5` |
 | [`vael:exec`](/modules/vael-exec/) | Yes | Yes | Argv-only subprocess execution, PATH executable lookup, and OS advisory file locking. | `0.0.0-alpha.2` |
 | [`vael:fetch`](/modules/vael-fetch/) | Yes | Yes | SSRF-hardened HTTP/HTTPS client and streaming atomic file downloader. | `0.0.0-alpha.2` |
 | [`vael:fmt`](/modules/vael-fmt/) | Yes | Yes | Cross-runtime string formatting (`sprintf`, `printf`), value inspection (`inspect`), and ANSI escape code stripping (`stripAnsiCode`). | `0.0.0-alpha.2` |
@@ -74,8 +76,11 @@ vjs types --out-dir ./types
 | [`vael:os/dirs`](/modules/vael-os-dirs/) | Yes | Yes | Cross-platform user directories, XDG Base Directory Specification paths, and `.NET SpecialFolder` resolution. | `0.0.0-alpha.2` |
 | [`vael:path`](/modules/vael-path/) | Yes | Yes | Lexical POSIX and Windows path manipulation utilities. | `0.0.0-alpha.0` |
 | [`vael:redis`](/modules/vael-redis/) | Yes | No | Async Redis client, commands, and Pub/Sub subscriptions (`vael:redis`). | `0.0.0-alpha.2` |
+| [`vael:resilience`](/modules/vael-resilience/) | Yes | Yes | Composable fault-tolerance primitives (`Policy`, `Pipeline`), retry loops (`retry`, `retrySync`, `Delay`), circuit breakers... | `0.0.0-alpha.5` |
+| [`vael:resilience/http`](/modules/vael-resilience-http/) | Yes | Yes | HTTP retry classification and `Retry-After` header parsing helpers. | `0.0.0-alpha.5` |
+| [`vael:results`](/modules/vael-results/) | Yes | Yes | Typed `Result` (`Ok | Fail`) values, error boundaries (`tryCatch`, `tryCatchSync`), deterministic generator short-circuiting (`gen`... | `0.0.0-alpha.5` |
 | [`vael:slices`](/modules/vael-slices/) | Yes | Yes | Mutable and read-only live views over arrays, typed arrays, and Unicode code-point slices. | `0.0.0-alpha.0` |
-| [`vael:ssh`](/modules/vael-ssh/) | Yes | Yes | Async-first (`vjs`) and synchronous (`vjs` & `vjs-lite`) SSH command execution and native SFTP (`conn.sftp.*`) with mandatory host-key verification. | `0.0.0-alpha.0` |
+| [`vael:ssh`](/modules/vael-ssh/) | Yes | Yes | Async-first and synchronous SSH command execution and native SFTP (`conn.sftp.*`) with mandatory host-key verification. | `0.0.0-alpha.0` |
 | [`vael:stdio`](/modules/vael-stdio/) | Yes | No | Bounded synchronous byte readers, writers, and standard output streams. | `0.0.0-alpha.0` |
 | [`vael:strings`](/modules/vael-strings/) | Yes | Yes | Unicode 16.0 case-folding string comparisons and code-point trimming. | `0.0.0-alpha.0` |
 | [`vael:template`](/modules/vael-template/) | Yes | Yes | Go `text/template` engine with Sprig helpers, template sets, and HTML escaping. | `0.0.0-alpha.0` |

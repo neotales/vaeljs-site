@@ -1,15 +1,15 @@
 ---
 title: "Module Contracts & Roadmap Status"
-description: Live shipping status for vael:* modules in v0.0.0-alpha.4 (vael:os v2, vael:os/dirs, vael:ansi, vael:fmt, vael:ssh v2, vael:fs/acl, vael:exec, vael:archive, vael:fetch, vael:crypto v2, vael:db multi-driver, messaging clients, vjs lsp) and gated Vaelhoard contracts.
+description: Live shipping status for vael:* modules in v0.0.0-alpha.5 (vael:error, vael:results, vael:concurrency, vael:resilience, vael:resilience/http, vael:os v2, vael:ansi, vael:fmt, vael:ssh v2, vael:fs/acl, vael:exec, vael:archive, vael:fetch, vael:crypto v2, vael:db multi-driver, messaging clients, vjs lsp) and gated Vaelhoard contracts.
 ---
 
-This page tracks the status of VaelJS `vael:*` standard-library contracts and ecosystem tooling. Modules marked **Shipped (`v0.0.0-alpha.4`)** are implemented in `vaeljs-core` / `vaeljs-lite-core`, verified against `vaeljs-dts`, and live in the **`v0.0.0-alpha.4`** GitHub Release. Links below point directly to the live generated API reference for each module.
+This page tracks the status of VaelJS `vael:*` standard-library contracts and ecosystem tooling. Modules marked **Shipped (`v0.0.0-alpha.5`)** are implemented in `vaeljs-core` / `vaeljs-lite-core`, verified against `vaeljs-dts`, and live in the **`v0.0.0-alpha.5`** GitHub Release (and published on `crates.io` at `0.0.0-alpha.5`). Links below point directly to the live generated API reference for each module.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>Roadmap Status Key</code></span>
     <div class="vael-api-pills">
-      <span class="vael-pill vael-pill-both">Shipped (v0.0.0-alpha.4)</span>
+      <span class="vael-pill vael-pill-both">Shipped (v0.0.0-alpha.5)</span>
       <span class="vael-pill vael-pill-since">Opt-in Cargo feature</span>
       <span class="vael-pill vael-pill-kind">Gated / Deferred</span>
     </div>
@@ -17,7 +17,17 @@ This page tracks the status of VaelJS `vael:*` standard-library contracts and ec
   <div class="vael-api-feature">Every heavier module remains compile-time opt-outable via Cargo features so minimal <code>vjs</code> and <code>vjs-lite</code> embeddings stay lean.</div>
 </div>
 
-## Shipped in `v0.0.0-alpha.4` — OS, Terminal, Formatting & Filesystem
+## Shipped in `v0.0.0-alpha.5` — Errors, Results, Structured Concurrency & Resilience
+
+| Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
+| --- | --- | --- | --- |
+| **`vael:error`** | `vjs` & `vjs-lite` & `wasm32` | `vael-error` (default) | [`vael:error` API](/modules/vael-error/) |
+| **`vael:results`** | `vjs` & `vjs-lite` & `wasm32` | `vael-results` (default; requires `vael-error`) | [`vael:results` API](/modules/vael-results/) |
+| **`vael:concurrency`** | `vjs` & `vjs-lite` & `wasm32` | `vael-concurrency` (default; requires `vael-error`, `vael-results`; native timers via `timers`) | [`vael:concurrency` API](/modules/vael-concurrency/) |
+| **`vael:resilience`** | `vjs` & `vjs-lite` & `wasm32` | `vael-resilience` (default; requires `vael-error`, `vael-results`, `vael-concurrency`) | [`vael:resilience` API](/modules/vael-resilience/) |
+| **`vael:resilience/http`** | `vjs` & `vjs-lite` & `wasm32` | `vael-resilience` (default) | [`vael:resilience/http` API](/modules/vael-resilience-http/) |
+
+## Shipped (Live in `v0.0.0-alpha.5`) — OS, Terminal, Formatting & Filesystem
 
 | Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
 | --- | --- | --- | --- |
@@ -27,7 +37,7 @@ This page tracks the status of VaelJS `vael:*` standard-library contracts and ec
 | **`vael:fmt` (+ 5 subpaths)** | `vjs` & `vjs-lite` | `vael-fmt` (default) | [`vael:fmt` API](/modules/vael-fmt/) · [Guide](/guides/ansi-and-terminal/) |
 | **`vael:fs/acl`** | `vjs` & `vjs-lite` | Always in `vjs`; `vael-fs` in Lite | [`vael:fs/acl` API](/modules/vael-fs-acl/) |
 
-## Shipped in `v0.0.0-alpha.4` — Networking, Subprocesses, Archives, SSH & Crypto
+## Shipped (Live in `v0.0.0-alpha.5`) — Networking, Subprocesses, Archives, SSH & Crypto
 
 | Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
 | --- | --- | --- | --- |
@@ -37,7 +47,7 @@ This page tracks the status of VaelJS `vael:*` standard-library contracts and ec
 | **`vael:ssh` v2 (Async + `*Sync`, SFTP + `agentSocket`)** | `vjs` (async + `*Sync`) · `vjs-lite` (`*Sync`) | Always in `vjs`; `vael-ssh` in Lite (`vaeljs-std/ssh`) | [`vael:ssh` API](/modules/vael-ssh/) · [Guide](/guides/ssh-automation/) |
 | **`vael:crypto` v2 (BLAKE2/BLAKE3)** | `vjs` (sync + `*Async`) · `vjs-lite` (sync) | Always in `vjs`; `vael-crypto` in Lite | [`vael:crypto` API](/modules/vael-crypto/) |
 
-## Shipped in `v0.0.0-alpha.4` — Multi-Driver SQL, Messaging & LSP
+## Shipped (Live in `v0.0.0-alpha.5`) — Multi-Driver SQL, Messaging & LSP
 
 | Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
 | --- | --- | --- | --- |
@@ -70,7 +80,7 @@ export interface VaelhoardRegistryConfig {
 ### Runtime Permissions (`--allow-read` / `--allow-net` / `--allow-run`)
 
 <div class="vael-api-meta">
-  <span class="vael-pill vael-pill-kind">Deferred post-modules &amp; crates.io</span>
+  <span class="vael-pill vael-pill-kind">Deferred post-modules</span>
 </div>
 
-Deno-style capability flags for restricting filesystem, network, and subprocess access at runtime are intentionally deferred until after the core M1–M10 module surface and crates.io releases stabilize.
+Deno-style capability flags for restricting filesystem, network, and subprocess access at runtime are intentionally deferred until after the core module surface and crate boundaries stabilize.

@@ -25,11 +25,20 @@ const info = JSON.parse(playground_info());
 assert.equal(info.engine, "vael-lite");
 assert.equal(info.target, "wasm32-unknown-unknown");
 assert.equal(Array.isArray(info.modules), true);
-assert.equal(info.modules.length, 22, `Expected 22 modules, got ${info.modules.length}`);
+assert.equal(info.modules.length, 27, `Expected 27 modules, got ${info.modules.length}`);
+for (const modName of [
+  "vael:error",
+  "vael:results",
+  "vael:concurrency",
+  "vael:resilience",
+  "vael:resilience/http",
+]) {
+  assert.ok(info.modules.includes(modName), `Missing expected module ${modName}`);
+}
 console.log(`[PASS] playground_info: ${info.engine} (${info.target}), ${info.modules.length} modules`);
 
-// 2. Verify all 6 curated presets
-assert.equal(PRESETS.length, 6, `Expected 6 presets, got ${PRESETS.length}`);
+// 2. Verify all 7 curated presets
+assert.equal(PRESETS.length, 7, `Expected 7 presets, got ${PRESETS.length}`);
 
 const expectedChecks = {
   "hello-fmt-ansi": (res) => {
@@ -65,6 +74,16 @@ const expectedChecks = {
     assert.ok(res.stdout.includes("Unicode 16.0 equalFold('Kelvin', 'Kelvin'): true"));
     assert.ok(res.stdout.includes("CharSlice mutated view: JADE-dragon"));
     assert.ok(res.stdout.includes("Slice zero-copy mutation: 10, 20, 99, 40, 50"));
+  },
+  "results-resilience": (res) => {
+    assert.ok(res.stdout.includes("Config ok: https://api.vaeljs.dev/v1"));
+    assert.ok(res.stdout.includes("Matched error: E_CONFIG (endpoint): HTTPS required"));
+    assert.ok(res.stdout.includes("hasTimers: false"));
+    assert.ok(res.stdout.includes("retryStatus(503): true retryAfter('2'): 2000"));
+    assert.ok(res.stdout.includes("Retry attempt 1 after 50ms"));
+    assert.ok(res.stdout.includes("Retry attempt 2 after 100ms"));
+    assert.ok(res.stdout.includes("Pipeline result: 200 attempts: 3 clockMs: 150"));
+    assert.ok(res.stdout.includes("Scope closed cleanly"));
   },
 };
 

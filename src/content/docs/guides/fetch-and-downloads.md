@@ -6,7 +6,7 @@ description: Practical guide to SSRF-hardened API calls with fetch/fetchSync, Fe
 [`vael:fetch`](/modules/vael-fetch/) provides an outbound HTTP/HTTPS client (`fetch`, `fetchSync`) and a streaming atomic file downloader (`download`, `downloadSync`). Neither `fetch` nor any Web global is installed on `globalThis` — import explicitly from `"vael:fetch"`.
 
 :::note[Release Scope & `vjs` vs `vjs-lite` Parity]
-`vael:fetch` is live in `v0.0.0-alpha.4` (gated by the default `vael-fetch` Cargo feature).
+`vael:fetch` is live in `v0.0.0-alpha.5` (gated by the default `vael-fetch` Cargo feature).
 
 - **`vjs` (V8):** Exposes async `fetch()`, async `download()`, sync `fetchSync()`, sync `downloadSync()`, and `FetchError`.
 - **`vjs-lite` (QuickJS):** Exposes synchronous `fetchSync()`, `downloadSync()`, and `FetchError` using blocking `ureq` + `rustls` (zero Tokio/Hyper).
@@ -121,8 +121,8 @@ Use `download()` (`vjs`) or `downloadSync()` (`vjs` & `vjs-lite`) instead of buf
 import { download } from "vael:fetch";
 
 const result = await download(
-  "https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.4/vjs-v0.0.0-alpha.4-linux-amd64.tar.gz",
-  "./artifacts/vjs-v0.0.0-alpha.4-linux-amd64.tar.gz",
+  "https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.5/vjs-v0.0.0-alpha.5-linux-amd64.tar.gz",
+  "./artifacts/vjs-v0.0.0-alpha.5-linux-amd64.tar.gz",
   {
     expectedSha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     maxBytes: 128 * 1024 * 1024, // 128 MiB cap

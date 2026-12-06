@@ -9,7 +9,12 @@ description: Embed QuickJS-NG in Rust with vaeljs-lite-core, granular Cargo feat
 
 ## Basic Embedding
 
-Add `vaeljs-lite-core` as a path (or workspace) dependency (`publish = false` during alpha):
+Add `vaeljs-lite-core` from [crates.io](https://crates.io/crates/vaeljs-lite-core) (all 15 workspace crates are published at `0.0.0-alpha.5`) or as a path/workspace dependency:
+
+```toml
+[dependencies]
+vaeljs-lite-core = "0.0.0-alpha.5"
+```
 
 ```rust
 use vaeljs_lite_core::Runtime;
@@ -127,14 +132,18 @@ With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`,
 | `vael-archive` | Yes | `vael:archive` hardened synchronous `tar`, `tar.gz`, `tar.zst`, `zip` ops (`vaeljs-std/archive`) |
 | `vael-assert` | Yes | `vael:assert` + Promise observation hooks |
 | `vael-chars` | Yes | `vael:chars` Unicode character predicates |
+| `vael-concurrency` | Yes (since `0.0.0-alpha.5`) | `vael:concurrency` structured concurrency (`Scope`, `Task`, `CancellationSource`, `Semaphore`, `Mutex`, `Latch`, `Queue`; requires `vael-error`, `vael-results`; native `sleep`/`timeout` require `timers`) |
 | `vael-console` | Yes | `vael:console` and formatted `console.{log,debug,info,warn,error}` |
 | `vael-crypto` | Yes | `vael:crypto` synchronous cryptographic exports (`vaeljs-std/crypto`) |
+| `vael-error` | Yes (since `0.0.0-alpha.5`) | `vael:error` typed errors (`VaelError`, `TaggedError`, `Panic`, `causeChain`, `matchError`, `formatError`) |
 | `vael-exec` | Yes | `vael:exec` synchronous process execution, `PATH` lookup, and advisory file locking (`vaeljs-std/exec`) |
 | `vael-fetch` | Yes | `vael:fetch` synchronous SSRF-guarded HTTP `fetchSync` and `downloadSync` (`vaeljs-std/fetch`) |
 | `vael-fmt` | Yes | `vael:fmt` (`vael:fmt`, `vael:fmt/bytes`, `vael:fmt/duration`, `vael:fmt/inspect`, `vael:fmt/printf`, `vael:fmt/strip-ansi-code`) |
 | `vael-fs` | Yes | `vael:fs` synchronous filesystem ops (`vaeljs-std/fs`) |
 | `vael-os` | Yes | `vael:os` and `vael:os/dirs` (`vaeljs-builtins/os`, `vaeljs-std/os`) |
 | `vael-path` | Yes | `vael:path` lexical path helpers |
+| `vael-resilience` | Yes (since `0.0.0-alpha.5`) | `vael:resilience` & `vael:resilience/http` (`Policy`, `Pipeline`, `CircuitBreaker`, `Bulkhead`, `RateLimiter`, `retry`; requires `vael-error`, `vael-results`, `vael-concurrency`) |
+| `vael-results` | Yes (since `0.0.0-alpha.5`) | `vael:results` typed `Result`/`Ok`/`Fail`, `tryCatch`, `gen`/`step`, `all`, `allSettled`, `partition` (requires `vael-error`) |
 | `vael-slices` | Yes | `vael:slices` (`Slice`, `CharSlice`; implies `vael-chars`) |
 | `vael-ssh` | Yes | `vael:ssh` synchronous SSH client (`connectSync`, `execSync`, `closeSync`, `sftp.*Sync`, `[Symbol.dispose]`; `vaeljs-std/ssh`) |
 | `vael-strings` | Yes | `vael:strings` Unicode 16.0 case-folding & trimming |
@@ -142,6 +151,7 @@ With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`,
 | `vael-test` | Yes | `vael:test` + `Runtime::run_tests()` |
 | `vael-uuid` | Yes | `vael:uuid`, `vael:uuid/v4`, `vael:uuid/v7` |
 | `node-compat` | Yes | 27 sync/pure-JS `node:*` compatibility modules (`vaeljs-node-core`) |
+| `timers` | Yes (native; off on `wasm32`) | Zero-Tokio native `TimerQueue` enabling `sleep`, `timeout`, and `CancellationSignal.timeout` in `vael:concurrency` (`hasTimers === true`) and delayed retries/hedges/timeouts in `vael:resilience` |
 | `typescript` | Yes | Erasable `.ts`/`.mts` stripping (`vaeljs-module-policy/typescript` / `deno_ast`) |
 | `remote` | Yes (since `0.0.0-alpha.1`) | `https:`, `gh:`/`github:`, `jsr:` loading via `vaeljs-remote` (`ureq` + `rustls`, zero Tokio/hyper), `RemoteOptions`, `Runtime::with_remote`, `Runtime::run_url` |
 | `npm` | Yes (since `0.0.0-alpha.1`) | `npm:`, `package.json`, `vael.lock`, `.npmrc` CAS resolution (`vaeljs-npm`, implies `remote`), `NpmOptions`, `RuntimeOptions::with_npm` |
@@ -150,9 +160,9 @@ With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`,
 
 ```toml
 # Minimal footprint: pure ES module evaluation + only vael:fs and vael:template
-# (omits vaeljs-remote, vaeljs-npm, node-compat, and typescript)
+# (omits vaeljs-remote, vaeljs-npm, node-compat, timers, and typescript)
 [dependencies]
-vaeljs-lite-core = { path = "../vaeljs-lite-core", default-features = false, features = ["vael-fs", "vael-template"] }
+vaeljs-lite-core = { version = "0.0.0-alpha.5", default-features = false, features = ["vael-fs", "vael-template"] }
 ```
 
 :::caution[Compile-Time Surface Selection, Not a Sandbox]
@@ -168,6 +178,6 @@ Cargo features control which modules and dependencies are linked into your binar
 
 Choose **`vaeljs-core`** (V8 + Tokio + Hyper) over `vaeljs-lite-core` when your host application needs:
 
-- Async host I/O, timers, or servers (`vael:http`, `vael:db`, `vael:cron`, `vael:age`, `vael:stdio`, async `vael:ssh`, `*Async` crypto, `node:fs/promises`, `node:child_process.execFile`).
+- Tokio async host I/O, `node:timers`, `vael:test` `{ timeout }`, or servers (`vael:http`, `vael:db`, `vael:cron`, `vael:age`, `vael:stdio`, async `vael:ssh`, `*Async` crypto, `node:fs/promises`, `node:child_process.execFile`).
 - `Runtime::run_file_async` polled on an async executor.
 - V8 JIT throughput for CPU-heavy JavaScript workloads.

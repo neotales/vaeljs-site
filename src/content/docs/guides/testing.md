@@ -51,7 +51,7 @@ test("async promise resolution", async () => {
 ### Selecting Subsets & Per-Test Timeouts
 
 - **Running a subset:** Pass the specific file or glob to `vjs test tests/auth.test.ts` (each file is already isolated).
-- **Per-test timeouts (`vjs` only):** Pass `{ timeout: ms }` (`1..=2_147_483_647`, default `30_000` ms in `vjs`). Because `vjs-lite` has no host timers, passing `{ timeout }` in `vjs-lite` throws `VAEL_TEST_NO_TIMER`.
+- **Per-test timeouts (`vjs` only):** Pass `{ timeout: ms }` (`1..=2_147_483_647`, default `30_000` ms in `vjs`). Even though `vjs-lite` ships zero-Tokio native timers for `vael:concurrency`, `vael:test` `{ timeout }` remains V8-only and rejects with `VAEL_TEST_NO_TIMER` in `vjs-lite`.
 - **No generator tests:** Generator functions (`function* () {}`) are rejected with `VAEL_TEST_UNSUPPORTED`.
 
 ## 3. Assertions with `vael:assert`
