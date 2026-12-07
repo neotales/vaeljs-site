@@ -69,7 +69,7 @@ vjs types --out-dir ./types
 | [`vael:fmt/printf`](/modules/vael-fmt-printf/) | Yes | Yes | POSIX and Go-inspired `sprintf`/`printf` formatting and stdout helpers. | `0.0.0-alpha.2` |
 | [`vael:fmt/strip-ansi-code`](/modules/vael-fmt-strip-ansi-code/) | Yes | Yes | Strip ANSI escape sequences from strings. | `0.0.0-alpha.2` |
 | [`vael:fs`](/modules/vael-fs/) | Yes | Yes | Bounded synchronous filesystem operations and atomic file writes. | `0.0.0-alpha.0` |
-| [`vael:fs/acl`](/modules/vael-fs-acl/) | Yes | Yes | Cross-platform POSIX permission modes, POSIX.1e ACLs, Windows DACLs, and extended attributes (`xattr`). | `0.0.0-alpha.2` |
+| [`vael:fs/acl`](/modules/vael-fs-acl/) | Yes | Yes | Windows NTFS DACLs, extended POSIX.1e ACLs, extended attributes (`xattr`), and basic mode metadata. | `0.0.0-alpha.2` |
 | [`vael:http`](/modules/vael-http/) | Yes | No | Go-style HTTP/1.1 server, ServeMux router, middleware, and immutable request/response types. | `0.0.0-alpha.0` |
 | [`vael:nats`](/modules/vael-nats/) | Yes | No | Async NATS messaging and JetStream client (`vael:nats`). | `0.0.0-alpha.2` |
 | [`vael:os`](/modules/vael-os/) | Yes | Yes | Operating system target constants and host OS release metadata. | `0.0.0-alpha.0` |
