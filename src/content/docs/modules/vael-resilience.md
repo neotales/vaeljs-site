@@ -699,6 +699,8 @@ Execute an async or sync `Result`-returning operation guarded by this bulkhead.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#outcome">Outcome</a>&lt;T, E&gt;&gt;</code> — Promise resolving to the execution <code>Outcome&lt;T, E&gt;</code>.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>operation</code> is not a function or does not return a <code>Result</code>.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -728,6 +730,8 @@ using non-blocking `tryAcquire()`.
       ) =&gt; import(<span class="vael-tok-str">&quot;vael:results&quot;</span>).Result&lt;T, E&gt;</code></td><td>Synchronous function returning a <code>Result</code>.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#guardexecoptions">GuardExecOptions</a>&lt;NoInfer&lt;E&gt;&gt;</code></td><td>Optional guard execution options (<code>signal</code>, <code>classify</code>, <code>onEvent</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#outcome">Outcome</a>&lt;T, E&gt;</code> — Execution <code>Outcome&lt;T, E&gt;</code> (<code>kind: &quot;rejected&quot;, reason: &quot;bulkhead_full&quot;</code> if saturated).</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>operation</code> is not a function or does not return a <code>Result</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 

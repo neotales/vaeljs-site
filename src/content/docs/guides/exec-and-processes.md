@@ -6,7 +6,7 @@ description: Practical guide to shell-free subprocess execution with Command and
 [`vael:exec`](/modules/vael-exec/) provides argv-only subprocess execution, `PATH` & fallback executable lookup (`which`/`PathFinder`), pre-spawn audit/veto logger hooks (`addLogger`), and OS advisory file locks (`lockFile`/`lockFileSync`).
 
 :::note[Release Scope & `vjs` / `vjs-lite` Parity]
-`vael:exec` is live in `v0.0.0-alpha.7` (gated by the default `vael-exec` Cargo feature on native runtimes; not available on `wasm32`).
+`vael:exec` is live in `v0.0.0-alpha.8` (gated by the default `vael-exec` Cargo feature on native runtimes; not available on `wasm32`).
 
 - **Both `vjs` (V8) and native `vjs-lite` (QuickJS):** Expose the full async, streaming, and sync surface (`exec`, `execSync`, `run`, `runSync`, `spawn`, `ChildProcess`, `which`, `whichSync`, `whichAll`, `whichAllSync`, `lockFile`, `lockFileSync`, `Command`, `cmd`, `PathFinder`, `pathFinder`, `addLogger`, `clearLoggers`, `Output`, `CommandError`, `NotFoundOnPathError`, `FileLock`). On `vjs-lite`, async and streaming calls run via the zero-Tokio `HostReactor`.
 :::

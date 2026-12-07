@@ -2,7 +2,7 @@
  * TypeScript AST-powered Node / JSR-style API Reference Generator for VaelJS.
  *
  * Parses `vaeljs-dts/types/**\/*.d.ts` via the TypeScript Compiler API and emits
- * one Starlight reference page per module (all 80 modules + globals + overview)
+ * one Starlight reference page per module (all 110 modules + globals + overview)
  * under `src/content/docs/modules/`.
  *
  * Usage:
@@ -167,7 +167,7 @@ const BUILTIN_TYPE_URLS: Record<string, string> = {
 };
 
 const MODULE_META: Record<string, ModuleMeta> = {
-  // vael:* Standard Library (41 modules)
+  // vael:* Standard Library (71 modules)
   "vael:age": {
     cargoFeature: "Always enabled in `vaeljs-core` (absent in `vaeljs-lite-core`)",
   },
@@ -201,6 +201,18 @@ const MODULE_META: Record<string, ModuleMeta> = {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-crypto` (default) in `vaeljs-lite-core`",
     notes: "Both the 18 sync exports (including BLAKE2 and BLAKE3) and the 7 `*Async` worker-pool helpers (`hashAsync`, `hmacAsync`, `pbkdf2Async`, `bcryptHashAsync`, `bcryptVerifyAsync`, `shamirSplitAsync`, `shamirCombineAsync`) run on `vjs` and native `vjs-lite` (`HostReactor`); on `wasm32`, sync exports work identically and `*Async` helpers execute inline.",
   },
+  "vael:darwin/keychain": {
+    cargoFeature: "`vael-darwin` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` off macOS); not available on `wasm32`.",
+  },
+  "vael:darwin/launchd": {
+    cargoFeature: "`vael-darwin` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` off macOS); not available on `wasm32`.",
+  },
+  "vael:darwin/plist": {
+    cargoFeature: "`vael-darwin` (default) in `vaeljs-core`; `vael-darwin-plist` / `vael-darwin` (default) in `vaeljs-lite-core`",
+    notes: "Pure-Rust XML and binary (`bplist00`) codec works cross-platform including `wasm32`.",
+  },
   "vael:db": {
     cargoFeature: "`vael-db` (SQLite enabled by default in `vaeljs-core`; opt-in network drivers `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, `vael-db-all`; off-by-default opt-in `vael-db`..`vael-db-all` + `tokio-reactor` in `vaeljs-lite-core` / `vjs-lite`)",
     notes: "Enabled by default in `vjs` (`vaeljs-core`) and available in `vjs-lite` / `vaeljs-lite-core` via opt-in `vael-db`..`vael-db-all` Cargo features (with `tokio-reactor` / `RuntimeOptions::with_tokio_handle`); not available on `wasm32`.",
@@ -208,6 +220,14 @@ const MODULE_META: Record<string, ModuleMeta> = {
   "vael:db/migrate": {
     cargoFeature: "`vael-db` (SQLite enabled by default in `vaeljs-core`; opt-in network drivers `vael-db-postgres`, `vael-db-mysql`, `vael-db-mariadb`, `vael-db-mssql`, `vael-db-all`; off-by-default opt-in `vael-db`..`vael-db-all` + `tokio-reactor` in `vaeljs-lite-core` / `vjs-lite`)",
     notes: "Enabled by default in `vjs` (`vaeljs-core`) and available in `vjs-lite` / `vaeljs-lite-core` via opt-in `vael-db`..`vael-db-all` Cargo features (with `tokio-reactor` / `RuntimeOptions::with_tokio_handle`); not available on `wasm32`.",
+  },
+  "vael:dotenv": {
+    cargoFeature: "`vael-dotenv` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Pure-Rust parser, document builder, and expansion — works on `vjs`, `vjs-lite`, and `wasm32`.",
+  },
+  "vael:env": {
+    cargoFeature: "`vael-env` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Works on `vjs`, `vjs-lite`, and `wasm32` (in-memory isolated `MemoryEnvStore`; `expand(..., { commands })` throws `VAEL_UNSUPPORTED_PLATFORM` on `wasm32`).",
   },
   "vael:error": {
     cargoFeature: "`vael-error` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
@@ -238,6 +258,14 @@ const MODULE_META: Record<string, ModuleMeta> = {
   "vael:fmt/strip-ansi-code": {
     cargoFeature: "`vael-fmt` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
   },
+  "vael:freebsd/jails": {
+    cargoFeature: "`vael-freebsd` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` off FreeBSD); not available on `wasm32`.",
+  },
+  "vael:freebsd/rc": {
+    cargoFeature: "`vael-freebsd` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` off FreeBSD); not available on `wasm32`.",
+  },
   "vael:fs": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-fs` (default) in `vaeljs-lite-core`",
   },
@@ -245,17 +273,66 @@ const MODULE_META: Record<string, ModuleMeta> = {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-fs` (default) in `vaeljs-lite-core`",
     notes: "Available on native `vjs` and `vjs-lite`; not available on `wasm32` / `virtual-fs`.",
   },
+  "vael:html": {
+    cargoFeature: "`vael-html` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Pure-Rust synchronous HTML5 parser and CSS selector DOM subset (`dom_query`) — works on `vjs`, `vjs-lite`, and `wasm32`.",
+  },
   "vael:http": {
     cargoFeature: "`vael-http` (enabled by default in `vaeljs-core`; absent in `vaeljs-lite-core`)",
+  },
+  "vael:linux/keyring": {
+    cargoFeature: "`vael-linux` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` off Linux); not available on `wasm32`.",
+  },
+  "vael:linux/libsecret": {
+    cargoFeature: "`vael-linux` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` off Linux); not available on `wasm32`.",
+  },
+  "vael:linux/mounts": {
+    cargoFeature: "`vael-linux` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` off Linux); not available on `wasm32`.",
+  },
+  "vael:linux/systemd": {
+    cargoFeature: "`vael-linux` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` off Linux); not available on `wasm32`.",
   },
   "vael:nats": {
     cargoFeature: "`vael-nats` / `vael-messaging` (opt-in in `vaeljs-core`, disabled by default; absent in `vaeljs-lite-core`)",
   },
   "vael:os": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-os` (default) in `vaeljs-lite-core`",
+    notes: "12 pure compile-time constants (`platform`, `arch`, `WINDOWS`, `LINUX`, `DARWIN`, `FREEBSD`, `UNIX`, `EOL`, `PATH_SEP`, `DIR_SEP`, `DEV_NULL`, `EXE_EXT`); `wasm32`-safe (`release()` moved to `vael:os/release`).",
   },
   "vael:os/dirs": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-os` (default) in `vaeljs-lite-core`",
+  },
+  "vael:os/keyring": {
+    cargoFeature: "`vael-os-facades` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Native `vjs` and `vjs-lite` cross-platform facade; not available on `wasm32`.",
+  },
+  "vael:os/proc": {
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-os` (default) in `vaeljs-lite-core`",
+    notes: "Native `vjs` and `vjs-lite` only; not available on `wasm32` / `virtual-fs`.",
+  },
+  "vael:os/release": {
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-os` (default) in `vaeljs-lite-core`",
+    notes: "Native `vjs` and `vjs-lite` only; not available on `wasm32` / `virtual-fs`.",
+  },
+  "vael:os/service": {
+    cargoFeature: "`vael-os-facades` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Native `vjs` and `vjs-lite` cross-platform facade; not available on `wasm32`.",
+  },
+  "vael:os/signals": {
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-os` (default) in `vaeljs-lite-core`",
+    notes: "Native `vjs` and `vjs-lite` only (`HostReactor` on Lite); not available on `wasm32` / `virtual-fs`.",
+  },
+  "vael:os/sysinfo": {
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-os` (default) in `vaeljs-lite-core`",
+    notes: "Native `vjs` and `vjs-lite` only; not available on `wasm32` / `virtual-fs`.",
+  },
+  "vael:os/user": {
+    cargoFeature: "Always enabled in `vaeljs-core`; `vael-os` (default) in `vaeljs-lite-core`",
+    notes: "Native `vjs` and `vjs-lite` only; not available on `wasm32` / `virtual-fs`.",
   },
   "vael:path": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-path` (default) in `vaeljs-lite-core`",
@@ -293,6 +370,18 @@ const MODULE_META: Record<string, ModuleMeta> = {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-test` (default) in `vaeljs-lite-core`",
     notes: "The `{ timeout }` test option is supported in both `vjs` and native `vjs-lite` (`timers` feature); `wasm32` and `--no-default-features` builds without `timers` reject `{ timeout }` with `VAEL_TEST_NO_TIMER`.",
   },
+  "vael:unix/rlimit": {
+    cargoFeature: "`vael-unix` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` on Windows); not available on `wasm32`.",
+  },
+  "vael:unix/signals": {
+    cargoFeature: "`vael-unix` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` on Windows); not available on `wasm32`.",
+  },
+  "vael:unix/user": {
+    cargoFeature: "`vael-unix` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` on Windows); not available on `wasm32`.",
+  },
   "vael:uuid": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-uuid` (default) in `vaeljs-lite-core`",
   },
@@ -301,6 +390,38 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "vael:uuid/v7": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-uuid` (default) in `vaeljs-lite-core`",
+  },
+  "vael:win32/accounts": {
+    cargoFeature: "`vael-win32` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` and operations throw `VAEL_UNSUPPORTED_PLATFORM` off Windows); not available on `wasm32`.",
+  },
+  "vael:win32/cred": {
+    cargoFeature: "`vael-win32` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` and operations throw `VAEL_UNSUPPORTED_PLATFORM` off Windows); not available on `wasm32`.",
+  },
+  "vael:win32/env": {
+    cargoFeature: "`vael-win32` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` and operations throw `VAEL_UNSUPPORTED_PLATFORM` off Windows); not available on `wasm32`.",
+  },
+  "vael:win32/pe": {
+    cargoFeature: "`vael-win32` (default) in `vaeljs-core`; `vael-win32-pe` / `vael-win32` (default) in `vaeljs-lite-core`",
+    notes: "Pure-Rust `parseVersionInfo` works cross-platform including `wasm32`; file-path helpers require native `vjs` or `vjs-lite`.",
+  },
+  "vael:win32/registry": {
+    cargoFeature: "`vael-win32` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` and operations throw `VAEL_UNSUPPORTED_PLATFORM` off Windows); not available on `wasm32`.",
+  },
+  "vael:win32/scheduler": {
+    cargoFeature: "`vael-win32` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` and operations throw `VAEL_UNSUPPORTED_PLATFORM` off Windows); not available on `wasm32`.",
+  },
+  "vael:win32/service": {
+    cargoFeature: "`vael-win32` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` and operations throw `VAEL_UNSUPPORTED_PLATFORM` off Windows); not available on `wasm32`.",
+  },
+  "vael:win32/shortcut": {
+    cargoFeature: "`vael-win32` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Importable on all native OSes (`isAvailable()` returns `false` and operations throw `VAEL_UNSUPPORTED_PLATFORM` off Windows); not available on `wasm32`.",
   },
   // node:* Compatibility Modules (39 modules)
   "node:assert": {
@@ -2076,7 +2197,7 @@ VaelJS exposes a canonical, explicit module surface across both the full V8 runt
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.7\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} modules) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} modules) | Per-module features (enabled by default; \`--no-default-features\` to strip) |
+| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.8\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} modules) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} modules) | Per-module features (enabled by default; \`--no-default-features\` to strip) |
 
 ## Canonical \`vael:*\` Specifier Rules
 

@@ -171,6 +171,8 @@ Create an immutable JSON `HttpResponse` (`content-type: application/json; charse
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable JSON <code>HttpResponse</code>.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — if <code>data</code> is not JSON-serializable (<code>undefined</code>, cycles, <code>BigInt</code>) or <code>init</code> is invalid.</li><li><code>RangeError</code> — when <code>init.status</code> is outside <code>100..=599</code>.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -190,6 +192,8 @@ Create an immutable HTML `HttpResponse` (`content-type: text/html; charset=utf-8
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>body</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>HTML body string.</td></tr><tr><td><code>init</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#responseinit">ResponseInit</a></code></td><td>Optional status code and headers.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable HTML <code>HttpResponse</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>body</code> is not a string or <code>init</code> is invalid.</li><li><code>RangeError</code> — when <code>init.status</code> is outside <code>100..=599</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -211,6 +215,8 @@ Create an immutable plain-text `HttpResponse` (`content-type: text/plain; charse
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable plain-text <code>HttpResponse</code>.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>body</code> is not a string or <code>init</code> is invalid.</li><li><code>RangeError</code> — when <code>init.status</code> is outside <code>100..=599</code>.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -231,7 +237,7 @@ Create an immutable redirect `HttpResponse` (default `302`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable redirect <code>HttpResponse</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid status code or unsafe <code>location</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid status code or unsafe <code>location</code>.</li><li><code>RangeError</code> — when <code>status</code> is not <code>301</code>, <code>302</code>, <code>303</code>, <code>307</code>, or <code>308</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -252,6 +258,8 @@ Create an immutable `204 No Content` `HttpResponse`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>init</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#responseinit">ResponseInit</a></code></td><td>Optional status/headers overrides (defaults to status <code>204</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable empty <code>HttpResponse</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>init</code> is invalid.</li><li><code>RangeError</code> — when <code>init.status</code> is outside <code>100..=599</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -299,6 +307,8 @@ Construct an `HttpError`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>status</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HTTP status code (<code>400..=599</code>).</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional machine-readable error code.</td></tr><tr><td><code>details</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Optional structured error details.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — New <code>HttpError</code> instance.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when <code>status</code> is not an integer between <code>100</code> and <code>599</code>.</li><li><code>TypeError</code> — when <code>code</code> is supplied and not a string.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -414,6 +424,8 @@ Construct a `405 Method Not Allowed` `HttpError` with optional `Allow` methods.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — <code>HttpError</code> with <code>status = 405</code>.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>allow</code> is provided and not an array of non-empty strings.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -432,6 +444,8 @@ Middleware that converts `HttpError` to its response and unexpected throws to `5
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#recoveroptions">RecoverOptions</a></code></td><td>Optional <code>{ onError }</code> observer.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#middleware">Middleware</a></code> — Composable <code>Middleware</code> function.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options</code> is not an object or <code>options.onError</code> is not a function.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -452,6 +466,8 @@ Middleware that propagates or generates a safe `x-request-id` on `ctx.state.requ
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#requestidoptions">RequestIdOptions</a></code></td><td>Optional <code>{ headerName, generator }</code> configuration.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#middleware">Middleware</a></code> — Composable <code>Middleware</code> function.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options</code>, <code>options.headerName</code>, or <code>options.generator</code> has an invalid type.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -474,6 +490,8 @@ Middleware that logs request method, path, status, and duration.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#middleware">Middleware</a></code> — Composable <code>Middleware</code> function.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options</code> is not an object or <code>options.sink</code> is not a function.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -493,6 +511,8 @@ Middleware that attaches `x-content-type-options`, `x-frame-options`, and `refer
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#securityheadersoptions">SecurityHeadersOptions</a></code></td><td>Optional header overrides or <code>false</code> flags to disable individual headers.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#middleware">Middleware</a></code> — Composable <code>Middleware</code> function.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options</code> is not an object or any header override is neither a string nor <code>false</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -514,6 +534,8 @@ Middleware that handles CORS preflight requests and `Access-Control-*` response 
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#middleware">Middleware</a></code> — Composable <code>Middleware</code> function.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid option types or combining <code>origin: &quot;*&quot;</code> with <code>credentials: true</code>.</li><li><code>RangeError</code> — when <code>options.maxAge</code> is not a non-negative integer.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -533,6 +555,8 @@ Compose middleware functions left-to-right into a single `Middleware`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...middlewares</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#middleware">Middleware</a>[]</code></td><td>Middleware functions to compose.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#middleware">Middleware</a></code> — Combined <code>Middleware</code> function.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — if any argument is not a function.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -556,7 +580,7 @@ Start a live HTTP/1.1 server backed by `hyper` and `tokio::net::TcpListener`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>serve(options, handlerOrMux)</code></div><p>Start a live HTTP/1.1 server backed by <code>hyper</code> and <code>tokio::net::TcpListener</code> with explicit options.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#serveoptions">ServeOptions</a></code></td><td>Server bind host, port, body limit, and optional abort signal.</td></tr><tr><td><code>handlerOrMux</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#handler">Handler</a> | <a class="vael-type-link" href="#servemux">ServeMux</a></code></td><td>Request handler function or <code>ServeMux</code> router instance.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#server">Server</a></code> — Running <code>Server</code> handle.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid handler/router; on invalid options or handler/router.</li><li><code>Error</code> — on bind failure.</li><li><code>RangeError</code> — when <code>port</code> or <code>maxBodyBytes</code> is out of range.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid handler/router; on invalid options or handler/router.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_BIND&quot;</code>, <code>&quot;VAEL_HTTP_LIMIT&quot;</code>, <code>&quot;VAEL_HTTP_NO_EXECUTOR&quot;</code>) on bind or runtime failure.</li><li><code>RangeError</code> — when <code>port</code> or <code>maxBodyBytes</code> is out of range.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -589,6 +613,8 @@ Parse an HTTP `Cookie` request header into `{ name: value }` pairs.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>header</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Raw <code>Cookie</code> header value.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code> — Record mapping cookie names to decoded string values.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>header</code> is not a string.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_INVALID_COOKIE&quot;</code>) when cookie syntax or bounds fail validation.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -931,6 +957,8 @@ Construct an `HttpError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>status</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HTTP status code.</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional machine-readable error code.</td></tr><tr><td><code>details</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Optional structured error details.</td></tr></tbody></table></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when <code>status</code> is not an integer between <code>100</code> and <code>599</code>.</li><li><code>TypeError</code> — when <code>code</code> is supplied and not a string.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1013,6 +1041,8 @@ Register a `GET` (and automatic `HEAD`) route.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is invalid or <code>handler</code> is not a function.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_INVALID_PATTERN&quot;</code>, <code>&quot;VAEL_HTTP_ROUTE_CONFLICT&quot;</code>, <code>&quot;VAEL_HTTP_ROUTE_LIMIT_EXCEEDED&quot;</code>, <code>&quot;VAEL_HTTP_CLOSED&quot;</code>) on invalid/conflicting route or closed router/group.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1032,6 +1062,8 @@ Register a `POST` route.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Route path pattern.</td></tr><tr><td><code>handler</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#handler">Handler</a></code></td><td>Route handler function.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is invalid or <code>handler</code> is not a function.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_INVALID_PATTERN&quot;</code>, <code>&quot;VAEL_HTTP_ROUTE_CONFLICT&quot;</code>, <code>&quot;VAEL_HTTP_ROUTE_LIMIT_EXCEEDED&quot;</code>, <code>&quot;VAEL_HTTP_CLOSED&quot;</code>) on invalid/conflicting route or closed router/group.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1053,6 +1085,8 @@ Register a `PUT` route.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is invalid or <code>handler</code> is not a function.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_INVALID_PATTERN&quot;</code>, <code>&quot;VAEL_HTTP_ROUTE_CONFLICT&quot;</code>, <code>&quot;VAEL_HTTP_ROUTE_LIMIT_EXCEEDED&quot;</code>, <code>&quot;VAEL_HTTP_CLOSED&quot;</code>) on invalid/conflicting route or closed router/group.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1072,6 +1106,8 @@ Register a `PATCH` route.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Route path pattern.</td></tr><tr><td><code>handler</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#handler">Handler</a></code></td><td>Route handler function.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is invalid or <code>handler</code> is not a function.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_INVALID_PATTERN&quot;</code>, <code>&quot;VAEL_HTTP_ROUTE_CONFLICT&quot;</code>, <code>&quot;VAEL_HTTP_ROUTE_LIMIT_EXCEEDED&quot;</code>, <code>&quot;VAEL_HTTP_CLOSED&quot;</code>) on invalid/conflicting route or closed router/group.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1093,6 +1129,8 @@ Register a `DELETE` route.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is invalid or <code>handler</code> is not a function.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_INVALID_PATTERN&quot;</code>, <code>&quot;VAEL_HTTP_ROUTE_CONFLICT&quot;</code>, <code>&quot;VAEL_HTTP_ROUTE_LIMIT_EXCEEDED&quot;</code>, <code>&quot;VAEL_HTTP_CLOSED&quot;</code>) on invalid/conflicting route or closed router/group.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1113,6 +1151,8 @@ Attach middleware to this router (or current route group).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — if any middleware argument is not a function.</li><li><code>Error</code> — if called on a closed route group.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1132,6 +1172,8 @@ Mount a prefixed route group with optional group-local `.use()` middleware.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>prefix</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path prefix for all routes registered inside <code>fn</code>.</td></tr><tr><td><code>fn</code></td><td><code class="vael-type-inline">(sub: <a class="vael-type-link" href="#servemux">ServeMux</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Builder callback receiving the scoped <code>ServeMux</code> group.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>prefix</code> does not start with <code>'/'</code> or contains whitespace/<code>?</code>/<code>#</code>, or <code>fn</code> is not a function.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1154,6 +1196,8 @@ Serve static files from `rootDir` under `urlPrefix` with traversal/symlink prote
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>urlPrefix</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>URL mount prefix (for example <code>&quot;/assets&quot;</code>).</td></tr><tr><td><code>rootDir</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Local filesystem directory root.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#staticoptions">StaticOptions</a></code></td><td>Optional static serving options (<code>{ index }</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>urlPrefix</code>, <code>rootDir</code>, or <code>options</code>.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_INVALID_PATH&quot;</code>, <code>&quot;VAEL_HTTP_INVALID_PATTERN&quot;</code>, <code>&quot;VAEL_HTTP_ROUTE_CONFLICT&quot;</code>, <code>&quot;VAEL_HTTP_ROUTE_LIMIT_EXCEEDED&quot;</code>, <code>&quot;VAEL_HTTP_CLOSED&quot;</code>) on path/route validation failure or closed router.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -1181,6 +1225,8 @@ Dispatch a direct in-memory request through the router with zero sockets.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>input</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#fetchinput">FetchInput</a></code></td><td>Request URL string or <code>FetchInput</code> descriptor.</td></tr><tr><td><code>init</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fetchinit">FetchInit</a></code></td><td>Optional request method, headers, body, and remote address overrides.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#httpresponse">HttpResponse</a>&gt;</code> — Promise resolving to the produced <code>HttpResponse</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>input</code> URL/object or <code>init</code> options.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_CLOSED&quot;</code>, <code>&quot;VAEL_HTTP_INVALID_HEADER&quot;</code>, <code>&quot;VAEL_HTTP_LIMIT&quot;</code>, <code>&quot;VAEL_HTTP_INTERNAL&quot;</code>) when the router is closed or request headers/dispatch fail.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 

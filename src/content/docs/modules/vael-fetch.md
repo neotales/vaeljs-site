@@ -93,7 +93,7 @@ not available on `wasm32`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#fetchresponse">FetchResponse</a>&gt;</code> — Promise resolving to the buffered <code>FetchResponse</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>FetchError</code> — on invalid URL/options, SSRF block, timeout, redirect limit, body limit, or network error.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>FetchError</code> — (<code>&quot;VAEL_FETCH_INVALID_URL&quot;</code>, <code>&quot;VAEL_FETCH_INVALID_OPTION&quot;</code>, <code>&quot;VAEL_FETCH_SSRF_BLOCKED&quot;</code>, <code>&quot;VAEL_FETCH_DNS_TIMEOUT&quot;</code>, <code>&quot;VAEL_FETCH_TIMEOUT&quot;</code>, <code>&quot;VAEL_FETCH_TOO_MANY_REDIRECTS&quot;</code>, <code>&quot;VAEL_FETCH_BODY_TOO_LARGE&quot;</code>, <code>&quot;VAEL_FETCH_NETWORK&quot;</code>, <code>&quot;VAEL_FETCH_IO&quot;</code>) on invalid URL/options, SSRF block, timeout, redirect limit, body limit, or network error.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -133,7 +133,7 @@ Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#fetchresponse">FetchResponse</a></code> — Buffered <code>FetchResponse</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>FetchError</code> — on invalid URL/options, SSRF block, timeout, redirect limit, body limit, or network error.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>FetchError</code> — (<code>&quot;VAEL_FETCH_INVALID_URL&quot;</code>, <code>&quot;VAEL_FETCH_INVALID_OPTION&quot;</code>, <code>&quot;VAEL_FETCH_SSRF_BLOCKED&quot;</code>, <code>&quot;VAEL_FETCH_DNS_TIMEOUT&quot;</code>, <code>&quot;VAEL_FETCH_TIMEOUT&quot;</code>, <code>&quot;VAEL_FETCH_TOO_MANY_REDIRECTS&quot;</code>, <code>&quot;VAEL_FETCH_BODY_TOO_LARGE&quot;</code>, <code>&quot;VAEL_FETCH_NETWORK&quot;</code>, <code>&quot;VAEL_FETCH_IO&quot;</code>) on invalid URL/options, SSRF block, timeout, redirect limit, body limit, or network error.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -176,7 +176,7 @@ and native `vjs-lite` (`vaeljs-lite`); not available on `wasm32`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#downloadresult">DownloadResult</a>&gt;</code> — Promise resolving to <code>DownloadResult</code> metadata.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>FetchError</code> — on invalid URL/options, SSRF block, non-2xx status, checksum mismatch, existing target, or I/O error.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>FetchError</code> — (<code>&quot;VAEL_FETCH_INVALID_URL&quot;</code>, <code>&quot;VAEL_FETCH_INVALID_OPTION&quot;</code>, <code>&quot;VAEL_FETCH_SSRF_BLOCKED&quot;</code>, <code>&quot;VAEL_FETCH_DNS_TIMEOUT&quot;</code>, <code>&quot;VAEL_FETCH_TIMEOUT&quot;</code>, <code>&quot;VAEL_FETCH_TOO_MANY_REDIRECTS&quot;</code>, <code>&quot;VAEL_FETCH_BODY_TOO_LARGE&quot;</code>, <code>&quot;VAEL_FETCH_HTTP_STATUS&quot;</code>, <code>&quot;VAEL_FETCH_CHECKSUM_MISMATCH&quot;</code>, <code>&quot;VAEL_FETCH_ALREADY_EXISTS&quot;</code>, <code>&quot;VAEL_FETCH_NETWORK&quot;</code>, <code>&quot;VAEL_FETCH_IO&quot;</code>) on invalid URL/options, SSRF block, non-2xx status, checksum mismatch, existing target, or I/O error.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -223,7 +223,7 @@ without creating or modifying `destPath`. Available in both `vjs`
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#downloadresult">DownloadResult</a></code> — <code>DownloadResult</code> metadata.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>FetchError</code> — on invalid URL/options, SSRF block, non-2xx status, checksum mismatch, existing target, or I/O error.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types.</li><li><code>FetchError</code> — (<code>&quot;VAEL_FETCH_INVALID_URL&quot;</code>, <code>&quot;VAEL_FETCH_INVALID_OPTION&quot;</code>, <code>&quot;VAEL_FETCH_SSRF_BLOCKED&quot;</code>, <code>&quot;VAEL_FETCH_DNS_TIMEOUT&quot;</code>, <code>&quot;VAEL_FETCH_TIMEOUT&quot;</code>, <code>&quot;VAEL_FETCH_TOO_MANY_REDIRECTS&quot;</code>, <code>&quot;VAEL_FETCH_BODY_TOO_LARGE&quot;</code>, <code>&quot;VAEL_FETCH_HTTP_STATUS&quot;</code>, <code>&quot;VAEL_FETCH_CHECKSUM_MISMATCH&quot;</code>, <code>&quot;VAEL_FETCH_ALREADY_EXISTS&quot;</code>, <code>&quot;VAEL_FETCH_NETWORK&quot;</code>, <code>&quot;VAEL_FETCH_IO&quot;</code>) on invalid URL/options, SSRF block, non-2xx status, checksum mismatch, existing target, or I/O error.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 

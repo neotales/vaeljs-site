@@ -1,12 +1,12 @@
 ---
 title: "Node.js Compatibility Matrix"
-description: Live audit of all 72 Node.js 22/24 LTS built-in modules in VaelJS (39 shipped in vjs and 30 in vjs-lite in v0.0.0-alpha.7, plus wasm32 status), architectural divergences, and Node v22.14.0 + WPT conformance scorecard.
+description: Live audit of all 72 Node.js 22/24 LTS built-in modules in VaelJS (39 shipped in vjs and 30 in vjs-lite in v0.0.0-alpha.8, plus wasm32 status), architectural divergences, and Node v22.14.0 + WPT conformance scorecard.
 ---
 
 VaelJS treats `node:*` compatibility as an **opt-outable automation and npm-ESM interoperability layer** rather than a drop-in Node.js clone. This reference audits every built-in specifier in **Node.js 22 LTS (*Jod*)** and **Node.js 24 LTS (*Krypton*)** against **`vjs`** (V8), **`vjs-lite`** (QuickJS), and **`wasm32`**, backed by our pinned upstream conformance harness.
 
-:::note[Release Scope (`v0.0.0-alpha.7`)]
-All **39 `vjs` / 30 `vjs-lite`** `node:*` modules below (Initial Core, Tier 1, and Tier 2 — now including `node:fs/promises`, `node:timers`, `node:timers/promises`, async `node:zlib`, async `node:crypto`, and `node:child_process.execFile` on native `vjs-lite` via `HostReactor` and `TimerQueue`) are live in **`v0.0.0-alpha.7`**. None of the `node:*` modules are available on `wasm32-unknown-unknown` (`vaeljs-node-core` requires native OS/filesystem/process surfaces).
+:::note[Release Scope (`v0.0.0-alpha.8`)]
+All **39 `vjs` / 30 `vjs-lite`** `node:*` modules below (Initial Core, Tier 1, and Tier 2 — including `node:fs/promises`, `node:timers`, `node:timers/promises`, async `node:zlib`, async `node:crypto`, and `node:child_process.execFile` on native `vjs-lite` via `HostReactor` and `TimerQueue`) are live in **`v0.0.0-alpha.8`**. None of the `node:*` modules are available on `wasm32-unknown-unknown` (`vaeljs-node-core` requires native OS/filesystem/process surfaces).
 :::
 
 ## Summary Across 72 Node.js 22/24 Built-in Modules
@@ -40,7 +40,7 @@ Conformance is verified against pinned upstream test corpora recorded in `tests/
 | **Upstream WPT** | `f420e4b755c5545f8751dbde5e8b70985e4b09f5` |
 | **SHA-256 Lock-Verified Files** | `39` (`37` `node/parallel/*.mjs` + `2` `wpt/url/*.json`) |
 | **`vjs` Scorecard (`linux`, live capture)** | **`16` passed**, **`23` categorized skips**, **`0` unexpected failures** (out of `39` entries) |
-| **`vjs-lite` Manifest Targets** | **`15` pass**, **`24` categorized skips** (recorded in `node-compat-tests.jsonc`; `node:timers` is now shipped in `v0.0.0-alpha.7` via `TimerQueue`) |
+| **`vjs-lite` Manifest Targets** | **`15` pass**, **`24` categorized skips** (recorded in `node-compat-tests.jsonc`; `node:timers` shipped in `v0.0.0-alpha.7` via `TimerQueue`) |
 | **WPT `url` (`wpt_url.test.js`, `vjs` & `vjs-lite`)** | **`3 / 3` test suites passing** (`915` `urltestdata.json` cases + `284` `setters_tests.json` cases + `MAX_URL_BYTES`/NUL/zero-globals check) |
 
 ### `vjs` Live Scorecard Breakdown by Module
@@ -78,7 +78,7 @@ Every skipped upstream Node test in `node-compat-tests.jsonc` is explicitly cate
 
 ---
 
-## Shipped `node:*` Modules in `v0.0.0-alpha.7` (39 `vjs` / 30 `vjs-lite`; 0 `wasm32`)
+## Shipped `node:*` Modules in `v0.0.0-alpha.8` (39 `vjs` / 30 `vjs-lite`; 0 `wasm32`)
 
 ### Initial Core (11 `vjs` / 11 `vjs-lite`)
 

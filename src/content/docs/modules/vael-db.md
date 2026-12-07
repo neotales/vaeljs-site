@@ -124,6 +124,8 @@ Construct a schema-qualified or aliased table reference.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbtableref">DbTableRef</a>&lt;Name, Alias&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -144,6 +146,8 @@ Construct an explicit SQL column reference (`col("id")` or `col("u", "id")`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>col(table, column)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>column</code></td><td><code class="vael-type-inline">C</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a>&lt;T, C&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>col(column)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">C</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a>&lt;<span class="vael-tok-kw">string</span>, C&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -175,6 +179,8 @@ Construct an unbound `SELECT` query builder.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <span class="vael-tok-kw">string</span>, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></li></ul></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -209,6 +215,8 @@ Construct an unbound `INSERT INTO` query builder.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -233,6 +241,8 @@ Construct an unbound `UPDATE` query builder.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -259,6 +269,8 @@ Construct an unbound `DELETE FROM` query builder.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -282,6 +294,8 @@ Open a database from a strict configuration object or JSON configuration string.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>config</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbconfig">DbConfig</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#database">Database</a>&lt;DB&gt;&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CONFIG&quot;</code>, <code>&quot;DRIVER_UNAVAILABLE&quot;</code>, <code>&quot;DATABASE&quot;</code>) on invalid configuration, disabled driver feature, or connection failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -325,6 +339,8 @@ Open a SQLite database (defaults to `":memory:"`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>database</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#database">Database</a>&lt;DB&gt;&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CONFIG&quot;</code>, <code>&quot;DATABASE&quot;</code>) on invalid path/config or SQLite open failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -588,6 +604,8 @@ Render this query for `dialect` (or the bound handle's dialect).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#renderedsql">RenderedSql</a></code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>) when the query AST is incomplete, dialect is invalid, or compilation fails.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -605,6 +623,8 @@ console.log(q.toSql("postgres"));
 Execute and return all matching rows (bounded by `DbQueryOptions`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;SelectedRow[]&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -624,6 +644,8 @@ console.log(rows);
 Execute with `LIMIT 1` and return the first row, or `null`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;SelectedRow | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -665,6 +687,8 @@ Execute an `EXISTS (...)` check and return whether at least one row matches.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -683,6 +707,8 @@ console.log(hasAdmin);
 Execute `SELECT COUNT(*)` and return the row count.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) if combined with explicit projection/<code>distinct</code>/CTEs/<code>groupBy</code>/<code>having</code>/<code>orderBy</code>/<code>limit</code>/<code>offset</code>/lock, or on query failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -724,6 +750,8 @@ Render this mutation query for `dialect` (or the bound handle's dialect).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#renderedsql">RenderedSql</a></code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>) when the query AST is incomplete, dialect is invalid, or compilation fails.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -741,6 +769,8 @@ console.log(q.toSql("sqlite"));
 Execute the mutation without `RETURNING` rows and return `{ rowsAffected }`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbexecuteresult">DbExecuteResult</a>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, or database error.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -761,6 +791,8 @@ Execute with `RETURNING` and return all affected rows.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow[]&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -779,6 +811,8 @@ console.log(rows);
 Execute with `RETURNING` and return the first row, or `null`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -972,6 +1006,8 @@ Reference an unqualified column in `Row`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>col(table, column)</code></div><p>Reference a table-qualified column (<code>table.column</code>).</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>column</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -1059,6 +1095,8 @@ Reference `EXCLUDED.<column>` (or `VALUES(<column>)` on MySQL/MariaDB) in confli
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1085,6 +1123,8 @@ Build `lhs = rhs`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>eq(column, value)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline">Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>eq(lhs, rhs)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -1120,6 +1160,8 @@ Build `lhs <> rhs`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>ne(lhs, rhs)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -1153,6 +1195,8 @@ Build `lhs < rhs`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>lt(column, value)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline">Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>lt(lhs, rhs)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -1188,6 +1232,8 @@ Build `lhs <= rhs`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>lte(lhs, rhs)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -1218,6 +1264,8 @@ Alias for `lte(lhs, rhs)`: build `lhs <= rhs`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1244,6 +1292,8 @@ Build `lhs > rhs`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>gt(column, value)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline">Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>gt(lhs, rhs)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -1279,6 +1329,8 @@ Build `lhs >= rhs`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>gte(lhs, rhs)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -1309,6 +1361,8 @@ Alias for `gte(lhs, rhs)`: build `lhs >= rhs`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1329,6 +1383,8 @@ Build `lhs LIKE pattern`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>like(column, pattern)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>like(lhs, pattern)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -1357,6 +1413,8 @@ Build `lhs NOT LIKE pattern`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1377,6 +1435,8 @@ Build dialect-portable case-insensitive `ILIKE` (`ILIKE` on PostgreSQL, `LOWER(.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>iLike(column, pattern)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>iLike(lhs, pattern)</code></div><p>Build dialect-portable case-insensitive <code>ILIKE</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -1405,6 +1465,8 @@ Alias for `iLike`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1425,6 +1487,8 @@ Build negated case-insensitive `NOT (lhs ILIKE pattern)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1444,6 +1508,8 @@ Alias for `notILike`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1471,6 +1537,8 @@ Build `column IN (...)` from a value list or scalar subquery.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>inList(column, values)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>values</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (Row[K] | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>)[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>inList(lhs, values)</code></div><p>Build <code>lhs IN (...)</code> from a value list or scalar subquery.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>values</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -1503,6 +1571,8 @@ Alias for `inList`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1529,6 +1599,8 @@ Build `column NOT IN (...)` from a value list or scalar subquery.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>notInList(column, values)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>values</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (Row[K] | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>)[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>notInList(lhs, values)</code></div><p>Build <code>lhs NOT IN (...)</code> from a value list or scalar subquery.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>values</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -1561,6 +1633,8 @@ Alias for `notInList`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1581,6 +1655,8 @@ Build `column IS NULL`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1600,6 +1676,8 @@ Build `column IS NOT NULL`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1629,6 +1707,8 @@ Build `column BETWEEN low AND high`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>between(column, low, high)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>low</code></td><td><code class="vael-type-inline">Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>high</code></td><td><code class="vael-type-inline">Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>between(lhs, low, high)</code></div><p>Build <code>lhs BETWEEN low AND high</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>low</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>high</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -1661,6 +1741,8 @@ Build `lhs NOT BETWEEN low AND high`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1680,6 +1762,8 @@ Combine predicates with logical `AND`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...predicates</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (<a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1703,6 +1787,8 @@ Combine predicates with logical `OR`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1725,6 +1811,8 @@ Negate a predicate with `NOT (...)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1744,6 +1832,8 @@ Build arithmetic addition `(lhs + rhs)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1765,6 +1855,8 @@ Build arithmetic subtraction `(lhs - rhs)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1784,6 +1876,8 @@ Build arithmetic multiplication `(lhs * rhs)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1805,6 +1899,8 @@ Build arithmetic division `(lhs / rhs)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1825,6 +1921,8 @@ Build arithmetic negation `(-expr)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1844,6 +1942,8 @@ Build a validated SQL function call `name(...args)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1883,6 +1983,8 @@ Build `COUNT(*)` or `COUNT(expr)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) if combined with explicit projection/<code>distinct</code>/CTEs/<code>groupBy</code>/<code>having</code>/<code>orderBy</code>/<code>limit</code>/<code>offset</code>/lock, or on query failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1902,6 +2004,8 @@ Build `SUM(expr)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>expr</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1923,6 +2027,8 @@ Build `AVG(expr)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1942,6 +2048,8 @@ Build `MIN(expr)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>expr</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1963,6 +2071,8 @@ Build `MAX(expr)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1982,6 +2092,8 @@ Build `COALESCE(...args)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -2005,6 +2117,8 @@ Build a searched `CASE WHEN ... THEN ... [ELSE ...] END` expression.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>arms</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">readonly</span> [<a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>, <span class="vael-tok-kw">unknown</span>] | { <span class="vael-tok-kw">readonly</span> when: <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>; <span class="vael-tok-kw">readonly</span> then: <span class="vael-tok-kw">unknown</span> })[]</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>elseExpr</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -2031,6 +2145,8 @@ Build an `EXISTS (SELECT ...)` predicate.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -2052,6 +2168,8 @@ Embed a scalar `SelectBuilder` as a parenthesized subquery expression.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -2072,6 +2190,8 @@ Embed a validated raw SQL expression fragment (`sql.raw` semantics).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fragment</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>params</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -2095,6 +2215,8 @@ Select a dialect-specific expression with an optional default fallback.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>defaultExpr</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>overrides</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype" target="_blank" rel="noopener">Partial</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<a class="vael-type-link" href="#dbdialect">DbDialect</a>, <span class="vael-tok-kw">unknown</span>&gt;&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;V&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -2338,6 +2460,8 @@ Set or replace the `FROM` table or CTE name.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;NextT&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, NextT&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, NextT&gt;&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -2359,6 +2483,8 @@ Attach a non-recursive Common Table Expression (`WITH name AS (...)`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -2379,6 +2505,8 @@ Attach a recursive Common Table Expression (`WITH RECURSIVE name AS (...)`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>cte</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -2456,6 +2584,8 @@ Project one or more columns from `TableRow`. Chained `.select()` calls append it
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 4 — <code>select(first, ...rest)</code></div><p>Project one or more columns, expressions, <code>DbColumnRef</code>s, or <code>SqlFragment</code>s.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>first</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...rest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> ((<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -2518,6 +2648,8 @@ Append `table.*` to the projection list.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -2561,6 +2693,8 @@ Add an `AND` equality condition (`column = value`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 5 — <code>where(predicate)</code></div><p>Add an <code>AND</code> predicate expression or <code>SqlFragment</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>predicate</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 6 — <code>where(lhs, opOrVal, maybeVal?)</code></div><p>Add an <code>AND</code> comparison on a <code>DbColumnRef</code> or <code>DbExpr</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opOrVal</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>maybeVal</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -2622,6 +2756,8 @@ Add an `OR` equality condition (`column = value`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 6 — <code>orWhere(lhs, opOrVal, maybeVal?)</code></div><p>Add an <code>OR</code> comparison on a <code>DbColumnRef</code> or <code>DbExpr</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opOrVal</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>maybeVal</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -2660,6 +2796,8 @@ Add `AND lhs IN (...)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -2697,6 +2835,8 @@ Add `AND lhs NOT IN (...)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -2725,6 +2865,8 @@ Add `AND column IS NULL`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -2744,6 +2886,8 @@ Add `AND column IS NOT NULL`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -2775,6 +2919,8 @@ Add `AND lhs BETWEEN low AND high`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>low</code></td><td><code class="vael-type-inline">TableRow[K] | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>high</code></td><td><code class="vael-type-inline">TableRow[K] | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -2814,6 +2960,8 @@ Add `AND lhs NOT BETWEEN low AND high`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -2843,6 +2991,8 @@ Add `AND lhs LIKE pattern`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -2874,6 +3024,8 @@ Add dialect-portable case-insensitive `AND lhs ILIKE pattern`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -2901,6 +3053,8 @@ Add `AND EXISTS (subquery)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -2924,6 +3078,8 @@ Conditionally transform this builder when `condition` is truthy.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>condition</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>apply</code></td><td><code class="vael-type-inline">(q: <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;) =&gt; <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, NextSelectedRow&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, NextSelectedRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>callback</code> is not a function.</li><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) when a callback-built clause is invalid.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -2953,6 +3109,8 @@ Add an `INNER JOIN table ON ...` clause.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>join(table, on)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>on</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>join(table, lhs, rhs)</code></div><p>Add an <code>INNER JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -2991,6 +3149,8 @@ Add an `INNER JOIN table ON ...` clause.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>innerJoin(table, lhs, rhs)</code></div><p>Add an <code>INNER JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -3027,6 +3187,8 @@ Add a `LEFT JOIN table ON ...` clause.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>leftJoin(table, on)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>on</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>leftJoin(table, lhs, rhs)</code></div><p>Add a <code>LEFT JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -3065,6 +3227,8 @@ Add a `RIGHT JOIN table ON ...` clause.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>rightJoin(table, lhs, rhs)</code></div><p>Add a <code>RIGHT JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -3102,6 +3266,8 @@ Add a `FULL OUTER JOIN table ON ...` clause (unsupported on SQLite/MySQL/MariaDB
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>fullJoin(table, lhs, rhs)</code></div><p>Add a <code>FULL OUTER JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -3131,6 +3297,8 @@ Add a `CROSS JOIN table` clause.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -3155,6 +3323,8 @@ Append `GROUP BY` columns or expressions.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>groupBy(...columns)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...columns</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> ((<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>groupBy(columns)</code></div><p>Append <code>GROUP BY</code> columns or expressions from an array.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>columns</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> ((<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -3184,6 +3354,8 @@ Add an `AND` `HAVING` predicate.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>predicate</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;TableRow&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -3216,6 +3388,8 @@ Append an `ORDER BY` term with optional direction and nulls placement (`SQLite`/
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>orderBy(column, opts)</code></div><p>Append an <code>ORDER BY</code> term with an options object (<code>{ dir, nulls }</code>).</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opts</code></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> dir?: <span class="vael-tok-str">&quot;asc&quot;</span> | <span class="vael-tok-str">&quot;desc&quot;</span>; <span class="vael-tok-kw">readonly</span> nulls?: <span class="vael-tok-str">&quot;first&quot;</span> | <span class="vael-tok-str">&quot;last&quot;</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -3246,6 +3420,8 @@ Append `ORDER BY column ASC` with optional nulls placement (`SQLite`/`PostgreSQL
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -3268,6 +3444,8 @@ Append `ORDER BY column DESC` with optional nulls placement (`SQLite`/`PostgreSQ
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> nulls?: <span class="vael-tok-str">&quot;first&quot;</span> | <span class="vael-tok-str">&quot;last&quot;</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -3350,6 +3528,8 @@ Unsupported on SQLite and MSSQL (`DbError` `DATABASE` / `Unsupported`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -3389,6 +3569,8 @@ Combine with another query using `UNION`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -3408,6 +3590,8 @@ Combine with another query using `UNION ALL`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>other</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -3429,6 +3613,8 @@ Combine with another query using `INTERSECT`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -3449,6 +3635,8 @@ Combine with another query using `EXCEPT`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -3468,6 +3656,8 @@ Merge per-query execution options (`maxRows`, `maxBytes`, `timeoutMs`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>opts</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -3496,6 +3686,8 @@ Fetch the scalar value of a `DbColumnRef` from the first matching row
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a></code></td><td>Column name or alias present in <code>SelectedRow</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;SelectedRow[K] | <span class="vael-tok-kw">null</span>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></li></ul></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -3528,6 +3720,8 @@ Fetch an array of scalar values for a `DbColumnRef` across all matching rows.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;SelectedRow[K][]&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>[]&gt;</code></li></ul></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -3623,6 +3817,8 @@ so database `DEFAULT` values apply, while `null` explicitly binds SQL `NULL`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;DATABASE&quot;</code> / <code>InsertArityMismatch</code>) when row objects are invalid or multi-row columns mismatch.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -3655,6 +3851,8 @@ Supported on SQLite and PostgreSQL; rejects MySQL/MariaDB/MSSQL with
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>conflictTarget</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>)[]</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>updateColumns</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -3700,6 +3898,8 @@ Supported on SQLite and PostgreSQL; rejects MySQL/MariaDB/MSSQL with
           }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -3762,6 +3962,8 @@ Rejects other dialects with `DbError` (`DATABASE` / `Unsupported`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -3796,6 +3998,8 @@ Note: MySQL does not support `INSERT ... RETURNING`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>returning(columns)</code></div><p>Emit <code>RETURNING</code> for a non-empty array of columns.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>columns</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> [K, ...K[]]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;Row, K&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>returning(first, ...rest)</code></div><p>Emit <code>RETURNING</code> for columns, expressions, <code>DbColumnRef</code>s, or <code>SqlFragment</code>s.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>first</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...rest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> ((<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -3851,6 +4055,8 @@ Merge per-query execution options (`maxRows`, `maxBytes`, `timeoutMs`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -3875,6 +4081,8 @@ Execute with `RETURNING` and return all inserted rows (`never` unless `.returnin
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow[]&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -3898,6 +4106,8 @@ Execute with `RETURNING` and return the first inserted row or `null` (`never` un
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -3916,6 +4126,8 @@ console.log(first);
 Execute with `RETURNING` and expect one inserted row (`never` unless `.returning*()` was called).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CARDINALITY&quot;</code> / <code>NoRows</code> or <code>TooManyRows</code>, <code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) unless exactly 1 row matches or on query failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -4055,6 +4267,8 @@ Assign multiple columns (`undefined` keys are skipped for PATCH semantics;
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>set(column, value)</code></div><p>Assign a single column (<code>undefined</code> is a no-op; <code>null</code> sets SQL <code>NULL</code>).</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline">Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;Row[K]&gt; | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -4105,6 +4319,8 @@ Add an `AND` equality condition (`column = value`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 5 — <code>where(predicate)</code></div><p>Add an <code>AND</code> predicate expression or <code>SqlFragment</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>predicate</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 6 — <code>where(lhs, opOrVal, maybeVal?)</code></div><p>Add an <code>AND</code> comparison on a <code>DbColumnRef</code> or <code>DbExpr</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opOrVal</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>maybeVal</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -4167,6 +4383,8 @@ Add an `OR` equality condition (`column = value`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 6 — <code>orWhere(lhs, opOrVal, maybeVal?)</code></div><p>Add an <code>OR</code> comparison on a <code>DbColumnRef</code> or <code>DbExpr</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opOrVal</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>maybeVal</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -4202,6 +4420,8 @@ Add `AND lhs IN (...)`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>values</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (Row[K] | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>)[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -4240,6 +4460,8 @@ Add `AND lhs NOT IN (...)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -4268,6 +4490,8 @@ Add `AND column IS NULL`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -4287,6 +4511,8 @@ Add `AND column IS NOT NULL`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -4319,6 +4545,8 @@ Add `AND lhs BETWEEN low AND high`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -4348,6 +4576,8 @@ Add `AND lhs LIKE pattern`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -4379,6 +4609,8 @@ Add dialect-portable case-insensitive `AND lhs ILIKE pattern`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -4408,6 +4640,8 @@ Conditionally transform this builder when `condition` is truthy.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>condition</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>apply</code></td><td><code class="vael-type-inline">(q: <a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;) =&gt; <a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>callback</code> is not a function.</li><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) when a callback-built clause is invalid.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -4465,6 +4699,8 @@ Note: MySQL/MariaDB do not support `UPDATE ... RETURNING`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>returning(first, ...rest)</code></div><p>Emit <code>RETURNING</code> for columns, expressions, <code>DbColumnRef</code>s, or <code>SqlFragment</code>s.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>first</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...rest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> ((<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -4519,6 +4755,8 @@ Merge per-query execution options (`maxRows`, `maxBytes`, `timeoutMs`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -4544,6 +4782,8 @@ Execute with `RETURNING` and return all updated rows (`never` unless `.returning
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow[]&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -4563,6 +4803,8 @@ Execute with `RETURNING` and return the first updated row or `null` (`never` unl
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -4581,6 +4823,8 @@ console.log(row);
 Execute with `RETURNING` and expect one updated row (`never` unless `.returning*()` was called).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CARDINALITY&quot;</code> / <code>NoRows</code> or <code>TooManyRows</code>, <code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) unless exactly 1 row matches or on query failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -4730,6 +4974,8 @@ Add an `AND` equality condition (`column = value`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 6 — <code>where(lhs, opOrVal, maybeVal?)</code></div><p>Add an <code>AND</code> comparison on a <code>DbColumnRef</code> or <code>DbExpr</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opOrVal</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>maybeVal</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -4790,6 +5036,8 @@ Add an `OR` equality condition (`column = value`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 6 — <code>orWhere(lhs, opOrVal, maybeVal?)</code></div><p>Add an <code>OR</code> comparison on a <code>DbColumnRef</code> or <code>DbExpr</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opOrVal</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>maybeVal</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -4828,6 +5076,8 @@ Add `AND lhs IN (...)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -4865,6 +5115,8 @@ Add `AND lhs NOT IN (...)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -4893,6 +5145,8 @@ Add `AND column IS NULL`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -4912,6 +5166,8 @@ Add `AND column IS NOT NULL`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -4944,6 +5200,8 @@ Add `AND lhs BETWEEN low AND high`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -4973,6 +5231,8 @@ Add `AND lhs LIKE pattern`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>column</code></td><td><code class="vael-type-inline">K | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>pattern</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -5004,6 +5264,8 @@ Add dialect-portable case-insensitive `AND lhs ILIKE pattern`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -5033,6 +5295,8 @@ Conditionally transform this builder when `condition` is truthy.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>condition</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>apply</code></td><td><code class="vael-type-inline">(q: <a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;) =&gt; <a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>callback</code> is not a function.</li><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) when a callback-built clause is invalid.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -5089,6 +5353,8 @@ Note: MySQL does not support `DELETE ... RETURNING`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>returning(first, ...rest)</code></div><p>Emit <code>RETURNING</code> for columns, expressions, <code>DbColumnRef</code>s, or <code>SqlFragment</code>s.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>first</code></td><td><code class="vael-type-inline">(<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...rest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> ((<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -5143,6 +5409,8 @@ Merge per-query execution options (`maxRows`, `maxBytes`, `timeoutMs`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -5167,6 +5435,8 @@ Execute with `RETURNING` and return all deleted rows (`never` unless `.returning
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow[]&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -5186,6 +5456,8 @@ Execute with `RETURNING` and return the first deleted row or `null` (`never` unl
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -5204,6 +5476,8 @@ console.log(popped);
 Execute with `RETURNING` and expect one deleted row (`never` unless `.returning*()` was called).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-kw">never</span> : <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;ReturningRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CARDINALITY&quot;</code> / <code>NoRows</code> or <code>TooManyRows</code>, <code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) unless exactly 1 row matches or on query failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -5242,6 +5516,8 @@ Merge per-query execution options (`maxRows`, `maxBytes`, `timeoutMs`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#boundsqlrunner">BoundSqlRunner</a>&lt;Row&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -5263,6 +5539,8 @@ Render this template for `dialect` (or the bound handle's dialect).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#renderedsql">RenderedSql</a></code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>) when the query AST is incomplete, dialect is invalid, or compilation fails.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -5281,6 +5559,8 @@ console.log(rendered.sql, rendered.params);
 Execute the statement without returning rows and return `{ rowsAffected }`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbexecuteresult">DbExecuteResult</a>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, or database error.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -5301,6 +5581,8 @@ Execute and return all rows (bounded by `DbQueryOptions`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row[]&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -5319,6 +5601,8 @@ console.log(rows);
 Execute and return the first row, or `null`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -5387,6 +5671,8 @@ Build a parameterized `SqlFragment` from a tagged template literal.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) when not called as a tagged template literal or when interpolated values are invalid.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -5411,6 +5697,8 @@ Construct a quoted identifier reference (`"name"`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a></code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -5430,6 +5718,8 @@ Construct a table-qualified column reference (`"table"."column"`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>column</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -5451,6 +5741,8 @@ unbalanced parentheses; `?` placeholders must match `params.length`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>sql</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>params</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -5476,6 +5768,8 @@ Join fragments, identifiers, or parameter values with `separator` (defaults to `
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -5498,6 +5792,8 @@ Bind a nullable UUID (`null` emits typed SQL `NULL`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;</code></li></ul></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -5530,6 +5826,8 @@ Bind a nullable `DATE` (`null` emits typed SQL `NULL`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;</code></li></ul></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -5560,6 +5858,8 @@ Bind a nullable `TIMESTAMP` (`null` emits typed SQL `NULL`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;</code></li></ul></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -5592,6 +5892,8 @@ Bind a nullable `TIMESTAMPTZ` (`null` emits typed SQL `NULL`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;</code></li></ul></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -5623,6 +5925,8 @@ Bind a nullable `DECIMAL` (`null` emits typed SQL `NULL`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;</code></li></ul></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -5650,6 +5954,8 @@ Bind an RFC 8259 JSON payload (cannot be `undefined`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;T&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -5732,6 +6038,8 @@ Start a fluent `SELECT` query against `table` (a schema table, CTE name, or `DbT
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -5764,6 +6072,8 @@ Start a fluent `INSERT INTO` query against `table`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -5786,6 +6096,8 @@ Start a fluent `UPDATE` query against `table`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -5810,6 +6122,8 @@ Start a fluent `DELETE FROM` query against `table`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -5833,6 +6147,8 @@ Build an executable parameterized SQL query from a tagged template.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>strings</code></td><td><code class="vael-type-inline">TemplateStringsArray</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...values</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#boundsqlrunner">BoundSqlRunner</a>&lt;Row&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) when not called as a tagged template literal or when interpolated values are invalid.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -5880,6 +6196,8 @@ Execute a standalone unbound `SelectBuilder` on this handle and return its rows.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>run(fragment, options?)</code></div><p>Execute a standalone <code>SqlFragment</code> on this handle and return its rows.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fragment</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row[]&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on invalid query, closed handle, or database error.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -5924,6 +6242,8 @@ Execute a raw SQL statement with positional (`?`) or named (`@name`) parameters.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>execute(query, options?)</code></div><p>Execute a <code>SqlFragment</code> or mutation builder without returning rows.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>query</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#anymutationbuilder">AnyMutationBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbexecuteresult">DbExecuteResult</a>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>sql</code> is not a string, <code>SqlFragment</code>, or mutation builder.</li><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, or database error.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -5963,6 +6283,8 @@ outside it.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>query(query, options?)</code></div><p>Execute a <code>SqlFragment</code>, <code>SelectBuilder</code>, or <code>RETURNING</code> mutation builder and return all matching rows.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>query</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;Row&gt; | <a class="vael-type-link" href="#anymutationbuilder">AnyMutationBuilder</a>&lt;Row&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row[]&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>query</code> is not a string, <code>SqlFragment</code>, or query builder.</li><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle, invalid SQL/params, limit exceeded, or database error.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -5999,6 +6321,8 @@ Rejects with `code === "CARDINALITY"` if more than one row matched.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>queryOne(query, options?)</code></div><p>Execute a <code>SqlFragment</code>, <code>SelectBuilder</code>, or <code>RETURNING</code> mutation builder and return at most one row (<code>null</code> if none, <code>CARDINALITY</code> if &gt;1).</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>query</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;Row&gt; | <a class="vael-type-link" href="#anymutationbuilder">AnyMutationBuilder</a>&lt;Row&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>query</code> is not a string, <code>SqlFragment</code>, or query builder.</li><li><code>DbError</code> — (<code>&quot;CARDINALITY&quot;</code>, <code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) if more than 1 row matches or on query failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -6026,6 +6350,8 @@ Close a pool handle and wait for worker cleanup (idempotent).
 On a `Transaction`, calling `close()` directly throws `DbError` (`code === "SQL"`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;SQL&quot;</code>) when called directly on a <code>Transaction</code> handle (idempotent on <code>Database</code>).</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -6088,6 +6414,8 @@ handle or await sequential calls instead.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;R&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;DATABASE&quot;</code>) on invalid name, overlapping savepoint, max nesting depth (64), or SQL failure (and rethrows callback errors).</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -6128,6 +6456,8 @@ reject with `DbError` (`code === "SQL"`); use `savepoint()` instead.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;R&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;SQL&quot;</code>) always on an active <code>Transaction</code> handle (use <code>savepoint()</code> instead).</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -6162,6 +6492,8 @@ Execute `fn` inside a database transaction (`COMMIT` on resolve, `ROLLBACK` on r
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">(tx: <a class="vael-type-link" href="#transaction">Transaction</a>&lt;DB&gt;) =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;R&gt; | R</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;R&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;DATABASE&quot;</code>) on closed handle or transaction failure (and rethrows callback errors after <code>ROLLBACK</code>).</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 

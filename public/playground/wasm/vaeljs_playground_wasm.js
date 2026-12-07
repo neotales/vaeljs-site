@@ -1,5 +1,3 @@
-/* @ts-self-types="./vaeljs_playground_wasm.d.ts" */
-
 /**
  * Returns JSON metadata describing the playground runtime engine, compilation
  * target, and registered built-in module specifiers.

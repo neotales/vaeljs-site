@@ -79,7 +79,7 @@ Connect asynchronously to a NATS server (`vael-nats` feature required).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natsclient">NatsClient</a>&gt;</code> — Promise resolving to a connected <code>NatsClient</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>NatsError</code> — on connection, authentication, TLS, or timeout failures.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument or option types.</li><li><code>RangeError</code> — when <code>port</code>, <code>connectTimeoutMs</code>, or <code>requestTimeoutMs</code> is out of range.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_CONNECT&quot;</code>, <code>&quot;VAEL_NATS_TLS&quot;</code>, <code>&quot;VAEL_NATS_AUTH&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_SERVER&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on connection or handshake failures.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -226,6 +226,8 @@ Decode `data` as UTF-8 text.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_PROTOCOL&quot;</code>) if <code>data</code> is not valid UTF-8.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -245,6 +247,8 @@ if (msg) console.log(msg.string());
 Decode `data` as UTF-8 and parse as JSON.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_PROTOCOL&quot;</code>) if <code>data</code> is not valid UTF-8.</li><li><code>SyntaxError</code> — if the decoded UTF-8 payload is not valid JSON.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -267,6 +271,8 @@ Publish a reply to `msg.reply`. Throws `NatsError` if no `reply` is present.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>payload</code> or <code>options</code> types.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_LIMIT&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) when <code>reply</code> is absent or publishing fails.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -286,6 +292,8 @@ if (msg) await msg.respond("pong");
 Send a JetStream positive acknowledgment (`+ACK`) if `reply` is present.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) if sending the acknowledgment fails.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -308,6 +316,8 @@ Send a JetStream negative acknowledgment (`-NAK`) if `reply` is present.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) if sending the acknowledgment fails.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -329,6 +339,8 @@ Send a JetStream terminal acknowledgment (`+TERM`) if `reply` is present.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) if sending the acknowledgment fails.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -349,6 +361,8 @@ for (const msg of msgs) {
 Notify JetStream that work is still in progress (`+WPI`) to reset ack wait if `reply` is present.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) if sending the progress frame fails.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -384,6 +398,8 @@ Active NATS subscription returned by `NatsClient.subscribe()`.
 Await the next delivered message, or `null` once unsubscribed or exhausted.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_LIMIT&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on subscription stream error.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -423,6 +439,8 @@ await sub.unsubscribe();
 Iterate asynchronously over incoming messages (`for await (const msg of sub)`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_LIMIT&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) if the underlying stream fails.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -515,6 +533,8 @@ Publish a message to a JetStream subject and await server acknowledgment.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#jetstreamack">JetStreamAck</a>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>subject</code>, <code>payload</code>, or <code>options</code> types.</li><li><code>RangeError</code> — when <code>options.timeoutMs</code> is outside <code>1..=300000</code>.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_SERVER&quot;</code>, <code>&quot;VAEL_NATS_NOT_FOUND&quot;</code>, <code>&quot;VAEL_NATS_LIMIT&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on publish or ack failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -539,6 +559,8 @@ Retrieve JetStream stream metadata via `$JS.API.STREAM.INFO`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>stream</code> is not a string.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_SERVER&quot;</code>, <code>&quot;VAEL_NATS_NOT_FOUND&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -559,6 +581,8 @@ Create or update a JetStream stream via `$JS.API.STREAM.CREATE`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>config</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>config</code> is not a valid object.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_SERVER&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -583,6 +607,8 @@ Delete a JetStream stream via `$JS.API.STREAM.DELETE`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>stream</code> is not a string.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_SERVER&quot;</code>, <code>&quot;VAEL_NATS_NOT_FOUND&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -605,6 +631,8 @@ Create or update a JetStream durable/ephemeral consumer.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>config</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>stream</code> is not a string or <code>config</code> is not a valid object.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_SERVER&quot;</code>, <code>&quot;VAEL_NATS_NOT_FOUND&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -632,6 +660,8 @@ Pull up to `options.maxMessages` messages from a JetStream pull consumer.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>consumer</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#jetstreamfetchoptions">JetStreamFetchOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a>[]&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>stream</code>, <code>consumer</code>, or <code>options</code> types.</li><li><code>RangeError</code> — when <code>options.maxMessages</code> (<code>1..=1024</code>) or <code>options.expiresMs</code> (<code>1..=300000</code>) is out of range.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_SERVER&quot;</code>, <code>&quot;VAEL_NATS_NOT_FOUND&quot;</code>, <code>&quot;VAEL_NATS_LIMIT&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -689,6 +719,8 @@ Publish `payload` to `subject`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>subject</code>, <code>payload</code>, or <code>options</code> types.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_LIMIT&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -715,6 +747,8 @@ Send a request to `subject` and await a single `NatsMessage` reply.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>subject</code>, <code>payload</code>, or <code>options</code> types.</li><li><code>RangeError</code> — when <code>options.timeoutMs</code> is outside <code>1..=300000</code>.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_NOT_FOUND&quot;</code>, <code>&quot;VAEL_NATS_LIMIT&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -736,6 +770,8 @@ Synchronously create a subscription to `subject` (supporting `*` and `>` wildcar
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#natssubscription">NatsSubscription</a></code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>subject</code> or <code>options</code> types.</li><li><code>RangeError</code> — when <code>options.max</code> is out of range.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_LIMIT&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -756,6 +792,8 @@ for await (const msg of sub) {
 Send `PING` and await `PONG` round-trip to flush outbound frames.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 

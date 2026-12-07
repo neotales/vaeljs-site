@@ -1019,6 +1019,8 @@ Asynchronously acquire the mutex lock in FIFO order.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#permit">Permit</a>&gt;</code> — Promise resolving to a disposable <code>Permit</code>.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options</code> is provided and not an object.</li><li><code>Error</code> — (<code>CancelledError</code> / <code>TimeoutError</code> / signal reason) when <code>options.signal</code> aborts while waiting.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1159,6 +1161,8 @@ Wait until the latch opens or `release()` is called.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#waitoptions">WaitOptions</a></code></td><td>Optional <code>{ signal }</code> to cancel waiting.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise resolving when released or immediately if <code>isOpen</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options</code> is provided and not an object.</li><li><code>Error</code> — (<code>CancelledError</code> / <code>TimeoutError</code> / signal reason) when <code>options.signal</code> aborts while waiting.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1536,6 +1540,8 @@ via `SuppressedError` when both occur).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise resolving when all tasks and cleanups have completed.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>unknown</code> — rethrowing any unobserved task failure or cleanup error (or <code>SuppressedError</code> when both fail).</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1555,6 +1561,8 @@ console.log(scope.closed); // true
 Alias for `close()` supporting `await using scope = new Scope()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise resolving when the scope closes.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>unknown</code> — rethrowing any unobserved task failure or cleanup error (or <code>SuppressedError</code> when both fail).</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1829,6 +1837,8 @@ Never implements `.then`; inspect outcomes explicitly via `join()` or
 Await task completion, returning `T` or rejecting with the task's error.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;</code> — Promise resolving to the task return value.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>unknown</code> — rejecting with the task's thrown/rejected error (or <code>CancelledError</code> / <code>TimeoutError</code> if cancelled).</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 

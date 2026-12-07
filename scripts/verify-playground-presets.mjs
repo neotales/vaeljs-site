@@ -25,20 +25,25 @@ const info = JSON.parse(playground_info());
 assert.equal(info.engine, "vael-lite");
 assert.equal(info.target, "wasm32-unknown-unknown");
 assert.equal(Array.isArray(info.modules), true);
-assert.equal(info.modules.length, 27, `Expected 27 modules, got ${info.modules.length}`);
+assert.equal(info.modules.length, 32, `Expected 32 modules, got ${info.modules.length}`);
 for (const modName of [
   "vael:error",
   "vael:results",
   "vael:concurrency",
   "vael:resilience",
   "vael:resilience/http",
+  "vael:env",
+  "vael:dotenv",
+  "vael:win32/pe",
+  "vael:darwin/plist",
+  "vael:html",
 ]) {
   assert.ok(info.modules.includes(modName), `Missing expected module ${modName}`);
 }
 console.log(`[PASS] playground_info: ${info.engine} (${info.target}), ${info.modules.length} modules`);
 
-// 2. Verify all 7 curated presets
-assert.equal(PRESETS.length, 7, `Expected 7 presets, got ${PRESETS.length}`);
+// 2. Verify all 8 curated presets
+assert.equal(PRESETS.length, 8, `Expected 8 presets, got ${PRESETS.length}`);
 
 const expectedChecks = {
   "hello-fmt-ansi": (res) => {
@@ -84,6 +89,19 @@ const expectedChecks = {
     assert.ok(res.stdout.includes("Retry attempt 2 after 100ms"));
     assert.ok(res.stdout.includes("Pipeline result: 200 attempts: 3 clockMs: 150"));
     assert.ok(res.stdout.includes("Scope closed cleanly"));
+  },
+  "env-dotenv-html": (res) => {
+    assert.ok(res.stdout.includes("Target: "));
+    assert.ok(res.stdout.includes("(win=false, linux=false, darwin=false, dirSep=/, pathSep=:)"));
+    assert.ok(res.stdout.includes("Dotenv parsed DOCS_URL: ${API_BASE}/docs"));
+    assert.ok(res.stdout.includes("Dotenv expanded DOCS_URL: https://vaeljs.com/docs"));
+    assert.ok(res.stdout.includes("Env get(APP_NAME): VaelJS"));
+    assert.ok(res.stdout.includes("Env expand: VaelJS -> https://vaeljs.com/docs (playground)"));
+    assert.ok(res.stdout.includes("HTML title: VaelJS Releases"));
+    assert.ok(res.stdout.includes("Link [Archive]: https://vaeljs.com/releases/v0.0.0-alpha.8.tar.zst"));
+    assert.ok(res.stdout.includes("Link [Docs]: https://vaeljs.com/modules/overview/"));
+    assert.ok(res.stdout.includes("Release ownText: v0.0.0-alpha.8"));
+    assert.ok(res.stdout.includes("HTML disposed: true"));
   },
 };
 

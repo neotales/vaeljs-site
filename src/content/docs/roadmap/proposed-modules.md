@@ -1,15 +1,15 @@
 ---
 title: "Module Contracts & Roadmap Status"
-description: Live shipping status for vael:* modules and Rust embedding in v0.0.0-alpha.7 (Shared HostModule Plugin API, Lite async parity, opt-in vael-db* on QuickJS, resilience/concurrency/results/error, and gated Vaelhoard contracts).
+description: Live shipping status for vael:* modules and Rust embedding in v0.0.0-alpha.8 (vael:env/dotenv, vael:html, pure-constant vael:os, uniform vael:os/*, 20 OS-native platform modules, Shared HostModule Plugin API, Lite async parity, and gated Vaelhoard contracts).
 ---
 
-This page tracks the status of VaelJS `vael:*` standard-library contracts and ecosystem tooling. Modules marked **Shipped (`v0.0.0-alpha.7`)** are implemented in `vaeljs-core` / `vaeljs-lite-core`, verified against `vaeljs-dts`, and live in **`v0.0.0-alpha.7`** (with historical `v0.0.0-alpha.0`–`v0.0.0-alpha.5` rollout milestones and the `v0.0.0-alpha.6` crates-only release preserved on the [Public Roadmap](/roadmap/)). Links below point directly to the live generated API reference for each module.
+This page tracks the status of VaelJS `vael:*` standard-library contracts and ecosystem tooling. Modules marked **Shipped (`v0.0.0-alpha.8`)** are implemented in `vaeljs-core` / `vaeljs-lite-core`, verified against `vaeljs-dts`, and live in **`v0.0.0-alpha.8`** (with historical `v0.0.0-alpha.0`–`v0.0.0-alpha.7` rollout milestones preserved on the [Public Roadmap](/roadmap/)). Links below point directly to the live generated API reference for each module.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>Roadmap Status Key</code></span>
     <div class="vael-api-pills">
-      <span class="vael-pill vael-pill-both">Shipped (v0.0.0-alpha.7)</span>
+      <span class="vael-pill vael-pill-both">Shipped (v0.0.0-alpha.8)</span>
       <span class="vael-pill vael-pill-since">Opt-in Cargo feature</span>
       <span class="vael-pill vael-pill-kind">Gated / Deferred</span>
     </div>
@@ -17,7 +17,22 @@ This page tracks the status of VaelJS `vael:*` standard-library contracts and ec
   <div class="vael-api-feature">Every heavier module remains compile-time opt-outable via Cargo features so minimal <code>vjs</code> and <code>vjs-lite</code> embeddings stay lean.</div>
 </div>
 
-## Shipped in `v0.0.0-alpha.7` — Host Plugin API & Lite Async / DB Parity
+## Shipped in `v0.0.0-alpha.8` (Latest Full Release) — Env, HTML5 DOM, Uniform OS Probes & Native Namespaces
+
+| Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
+| --- | --- | --- | --- |
+| **`vael:env` & `vael:dotenv`** | `vjs`, `vjs-lite`, & `wasm32` (`MemoryEnvStore`, no `$(cmd)`) | `vael-env`, `vael-dotenv` (default; `vaeljs-std/{env,dotenv}`) | [`vael:env`](/modules/vael-env/) · [`vael:dotenv`](/modules/vael-dotenv/) |
+| **`vael:html`** | `vjs`, `vjs-lite`, & `wasm32` | `vael-html` (default; `vaeljs-std/html`) | [`vael:html`](/modules/vael-html/) |
+| **Pure-Constant `vael:os` & Uniform Native `vael:os/*` (`release`, `user`, `signals`, `sysinfo`, `proc`)** | `vael:os` on `vjs`, `vjs-lite`, & `wasm32`; `vael:os/*` native-only on `vjs` & `vjs-lite` | `vael-os` (default) | [`vael:os`](/modules/vael-os/) · [`vael:os/release`](/modules/vael-os-release/) · [`vael:os/user`](/modules/vael-os-user/) · [`vael:os/signals`](/modules/vael-os-signals/) · [`vael:os/sysinfo`](/modules/vael-os-sysinfo/) · [`vael:os/proc`](/modules/vael-os-proc/) |
+| **Cross-Platform OS Facades (`vael:os/service`, `vael:os/keyring`)** | `vjs` & native `vjs-lite` | `vael-os-facades` (default; `vaeljs-std/platform-facades`) | [`vael:os/service`](/modules/vael-os-service/) · [`vael:os/keyring`](/modules/vael-os-keyring/) |
+| **`vael:win32/*` (`accounts`, `cred`, `env`, `pe`, `registry`, `scheduler`, `service`, `shortcut`)** | `vjs` & native `vjs-lite` (`vael:win32/pe` `parseVersionInfo` also on all OSes & `wasm32`) | `vael-win32`, `vael-win32-pe` (default) | [`vael:win32/pe`](/modules/vael-win32-pe/) · [`vael:win32/registry`](/modules/vael-win32-registry/) · [`vael:win32/cred`](/modules/vael-win32-cred/) · [`vael:win32/service`](/modules/vael-win32-service/) · [`vael:win32/scheduler`](/modules/vael-win32-scheduler/) · [`vael:win32/accounts`](/modules/vael-win32-accounts/) · [`vael:win32/env`](/modules/vael-win32-env/) · [`vael:win32/shortcut`](/modules/vael-win32-shortcut/) |
+| **`vael:unix/*` (`rlimit`, `signals`, `user`)** | `vjs` & native `vjs-lite` | `vael-unix` (default) | [`vael:unix/rlimit`](/modules/vael-unix-rlimit/) · [`vael:unix/signals`](/modules/vael-unix-signals/) · [`vael:unix/user`](/modules/vael-unix-user/) |
+| **`vael:linux/*` (`keyring`, `libsecret`, `mounts`, `systemd`)** | `vjs` & native `vjs-lite` | `vael-linux` (default) | [`vael:linux/keyring`](/modules/vael-linux-keyring/) · [`vael:linux/libsecret`](/modules/vael-linux-libsecret/) · [`vael:linux/mounts`](/modules/vael-linux-mounts/) · [`vael:linux/systemd`](/modules/vael-linux-systemd/) |
+| **`vael:darwin/*` (`keychain`, `plist`, `launchd`)** | `vjs` & native `vjs-lite` (`vael:darwin/plist` XML + `bplist00` also on all OSes & `wasm32`) | `vael-darwin`, `vael-darwin-plist` (default) | [`vael:darwin/keychain`](/modules/vael-darwin-keychain/) · [`vael:darwin/plist`](/modules/vael-darwin-plist/) · [`vael:darwin/launchd`](/modules/vael-darwin-launchd/) |
+| **`vael:freebsd/*` (`jails`, `rc`)** | `vjs` & native `vjs-lite` | `vael-freebsd` (default) | [`vael:freebsd/jails`](/modules/vael-freebsd-jails/) · [`vael:freebsd/rc`](/modules/vael-freebsd-rc/) |
+| **`@neotales/types-vaeljs` & Complete `@throws` / `VAEL_*` Docs** | npm ESM types (`v8` / `lite` / `./vael/modules`) + generated Exceptions blocks | `vaeljs-dts` / `eng/build-npm-types.py` | [Project Setup](/guides/project-setup/) · [Modules Overview](/modules/overview/) |
+
+## Shipped (`v0.0.0-alpha.6`/`alpha.7`, Live in `v0.0.0-alpha.8`) — Host Plugin API & Lite Async / DB Parity
 
 | Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
 | --- | --- | --- | --- |
@@ -25,7 +40,7 @@ This page tracks the status of VaelJS `vael:*` standard-library contracts and ec
 | **Lite `HostReactor` Async Parity (`vael:{fetch,ssh,archive,crypto,exec}`, `node:{timers*,fs/promises,zlib,crypto,child_process}`)** | `vjs` & native `vjs-lite` | Default in `vaeljs-core` and `vaeljs-lite-core` (zero-Tokio `HostReactor` + `TimerQueue`) | [vjs vs vjs-lite](/getting-started/vjs-vs-vjs-lite/) · [Node Matrix](/architecture/node-compat-matrix/) |
 | **Opt-In `tokio-reactor` & `vael:db*` on QuickJS** | `vjs` (default) · `vjs-lite` / `vaeljs-lite-core` (opt-in) | `tokio-reactor`, `vael-db`..`vael-db-all` (off by default on Lite; compiled out on `wasm32`) | [Embedding Guide](/guides/embedding-vaeljs-lite/) · [Database Guide](/guides/databases/) |
 
-## Shipped (`v0.0.0-alpha.5`+, Live in `v0.0.0-alpha.7`) — Errors, Results, Structured Concurrency & Resilience
+## Shipped (`v0.0.0-alpha.5`+, Live in `v0.0.0-alpha.8`) — Errors, Results, Structured Concurrency & Resilience
 
 | Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
 | --- | --- | --- | --- |
@@ -35,17 +50,17 @@ This page tracks the status of VaelJS `vael:*` standard-library contracts and ec
 | **`vael:resilience`** | `vjs` & `vjs-lite` & `wasm32` | `vael-resilience` (default; requires `vael-error`, `vael-results`, `vael-concurrency`) | [`vael:resilience` API](/modules/vael-resilience/) |
 | **`vael:resilience/http`** | `vjs` & `vjs-lite` & `wasm32` | `vael-resilience` (default) | [`vael:resilience/http` API](/modules/vael-resilience-http/) |
 
-## Shipped (Live in `v0.0.0-alpha.7`) — OS, Terminal, Formatting & Filesystem
+## Shipped (Live in `v0.0.0-alpha.8`) — OS Constants, Terminal, Formatting & Filesystem
 
 | Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
 | --- | --- | --- | --- |
-| **`vael:os` (`release()`)** | `vjs` & `vjs-lite` & `wasm32` | Always in `vjs`; `vael-os` in Lite | [`vael:os` API](/modules/vael-os/) |
+| **`vael:os` (12 compile-time constants)** | `vjs` & `vjs-lite` & `wasm32` | `vael-os` (default) | [`vael:os` API](/modules/vael-os/) |
 | **`vael:os/dirs`** | `vjs` & `vjs-lite` & `wasm32` | Always in `vjs`; `vael-os` in Lite | [`vael:os/dirs` API](/modules/vael-os-dirs/) |
 | **`vael:ansi`** | `vjs` & `vjs-lite` & `wasm32` | `vael-ansi` (default) | [`vael:ansi` API](/modules/vael-ansi/) · [Guide](/guides/ansi-and-terminal/) |
 | **`vael:fmt` (+ 5 subpaths)** | `vjs` & `vjs-lite` & `wasm32` | `vael-fmt` (default) | [`vael:fmt` API](/modules/vael-fmt/) · [Guide](/guides/ansi-and-terminal/) |
 | **`vael:fs/acl`** | `vjs` & native `vjs-lite` | Always in `vjs`; `vael-fs` in Lite | [`vael:fs/acl` API](/modules/vael-fs-acl/) |
 
-## Shipped (Live in `v0.0.0-alpha.7`) — Networking, Subprocesses, Archives, SSH & Crypto
+## Shipped (Live in `v0.0.0-alpha.8`) — Networking, Subprocesses, Archives, SSH & Crypto
 
 | Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
 | --- | --- | --- | --- |
@@ -55,7 +70,7 @@ This page tracks the status of VaelJS `vael:*` standard-library contracts and ec
 | **`vael:ssh` v2 (Async + `*Sync`, SFTP + `agentSocket`)** | `vjs` (async + `*Sync`) · native `vjs-lite` (async + `*Sync`) | Always in `vjs`; `vael-ssh` in Lite (`vaeljs-std/ssh`) | [`vael:ssh` API](/modules/vael-ssh/) · [Guide](/guides/ssh-automation/) |
 | **`vael:crypto` v2 (BLAKE2/BLAKE3)** | `vjs` (sync + `*Async`) · `vjs-lite` (sync + `*Async`) · `wasm32` (sync + inline `*Async`) | Always in `vjs`; `vael-crypto` in Lite | [`vael:crypto` API](/modules/vael-crypto/) |
 
-## Shipped (Live in `v0.0.0-alpha.7`) — Multi-Driver SQL, Messaging & LSP
+## Shipped (Live in `v0.0.0-alpha.8`) — Multi-Driver SQL, Messaging & LSP
 
 | Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
 | --- | --- | --- | --- |

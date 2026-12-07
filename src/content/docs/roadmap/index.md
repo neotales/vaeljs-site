@@ -1,6 +1,6 @@
 ---
 title: Public Roadmap
-description: Transparent release status for VaelJS v0.0.0-alpha.7 (latest full release), v0.0.0-alpha.6 crates-only release, historical alpha.0–alpha.5 milestones, crates.io publication, and gated future milestones.
+description: Transparent release status for VaelJS v0.0.0-alpha.8 (latest full release), v0.0.0-alpha.7 and earlier alpha.0–alpha.6 milestones, crates.io and npm @neotales/types-vaeljs publication, and gated future milestones.
 ---
 
 VaelJS is developed openly with an explicit contract: ship verified features cleanly, document limits honestly, and avoid promising unbuilt integrations before their foundations exist.
@@ -9,9 +9,23 @@ VaelJS is developed openly with an explicit contract: ship verified features cle
 VaelJS is **MIT-licensed and open source**. No paid support tiers are offered right now; community sponsorships and Bitcoin funding options will be considered after a few releases.
 :::
 
-## Shipped in `v0.0.0-alpha.7` (Latest Full Release)
+## Shipped in `v0.0.0-alpha.8` (Latest Full Release)
 
-`v0.0.0-alpha.7` is the latest full release on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.7) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets**, CycloneDX/SPDX SBOMs, SLSA build provenance, and all **15/15 workspace crates** (`0.0.0-alpha.7`) on [crates.io](https://crates.io/crates/vaeljs-lite-core). It supersedes `v0.0.0-alpha.6` — which published all 15/15 workspace crates (`0.0.0-alpha.6`) to `crates.io` before hitting an isolated Lite CycloneDX SBOM bug in `.github/workflows/release.yml` — delivering the workflow fix alongside the shared Embedder Host Plugin API, unified zero-Tokio `HostReactor` async parity on `vjs-lite`, opt-in `tokio-reactor` / `vael-db*` on `vaeljs-lite-core` / `vjs-lite`, 100% JSDoc `@example` coverage, and explicit `wasm32` compatibility matrices:
+`v0.0.0-alpha.8` is the latest full release on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.8) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets**, CycloneDX/SPDX SBOMs, SLSA build provenance, all **15/15 workspace crates** (`0.0.0-alpha.8`) on [crates.io](https://crates.io/crates/vaeljs-lite-core), and the **`@neotales/types-vaeljs`** ESM npm types package. It adds **+30 `vael:*` modules** across both `vjs` (**110 modules**: `68` default + `3` opt-in `vael:*` + `39` `node:*`) and `vjs-lite` (**92 default modules**: `62` `vael:*` + `30` `node:*`), expands the Wasm Playground (`wasm32-unknown-unknown`) to **32 `vael:*` modules** across **8 curated presets**, adds complete `@throws` + `VAEL_*` JSDoc error coverage and 4 new parser fuzz harnesses, and achieves `0` open CodeQL/Dependabot alerts (`serde_json 1.0.157`):
+
+| Area | What Shipped in `v0.0.0-alpha.8` |
+| --- | --- |
+| **`vael:env` & `vael:dotenv`** | Pure-Rust [`vael:env`](/modules/vael-env/) (`neotales-env`) and [`vael:dotenv`](/modules/vael-dotenv/) (`neotales-dotenv`) across `vjs`, `vjs-lite`, and `wasm32` (`MemoryEnvStore` with `$(cmd)` rejected fail-closed in Wasm). |
+| **Pure-Constant `vael:os` & Uniform Native `vael:os/*`** | Breaking alpha cleanup redefining [`vael:os`](/modules/vael-os/) as 12 pure compile-time constants (`platform`, `arch`, `WINDOWS`, `LINUX`, `DARWIN`, `FREEBSD`, `UNIX`, `EOL`, `PATH_SEP`, `DIR_SEP`, `DEV_NULL`, `EXE_EXT`; 100% `wasm32`-safe) and moving `release()` to [`vael:os/release`](/modules/vael-os-release/), alongside [`vael:os/user`](/modules/vael-os-user/), [`vael:os/signals`](/modules/vael-os-signals/), [`vael:os/sysinfo`](/modules/vael-os-sysinfo/), [`vael:os/proc`](/modules/vael-os-proc/), and cross-platform facades [`vael:os/service`](/modules/vael-os-service/) and [`vael:os/keyring`](/modules/vael-os-keyring/). |
+| **20 OS-Native Platform Modules** | Importable cross-platform with `isAvailable()` & `VAEL_UNSUPPORTED_PLATFORM`: `vael:win32/{accounts,cred,env,pe,registry,scheduler,service,shortcut}` (8), `vael:unix/{rlimit,signals,user}` (3), `vael:linux/{keyring,libsecret,mounts,systemd}` (4; lazy `dlopen("libsecret-1.so.0")`, kernel `keyctl`, pure-Rust `sd_notify`), `vael:darwin/{keychain,plist,launchd}` (3), and `vael:freebsd/{jails,rc}` (2). Pure-Rust [`vael:win32/pe`](/modules/vael-win32-pe/) (`parseVersionInfo`) and [`vael:darwin/plist`](/modules/vael-darwin-plist/) (XML + `bplist00`) work cross-OS and on `wasm32`. |
+| **`vael:html` (HTML5 DOM Parser)** | Synchronous pure-Rust `dom_query` [`vael:html`](/modules/vael-html/) across `vjs`, `vjs-lite`, and `wasm32` with CSS selector queries, DOM mutations, `resolveUrl()`, `ownText`, and `Symbol.dispose`. |
+| **`@neotales/types-vaeljs`, Error Docs, Fuzzing & Security** | Published `@neotales/types-vaeljs` ESM npm types package (ambient, conflict-free `./vael/modules`, per-module `.d.ts`), complete `@throws` + `VAEL_*` JSDoc error-code coverage rendered in Exceptions blocks, 4 new deterministic parser fuzz harnesses (`fuzz_win32_pe`, `fuzz_darwin_plist`, `fuzz_linux_mounts`, `fuzz_html`), `0` open CodeQL/Dependabot alerts (`serde_json 1.0.157`), and CI/release Waves A–C speedups. |
+
+## Earlier Alpha Releases (`v0.0.0-alpha.0`–`v0.0.0-alpha.7`)
+
+### Shipped in `v0.0.0-alpha.7`
+
+`v0.0.0-alpha.7` shipped on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.7) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets**, CycloneDX/SPDX SBOMs, SLSA build provenance, and all **15/15 workspace crates** (`0.0.0-alpha.7`) on [crates.io](https://crates.io/crates/vaeljs-lite-core). It supersedes `v0.0.0-alpha.6` — which published all 15/15 workspace crates (`0.0.0-alpha.6`) to `crates.io` before hitting an isolated Lite CycloneDX SBOM bug in `.github/workflows/release.yml` — delivering the workflow fix alongside the shared Embedder Host Plugin API, unified zero-Tokio `HostReactor` async parity on `vjs-lite`, opt-in `tokio-reactor` / `vael-db*` on `vaeljs-lite-core` / `vjs-lite`, 100% JSDoc `@example` coverage, and explicit `wasm32` compatibility matrices:
 
 | Area | What Shipped in `v0.0.0-alpha.7` (Superseding `v0.0.0-alpha.6` Crates-Only Release) |
 | --- | --- |
@@ -21,7 +35,7 @@ VaelJS is **MIT-licensed and open source**. No paid support tiers are offered ri
 | **Opt-In `tokio-reactor` & `vael:db*` on `vaeljs-lite-core`** | Off-by-default Cargo features (`tokio-reactor`, `RuntimeOptions::with_tokio_handle`, `vael-db`..`vael-db-all`) unlock `vael:db` & `vael:db/migrate` on `vaeljs-lite-core` / source-built `vjs-lite` while keeping default `vjs-lite` zero-Tokio and compiling out cleanly on `wasm32`. |
 | **100% JSDoc `@example` & Wasm Matrix** | Added TypeScript `@example` blocks across every exported function, method, constructor, and namespace callable in `vaeljs-dts`, plus explicit `wasm32-unknown-unknown` compatibility matrices across [`EMBEDDING.md`](https://github.com/neotales/vaeljs/blob/dev/EMBEDDING.md) and the [Embedding Guide](/guides/embedding-vaeljs-lite/). |
 
-## Earlier Alpha Releases (`v0.0.0-alpha.0`–`v0.0.0-alpha.5`)
+## Earlier Alpha Milestones (`v0.0.0-alpha.0`–`v0.0.0-alpha.5`)
 
 ### Shipped in `v0.0.0-alpha.5`
 
@@ -53,8 +67,8 @@ VaelJS is **MIT-licensed and open source**. No paid support tiers are offered ri
 ## Launched (M10)
 
 - **M10 — `vaeljs.com` Docs Sync & Interactive Playground (`/playground/`):**
-  - **Docs & Scorecard Sync (Done):** Complete 80-module API reference, live Node.js `v22.14.0` + WPT conformance scorecard, and practical How-To guides.
-  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` compiled to `wasm32` (27 `vael:*` modules) against a virtual in-memory filesystem at **$0/mo** on Cloudflare Static Assets. See the [Interactive Playground Design](/architecture/playground/).
+  - **Docs & Scorecard Sync (Done):** Complete 110-module API reference (with `@throws` + `VAEL_*` Exceptions blocks), live Node.js `v22.14.0` + WPT conformance scorecard, and practical How-To guides.
+  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` compiled to `wasm32` (expanded to **32 `vael:*` modules** across **8 curated presets** in `v0.0.0-alpha.8`) against a virtual in-memory filesystem at **$0/mo** on Cloudflare Static Assets. See the [Interactive Playground Design](/architecture/playground/).
 
 ## Deferred & Gated Future Milestones
 
@@ -64,6 +78,6 @@ VaelJS is **MIT-licensed and open source**. No paid support tiers are offered ri
 
 ## Verification & Architecture Docs
 
-- **[Module Reference Overview](/modules/overview/):** Complete index of all 80 `vael:*` and `node:*` modules.
+- **[Module Reference Overview](/modules/overview/):** Complete index of all 110 `vael:*` and `node:*` modules.
 - **[Node.js Compatibility Matrix](/architecture/node-compat-matrix/):** Live Node `v22.14.0` & WPT URL conformance scorecard across all 39 `vjs` / 30 `vjs-lite` modules.
-- **[Validation, QA & Security Gates](/architecture/validation-and-security/):** 3-tier QA gates, Known Answer Test (KAT) targets, `cargo-fuzz` parser harnesses, SBOM/SLSA provenance, and release signing architecture.
+- **[Validation, QA & Security Gates](/architecture/validation-and-security/):** 3-tier QA gates, Known Answer Test (KAT) targets, 13 `cargo-fuzz` parser harnesses, SBOM/SLSA provenance, and release signing architecture.

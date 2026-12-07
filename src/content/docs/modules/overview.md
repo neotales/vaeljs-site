@@ -1,13 +1,13 @@
 ---
 title: Modules Overview
-description: Complete index of all 80 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
+description: Complete index of all 110 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
 ---
 
 VaelJS exposes a canonical, explicit module surface across both the full V8 runtime (`vjs`) and the QuickJS runtime (`vjs-lite`). Built-in modules use the `vael:*` scheme, and opt-outable Node.js automation compatibility modules use the `node:*` scheme.
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0`–`v0.0.0-alpha.7` | `vjs` (V8: 80 modules) & `vjs-lite` (QuickJS: 62 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
+| `v0.0.0-alpha.0`–`v0.0.0-alpha.8` | `vjs` (V8: 110 modules) & `vjs-lite` (QuickJS: 92 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
 
 ## Canonical `vael:*` Specifier Rules
 
@@ -43,7 +43,7 @@ vjs-lite types --profile v8 > vjs.d.ts
 vjs types --out-dir ./types
 ```
 
-## `vael:*` Standard Library (41 Modules)
+## `vael:*` Standard Library (71 Modules)
 
 | Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Summary | Since |
 | --- | --- | --- | --- | --- |
@@ -57,8 +57,13 @@ vjs types --out-dir ./types
 | [`vael:console`](/modules/vael-console/) | Yes | Yes | Standard console output methods mirroring `globalThis.console`. | `0.0.0-alpha.0` |
 | [`vael:cron`](/modules/vael-cron/) | Yes | No | UTC five-field cron scheduler and next-occurrence calculator. | `0.0.0-alpha.0` |
 | [`vael:crypto`](/modules/vael-crypto/) | Yes | Yes | Symmetric AES-256 encryption, SHA-2 hashes/HMACs, PBKDF2, bcrypt, and Shamir secret sharing. | `0.0.0-alpha.0` |
+| [`vael:darwin/keychain`](/modules/vael-darwin-keychain/) | Yes | Yes | macOS Keychain Services (`Security.framework`) generic password storage. | `0.0.0-alpha.8` |
+| [`vael:darwin/launchd`](/modules/vael-darwin-launchd/) | Yes | Yes | macOS `launchd` LaunchAgent / LaunchDaemon management (`launchctl`) and plist generation. | `0.0.0-alpha.8` |
+| [`vael:darwin/plist`](/modules/vael-darwin-plist/) | Yes | Yes | Pure-Rust bounded Apple Property List (`XML` and binary `bplist00`) codec plus bounded filesystem helpers. | `0.0.0-alpha.8` |
 | [`vael:db`](/modules/vael-db/) | Yes | Opt-in | Zero-ORM fluent SQL query builder, safe tagged templates, savepoints, rich SQL types, and strict JSON configuration for `vael:db`. | `0.0.0-alpha.0` |
 | [`vael:db/migrate`](/modules/vael-db-migrate/) | Yes | Opt-in | Deterministic SQL migration loader, dry-run planner, multi-driver runner, and reconciliation API for `vael:db/migrate`. | `0.0.0-alpha.2` |
+| [`vael:dotenv`](/modules/vael-dotenv/) | Yes | Yes | Pure, zero-I/O dotenv parsing, source-preserving `DotenvDocument` construction and editing, expansion, and `vael:env` loading. | `0.0.0-alpha.8` |
+| [`vael:env`](/modules/vael-env/) | Yes | Yes | Process environment access, `PATH` composition, Bash/Windows variable expansion, bounded command substitution, and reversible shell diffs. | `0.0.0-alpha.8` |
 | [`vael:error`](/modules/vael-error/) | Yes | Yes | Structured error modeling, unforgeable `TaggedError` and `Panic` branding, exhaustive `_tag` matching, and bounded cycle-safe cause chain... | `0.0.0-alpha.5` |
 | [`vael:exec`](/modules/vael-exec/) | Yes | Yes | Argv-only subprocess execution, PATH executable lookup, and OS advisory file locking. | `0.0.0-alpha.2` |
 | [`vael:fetch`](/modules/vael-fetch/) | Yes | Yes | SSRF-hardened HTTP/HTTPS client and streaming atomic file downloader. | `0.0.0-alpha.2` |
@@ -68,12 +73,26 @@ vjs types --out-dir ./types
 | [`vael:fmt/inspect`](/modules/vael-fmt-inspect/) | Yes | Yes | Human-readable value inspection for debugging and diagnostic output. | `0.0.0-alpha.2` |
 | [`vael:fmt/printf`](/modules/vael-fmt-printf/) | Yes | Yes | POSIX and Go-inspired `sprintf`/`printf` formatting and stdout helpers. | `0.0.0-alpha.2` |
 | [`vael:fmt/strip-ansi-code`](/modules/vael-fmt-strip-ansi-code/) | Yes | Yes | Strip ANSI escape sequences from strings. | `0.0.0-alpha.2` |
+| [`vael:freebsd/jails`](/modules/vael-freebsd-jails/) | Yes | Yes | FreeBSD jail introspection (`sysctlbyname` + `jls --libxo=json`). | `0.0.0-alpha.8` |
+| [`vael:freebsd/rc`](/modules/vael-freebsd-rc/) | Yes | Yes | FreeBSD `rc.d` (`service(8)`) and `sysrc(8)` service management. | `0.0.0-alpha.8` |
 | [`vael:fs`](/modules/vael-fs/) | Yes | Yes | Bounded synchronous filesystem operations and atomic file writes. | `0.0.0-alpha.0` |
 | [`vael:fs/acl`](/modules/vael-fs-acl/) | Yes | Yes | Windows NTFS DACLs, extended POSIX.1e ACLs, extended attributes (`xattr`), and basic mode metadata. | `0.0.0-alpha.2` |
+| [`vael:html`](/modules/vael-html/) | Yes | Yes | Synchronous HTML5 parsing, CSS selector querying, DOM traversal, attribute and `dataset` helpers, URL resolution, and safe tree manipulat... | `0.0.0-alpha.8` |
 | [`vael:http`](/modules/vael-http/) | Yes | No | Go-style HTTP/1.1 server, ServeMux router, middleware, and immutable request/response types. | `0.0.0-alpha.0` |
+| [`vael:linux/keyring`](/modules/vael-linux-keyring/) | Yes | Yes | Linux kernel `keyctl` session, user, and per-proc keyring secret storage. | `0.0.0-alpha.8` |
+| [`vael:linux/libsecret`](/modules/vael-linux-libsecret/) | Yes | Yes | Linux freedesktop.org Secret Service (`libsecret-1.so.0`) via lazy runtime `dlopen`. | `0.0.0-alpha.8` |
+| [`vael:linux/mounts`](/modules/vael-linux-mounts/) | Yes | Yes | Bounded `/proc/self/mountinfo` parser and active mount point lookup. | `0.0.0-alpha.8` |
+| [`vael:linux/systemd`](/modules/vael-linux-systemd/) | Yes | Yes | Pure-Rust systemd `sd_notify` datagram client (`$NOTIFY_SOCKET`) and fail-closed argv-only `systemctl` unit management. | `0.0.0-alpha.8` |
 | [`vael:nats`](/modules/vael-nats/) | Yes | No | Async NATS messaging and JetStream client (`vael:nats`). | `0.0.0-alpha.2` |
-| [`vael:os`](/modules/vael-os/) | Yes | Yes | Operating system target constants and host OS release metadata. | `0.0.0-alpha.0` |
+| [`vael:os`](/modules/vael-os/) | Yes | Yes | Pure compile-time operating system target constants. | `0.0.0-alpha.0` |
 | [`vael:os/dirs`](/modules/vael-os-dirs/) | Yes | Yes | Cross-platform user directories, XDG Base Directory Specification paths, and `.NET SpecialFolder` resolution. | `0.0.0-alpha.2` |
+| [`vael:os/keyring`](/modules/vael-os-keyring/) | Yes | Yes | Cross-platform operating system credential keyring facade. | `0.0.0-alpha.8` |
+| [`vael:os/proc`](/modules/vael-os-proc/) | Yes | Yes | Read-only operating system processes inspection. | `0.0.0-alpha.8` |
+| [`vael:os/release`](/modules/vael-os-release/) | Yes | Yes | Host operating system release detection and metadata parsers. | `0.0.0-alpha.8` |
+| [`vael:os/service`](/modules/vael-os-service/) | Yes | Yes | Cross-platform operating system service management facade. | `0.0.0-alpha.8` |
+| [`vael:os/signals`](/modules/vael-os-signals/) | Yes | Yes | Operating system signal handling, async signal waiting, and PID signaling. | `0.0.0-alpha.8` |
+| [`vael:os/sysinfo`](/modules/vael-os-sysinfo/) | Yes | Yes | Operating system hardware, memory, disk, load, and network interface queries. | `0.0.0-alpha.8` |
+| [`vael:os/user`](/modules/vael-os-user/) | Yes | Yes | Operating system user, group, and privilege elevation queries. | `0.0.0-alpha.8` |
 | [`vael:path`](/modules/vael-path/) | Yes | Yes | Lexical POSIX and Windows path manipulation utilities. | `0.0.0-alpha.0` |
 | [`vael:redis`](/modules/vael-redis/) | Yes | No | Async Redis client, commands, and Pub/Sub subscriptions (`vael:redis`). | `0.0.0-alpha.2` |
 | [`vael:resilience`](/modules/vael-resilience/) | Yes | Yes | Composable fault-tolerance primitives (`Policy`, `Pipeline`), retry loops (`retry`, `retrySync`, `Delay`), circuit breakers... | `0.0.0-alpha.5` |
@@ -85,9 +104,20 @@ vjs types --out-dir ./types
 | [`vael:strings`](/modules/vael-strings/) | Yes | Yes | Unicode 16.0 case-folding string comparisons and code-point trimming. | `0.0.0-alpha.0` |
 | [`vael:template`](/modules/vael-template/) | Yes | Yes | Go `text/template` engine with Sprig helpers, template sets, and HTML escaping. | `0.0.0-alpha.0` |
 | [`vael:test`](/modules/vael-test/) | Yes | Yes | Sequential registration-based test runner and reporting API. | `0.0.0-alpha.0` |
+| [`vael:unix/rlimit`](/modules/vael-unix-rlimit/) | Yes | Yes | POSIX resource limit (`getrlimit` / `setrlimit`) inspection and updates. | `0.0.0-alpha.8` |
+| [`vael:unix/signals`](/modules/vael-unix-signals/) | Yes | Yes | Full POSIX signal table and PID / pgid signaling (`kill`, `raise`). | `0.0.0-alpha.8` |
+| [`vael:unix/user`](/modules/vael-unix-user/) | Yes | Yes | POSIX / Unix user, group, and file mode creation mask (`umask`) inspection and configuration. | `0.0.0-alpha.8` |
 | [`vael:uuid`](/modules/vael-uuid/) | Yes | Yes | RFC 9562 UUID v4 and v7 generators backed by the operating system CSPRNG. | `0.0.0-alpha.0` |
 | [`vael:uuid/v4`](/modules/vael-uuid-v4/) | Yes | Yes | RFC 9562 version 4 (random) UUID generator. | `0.0.0-alpha.0` |
 | [`vael:uuid/v7`](/modules/vael-uuid-v7/) | Yes | Yes | RFC 9562 version 7 (Unix-time-ordered + random) UUID generator. | `0.0.0-alpha.0` |
+| [`vael:win32/accounts`](/modules/vael-win32-accounts/) | Yes | Yes | Local Windows user and group management (`NetAPI32.dll`). | `0.0.0-alpha.8` |
+| [`vael:win32/cred`](/modules/vael-win32-cred/) | Yes | Yes | Windows Credential Manager (`advapi32.dll`) generic credential storage. | `0.0.0-alpha.8` |
+| [`vael:win32/env`](/modules/vael-win32-env/) | Yes | Yes | Persistent Windows User (`HKCU\Environment`) and Machine (`HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment`) environmen... | `0.0.0-alpha.8` |
+| [`vael:win32/pe`](/modules/vael-win32-pe/) | Yes | Yes | Portable Executable (`PE32` / `PE32+`) `VS_VERSIONINFO` metadata parser and Windows Authenticode signature verification (`WinVerifyTrust`... | `0.0.0-alpha.8` |
+| [`vael:win32/registry`](/modules/vael-win32-registry/) | Yes | Yes | Win32 Registry (`advapi32.dll`) read, write, enumeration, and WOW64 view management. | `0.0.0-alpha.8` |
+| [`vael:win32/scheduler`](/modules/vael-win32-scheduler/) | Yes | Yes | Windows Task Scheduler management and pure-Rust Task Scheduler XML builder and parser. | `0.0.0-alpha.8` |
+| [`vael:win32/service`](/modules/vael-win32-service/) | Yes | Yes | Windows Service Control Manager (SCM, `advapi32.dll`) management. | `0.0.0-alpha.8` |
+| [`vael:win32/shortcut`](/modules/vael-win32-shortcut/) | Yes | Yes | Windows `.lnk` shell shortcut creation and inspection via COM `IShellLinkW` and `IPersistFile`. | `0.0.0-alpha.8` |
 
 ## `node:*` Compatibility Modules (39 Modules)
 

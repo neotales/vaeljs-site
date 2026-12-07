@@ -135,6 +135,8 @@ Inspect applied, pending, drift, and dirty state without creating or modifying l
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#migrationstatus">MigrationStatus</a>&gt;</code> — Read-only migration status snapshot.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;CONFIG&quot;</code>, <code>&quot;DRIVER_UNAVAILABLE&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;MIGRATION_INVALID&quot;</code>, <code>&quot;IO&quot;</code>, <code>&quot;DATABASE&quot;</code>) on invalid target/migrations or I/O/database failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -160,6 +162,8 @@ Validate history and render planned `up` or `down` steps without executing write
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>target</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#migrationtarget">MigrationTarget</a></code></td><td>Open <code>Database</code> handle, <code>DbConfig</code> object, or DSN string.</td></tr><tr><td><code>migrations</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#loadedmigration">LoadedMigration</a>[]</code></td><td>Directory path or pre-loaded <code>LoadedMigration[]</code>.</td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#migrateplanoptions">MigratePlanOptions</a></code></td><td>Optional direction (<code>&quot;up&quot;</code> | <code>&quot;down&quot;</code>), <code>step</code>, <code>to</code>, and ledger options.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#migrationplan">MigrationPlan</a>&gt;</code> — Ordered dry-run plan.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;CONFIG&quot;</code>, <code>&quot;DRIVER_UNAVAILABLE&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;MIGRATION_INVALID&quot;</code>, <code>&quot;MIGRATION_DRIFT&quot;</code>, <code>&quot;MIGRATION_DIRTY&quot;</code>, <code>&quot;MIGRATION_MISSING_DOWN&quot;</code>, <code>&quot;MIGRATION_BASELINE&quot;</code>, <code>&quot;MIGRATION_UNTRACKED_OBJECTS&quot;</code>, <code>&quot;MIGRATION_UNREGISTERED&quot;</code>, <code>&quot;IO&quot;</code>, <code>&quot;DATABASE&quot;</code>) on invalid arguments, drift, dirty state, or missing down script.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -188,6 +192,8 @@ Apply pending `up` migrations (all, `--step`, or `--to`) atomically where suppor
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>target</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#migrationtarget">MigrationTarget</a></code></td><td>Open <code>Database</code> handle, <code>DbConfig</code> object, or DSN string.</td></tr><tr><td><code>migrations</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#loadedmigration">LoadedMigration</a>[]</code></td><td>Directory path or pre-loaded <code>LoadedMigration[]</code>.</td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#migrateupoptions">MigrateUpOptions</a></code></td><td>Optional <code>step</code>, <code>to</code>, and ledger configuration.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#migrationapplyresult">MigrationApplyResult</a>&gt;</code> — Applied migration summary.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;CONFIG&quot;</code>, <code>&quot;DRIVER_UNAVAILABLE&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;MIGRATION_INVALID&quot;</code>, <code>&quot;MIGRATION_DRIFT&quot;</code>, <code>&quot;MIGRATION_DIRTY&quot;</code>, <code>&quot;MIGRATION_UNTRACKED_OBJECTS&quot;</code>, <code>&quot;MIGRATION_LOCK_TIMEOUT&quot;</code>, <code>&quot;IO&quot;</code>, <code>&quot;DATABASE&quot;</code>) on invalid migrations, drift, dirty state, lock timeout, or SQL failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -229,6 +235,8 @@ Revert applied migrations (defaults to `step: 1`; never rolls back all implicitl
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#migrationapplyresult">MigrationApplyResult</a>&gt;</code> — Reverted migration summary.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;CONFIG&quot;</code>, <code>&quot;DRIVER_UNAVAILABLE&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;MIGRATION_INVALID&quot;</code>, <code>&quot;MIGRATION_DRIFT&quot;</code>, <code>&quot;MIGRATION_DIRTY&quot;</code>, <code>&quot;MIGRATION_MISSING_DOWN&quot;</code>, <code>&quot;MIGRATION_BASELINE&quot;</code>, <code>&quot;MIGRATION_UNREGISTERED&quot;</code>, <code>&quot;MIGRATION_LOCK_TIMEOUT&quot;</code>, <code>&quot;IO&quot;</code>, <code>&quot;DATABASE&quot;</code>) on missing down script, baseline barrier, drift, dirty state, or lock timeout.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -255,6 +263,8 @@ Verify local migration files and optionally verify consistency with a target dat
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#migrationverifyresult">MigrationVerifyResult</a>&gt;</code> — Verification summary; throws <code>DbError</code> on drift, dirty state, or invalid files.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;CONFIG&quot;</code>, <code>&quot;DRIVER_UNAVAILABLE&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;MIGRATION_INVALID&quot;</code>, <code>&quot;MIGRATION_DRIFT&quot;</code>, <code>&quot;MIGRATION_DIRTY&quot;</code>, <code>&quot;IO&quot;</code>, <code>&quot;DATABASE&quot;</code>) when validation, checksums, or ledger verification fails.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -278,7 +288,7 @@ Clear a dirty migration marker on MySQL or MariaDB after manual operator inspect
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;UNSUPPORTED&quot;</code>) on SQLite, PostgreSQL, and SQL Server.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;UNSUPPORTED&quot;</code>) on SQLite, PostgreSQL, and SQL Server; (<code>&quot;CLOSED&quot;</code>, <code>&quot;CONFIG&quot;</code>, <code>&quot;DRIVER_UNAVAILABLE&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;MIGRATION_INVALID&quot;</code>, <code>&quot;MIGRATION_NOT_DIRTY&quot;</code>, <code>&quot;MIGRATION_UNREGISTERED&quot;</code>, <code>&quot;MIGRATION_LOCK_TIMEOUT&quot;</code>, <code>&quot;IO&quot;</code>, <code>&quot;DATABASE&quot;</code>) when the ledger is clean, unregistered, or reconciliation fails.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -302,7 +312,7 @@ Replace an exact applied legacy history with an irreversible baseline on SQLite 
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;UNSUPPORTED&quot;</code>) on MySQL, MariaDB, and SQL Server.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;UNSUPPORTED&quot;</code>) on MySQL, MariaDB, and SQL Server; (<code>&quot;CLOSED&quot;</code>, <code>&quot;CONFIG&quot;</code>, <code>&quot;DRIVER_UNAVAILABLE&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;MIGRATION_INVALID&quot;</code>, <code>&quot;MIGRATION_DRIFT&quot;</code>, <code>&quot;MIGRATION_UNREGISTERED&quot;</code>, <code>&quot;MIGRATION_LOCK_TIMEOUT&quot;</code>, <code>&quot;IO&quot;</code>, <code>&quot;DATABASE&quot;</code>) when history mismatches, module is unregistered, or flattening fails.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 

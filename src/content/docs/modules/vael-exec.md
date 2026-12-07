@@ -274,6 +274,8 @@ not available on `wasm32`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 4 — <code>run(program, args, options?)</code></div><p>Execute <code>program</code> with <code>args</code> asynchronously with inherited standard streams by default.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>program</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Executable name or path.</td></tr><tr><td><code>args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>Literal argv arguments.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#commandoptions">CommandOptions</a></code></td><td>Optional command configuration.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#commandstatus-1">CommandStatus</a>&gt;</code> — Promise resolving to <code>CommandStatus</code>.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid arguments.</li><li><code>NotFoundOnPathError</code> — if the executable cannot be found.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_NOT_FOUND&quot;</code>, <code>&quot;VAEL_EXEC_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_EXEC_TIMEOUT&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) on spawn or timeout failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -321,6 +323,8 @@ Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>runSync(program, options?)</code></div><p>Execute <code>program</code> synchronously with inherited standard streams by default.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>program</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Executable name or path.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#commandoptions">CommandOptions</a></code></td><td>Optional command configuration.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#commandstatus-1">CommandStatus</a></code> — <code>CommandStatus</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 4 — <code>runSync(program, args, options?)</code></div><p>Execute <code>program</code> with <code>args</code> synchronously with inherited standard streams by default.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>program</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Executable name or path.</td></tr><tr><td><code>args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>Literal argv arguments.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#commandoptions">CommandOptions</a></code></td><td>Optional command configuration.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#commandstatus-1">CommandStatus</a></code> — <code>CommandStatus</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid arguments.</li><li><code>NotFoundOnPathError</code> — if the executable cannot be found.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_NOT_FOUND&quot;</code>, <code>&quot;VAEL_EXEC_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_EXEC_TIMEOUT&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) on spawn or timeout failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -370,6 +374,8 @@ not available on `wasm32`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>spawn(program, options?)</code></div><p>Spawn <code>program</code> as a managed <code>ChildProcess</code> handle.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>program</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Executable name or path.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#commandoptions">CommandOptions</a></code></td><td>Optional command configuration.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#childprocess">ChildProcess</a></code> — Spawned <code>ChildProcess</code> handle.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 4 — <code>spawn(program, args, options?)</code></div><p>Spawn <code>program</code> with <code>args</code> as a managed <code>ChildProcess</code> handle.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>program</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Executable name or path.</td></tr><tr><td><code>args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>Literal argv arguments.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#commandoptions">CommandOptions</a></code></td><td>Optional command configuration.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#childprocess">ChildProcess</a></code> — Spawned <code>ChildProcess</code> handle.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid arguments.</li><li><code>NotFoundOnPathError</code> — if the executable cannot be found.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_NOT_FOUND&quot;</code>, <code>&quot;VAEL_EXEC_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_EXEC_INVALID_ARGUMENT&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) on spawn failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -771,6 +777,8 @@ Decode `stdout` as UTF-8 and parse it as JSON.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code> — Parsed JSON value.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — if any arguments are supplied.</li><li><code>SyntaxError</code> — if decoded <code>stdout</code> is not valid JSON.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -824,6 +832,8 @@ console.log(out.errorLines()); // ["e1", "e2"]
 Decode `stderr` as UTF-8 and parse it as JSON.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code> — Parsed JSON value.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — if any arguments are supplied.</li><li><code>SyntaxError</code> — if decoded <code>stderr</code> is not valid JSON.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1112,6 +1122,8 @@ fixed bytes written before closing EOF).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for fluent chaining.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or invalid <code>mode</code> type.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_INVALID_ARGUMENT&quot;</code>) if <code>mode</code> string is unrecognized or <code>Uint8Array</code> is detached.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -1141,6 +1153,8 @@ Configure standard output wiring (`"inherit"`, `"piped"`, or `"null"`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for fluent chaining.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or non-string <code>mode</code>.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_INVALID_ARGUMENT&quot;</code>) if <code>mode</code> is not <code>&quot;inherit&quot;</code>, <code>&quot;piped&quot;</code>, or <code>&quot;null&quot;</code>.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1160,6 +1174,8 @@ Configure standard error wiring (`"inherit"`, `"piped"`, or `"null"`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>mode</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#stdiomode">StdioMode</a></code></td><td>Standard error wiring mode.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for fluent chaining.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or non-string <code>mode</code>.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_INVALID_ARGUMENT&quot;</code>) if <code>mode</code> is not <code>&quot;inherit&quot;</code>, <code>&quot;piped&quot;</code>, or <code>&quot;null&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1203,6 +1219,8 @@ Set the initial signal sent when `timeout` expires (default `"SIGTERM"`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for fluent chaining.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or non-string <code>signal</code>.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_UNSUPPORTED_SIGNAL&quot;</code>, <code>&quot;VAEL_EXEC_INVALID_ARGUMENT&quot;</code>) if <code>signal</code> is unsupported.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1223,6 +1241,8 @@ to `"SIGKILL"` (default `2_000`; `0` escalates immediately).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ms</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Grace duration in milliseconds (<code>&gt;= 0</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — <code>this</code> for fluent chaining.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or non-number <code>ms</code>.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_INVALID_ARGUMENT&quot;</code>) if <code>ms &lt; 0</code> or non-finite.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1314,6 +1334,8 @@ Available in `vjs` (`vaeljs`) only.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#output">Output</a>&gt;</code> — Promise resolving to captured <code>Output</code>.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NotFoundOnPathError</code> — if the executable cannot be found.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_NOT_FOUND&quot;</code>, <code>&quot;VAEL_EXEC_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_EXEC_TIMEOUT&quot;</code>, <code>&quot;VAEL_EXEC_OUTPUT_TOO_LARGE&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) on spawn, timeout, or output-limit failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1351,6 +1373,8 @@ console.log(out.validate().text().trim());
 Alias for `outputSync()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#output">Output</a></code> — Captured <code>Output</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NotFoundOnPathError</code> — if the executable cannot be found.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_NOT_FOUND&quot;</code>, <code>&quot;VAEL_EXEC_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_EXEC_TIMEOUT&quot;</code>, <code>&quot;VAEL_EXEC_OUTPUT_TOO_LARGE&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) on spawn, timeout, or output-limit failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1394,6 +1418,8 @@ Available in `vjs` (`vaeljs`) only.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#commandstatus-1">CommandStatus</a>&gt;</code> — Promise resolving to <code>CommandStatus</code>.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NotFoundOnPathError</code> — if the executable cannot be found.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_NOT_FOUND&quot;</code>, <code>&quot;VAEL_EXEC_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_EXEC_TIMEOUT&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) on spawn or timeout failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1432,6 +1458,8 @@ Alias for `statusSync()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#commandstatus-1">CommandStatus</a></code> — <code>CommandStatus</code>.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NotFoundOnPathError</code> — if the executable cannot be found.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_NOT_FOUND&quot;</code>, <code>&quot;VAEL_EXEC_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_EXEC_TIMEOUT&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) on spawn or timeout failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1449,6 +1477,8 @@ console.log(st.success);
 Execute asynchronously, validate zero exit status, and decode `stdout` as UTF-8 text.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code> — Promise resolving to decoded <code>stdout</code> text.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NotFoundOnPathError</code> — if the executable cannot be found.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_NON_ZERO&quot;</code>, <code>&quot;VAEL_EXEC_TIMEOUT&quot;</code>, <code>&quot;VAEL_EXEC_NOT_FOUND&quot;</code>, <code>&quot;VAEL_EXEC_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_EXEC_OUTPUT_TOO_LARGE&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) on execution failure or non-zero exit status.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1468,6 +1498,8 @@ Execute asynchronously, validate zero exit status, and split `stdout` into lines
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>[]&gt;</code> — Promise resolving to <code>stdout</code> lines.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NotFoundOnPathError</code> — if the executable cannot be found.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_NON_ZERO&quot;</code>, <code>&quot;VAEL_EXEC_TIMEOUT&quot;</code>, <code>&quot;VAEL_EXEC_NOT_FOUND&quot;</code>, <code>&quot;VAEL_EXEC_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_EXEC_OUTPUT_TOO_LARGE&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) on execution failure or non-zero exit status.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1485,6 +1517,8 @@ console.log(lines); // ["one", "two"]
 Execute asynchronously, validate zero exit status, and parse `stdout` as JSON.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;</code> — Promise resolving to parsed JSON value.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NotFoundOnPathError</code> — if the executable cannot be found.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_NON_ZERO&quot;</code>, <code>&quot;VAEL_EXEC_TIMEOUT&quot;</code>, <code>&quot;VAEL_EXEC_NOT_FOUND&quot;</code>, <code>&quot;VAEL_EXEC_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_EXEC_OUTPUT_TOO_LARGE&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) on execution failure or non-zero exit status.</li><li><code>SyntaxError</code> — if <code>stdout</code> is not valid JSON.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1670,6 +1704,8 @@ Close the parent's handle to `stdin` (sending EOF to the subprocess).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_INVALID_ARGUMENT&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) if the handle is disposed or closing fails.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1785,6 +1821,8 @@ Non-blocking poll checking whether the subprocess has exited.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#commandstatus-1">CommandStatus</a> | <span class="vael-tok-kw">null</span></code> — <code>CommandStatus</code> if exited, or <code>null</code> if still running.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_INVALID_ARGUMENT&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) if the handle is disposed or polling fails.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -1804,6 +1842,8 @@ await child.wait();
 Wait for the subprocess to exit and reap it.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#commandstatus-1">CommandStatus</a>&gt;</code> — Promise resolving to <code>CommandStatus</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_INVALID_ARGUMENT&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) if the handle is disposed or waiting fails.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1841,6 +1881,8 @@ and wait for exit (enforcing optional `timeout` and `maxOutputBytes`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#output">Output</a>&gt;</code> — Promise resolving to captured <code>Output</code>.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>options</code> types.</li><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_INVALID_ARGUMENT&quot;</code>, <code>&quot;VAEL_EXEC_TIMEOUT&quot;</code>, <code>&quot;VAEL_EXEC_OUTPUT_TOO_LARGE&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) if the handle is disposed, timeout expires, or output exceeds bounds.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -1868,6 +1910,8 @@ console.log(out.success, out.truncated);
 Alias for `waitWithOutput()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#output">Output</a>&gt;</code> — Promise resolving to captured <code>Output</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_INVALID_ARGUMENT&quot;</code>, <code>&quot;VAEL_EXEC_TIMEOUT&quot;</code>, <code>&quot;VAEL_EXEC_OUTPUT_TOO_LARGE&quot;</code>, <code>&quot;VAEL_EXEC_IO&quot;</code>) if the handle is disposed, timeout expires, or output exceeds bounds.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -2139,6 +2183,8 @@ overrides, cache, `PATH`, and platform fallback candidates.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span></code> — Resolved executable path, or <code>undefined</code> if not found.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — if <code>name</code> is not a string or arity is wrong.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -2161,6 +2207,8 @@ not available on `wasm32`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Executable key or name.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span>&gt;</code> — Promise resolving to the executable path, or <code>undefined</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — if <code>name</code> is not a string or arity is wrong.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 

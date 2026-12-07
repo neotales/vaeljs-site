@@ -739,6 +739,8 @@ short-circuiting on `Fail`.
       <span class="vael-tok-kw">readonly</span> concurrency?: <span class="vael-tok-kw">never</span>;
     }</code></td><td>Optional cancellation <code>signal</code> (<code>concurrency</code> is disallowed).</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T, E&gt;[]&gt;</code> — Promise resolving to an array of <code>Result&lt;T, E&gt;</code> in input order.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>tasks</code> is not iterable or <code>options</code> is invalid.</li><li><code>ConcurrencyError</code> — (<code>&quot;VAEL_CONCURRENCY_INVALID_ARGUMENT&quot;</code>) when <code>options.concurrency</code> is invalid.</li><li><code>Panic</code> — when a task throws or returns a non-<code>Result</code>.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -811,6 +813,8 @@ their settled outcomes into `{ ok, errors }`.
       <span class="vael-tok-kw">readonly</span> signal?: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike;
       <span class="vael-tok-kw">readonly</span> concurrency?: <span class="vael-tok-kw">never</span>;
     }</code></td><td>Optional cancellation <code>signal</code> (<code>concurrency</code> is disallowed).</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ <span class="vael-tok-kw">readonly</span> ok: T[]; <span class="vael-tok-kw">readonly</span> errors: E[] }&gt;</code> — Promise resolving to <code>{ readonly ok: T[]; readonly errors: E[] }</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>tasks</code> is not iterable or <code>options</code> is invalid.</li><li><code>ConcurrencyError</code> — (<code>&quot;VAEL_CONCURRENCY_INVALID_ARGUMENT&quot;</code>) when <code>options.concurrency</code> is invalid.</li><li><code>Panic</code> — when a task throws or returns a non-<code>Result</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -1619,6 +1623,8 @@ Convert this `Fail` into a rejected `Promise` carrying the `Error`
 (or `ResultError` wrapping non-`Error` payloads).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">never</span>&gt;</code> — Rejected <code>Promise&lt;never&gt;</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — rejecting with the contained <code>Error</code> (or <code>ResultError</code> wrapping non-<code>Error</code> payloads).</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 

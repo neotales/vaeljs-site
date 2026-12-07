@@ -7,8 +7,8 @@ VaelJS is built around fail-closed validation, strict bounds, and dual-engine pa
 
 ## Current Baseline & Safety Posture
 
-- **Engine-neutral core crates:** Core parsers and protocol logic live in pure-Rust workspace crates (`vaeljs-std` with `default = []` and 9 feature flags — `archive`, `crypto`, `exec`, `fetch`, `fs`, `http`, `os`, `ssh`, `template` — alongside `vaeljs-dbapi`, `vaeljs-node-core`, `vaeljs-npm`, `vaeljs-dts`, `vaeljs-manifest`, `vaeljs-remote`, `vaeljs-module-policy`, `vaeljs-builtins`).
-- **Explicit `unsafe` isolation:** Core logic enforces `#![forbid(unsafe_code)]`, avoiding `unsafe` across tar/gzip extraction, SQL placeholder scanning, JSONC parsing, HTTP routing, SSH transport, and `node:*` shims. `unsafe` is isolated strictly to V8 zeroizing `ArrayBuffer` backing-store cleanup (`vaeljs-core/src/crypto_shamir.rs`) and `rquickjs` C FFI bindings (`vaeljs-lite-core`), with `#![forbid(unsafe_code)]` enforced on all pure-Rust crates.
+- **Engine-neutral core crates:** Core parsers and protocol logic live in pure-Rust workspace crates (`vaeljs-std` with `default = []` and feature-gated subsystems — `archive`, `crypto`, `darwin`, `darwin-plist`, `dotenv`, `env`, `exec`, `fetch`, `freebsd`, `fs`, `html`, `http`, `linux`, `os`, `platform-facades`, `ssh`, `template`, `unix`, `win32`, `win32-pe` — alongside `vaeljs-dbapi`, `vaeljs-messaging-core`, `vaeljs-node-core`, `vaeljs-npm`, `vaeljs-dts`, `vaeljs-manifest`, `vaeljs-remote`, `vaeljs-module-policy`, `vaeljs-builtins`).
+- **Explicit `unsafe` isolation:** Core parser and protocol crates enforce `#![forbid(unsafe_code)]`, avoiding `unsafe` across tar/gzip extraction, SQL placeholder scanning, JSONC parsing, HTTP routing, SSH transport, `vael:html`, `vael:env`, `vael:dotenv`, `vael:win32/pe`, `vael:darwin/plist`, and `node:*` shims. `vaeljs-std` enforces `#![deny(unsafe_code)]` at the crate root (and `#[forbid(unsafe_code)]` on pure-Rust modules such as `archive`, `crypto`, `darwin::plist`, `dotenv`, `env`, `html`, and `win32::pe`), isolating `unsafe` strictly to host OS FFI bindings, V8 zeroizing `ArrayBuffer` backing-store cleanup (`vaeljs-core/src/crypto_shamir.rs`), and `rquickjs` C FFI bindings (`vaeljs-lite-core`).
 - **Zero-`node_modules` supply-chain hygiene:** `npm:` extraction uses a custom zero-`unsafe` bounded tar/gzip parser (`vaeljs-npm`), verifies `sha512` SRI digests and read-only (`0444`) SHA-256 CAS objects, never executes lifecycle scripts (`preinstall`/`install`/`postinstall`), and excludes native `.node`/shared-library binaries.
 - **1:1 `.d.ts` runtime parity:** `dts_drift` integration tests boot both `vjs` and `vjs-lite` and verify exported module names and symbols match `vaeljs-dts/types/` on every build.
 - **Deterministic footprint & engine isolation:** `eng/size/check.sh` and CI graph checks guarantee QuickJS builds (`vaeljs-lite`) never pull V8, Tokio, or Hyper, and V8 builds (`vaeljs`) never pull QuickJS.
@@ -37,9 +37,9 @@ Every cryptographic, encoding, and text-processing primitive is pinned to author
 | **`vael:strings` & `vael:chars`** | **Unicode 16.0.0** (`CaseFolding-16.0.0.txt`, `UnicodeData-16.0.0.txt`) | Exhaustive verification across all `0..0x11_0000` Unicode scalar values so case folding and General_Category predicates never silently drift across Rust compiler upgrades. |
 | **`vael:template`** | Contextual HTML / Go `html/template` regression vectors | Completed contextual HTML5/URL/JS/CSS auto-escaping (`html_escape` / `htmlEscape: true` across text, quoted/unquoted attributes, URL scheme validation, `<script>`, `<style>`, comments, `else if`, `else with`, and variable reassignments) and bounded Sprig resource limits (`maxSourceLength`, `maxNestingDepth`, `maxOutputLength`, `maxIterations`, `maxFunctionCalls`). |
 
-## Deterministic Parser Fuzzing (`Deterministic Fuzz and LSP Smoke` + `fuzz/`)
+## Deterministic Parser Fuzzing (`test-shared-crates` + `fuzz/`)
 
-Untrusted-input parsers are covered by **9 deterministic fuzz/property test harnesses** running on every PR and push in the `Deterministic Fuzz and LSP Smoke` (`fuzz-smoke`) job of `.github/workflows/ci.yml`, paired with 9 matching standalone `libfuzzer-sys` targets in the workspace-excluded `fuzz/` crate (keeping release builds free of fuzzer dependencies; nightly ASan `cargo-fuzz` runs are planned post-alpha):
+Untrusted-input parsers are covered by **13 deterministic fuzz/property test harnesses** running on every PR and push in `.github/workflows/ci.yml` (`test-shared-crates`), paired with 13 matching standalone `libfuzzer-sys` targets in the workspace-excluded `fuzz/` crate (keeping release builds free of fuzzer dependencies; nightly ASan `cargo-fuzz` runs are planned post-alpha):
 
 1. **`jsonc` (`vaeljs-manifest` / `--test fuzz_jsonc`):** BOM accounting, 1 MiB / 128-depth limits, unterminated comments, trailing commas, `Manifest::parse`, and duplicate-key rejection.
 2. **`archives` (`vaeljs-std` `archive` / `--test fuzz_archives`):** Format detection and bounded `unpack_bytes` (`tar`, `tar.gz`, `tar.zst`, `zip`) under `ArchiveLimits`.
@@ -50,16 +50,20 @@ Untrusted-input parsers are covered by **9 deterministic fuzz/property test harn
 7. **`sql_rewriter` (`vaeljs-dbapi` / `--test fuzz_sql_rewriter`):** Lexical `@name` / `?` `compile` across SQLite, PostgreSQL, MySQL, and MSSQL dialects, ensuring multi-statement smuggling and mixed placeholders fail closed.
 8. **`templates` (`vaeljs-std` `template` / `--test fuzz_templates`):** Template compilation/rendering, HTML5 contextual auto-escaping, and deterministic `TemplateOptions` resource bounds.
 9. **`crypto_envelopes` (`vaeljs-std` `crypto` / `--test fuzz_crypto_envelopes`):** `NEO1` envelopes, AES-GCM/CBC ciphers, Shamir split/combine, BLAKE, HKDF, scrypt, and bcrypt validation.
+10. **`win32_pe` (`vaeljs-std` `win32-pe` / `--test fuzz_win32_pe`):** Bounded PE32/PE32+ `VS_VERSIONINFO` resource parsing over arbitrary byte slices.
+11. **`darwin_plist` (`vaeljs-std` `darwin-plist` / `--test fuzz_darwin_plist`):** XML and binary `bplist00` property list parsing and 32 MiB DAG decoding bounds.
+12. **`linux_mounts` (`vaeljs-std` `linux` / `--test fuzz_linux_mounts`):** Bounded `/proc/self/mountinfo` parsing and mount-point unescaping.
+13. **`html` (`vaeljs-std` `html` / `--test fuzz_html`):** `dom_query` HTML5 parsing, CSS selector queries, and bounded DOM mutations.
 
 ## Security Scans, SBOMs & Release Provenance
 
 CI and release automation follow strict least-privilege (`permissions: contents: read` on build/test jobs, `40`-character commit-SHA pinned GitHub Actions, and cold release builds without cross-workflow Rust target cache reuse or mutable release-tag deletion), implemented in `.github/workflows/security.yml` and `.github/workflows/release.yml`:
 
 - **Advisory & Policy Gates (`cargo-audit` + `cargo-deny`):**
-  - `cargo-audit` scans both the root `Cargo.lock` and `vaeljs-playground-wasm/Cargo.lock` (failing on warnings and yanked crates).
-  - `cargo-deny` checks advisories, bans, licenses, and sources across the full workspace (`--workspace --all-features`), `vaeljs-lite`, and `vaeljs-playground-wasm` (blocking `RUSTSEC-*` advisories, yanked crates, unallowlisted licenses, unknown git/registry sources, and banned stacks such as `openssl*`, `native-tls`, `tar`, `ssh2`).
+  - `cargo-audit` scans the root `Cargo.lock`, `vaeljs-playground-wasm/Cargo.lock`, `examples/embed-v8/Cargo.lock`, and `examples/embed-lite-tokio/Cargo.lock` (failing on warnings and yanked crates).
+  - `cargo-deny` checks advisories, bans, licenses, and sources across the full workspace (`--workspace --all-features`), `vaeljs-lite`, `vaeljs-playground-wasm`, `examples/embed-v8`, and `examples/embed-lite-tokio` (blocking `RUSTSEC-*` advisories, yanked crates, unallowlisted licenses, unknown git/registry sources, and banned stacks such as `openssl*`, `native-tls`, `tar`, `ssh2`).
 - **Secret Scanning (`gitleaks`):** Scans PR diffs and full git history on push/PR/schedule/release with explicit allowlists restricted to synthetic test fixtures.
 - **Static Analysis (`CodeQL`):** Runs CodeQL (`security-extended,security-and-quality`) over both `rust` and `javascript-typescript`.
 - **SBOMs & Checksums (`release.yml`):** Generates CycloneDX SBOMs (`vjs-<tag>.cdx.json`, `vjs-lite-<tag>.cdx.json`), a workspace SPDX SBOM (`vaeljs-<tag>.spdx.json`), and verified `SHA256SUMS.txt` covering all release archives and SBOMs.
-- **SLSA Build Provenance & SBOM Attestations (`release.yml`):** Attaches GitHub Artifact Build Provenance (`actions/attest-build-provenance`) for all archives, SBOMs, and `SHA256SUMS.txt`, plus SPDX SBOM attestations (`actions/attest-sbom`) for all release archives.
+- **SLSA Build Provenance & SBOM Attestations (`release.yml`):** Attaches GitHub Artifact Build Provenance (`actions/attest-build-provenance`) for all archives, SBOMs, and `SHA256SUMS.txt`, plus SPDX SBOM attestations (`actions/attest`) for all release archives.
 - **Planned Post-Alpha Enhancements:** Automated `cargo-geiger` unsafe-audit baselines, keyless Sigstore `cosign` bundles, and offline `minisign` signatures over `SHA256SUMS.txt` are planned post-alpha additions and are not yet run in CI.

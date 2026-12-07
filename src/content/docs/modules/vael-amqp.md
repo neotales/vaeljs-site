@@ -81,7 +81,7 @@ Connect asynchronously to an AMQP 0-9-1 broker (`vael-amqp` feature required).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#amqpconnection">AmqpConnection</a>&gt;</code> — Promise resolving to a connected <code>AmqpConnection</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>AmqpError</code> — on connection, authentication, TLS, or timeout failures.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument or option types.</li><li><code>RangeError</code> — when <code>port</code>, <code>heartbeatSecs</code>, <code>frameMax</code>, <code>connectTimeoutMs</code>, or <code>commandTimeoutMs</code> is out of range.</li><li><code>AmqpError</code> — (<code>&quot;VAEL_AMQP_CONFIG&quot;</code>, <code>&quot;VAEL_AMQP_CONNECT&quot;</code>, <code>&quot;VAEL_AMQP_TLS&quot;</code>, <code>&quot;VAEL_AMQP_AUTH&quot;</code>, <code>&quot;VAEL_AMQP_TIMEOUT&quot;</code>, <code>&quot;VAEL_AMQP_PROTOCOL&quot;</code>, <code>&quot;VAEL_AMQP_SERVER&quot;</code>, <code>&quot;VAEL_AMQP_IO&quot;</code>) on connection or handshake failures.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -349,6 +349,8 @@ Declare or verify an exchange (`Exchange.Declare`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>exchange</code>, <code>type</code>, or <code>options</code> types.</li><li><code>AmqpError</code> — (<code>&quot;VAEL_AMQP_CLOSED&quot;</code>, <code>&quot;VAEL_AMQP_CONFIG&quot;</code>, <code>&quot;VAEL_AMQP_TIMEOUT&quot;</code>, <code>&quot;VAEL_AMQP_SERVER&quot;</code>, <code>&quot;VAEL_AMQP_NOT_FOUND&quot;</code>, <code>&quot;VAEL_AMQP_PROTOCOL&quot;</code>, <code>&quot;VAEL_AMQP_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -369,6 +371,8 @@ Delete an exchange (`Exchange.Delete`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>exchange</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#amqpdeleteexchangeoptions">AmqpDeleteExchangeOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>exchange</code> or <code>options</code> types.</li><li><code>AmqpError</code> — (<code>&quot;VAEL_AMQP_CLOSED&quot;</code>, <code>&quot;VAEL_AMQP_CONFIG&quot;</code>, <code>&quot;VAEL_AMQP_TIMEOUT&quot;</code>, <code>&quot;VAEL_AMQP_SERVER&quot;</code>, <code>&quot;VAEL_AMQP_NOT_FOUND&quot;</code>, <code>&quot;VAEL_AMQP_PROTOCOL&quot;</code>, <code>&quot;VAEL_AMQP_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -394,6 +398,8 @@ Declare or verify a queue (`Queue.Declare`), returning queue metadata.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ queue: <span class="vael-tok-kw">string</span>; messageCount: <span class="vael-tok-kw">number</span>; consumerCount: <span class="vael-tok-kw">number</span> }&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>queue</code> or <code>options</code> types.</li><li><code>AmqpError</code> — (<code>&quot;VAEL_AMQP_CLOSED&quot;</code>, <code>&quot;VAEL_AMQP_CONFIG&quot;</code>, <code>&quot;VAEL_AMQP_TIMEOUT&quot;</code>, <code>&quot;VAEL_AMQP_SERVER&quot;</code>, <code>&quot;VAEL_AMQP_NOT_FOUND&quot;</code>, <code>&quot;VAEL_AMQP_PROTOCOL&quot;</code>, <code>&quot;VAEL_AMQP_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -418,6 +424,8 @@ Delete a queue (`Queue.Delete`), returning purged message count.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>queue</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#amqpdeletequeueoptions">AmqpDeleteQueueOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ messageCount: <span class="vael-tok-kw">number</span> }&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>queue</code> or <code>options</code> types.</li><li><code>AmqpError</code> — (<code>&quot;VAEL_AMQP_CLOSED&quot;</code>, <code>&quot;VAEL_AMQP_CONFIG&quot;</code>, <code>&quot;VAEL_AMQP_TIMEOUT&quot;</code>, <code>&quot;VAEL_AMQP_SERVER&quot;</code>, <code>&quot;VAEL_AMQP_NOT_FOUND&quot;</code>, <code>&quot;VAEL_AMQP_PROTOCOL&quot;</code>, <code>&quot;VAEL_AMQP_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -445,6 +453,8 @@ Bind `queue` to `exchange` using `routingKey` (`Queue.Bind`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>queue</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>exchange</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>routingKey</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>args</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>AmqpError</code> — (<code>&quot;VAEL_AMQP_CLOSED&quot;</code>, <code>&quot;VAEL_AMQP_CONFIG&quot;</code>, <code>&quot;VAEL_AMQP_TIMEOUT&quot;</code>, <code>&quot;VAEL_AMQP_SERVER&quot;</code>, <code>&quot;VAEL_AMQP_NOT_FOUND&quot;</code>, <code>&quot;VAEL_AMQP_PROTOCOL&quot;</code>, <code>&quot;VAEL_AMQP_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -474,6 +484,8 @@ Publish a message to `exchange` with `routingKey` (`Basic.Publish`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>exchange</code>, <code>routingKey</code>, <code>content</code>, or <code>options</code> types.</li><li><code>RangeError</code> — when numeric option fields (<code>deliveryMode</code>, <code>priority</code>, <code>timestamp</code>) are out of range.</li><li><code>AmqpError</code> — (<code>&quot;VAEL_AMQP_CLOSED&quot;</code>, <code>&quot;VAEL_AMQP_CONFIG&quot;</code>, <code>&quot;VAEL_AMQP_LIMIT&quot;</code>, <code>&quot;VAEL_AMQP_PROTOCOL&quot;</code>, <code>&quot;VAEL_AMQP_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -497,6 +509,8 @@ Poll a single message from `queue` (`Basic.Get`), or `null` if empty.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>queue</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ noAck?: <span class="vael-tok-kw">boolean</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#amqpmessage">AmqpMessage</a> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>queue</code> or <code>options</code> types.</li><li><code>AmqpError</code> — (<code>&quot;VAEL_AMQP_CLOSED&quot;</code>, <code>&quot;VAEL_AMQP_CONFIG&quot;</code>, <code>&quot;VAEL_AMQP_TIMEOUT&quot;</code>, <code>&quot;VAEL_AMQP_SERVER&quot;</code>, <code>&quot;VAEL_AMQP_NOT_FOUND&quot;</code>, <code>&quot;VAEL_AMQP_LIMIT&quot;</code>, <code>&quot;VAEL_AMQP_PROTOCOL&quot;</code>, <code>&quot;VAEL_AMQP_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -527,6 +541,8 @@ Subscribe a callback consumer (`Basic.Consume`) and resolve with its consumer ta
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>queue</code> is not a string, <code>onMessage</code> is not a function, or <code>options</code> is invalid.</li><li><code>AmqpError</code> — (<code>&quot;VAEL_AMQP_CLOSED&quot;</code>, <code>&quot;VAEL_AMQP_CONFIG&quot;</code>, <code>&quot;VAEL_AMQP_TIMEOUT&quot;</code>, <code>&quot;VAEL_AMQP_SERVER&quot;</code>, <code>&quot;VAEL_AMQP_NOT_FOUND&quot;</code>, <code>&quot;VAEL_AMQP_LIMIT&quot;</code>, <code>&quot;VAEL_AMQP_PROTOCOL&quot;</code>, <code>&quot;VAEL_AMQP_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -552,6 +568,8 @@ Cancel an active consumer (`Basic.Cancel`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>consumerTag</code> is not a string.</li><li><code>AmqpError</code> — (<code>&quot;VAEL_AMQP_CLOSED&quot;</code>, <code>&quot;VAEL_AMQP_TIMEOUT&quot;</code>, <code>&quot;VAEL_AMQP_SERVER&quot;</code>, <code>&quot;VAEL_AMQP_PROTOCOL&quot;</code>, <code>&quot;VAEL_AMQP_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -573,6 +591,8 @@ Acknowledge one or more deliveries (`Basic.Ack`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>deliveryTag</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>multiple</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>deliveryTag</code> or <code>multiple</code> has an invalid type.</li><li><code>RangeError</code> — when <code>deliveryTag</code> is negative or outside valid integer bounds.</li><li><code>AmqpError</code> — (<code>&quot;VAEL_AMQP_CLOSED&quot;</code>, <code>&quot;VAEL_AMQP_PROTOCOL&quot;</code>, <code>&quot;VAEL_AMQP_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -596,6 +616,8 @@ Negatively acknowledge one or more deliveries (`Basic.Nack`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>deliveryTag</code>, <code>multiple</code>, or <code>requeue</code> has an invalid type.</li><li><code>RangeError</code> — when <code>deliveryTag</code> is negative or outside valid integer bounds.</li><li><code>AmqpError</code> — (<code>&quot;VAEL_AMQP_CLOSED&quot;</code>, <code>&quot;VAEL_AMQP_PROTOCOL&quot;</code>, <code>&quot;VAEL_AMQP_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -617,6 +639,8 @@ Configure channel QoS prefetch count (`Basic.Qos`).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>prefetchCount</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>global</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>prefetchCount</code> or <code>global</code> has an invalid type.</li><li><code>RangeError</code> — when <code>prefetchCount</code> is outside <code>0..=65535</code>.</li><li><code>AmqpError</code> — (<code>&quot;VAEL_AMQP_CLOSED&quot;</code>, <code>&quot;VAEL_AMQP_TIMEOUT&quot;</code>, <code>&quot;VAEL_AMQP_SERVER&quot;</code>, <code>&quot;VAEL_AMQP_PROTOCOL&quot;</code>, <code>&quot;VAEL_AMQP_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -687,6 +711,8 @@ Connected AMQP 0-9-1 broker connection returned by `connect()`.
 Open a new multiplexed `AmqpChannel` on this connection.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#amqpchannel">AmqpChannel</a>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>AmqpError</code> — (<code>&quot;VAEL_AMQP_CLOSED&quot;</code>, <code>&quot;VAEL_AMQP_TIMEOUT&quot;</code>, <code>&quot;VAEL_AMQP_LIMIT&quot;</code>, <code>&quot;VAEL_AMQP_SERVER&quot;</code>, <code>&quot;VAEL_AMQP_PROTOCOL&quot;</code>, <code>&quot;VAEL_AMQP_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 

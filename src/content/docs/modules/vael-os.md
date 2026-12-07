@@ -1,15 +1,19 @@
 ---
 title: "vael:os"
-description: "Operating system target constants and host OS release metadata."
+description: "Pure compile-time operating system target constants."
 ---
 
-Operating system target constants and host OS release metadata.
+Pure compile-time operating system target constants.
 
-Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`) runtimes.
-Exposes compilation-target identifiers (`platform`, `arch`) using standard
-cross-platform target names (`"darwin"` on macOS, `"linux"`, `"windows"`,
-`"amd64"`, `"arm64"`, `"386"`), alongside `release()` for probing host OS
-release and edition metadata. Installs no globals.
+Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`) runtimes,
+including `virtual-fs` and `wasm32` playgrounds. Exposes normalized target
+identifiers (`platform`, `arch`), boolean target predicates (`WINDOWS`,
+`LINUX`, `DARWIN`, `FREEBSD`, `UNIX`), and platform convention strings
+(`EOL`, `PATH_SEP`, `DIR_SEP`, `DEV_NULL`, `EXE_EXT`). Performs no runtime
+host probe and installs no globals.
+
+For live host OS release probing, see `vael:os/release`. For user and group
+queries, see `vael:os/user`. For standard directories, see `vael:os/dirs`.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
@@ -17,104 +21,37 @@ release and edition metadata. Installs no globals.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> Always enabled in <code>vaeljs-core</code>; <code>vael-os</code> (default) in <code>vaeljs-lite-core</code></div>
-
+  <div class="vael-api-note">12 pure compile-time constants (<code>platform</code>, <code>arch</code>, <code>WINDOWS</code>, <code>LINUX</code>, <code>DARWIN</code>, <code>FREEBSD</code>, <code>UNIX</code>, <code>EOL</code>, <code>PATH_SEP</code>, <code>DIR_SEP</code>, <code>DEV_NULL</code>, <code>EXE_EXT</code>); <code>wasm32</code>-safe (<code>release()</code> moved to <code>vael:os/release</code>).</div>
 </div>
 
 ## Example
 
 ```ts
-import { arch, platform, release } from "vael:os";
+import { arch, DIR_SEP, EOL, platform, WINDOWS } from "vael:os";
 
-console.log(`Running on ${platform}/${arch}`);
-const info = release();
-console.log(info.prettyName, info.variant);
+console.log(`Target: ${platform}/${arch} windows=${WINDOWS} sep=${DIR_SEP}`);
+console.log(`Line ending length: ${EOL.length}`);
 ```
 
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (1)</div>
-<div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#release"><div class="vael-api-toc-name"><code>release</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Probe the host operating system and return a frozen <code>OsRelease</code> metadata object.</div></a>
-</div></div>
-<div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (1)</div>
-<div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#osrelease"><div class="vael-api-toc-name"><code>OsRelease</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Frozen operating system release metadata returned by <code>release()</code>.</div></a>
-</div></div>
-<div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Type Aliases (1)</div>
-<div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#osvariant"><div class="vael-api-toc-name"><code>OsVariant</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">High-level operating system role or edition classification returned in <code>OsRelease.variant</code>.</div></a>
-</div></div>
-<div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Constants (2)</div>
+<div class="vael-api-toc-cat">Constants (12)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#platform"><div class="vael-api-toc-name"><code>platform</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Compilation-target operating system identifier.</div></a>
 <a class="vael-api-toc-item" href="#arch"><div class="vael-api-toc-name"><code>arch</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Compilation-target CPU architecture identifier.</div></a>
+<a class="vael-api-toc-item" href="#windows"><div class="vael-api-toc-name"><code>WINDOWS</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc"><code>true</code> when compiled for Windows (<code>platform === &quot;windows&quot;</code>).</div></a>
+<a class="vael-api-toc-item" href="#linux"><div class="vael-api-toc-name"><code>LINUX</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc"><code>true</code> when compiled for Linux (<code>platform === &quot;linux&quot;</code>).</div></a>
+<a class="vael-api-toc-item" href="#darwin"><div class="vael-api-toc-name"><code>DARWIN</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc"><code>true</code> when compiled for macOS / Darwin (<code>platform === &quot;darwin&quot;</code>).</div></a>
+<a class="vael-api-toc-item" href="#freebsd"><div class="vael-api-toc-name"><code>FREEBSD</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc"><code>true</code> when compiled for FreeBSD (<code>platform === &quot;freebsd&quot;</code>).</div></a>
+<a class="vael-api-toc-item" href="#unix"><div class="vael-api-toc-name"><code>UNIX</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc"><code>true</code> when compiled for a Unix-family operating system.</div></a>
+<a class="vael-api-toc-item" href="#eol"><div class="vael-api-toc-name"><code>EOL</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Platform end-of-line sequence (<code>&quot;\r\n&quot;</code> on Windows, <code>&quot;\n&quot;</code> elsewhere).</div></a>
+<a class="vael-api-toc-item" href="#path_sep"><div class="vael-api-toc-name"><code>PATH_SEP</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Platform <code>PATH</code> environment variable list separator (<code>&quot;;&quot;</code> on Windows, <code>&quot;:&quot;</code> elsewhere).</div></a>
+<a class="vael-api-toc-item" href="#dir_sep"><div class="vael-api-toc-name"><code>DIR_SEP</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Platform filesystem directory separator (<code>&quot;\\&quot;</code> on Windows, <code>&quot;/&quot;</code> elsewhere).</div></a>
+<a class="vael-api-toc-item" href="#dev_null"><div class="vael-api-toc-name"><code>DEV_NULL</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Platform null device path (<code>&quot;\\\\.\\nul&quot;</code> on Windows, <code>&quot;/dev/null&quot;</code> elsewhere).</div></a>
+<a class="vael-api-toc-item" href="#exe_ext"><div class="vael-api-toc-name"><code>EXE_EXT</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Platform executable filename extension (<code>&quot;.exe&quot;</code> on Windows, <code>&quot;&quot;</code> elsewhere).</div></a>
 </div></div>
 </div>
-
-## Functions
-
-### release
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> release(): <a class="vael-type-link" href="#osrelease">OsRelease</a>;</code></pre>
-
-Probe the host operating system and return a frozen `OsRelease` metadata
-object.
-
-Reads `/etc/os-release` (falling back to `/usr/lib/os-release`) on Linux,
-`SystemVersion.plist` on macOS, and `RtlGetVersion` / `GetProductInfo` on
-Windows.
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#osrelease">OsRelease</a></code> — Frozen <code>OsRelease</code> record describing the host operating system.</div></div>
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li></ul></div>
-
-<div class="vael-api-sublabel">Example</div>
-
-```ts
-import { release } from "vael:os";
-
-const info = release();
-console.log(info.id, info.versionId, info.variant);
-```
-
-## Interfaces
-
-### OsRelease
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> OsRelease {
-  <span class="vael-tok-kw">readonly</span> id: <span class="vael-tok-kw">string</span>;
-  <span class="vael-tok-kw">readonly</span> name: <span class="vael-tok-kw">string</span>;
-  <span class="vael-tok-kw">readonly</span> prettyName: <span class="vael-tok-kw">string</span>;
-  <span class="vael-tok-kw">readonly</span> version: <span class="vael-tok-kw">string</span>;
-  <span class="vael-tok-kw">readonly</span> versionId: <span class="vael-tok-kw">string</span>;
-  <span class="vael-tok-kw">readonly</span> codename: <span class="vael-tok-kw">string</span>;
-  <span class="vael-tok-kw">readonly</span> build: <span class="vael-tok-kw">string</span>;
-  <span class="vael-tok-kw">readonly</span> edition: <span class="vael-tok-kw">string</span>;
-  <span class="vael-tok-kw">readonly</span> variant: <a class="vael-type-link" href="#osvariant">OsVariant</a>;
-}</code></pre>
-
-Frozen operating system release metadata returned by `release()`.
-
-All string fields are always present (defaulting to `""` when unavailable
-on the host OS).
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>id</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Lowercase operating system identifier (for example <code>&quot;ubuntu&quot;</code>, <code>&quot;fedora&quot;</code>, <code>&quot;darwin&quot;</code>, or <code>&quot;windows&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Short operating system name (for example <code>&quot;Ubuntu&quot;</code>, <code>&quot;macOS&quot;</code>, or <code>&quot;Windows 11&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>prettyName</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable display name (for example <code>&quot;Ubuntu 24.04.1 LTS&quot;</code> or <code>&quot;Windows 11 Pro&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>version</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Full version string (for example <code>&quot;24.04.1 LTS (Noble Numbat)&quot;</code>, <code>&quot;14.5&quot;</code>, or <code>&quot;10.0.22631&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>versionId</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Short machine-comparable version identifier (for example <code>&quot;24.04&quot;</code>, <code>&quot;14.5&quot;</code>, or <code>&quot;11&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>codename</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Release codename when available (for example <code>&quot;noble&quot;</code>, <code>&quot;bookworm&quot;</code>, or <code>&quot;Sonoma&quot;</code>), or <code>&quot;&quot;</code> when unavailable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>build</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Build identifier or kernel release fallback (for example <code>&quot;rolling&quot;</code>, <code>&quot;23F79&quot;</code>, or <code>&quot;22631&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>edition</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Edition or variant label (for example <code>&quot;Workstation Edition&quot;</code>, <code>&quot;Pro&quot;</code>, or <code>&quot;Datacenter&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>variant</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#osvariant">OsVariant</a></code></td><td>High-level OS role classification (<code>&quot;desktop&quot;</code>, <code>&quot;server&quot;</code>, <code>&quot;domain-controller&quot;</code>, or <code>&quot;unknown&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
-
-## Type Aliases
-
-### OsVariant
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> OsVariant = <span class="vael-tok-str">&quot;desktop&quot;</span> | <span class="vael-tok-str">&quot;server&quot;</span> | <span class="vael-tok-str">&quot;domain-controller&quot;</span> | <span class="vael-tok-str">&quot;unknown&quot;</span>;</code></pre>
-
-High-level operating system role or edition classification returned in
-`OsRelease.variant`.
 
 ## Constants
 
@@ -179,4 +116,160 @@ import { arch } from "vael:os";
 if (arch === "amd64") {
   console.log("64-bit x86 target");
 }
+```
+
+### WINDOWS
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> WINDOWS: <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+`true` when compiled for Windows (`platform === "windows"`).
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { WINDOWS } from "vael:os";
+
+console.log(WINDOWS);
+```
+
+### LINUX
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> LINUX: <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+`true` when compiled for Linux (`platform === "linux"`).
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { LINUX } from "vael:os";
+
+console.log(LINUX);
+```
+
+### DARWIN
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> DARWIN: <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+`true` when compiled for macOS / Darwin (`platform === "darwin"`).
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { DARWIN } from "vael:os";
+
+console.log(DARWIN);
+```
+
+### FREEBSD
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> FREEBSD: <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+`true` when compiled for FreeBSD (`platform === "freebsd"`).
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { FREEBSD } from "vael:os";
+
+console.log(FREEBSD);
+```
+
+### UNIX
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> UNIX: <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+`true` when compiled for a Unix-family operating system.
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { UNIX } from "vael:os";
+
+console.log(UNIX);
+```
+
+### EOL
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> EOL: <span class="vael-tok-str">&quot;\r\n&quot;</span> | <span class="vael-tok-str">&quot;\n&quot;</span>;</code></pre>
+
+Platform end-of-line sequence (`"\r\n"` on Windows, `"\n"` elsewhere).
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EOL } from "vael:os";
+
+const lines = ["a", "b"].join(EOL);
+console.log(lines);
+```
+
+### PATH_SEP
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> PATH_SEP: <span class="vael-tok-str">&quot;;&quot;</span> | <span class="vael-tok-str">&quot;:&quot;</span>;</code></pre>
+
+Platform `PATH` environment variable list separator (`";"` on Windows,
+`":"` elsewhere).
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { PATH_SEP } from "vael:os";
+
+const joined = ["/usr/local/bin", "/usr/bin"].join(PATH_SEP);
+console.log(joined);
+```
+
+### DIR_SEP
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> DIR_SEP: <span class="vael-tok-str">&quot;\\&quot;</span> | <span class="vael-tok-str">&quot;/&quot;</span>;</code></pre>
+
+Platform filesystem directory separator (`"\\"` on Windows, `"/"`
+elsewhere).
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { DIR_SEP } from "vael:os";
+
+console.log(`a${DIR_SEP}b`);
+```
+
+### DEV_NULL
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> DEV_NULL: <span class="vael-tok-str">&quot;\\\\.\\nul&quot;</span> | <span class="vael-tok-str">&quot;/dev/null&quot;</span>;</code></pre>
+
+Platform null device path (`"\\\\.\\nul"` on Windows, `"/dev/null"`
+elsewhere).
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { DEV_NULL } from "vael:os";
+
+console.log(DEV_NULL);
+```
+
+### EXE_EXT
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> EXE_EXT: <span class="vael-tok-str">&quot;.exe&quot;</span> | <span class="vael-tok-str">&quot;&quot;</span>;</code></pre>
+
+Platform executable filename extension (`".exe"` on Windows, `""`
+elsewhere).
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EXE_EXT } from "vael:os";
+
+console.log(`mytool${EXE_EXT}`);
 ```

@@ -16,7 +16,7 @@ console.log(formatBanner({ target: "wasm32-unknown-unknown", version: "vael-lite
 console.log(ansi.rgb24(182, 147, 247, "TypeScript stripped & executed 100% client-side!"));
 console.log(sprintf("Bundle size: %s (%s)", formatBytes(1_737_869), formatBytes(1_737_869, { binary: true })));
 console.log(sprintf("Cold start:  %s", formatDuration(42, { ignoreZero: true })));
-console.log("Inspect:", inspect({ engine: "QuickJS-NG", sandbox: "WebWorker", modules: 27 }));
+console.log("Inspect:", inspect({ engine: "QuickJS-NG", sandbox: "WebWorker", modules: 32 }));
 `,
       "/greet.ts": `import * as ansi from "vael:ansi";
 import { sprintf } from "vael:fmt";
@@ -311,6 +311,69 @@ try {
 } finally {
   await scope.close();
 }
+`,
+    },
+  },
+  {
+    id: "env-dotenv-html",
+    label: "8. Env, Dotenv & HTML (vael:env + vael:dotenv + vael:html)",
+    description: "Compile-time vael:os constants, /.env parsing and expansion via vael:dotenv, isolated vael:env store, and vael:html DOM querying and URL resolution.",
+    entry: "/main.ts",
+    mode: "run",
+    files: {
+      "/main.ts": `import { readTextFile } from "vael:fs";
+import { arch, DARWIN, DIR_SEP, LINUX, PATH_SEP, platform, WINDOWS } from "vael:os";
+import { expand as expandDotenv, parse as parseDotenv } from "vael:dotenv";
+import { expand as expandEnv, get as getEnv, set as setEnv } from "vael:env";
+import { parse as parseHtml } from "vael:html";
+
+console.log(
+  \`Target: \${platform}/\${arch} (win=\${WINDOWS}, linux=\${LINUX}, darwin=\${DARWIN}, dirSep=\${DIR_SEP}, pathSep=\${PATH_SEP})\`,
+);
+
+const rawDotenv = parseDotenv(readTextFile("/.env"));
+const expandedDotenv = expandDotenv(rawDotenv);
+console.log("Dotenv parsed DOCS_URL:", rawDotenv.DOCS_URL);
+console.log("Dotenv expanded DOCS_URL:", expandedDotenv.DOCS_URL);
+
+setEnv("APP_NAME", expandedDotenv.APP_NAME);
+setEnv("DOCS_URL", expandedDotenv.DOCS_URL);
+console.log("Env get(APP_NAME):", getEnv("APP_NAME"));
+console.log("Env expand:", expandEnv("\${APP_NAME} -> \${DOCS_URL} (\${STAGE:-playground})"));
+
+const sampleHtml = \`<!DOCTYPE html>
+<html>
+  <head>
+    <title>VaelJS Releases</title>
+    <base href="/releases/" />
+  </head>
+  <body>
+    <main>
+      <div class="release">v0.0.0-alpha.8 <span>latest</span></div>
+      <a class="nav" href="v0.0.0-alpha.8.tar.zst">Archive</a>
+      <a class="nav" href="https://vaeljs.com/modules/overview/">Docs</a>
+    </main>
+  </body>
+</html>\`;
+
+const doc = parseHtml(sampleHtml, { baseUrl: "https://vaeljs.com/index.html" });
+try {
+  console.log("HTML title:", doc.title);
+  for (const link of doc.querySelectorAll("a.nav")) {
+    console.log(\`Link [\${link.textContent}]: \${link.resolveUrl()}\`);
+  }
+  const releaseEl = doc.querySelector(".release");
+  console.log("Release ownText:", releaseEl ? releaseEl.ownText.trim() : "");
+} finally {
+  doc.dispose();
+}
+console.log("HTML disposed:", doc.disposed);
+`,
+      "/.env": `# VaelJS playground environment config
+APP_NAME=VaelJS
+APP_ENV=wasm
+API_BASE=https://vaeljs.com
+DOCS_URL=\${API_BASE}/docs
 `,
     },
   },

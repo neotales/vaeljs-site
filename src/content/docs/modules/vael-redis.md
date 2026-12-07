@@ -73,7 +73,7 @@ Connect asynchronously to a Redis server (`vael-redis` feature required).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#redisclient">RedisClient</a>&gt;</code> — Promise resolving to a connected <code>RedisClient</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument types.</li><li><code>RedisError</code> — on connection, authentication, TLS, or timeout failures.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid argument or option types.</li><li><code>RangeError</code> — when <code>port</code>, <code>db</code>, <code>maxConnections</code>, <code>connectTimeoutMs</code>, or <code>commandTimeoutMs</code> is out of range.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CONFIG&quot;</code>, <code>&quot;VAEL_REDIS_CONNECT&quot;</code>, <code>&quot;VAEL_REDIS_TLS&quot;</code>, <code>&quot;VAEL_REDIS_AUTH&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on connection or handshake failures.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -193,6 +193,8 @@ Unsubscribe from specific channels, or close the subscription if no channels are
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any channel argument is not a string.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on transport or protocol failures.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -293,6 +295,8 @@ Execute an arbitrary Redis command with raw arguments.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>cmd</code> is not a non-empty string or arguments have unsupported types.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_LIMIT&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on client or server failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -314,6 +318,8 @@ Send `PING` with an optional message and return the server reply.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>message</code> is provided and not a string.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -334,6 +340,8 @@ Get string/binary value for `key`, or `null` if absent.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>key</code> is not a string.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_LIMIT&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -360,6 +368,8 @@ Set `key` to `value` with optional expiration/condition flags.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>key</code>, <code>value</code>, or <code>options</code> types.</li><li><code>RangeError</code> — when <code>options.ex</code> or <code>options.px</code> is outside valid integer bounds.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_CONFIG&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_LIMIT&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -379,6 +389,8 @@ Delete one or more keys and return the number of keys removed.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...keys</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when no keys are provided or any key is not a string.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -401,6 +413,8 @@ Count how many of the specified keys exist.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when no keys are provided or any key is not a string.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -421,6 +435,8 @@ Set a timeout on `key` in seconds (`1` if timeout was set, `0` otherwise).
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>seconds</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>key</code> is not a string or <code>seconds</code> is not a number.</li><li><code>RangeError</code> — when <code>seconds</code> is not a finite integer.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -444,6 +460,8 @@ Atomically increment integer key by `1`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>key</code> is not a string.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -464,6 +482,8 @@ Get field value from hash `key`, or `null` if missing.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>field</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>key</code> or <code>field</code> is not a string.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_LIMIT&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -486,6 +506,8 @@ Set `field` in hash `key` to `value`, returning number of new fields added.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>key</code>, <code>field</code>, or <code>value</code> types.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_LIMIT&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -505,6 +527,8 @@ Return all fields and values of hash `key`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>key</code> is not a string.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_LIMIT&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -527,6 +551,8 @@ Prepend values to list `key`, returning resulting list length.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>key</code> is not a string or no values are provided.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_LIMIT&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -547,6 +573,8 @@ Append values to list `key`, returning resulting list length.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...values</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>key</code> is not a string or no values are provided.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_LIMIT&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -569,6 +597,8 @@ Remove and return the first element of list `key`, or `null`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>key</code> is not a string.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_LIMIT&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -589,6 +619,8 @@ Remove and return the last element of list `key`, or `null`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>key</code> is not a string.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_LIMIT&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -611,6 +643,8 @@ Return elements `[start, stop]` from list `key`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>key</code> is not a string or <code>start</code>/<code>stop</code> are not numbers.</li><li><code>RangeError</code> — when <code>start</code> or <code>stop</code> is not a safe integer.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_LIMIT&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -631,6 +665,8 @@ Publish `message` to `channel`, returning subscriber delivery count.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>channel</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>message</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>channel</code> is not a string or <code>message</code> has an invalid type.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_SERVER&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_LIMIT&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -656,6 +692,8 @@ Subscribe to one or more Pub/Sub channels with an async/sync message handler.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#redissubscription">RedisSubscription</a>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>channels</code> is invalid or <code>onMessage</code> is not a function.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_CONFIG&quot;</code>, <code>&quot;VAEL_REDIS_CONNECT&quot;</code>, <code>&quot;VAEL_REDIS_TLS&quot;</code>, <code>&quot;VAEL_REDIS_AUTH&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on failure.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -679,6 +717,8 @@ Execute a batch of commands in a single pipeline round-trip.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>commands</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">ReadonlyArray</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">ReadonlyArray</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;<a class="vael-type-link" href="#redisvalue">RedisValue</a> | <a class="vael-type-link" href="#rediserror">RedisError</a>&gt;&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>commands</code> is not an array of command tuples.</li><li><code>RedisError</code> — (<code>&quot;VAEL_REDIS_CLOSED&quot;</code>, <code>&quot;VAEL_REDIS_TIMEOUT&quot;</code>, <code>&quot;VAEL_REDIS_PROTOCOL&quot;</code>, <code>&quot;VAEL_REDIS_LIMIT&quot;</code>, <code>&quot;VAEL_REDIS_IO&quot;</code>) on transport or framing failure (per-command server errors are returned as <code>RedisError</code> values in the result array).</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 

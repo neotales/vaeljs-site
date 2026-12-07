@@ -98,6 +98,8 @@ Never reads `ssh_config`, identity files, or `~/.ssh/known_hosts`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#sshconnection">SshConnection</a>&gt;</code> — Promise resolving to an authenticated <code>SshConnection</code> handle.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity, unknown option keys, or invalid option types.</li><li><code>RangeError</code> — when <code>port</code> (<code>1..=65535</code>) or timeout fields (<code>connectTimeoutMs</code>, <code>execTimeoutMs</code>, <code>sftpTimeoutMs</code>) are out of range.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_HOST_KEY_REQUIRED&quot;</code>, <code>&quot;VAEL_SSH_HOST_KEY&quot;</code>, <code>&quot;VAEL_SSH_KNOWN_HOSTS&quot;</code>, <code>&quot;VAEL_SSH_AUTH_METHOD&quot;</code>, <code>&quot;VAEL_SSH_CREDENTIAL&quot;</code>, <code>&quot;VAEL_SSH_AGENT&quot;</code>, <code>&quot;VAEL_SSH_CONNECT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_HANDSHAKE&quot;</code>, <code>&quot;VAEL_SSH_AUTH&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
 <div class="vael-api-sublabel">Examples</div>
 
 ```ts
@@ -140,6 +142,8 @@ Never reads `ssh_config`, identity files, or `~/.ssh/known_hosts`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sshconnectoptions">SshConnectOptions</a></code></td><td>Connection, mandatory host-trust, and authentication options.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sshconnection">SshConnection</a></code> — Authenticated <code>SshConnection</code> handle.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity, unknown option keys, or invalid option types.</li><li><code>RangeError</code> — when <code>port</code> (<code>1..=65535</code>) or timeout fields (<code>connectTimeoutMs</code>, <code>execTimeoutMs</code>, <code>sftpTimeoutMs</code>) are out of range.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_HOST_KEY_REQUIRED&quot;</code>, <code>&quot;VAEL_SSH_HOST_KEY&quot;</code>, <code>&quot;VAEL_SSH_KNOWN_HOSTS&quot;</code>, <code>&quot;VAEL_SSH_AUTH_METHOD&quot;</code>, <code>&quot;VAEL_SSH_CREDENTIAL&quot;</code>, <code>&quot;VAEL_SSH_AGENT&quot;</code>, <code>&quot;VAEL_SSH_CONNECT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_HANDSHAKE&quot;</code>, <code>&quot;VAEL_SSH_AUTH&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -331,6 +335,8 @@ Asynchronously query metadata (following symbolic links) for a remote path.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#sftpstat">SftpStat</a>&gt;</code> — Promise resolving to remote metadata attributes.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or non-string <code>remotePath</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -356,6 +362,8 @@ Synchronously query metadata (following symbolic links) for a remote path.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote file or directory path (non-empty, max 4096 bytes, no NUL bytes).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sftpstat">SftpStat</a></code> — Remote metadata attributes.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or non-string <code>remotePath</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -383,6 +391,8 @@ Asynchronously list directory entries at `remotePath` (excluding `"."` and `".."
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#sftpdirentry">SftpDirEntry</a>[]&gt;</code> — Promise resolving to directory entries and their metadata.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or invalid argument/option types.</li><li><code>RangeError</code> — when <code>options.maxEntries</code> is outside <code>1..=100_000</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -408,6 +418,8 @@ Synchronously list directory entries at `remotePath` (excluding `"."` and `".."`
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote directory path (non-empty, max 4096 bytes, no NUL bytes).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpreaddiroptions">SftpReadDirOptions</a></code></td><td>Optional directory listing limits.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#sftpdirentry">SftpDirEntry</a>[]</code> — Array of directory entries and their metadata.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or invalid argument/option types.</li><li><code>RangeError</code> — when <code>options.maxEntries</code> is outside <code>1..=100_000</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -435,6 +447,8 @@ Asynchronously create a remote directory at `remotePath`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or invalid argument/option types.</li><li><code>RangeError</code> — when <code>options.mode</code> is outside <code>0..=0o7777</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -459,6 +473,8 @@ Synchronously create a remote directory at `remotePath`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote directory path (non-empty, max 4096 bytes, no NUL bytes).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpmkdiroptions">SftpMkdirOptions</a></code></td><td>Optional POSIX directory permissions.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or invalid argument/option types.</li><li><code>RangeError</code> — when <code>options.mode</code> is outside <code>0..=0o7777</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -485,6 +501,8 @@ Asynchronously remove a remote file or symbolic link at `remotePath`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or non-string <code>remotePath</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -509,6 +527,8 @@ Synchronously remove a remote file or symbolic link at `remotePath`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote file or symlink path (non-empty, max 4096 bytes, no NUL bytes).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or non-string <code>remotePath</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -535,6 +555,8 @@ Asynchronously remove an empty remote directory at `remotePath`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or non-string <code>remotePath</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -559,6 +581,8 @@ Synchronously remove an empty remote directory at `remotePath`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote directory path (non-empty, max 4096 bytes, no NUL bytes).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or non-string <code>remotePath</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -588,6 +612,8 @@ Asynchronously upload a local file to `remotePath` over SFTP.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>localPath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Local source file path.</td></tr><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote destination file path (non-empty, max 4096 bytes, no NUL bytes).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpuploadoptions">SftpUploadOptions</a></code></td><td>Optional transfer size, overwrite, mode, and symlink settings.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#sftptransferresult">SftpTransferResult</a>&gt;</code> — Promise resolving to transfer summary containing <code>bytesTransferred</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or invalid argument/option types.</li><li><code>RangeError</code> — when <code>options.maxBytes</code> (<code>1..=536_870_912</code>) or <code>options.mode</code> (<code>0..=0o7777</code>) is out of range.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -622,6 +648,8 @@ Synchronously upload a local file to `remotePath` over SFTP.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sftptransferresult">SftpTransferResult</a></code> — Transfer summary containing <code>bytesTransferred</code>.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or invalid argument/option types.</li><li><code>RangeError</code> — when <code>options.maxBytes</code> (<code>1..=536_870_912</code>) or <code>options.mode</code> (<code>0..=0o7777</code>) is out of range.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -652,6 +680,8 @@ Asynchronously download a remote file at `remotePath` to `localPath` over SFTP.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#sftptransferresult">SftpTransferResult</a>&gt;</code> — Promise resolving to transfer summary containing <code>bytesTransferred</code>.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or invalid argument/option types.</li><li><code>RangeError</code> — when <code>options.maxBytes</code> is outside <code>1..=536_870_912</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -681,6 +711,8 @@ Synchronously download a remote file at `remotePath` to `localPath` over SFTP.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote source file path (non-empty, max 4096 bytes, no NUL bytes).</td></tr><tr><td><code>localPath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Local destination file path.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpdownloadoptions">SftpDownloadOptions</a></code></td><td>Optional transfer size and overwrite settings.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sftptransferresult">SftpTransferResult</a></code> — Transfer summary containing <code>bytesTransferred</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or invalid argument/option types.</li><li><code>RangeError</code> — when <code>options.maxBytes</code> is outside <code>1..=536_870_912</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_ARGUMENT&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SFTP&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -738,6 +770,8 @@ blocking the V8 event loop.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#sshexecresult">SshExecResult</a>&gt;</code> — Promise resolving to <code>{ stdout, status }</code> from the remote command.</div></div>
 
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or invalid <code>command</code> type (or detached <code>Uint8Array</code>).</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
+
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
@@ -763,6 +797,8 @@ Synchronously execute a single command on the remote host.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>command</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>UTF-8 string or raw bytes (max <code>MAX_COMMAND_BYTES</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sshexecresult">SshExecResult</a></code> — <code>{ stdout, status }</code> result from the remote command.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or invalid <code>command</code> type (or detached <code>Uint8Array</code>).</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 

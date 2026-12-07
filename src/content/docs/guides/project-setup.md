@@ -5,8 +5,8 @@ description: How to configure vael.jsonc manifests and workspaces, emit .d.ts de
 
 This guide walks through setting up a new VaelJS TypeScript project from scratch — covering `vael.jsonc` manifests, monorepo workspaces, `.d.ts` declaration emission, `tsconfig.json`, `vjs lsp` editor integration, `vael.lock` + `.npmrc`, and test directory layout.
 
-:::note[Release Scope (`v0.0.0-alpha.7`)]
-All features documented in this guide — including `vjs lsp` (`vaeljs-lsp`), `vjs db migrate`, `vael:db/migrate`, and the full **80-module `vjs` / 62-default-module `vjs-lite`** standard library — are live in **`v0.0.0-alpha.7`**.
+:::note[Release Scope (`v0.0.0-alpha.8`)]
+All features documented in this guide — including `vjs lsp` (`vaeljs-lsp`), `vjs db migrate`, `vael:db/migrate`, `@neotales/types-vaeljs`, and the full **110-module `vjs` (107 default + 3 opt-in) / 92-default-module `vjs-lite`** standard library — are live in **`v0.0.0-alpha.8`**.
 :::
 
 ## 1. Recommended Project Layout
@@ -121,16 +121,24 @@ Any file inside a workspace member (or at the workspace root) can then import `@
 Both `vjs` and `vjs-lite` embed profile-accurate TypeScript declarations (`vaeljs-dts`). Materialize them into `./types` so external `tsc` checks and editors have exact signatures for `Vael`, `console`, `vael:*`, and `node:*`:
 
 ```sh
-# Emit the full vjs (V8, 80 modules) declaration tree into ./types
+# Emit the full vjs (V8, 110 modules) declaration tree into ./types
 vjs types --out-dir ./types
 
-# Or emit the vjs-lite (QuickJS, 62 default modules) profile if targeting portable scripts
+# Or emit the vjs-lite (QuickJS, 92 default modules) profile if targeting portable scripts
 vjs types --profile lite --out-dir ./types
 # Equivalent:
 vjs-lite types --out-dir ./types
 ```
 
 This writes `./types/index.d.ts`, `./types/globals.d.ts`, `./types/vael/*.d.ts`, and `./types/node/*.d.ts`.
+
+Alternatively, install the published ESM declarations package from npm (`@neotales/types-vaeljs`):
+
+```sh
+npm install -D @neotales/types-vaeljs@alpha
+```
+
+Use `@neotales/types-vaeljs` (or `@neotales/types-vaeljs/lite`) in `tsconfig.json` `"types"` for standalone VaelJS projects, or `@neotales/types-vaeljs/vael/modules` to declare ambient `vael:*` modules without colliding with `@types/node`, `bun-types`, or DOM `lib`.
 
 Configure `tsconfig.json` for **erasable TypeScript** (`noEmit: true` + `erasableSyntaxOnly: true`) and point `types` to `[]` so Node/browser ambient globals (`window`, `document`, `Buffer`, `process`) do not leak into type checking:
 
