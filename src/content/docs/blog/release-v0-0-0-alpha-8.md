@@ -13,6 +13,10 @@ excerpt: "VaelJS v0.0.0-alpha.8 expands to 110 V8 modules (92 Lite, 32 Wasm play
 
 Today we are releasing **VaelJS `v0.0.0-alpha.8`**, a major standard-library and tooling milestone that brings `vjs` to **110 built-in modules** (`71 vael:*` — 68 default + 3 opt-in messaging — and `39 node:*`), `vjs-lite` to **92 built-in modules** (`62 vael:*` + `30 node:*`), and the browser Wasm playground to **32 `vael:*` modules**, while cutting CI wall-clock time by nearly 3× and clearing all open CodeQL and Dependabot alerts.
 
+:::note[Binary Release Update — v0.0.0-alpha.9]
+`v0.0.0-alpha.8` published all **15/15** workspace crates to `crates.io`, after which `actions/attest@v4.2.2` rejected `cargo-cyclonedx` CycloneDX JSON missing `serialNumber` under `SOURCE_DATE_EPOCH`. **`v0.0.0-alpha.9`** (shipped the same day with zero runtime or API changes) fixes CycloneDX `serialNumber` attestation and carries the matching **24-asset** [GitHub Release](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.9), SLSA build provenance, and SPDX + CycloneDX attestations alongside `0.0.0-alpha.9` crates on `crates.io`.
+:::
+
 ## `vael:env` & `vael:dotenv`: Pure-Rust Environment & Source-Preserving Dotenv
 
 `vael:env` and `vael:dotenv` are backed by the pure-Rust `neotales-env` and `neotales-dotenv` crates (pulling zero new transitive dependencies beyond workspace `indexmap`, aligned with `@neotales/env` and `@neotales/dotenv`), running across `vjs`, `vjs-lite`, and `wasm32` (where `vael:env` uses an isolated per-runtime store and `$(command)` substitution fails deterministically with `VAEL_UNSUPPORTED_PLATFORM`, while I/O-free `vael:dotenv` runs identically everywhere):

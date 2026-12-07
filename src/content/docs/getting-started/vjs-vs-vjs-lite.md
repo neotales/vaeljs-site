@@ -5,8 +5,8 @@ description: Complete technical comparison of vjs (V8) and vjs-lite (QuickJS), i
 
 VaelJS provides two compatible runtimes built on shared module policy, TypeScript stripping, the shared `HostModule` Embedder Host Plugin API, and core Rust crates: **`vjs`** (V8) and **`vjs-lite`** (QuickJS).
 
-:::note[Release Scope (`v0.0.0-alpha.8`)]
-The **110-module `vjs` (107 default + 3 opt-in) / 92-default-module `vjs-lite`** matrix (adding `vael:env`, `vael:dotenv`, `vael:html`, pure compile-time `vael:os`, 7 native `vael:os/*` probes/facades, 20 OS-native `vael:{win32,unix,linux,darwin,freebsd}/*` modules, and 32 `vael:*` modules on `wasm32`) documented below reflects **`v0.0.0-alpha.8`**.
+:::note[Release Scope (`v0.0.0-alpha.9`)]
+The **110-module `vjs` (107 default + 3 opt-in) / 92-default-module `vjs-lite`** matrix (adding `vael:env`, `vael:dotenv`, `vael:html`, pure compile-time `vael:os`, 7 native `vael:os/*` probes/facades, 20 OS-native `vael:{win32,unix,linux,darwin,freebsd}/*` modules, and 32 `vael:*` modules on `wasm32`) documented below reflects **`v0.0.0-alpha.9`**.
 :::
 
 ## Runtime Comparison

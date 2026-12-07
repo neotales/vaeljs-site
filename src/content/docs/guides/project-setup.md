@@ -5,8 +5,8 @@ description: How to configure vael.jsonc manifests and workspaces, emit .d.ts de
 
 This guide walks through setting up a new VaelJS TypeScript project from scratch — covering `vael.jsonc` manifests, monorepo workspaces, `.d.ts` declaration emission, `tsconfig.json`, `vjs lsp` editor integration, `vael.lock` + `.npmrc`, and test directory layout.
 
-:::note[Release Scope (`v0.0.0-alpha.8`)]
-All features documented in this guide — including `vjs lsp` (`vaeljs-lsp`), `vjs db migrate`, `vael:db/migrate`, `@neotales/types-vaeljs`, and the full **110-module `vjs` (107 default + 3 opt-in) / 92-default-module `vjs-lite`** standard library — are live in **`v0.0.0-alpha.8`**.
+:::note[Release Scope (`v0.0.0-alpha.9`)]
+All features documented in this guide — including `vjs lsp` (`vaeljs-lsp`), `vjs db migrate`, `vael:db/migrate`, `@neotales/types-vaeljs`, and the full **110-module `vjs` (107 default + 3 opt-in) / 92-default-module `vjs-lite`** standard library — are live in **`v0.0.0-alpha.9`**.
 :::
 
 ## 1. Recommended Project Layout

@@ -19,17 +19,17 @@ Release archives are built for 6 targets across Linux, macOS, and Windows:
 | `windows-arm64` | `aarch64-pc-windows-msvc` | `vjs-<tag>-windows-arm64.zip` | `vjs-lite-<tag>-windows-arm64.zip` |
 
 :::note[Release Archive Count]
-`v0.0.0-alpha.8` (`.github/workflows/release.yml`) ships **24 release assets**: **20 archives** (`.tar.gz` and `.tar.zst` on Linux/macOS, `.zip` on Windows for both `vjs` and `vjs-lite`), **3 SBOMs** (CycloneDX for `vjs` and `vjs-lite` plus workspace SPDX), and **`SHA256SUMS.txt`**, alongside GitHub SLSA build provenance and SPDX SBOM attestations. All **15/15 workspace crates** are published on [crates.io](https://crates.io/crates/vaeljs-lite-core) at `0.0.0-alpha.8`, and TypeScript declarations are also available on npm as **`@neotales/types-vaeljs`**.
+`v0.0.0-alpha.9` (`.github/workflows/release.yml`) ships **24 release assets**: **20 archives** (`.tar.gz` and `.tar.zst` on Linux/macOS, `.zip` on Windows for both `vjs` and `vjs-lite`), **3 SBOMs** (CycloneDX for `vjs` and `vjs-lite` plus workspace SPDX), and **`SHA256SUMS.txt`**, alongside GitHub SLSA build provenance, SPDX, and CycloneDX SBOM attestations. All **15/15 workspace crates** are published on [crates.io](https://crates.io/crates/vaeljs-lite-core) at `0.0.0-alpha.9`, and TypeScript declarations are also available on npm as **`@neotales/types-vaeljs`**.
 :::
 
 ## Verify Checksums (`SHA256SUMS.txt`)
 
-Every GitHub Release includes `SHA256SUMS.txt` covering all release archives and SBOMs (20 archives + 3 SBOMs in `v0.0.0-alpha.8`). Always verify the download before extracting it onto your `PATH`.
+Every GitHub Release includes `SHA256SUMS.txt` covering all release archives and SBOMs (20 archives + 3 SBOMs in `v0.0.0-alpha.9`). Always verify the download before extracting it onto your `PATH`.
 
 ```sh
-# Example for v0.0.0-alpha.8 (latest release) on Linux amd64
-curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.8/vjs-v0.0.0-alpha.8-linux-amd64.tar.gz
-curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.8/SHA256SUMS.txt
+# Example for v0.0.0-alpha.9 (latest release) on Linux amd64
+curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.9/vjs-v0.0.0-alpha.9-linux-amd64.tar.gz
+curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.9/SHA256SUMS.txt
 
 sha256sum --ignore-missing -c SHA256SUMS.txt
 ```
