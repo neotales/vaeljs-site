@@ -10,3 +10,8 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    ignore:
+      # astro check does not support TypeScript 7.0 yet, and
+      # scripts/generate-api-docs.ts depends on the JS TypeScript Compiler API.
+      - dependency-name: "typescript"
+        versions: [">= 7.0.0"]
