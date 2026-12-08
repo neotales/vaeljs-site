@@ -549,6 +549,41 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
 };
 
+const WASM_PLAYGROUND_MODULES = new Set<string>([
+  "vael:ansi",
+  "vael:assert",
+  "vael:chars",
+  "vael:concurrency",
+  "vael:console",
+  "vael:crypto",
+  "vael:darwin/plist",
+  "vael:dotenv",
+  "vael:env",
+  "vael:error",
+  "vael:fmt",
+  "vael:fmt/bytes",
+  "vael:fmt/duration",
+  "vael:fmt/inspect",
+  "vael:fmt/printf",
+  "vael:fmt/strip-ansi-code",
+  "vael:fs",
+  "vael:html",
+  "vael:os",
+  "vael:os/dirs",
+  "vael:path",
+  "vael:resilience",
+  "vael:resilience/http",
+  "vael:results",
+  "vael:slices",
+  "vael:strings",
+  "vael:template",
+  "vael:test",
+  "vael:uuid",
+  "vael:uuid/v4",
+  "vael:uuid/v7",
+  "vael:win32/pe",
+]);
+
 const STALE_GROUPED_FILES = [
   "vael-text.md",
   "vael-os-path.md",
@@ -567,6 +602,16 @@ function escapeHtml(text: string): string {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function stripHtmlTags(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&");
 }
 
 /**
@@ -1329,26 +1374,31 @@ const CATEGORY_ORDER: { kind: SymbolKind | "values"; title: string; kinds: Symbo
   { kind: "default", title: "Default Export", kinds: ["default"] },
 ];
 
+/** Return true if a top-level statement carries an `export` modifier. */
+function hasExportModifier(node: ts.Node): boolean {
+  return Boolean(
+    ts.canHaveModifiers(node) && ts.getModifiers(node)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword),
+  );
+}
+
 function getTopLevelExportDescriptor(
   stmt: ts.Statement,
   sf: ts.SourceFile,
 ): { name: string; kind: SymbolKind; methodNames: string[] } | null {
-  if (ts.isFunctionDeclaration(stmt) && stmt.name) {
+  if (ts.isFunctionDeclaration(stmt) && stmt.name && hasExportModifier(stmt)) {
     return { name: stmt.name.text, kind: "function", methodNames: [] };
   }
-  if (ts.isClassDeclaration(stmt) && stmt.name) {
+  if (ts.isClassDeclaration(stmt) && stmt.name && hasExportModifier(stmt)) {
     return { name: stmt.name.text, kind: "class", methodNames: collectMethodHeadingNames(stmt, sf) };
   }
-  if (ts.isInterfaceDeclaration(stmt)) {
+  if (ts.isInterfaceDeclaration(stmt) && hasExportModifier(stmt)) {
     return { name: stmt.name.text, kind: "interface", methodNames: collectMethodHeadingNames(stmt, sf) };
   }
-  if (ts.isTypeAliasDeclaration(stmt)) {
+  if (ts.isTypeAliasDeclaration(stmt) && hasExportModifier(stmt)) {
     return { name: stmt.name.text, kind: "type", methodNames: [] };
   }
   if (ts.isVariableStatement(stmt)) {
-    const isExported = Boolean(
-      ts.canHaveModifiers(stmt) && ts.getModifiers(stmt)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword),
-    );
+    const isExported = hasExportModifier(stmt);
     if (isExported && stmt.declarationList.declarations[0]?.name) {
       const decl = stmt.declarationList.declarations[0];
       const isLet = (stmt.declarationList.flags & ts.NodeFlags.Let) !== 0;
@@ -1491,9 +1541,7 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
 
   for (const stmt of stmts) {
     if (ts.isVariableStatement(stmt)) {
-      const isExported = Boolean(
-        ts.canHaveModifiers(stmt) && ts.getModifiers(stmt)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword),
-      );
+      const isExported = hasExportModifier(stmt);
       const decl = stmt.declarationList.declarations[0];
       if (!decl) continue;
       const name = decl.name.getText(sf);
@@ -1538,7 +1586,7 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
         examples: doc.examples,
         members,
       });
-    } else if (ts.isFunctionDeclaration(stmt) && stmt.name) {
+    } else if (ts.isFunctionDeclaration(stmt) && stmt.name && hasExportModifier(stmt)) {
       const name = stmt.name.text;
       const key = `fn:${name}`;
       const existing = fnGroups.get(key);
@@ -1548,7 +1596,7 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
         fnGroups.set(key, [stmt]);
         orderedKeys.push(key);
       }
-    } else if (ts.isClassDeclaration(stmt) && stmt.name) {
+    } else if (ts.isClassDeclaration(stmt) && stmt.name && hasExportModifier(stmt)) {
       const name = stmt.name.text;
       const doc = extractJSDoc(stmt, modDoc.since);
       const engines: "both" | "v8-only" =
@@ -1574,7 +1622,7 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
         members: parseClassOrInterfaceMembers(sf, stmt, ctx, doc.since),
         heritageHtml,
       });
-    } else if (ts.isInterfaceDeclaration(stmt)) {
+    } else if (ts.isInterfaceDeclaration(stmt) && hasExportModifier(stmt)) {
       const name = stmt.name.text;
       const doc = extractJSDoc(stmt, modDoc.since);
       const engines: "both" | "v8-only" =
@@ -1595,7 +1643,7 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
         examples: doc.examples,
         members: parseClassOrInterfaceMembers(sf, stmt, ctx, doc.since),
       });
-    } else if (ts.isTypeAliasDeclaration(stmt)) {
+    } else if (ts.isTypeAliasDeclaration(stmt) && hasExportModifier(stmt)) {
       const name = stmt.name.text;
       const doc = extractJSDoc(stmt, modDoc.since);
       const engines: "both" | "v8-only" =
@@ -2250,6 +2298,282 @@ ${nodeRows}
 }
 
 // ---------------------------------------------------------------------------
+// Playground Docs Index Generator (public/playground/docs-index.json)
+// ---------------------------------------------------------------------------
+
+interface DocsIndexParam {
+  name: string;
+  type: string;
+  optional?: boolean;
+  rest?: boolean;
+  description?: string;
+}
+
+interface DocsIndexReturn {
+  type: string;
+  description?: string;
+}
+
+interface DocsIndexOverload {
+  signatureLabel: string;
+  summary?: string;
+  params?: DocsIndexParam[];
+  returns?: DocsIndexReturn[];
+}
+
+interface DocsIndexThrows {
+  type: string;
+  description?: string;
+}
+
+interface DocsIndexMember {
+  name: string;
+  kind: MemberDoc["kind"];
+  isStatic?: boolean;
+  isReadonly?: boolean;
+  isOptional?: boolean;
+  summary?: string;
+  signatures: string[];
+  params?: DocsIndexParam[];
+  returns?: DocsIndexReturn[];
+  overloads?: DocsIndexOverload[];
+  throws?: DocsIndexThrows[];
+  examples?: string[];
+}
+
+interface DocsIndexSymbol {
+  name: string;
+  kind: SymbolKind;
+  summary?: string;
+  signatures: string[];
+  params?: DocsIndexParam[];
+  returns?: DocsIndexReturn[];
+  overloads?: DocsIndexOverload[];
+  throws?: DocsIndexThrows[];
+  examples?: string[];
+  members?: DocsIndexMember[];
+}
+
+interface DocsIndexModule {
+  specifier: string;
+  slug: string;
+  docUrl: string;
+  summary: string;
+  notes?: string;
+  symbols: DocsIndexSymbol[];
+}
+
+interface DocsIndexGlobals {
+  specifier: "globals";
+  slug: "globals";
+  title: string;
+  docUrl: "/modules/globals/";
+  summary: string;
+  symbols: DocsIndexSymbol[];
+}
+
+interface DocsIndexPayload {
+  version: 1;
+  globals: DocsIndexGlobals;
+  modules: DocsIndexModule[];
+}
+
+function toDocsIndexParams(params: ParamDoc[]): DocsIndexParam[] | undefined {
+  if (params.length === 0) return undefined;
+  return params.map((p) => {
+    const item: DocsIndexParam = {
+      name: p.name,
+      type: stripHtmlTags(p.typeHtml).trim(),
+    };
+    if (p.optional) item.optional = true;
+    if (p.rest) item.rest = true;
+    const desc = p.description.trim();
+    if (desc) item.description = desc;
+    return item;
+  });
+}
+
+function toDocsIndexReturns(returns: ReturnDoc[]): DocsIndexReturn[] | undefined {
+  if (returns.length === 0) return undefined;
+  return returns.map((r) => {
+    const item: DocsIndexReturn = {
+      type: stripHtmlTags(r.typeHtml).trim(),
+    };
+    const desc = r.description.trim();
+    if (desc) item.description = desc;
+    return item;
+  });
+}
+
+function toDocsIndexOverloads(overloads?: OverloadDoc[]): DocsIndexOverload[] | undefined {
+  if (!overloads || overloads.length === 0) return undefined;
+  return overloads.map((ov) => {
+    const item: DocsIndexOverload = {
+      signatureLabel: ov.signatureLabel,
+    };
+    const summary = ov.summary.trim();
+    if (summary) item.summary = summary;
+    const params = toDocsIndexParams(ov.params);
+    if (params) item.params = params;
+    const returns = toDocsIndexReturns(ov.returns);
+    if (returns) item.returns = returns;
+    return item;
+  });
+}
+
+function toDocsIndexThrows(throwsList: ThrowsDoc[]): DocsIndexThrows[] | undefined {
+  if (throwsList.length === 0) return undefined;
+  return throwsList.map((t) => {
+    const item: DocsIndexThrows = {
+      type: t.type.trim(),
+    };
+    const desc = t.description.trim();
+    if (desc) item.description = desc;
+    return item;
+  });
+}
+
+function toDocsIndexMembers(members: MemberDoc[]): DocsIndexMember[] | undefined {
+  if (members.length === 0) return undefined;
+  return members.map((m) => {
+    const item: DocsIndexMember = {
+      name: m.name,
+      kind: m.kind,
+      signatures: m.signaturesHtml.map((s) => stripHtmlTags(s).trim()).filter(Boolean),
+    };
+    if (m.isStatic) item.isStatic = true;
+    if (m.isReadonly) item.isReadonly = true;
+    if (m.isOptional) item.isOptional = true;
+    const summary = m.summary.trim();
+    if (summary) item.summary = summary;
+    const params = toDocsIndexParams(m.params);
+    if (params) item.params = params;
+    const returns = m.kind === "method" || m.kind === "call" ? toDocsIndexReturns(m.returns) : undefined;
+    if (returns) item.returns = returns;
+    const overloads = toDocsIndexOverloads(m.overloads);
+    if (overloads) item.overloads = overloads;
+    const throws = toDocsIndexThrows(m.throws);
+    if (throws) item.throws = throws;
+    if (m.examples.length > 0) item.examples = m.examples;
+    return item;
+  });
+}
+
+function toDocsIndexSymbol(sym: ExportedSymbol): DocsIndexSymbol {
+  const item: DocsIndexSymbol = {
+    name: sym.name,
+    kind: sym.kind,
+    signatures: sym.signaturesHtml.map((s) => stripHtmlTags(s).trim()).filter(Boolean),
+  };
+  const summary = sym.summary.trim();
+  if (summary) item.summary = summary;
+  const params = toDocsIndexParams(sym.params);
+  if (params) item.params = params;
+  const returns = sym.kind === "function" ? toDocsIndexReturns(sym.returns) : undefined;
+  if (returns) item.returns = returns;
+  const overloads = toDocsIndexOverloads(sym.overloads);
+  if (overloads) item.overloads = overloads;
+  const throws = toDocsIndexThrows(sym.throws);
+  if (throws) item.throws = throws;
+  if (sym.examples.length > 0) item.examples = sym.examples;
+  const members = toDocsIndexMembers(sym.members);
+  if (members) item.members = members;
+  return item;
+}
+
+function toDocsIndexModule(mod: ParsedModule): DocsIndexModule {
+  const meta = MODULE_META[mod.spec.specifier];
+  const out: DocsIndexModule = {
+    specifier: mod.spec.specifier,
+    slug: mod.spec.slug,
+    docUrl: `/modules/${mod.spec.slug}/`,
+    summary: mod.summary.trim(),
+    symbols: mod.symbols.filter((s) => s.engines !== "v8-only").map(toDocsIndexSymbol),
+  };
+  if (meta?.notes) {
+    out.notes = meta.notes;
+  }
+  return out;
+}
+
+function buildGlobalsIndexEntry(liteGlobalsPath: string): DocsIndexGlobals {
+  const src = fs.readFileSync(liteGlobalsPath, "utf8");
+  const sf = ts.createSourceFile(liteGlobalsPath, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const ctx: LinkContext = { currentSpec: "globals", localSymbols: new Map() };
+
+  const ambientSymbols: DocsIndexSymbol[] = [];
+  const interfaceSymbols: DocsIndexSymbol[] = [];
+  let isFirstIface = true;
+
+  for (const stmt of sf.statements) {
+    if (ts.isVariableStatement(stmt) && stmt.declarationList.declarations[0]) {
+      const decl = stmt.declarationList.declarations[0];
+      const name = decl.name.getText(sf);
+      const doc = extractJSDoc(stmt);
+      const sig = stripHtmlTags(
+        renderAstRangeWithLinks(sf, stmt.getStart(sf), stmt.getEnd(), stmt, ctx),
+      ).trim();
+      const sym: DocsIndexSymbol = {
+        name,
+        kind: "const",
+        signatures: [sig],
+      };
+      if (doc.summary) sym.summary = doc.summary;
+      if (doc.examples.length > 0) sym.examples = doc.examples;
+      ambientSymbols.push(sym);
+    } else if (ts.isInterfaceDeclaration(stmt)) {
+      const name = stmt.name.text;
+      const doc = extractJSDoc(stmt, "0.0.0-alpha.0", isFirstIface);
+      isFirstIface = false;
+      if (name === "VaelBuiltInModuleMap") continue;
+
+      const sig = stripHtmlTags(renderClassOrInterfaceSummarySig(sf, stmt, ctx)).trim();
+      const members = toDocsIndexMembers(parseClassOrInterfaceMembers(sf, stmt, ctx, doc.since));
+      const sym: DocsIndexSymbol = {
+        name,
+        kind: "interface",
+        signatures: [sig],
+      };
+      if (doc.summary) sym.summary = doc.summary;
+      if (doc.examples.length > 0) sym.examples = doc.examples;
+      if (members) sym.members = members;
+      interfaceSymbols.push(sym);
+    }
+  }
+
+  return {
+    specifier: "globals",
+    slug: "globals",
+    title: "Globals (Vael & console)",
+    docUrl: "/modules/globals/",
+    summary:
+      "Both vjs (V8) and vjs-lite (QuickJS / wasm32) install only two ambient globals — Vael and console — with no browser or legacy host globals.",
+    symbols: [...ambientSymbols, ...interfaceSymbols],
+  };
+}
+
+function buildPlaygroundDocsIndex(parsedModules: ParsedModule[], liteGlobalsPath: string): DocsIndexPayload {
+  const wasmModules = parsedModules
+    .filter((m) => WASM_PLAYGROUND_MODULES.has(m.spec.specifier))
+    .sort((a, b) => (a.spec.specifier < b.spec.specifier ? -1 : a.spec.specifier > b.spec.specifier ? 1 : 0))
+    .map(toDocsIndexModule);
+
+  if (wasmModules.length !== WASM_PLAYGROUND_MODULES.size) {
+    const found = new Set(wasmModules.map((m) => m.specifier));
+    const missing = Array.from(WASM_PLAYGROUND_MODULES).filter((s) => !found.has(s));
+    throw new Error(
+      `Expected ${WASM_PLAYGROUND_MODULES.size} Wasm playground modules, found ${wasmModules.length}. Missing: ${missing.join(", ")}`,
+    );
+  }
+
+  return {
+    version: 1,
+    globals: buildGlobalsIndexEntry(liteGlobalsPath),
+    modules: wasmModules,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Main Driver
 // ---------------------------------------------------------------------------
 
@@ -2334,10 +2658,12 @@ function main() {
   }
 
   // Generate globals.md
+  const v8GlobalsPath = path.join(dtsDir, "v8/globals.d.ts");
+  const liteGlobalsPath = path.join(dtsDir, "lite/globals.d.ts");
   const globalsOut = path.join(outDir, "globals.md");
   fs.writeFileSync(
     globalsOut,
-    renderGlobalsPage(path.join(dtsDir, "v8/globals.d.ts"), path.join(dtsDir, "lite/globals.d.ts")),
+    renderGlobalsPage(v8GlobalsPath, liteGlobalsPath),
     "utf8",
   );
 
@@ -2345,8 +2671,15 @@ function main() {
   const overviewOut = path.join(outDir, "overview.md");
   fs.writeFileSync(overviewOut, renderOverviewPage(parsedModules), "utf8");
 
+  // Generate public/playground/docs-index.json
+  const docsIndexOut = path.resolve(process.cwd(), "public/playground/docs-index.json");
+  fs.mkdirSync(path.dirname(docsIndexOut), { recursive: true });
+  const docsIndexPayload = buildPlaygroundDocsIndex(parsedModules, liteGlobalsPath);
+  const docsIndexJson = JSON.stringify(docsIndexPayload);
+  fs.writeFileSync(docsIndexOut, docsIndexJson, "utf8");
+
   console.log(
-    `Generated ${parsedModules.length} module pages + globals.md + overview.md (${parsedModules.length + 2} total) from ${dtsDir}`,
+    `Generated ${parsedModules.length} module pages + globals.md + overview.md (${parsedModules.length + 2} total) + docs-index.json (${docsIndexPayload.modules.length} Wasm modules + globals, ${(Buffer.byteLength(docsIndexJson, "utf8") / 1024).toFixed(1)} KiB) from ${dtsDir}`,
   );
 }
 

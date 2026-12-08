@@ -82,7 +82,7 @@ const one = await db.sql`SELECT id, name FROM users WHERE name = ${"Ada"}`.first
 <a class="vael-api-toc-item" href="#database"><div class="vael-api-toc-name"><code>Database</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Handle to an open database pool.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Type Aliases (15)</div>
+<div class="vael-api-toc-cat">Type Aliases (9)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#dbdialect"><div class="vael-api-toc-name"><code>DbDialect</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">SQL dialect identifier exposed on <code>Database.dialect</code> and <code>Transaction.dialect</code>.</div></a>
 <a class="vael-api-toc-item" href="#dbrow"><div class="vael-api-toc-name"><code>DbRow</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Plain database result row record.</div></a>
@@ -93,12 +93,6 @@ const one = await db.sql`SELECT id, name FROM users WHERE name = ${"Ada"}`.first
 <a class="vael-api-toc-item" href="#dbparamvalue"><div class="vael-api-toc-name"><code>DbParamValue</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Single scalar, binary, or typed SQL parameter value.</div></a>
 <a class="vael-api-toc-item" href="#dbparams"><div class="vael-api-toc-name"><code>DbParams</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Positional (<code>?</code>) or named (<code>@name</code>) parameters for a SQL statement.</div></a>
 <a class="vael-api-toc-item" href="#compareop"><div class="vael-api-toc-name"><code>CompareOp</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Supported binary comparison operators for fluent <code>where()</code> / <code>orWhere()</code> calls.</div></a>
-<a class="vael-api-toc-item" href="#tablenameof"><div class="vael-api-toc-name"><code>TableNameOf</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc"></div></a>
-<a class="vael-api-toc-item" href="#dbrowfor"><div class="vael-api-toc-name"><code>DbRowFor</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc"></div></a>
-<a class="vael-api-toc-item" href="#resolvetablerow"><div class="vael-api-toc-name"><code>ResolveTableRow</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc"></div></a>
-<a class="vael-api-toc-item" href="#isinitialunselected"><div class="vael-api-toc-name"><code>IsInitialUnselected</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc"></div></a>
-<a class="vael-api-toc-item" href="#mergeselected"><div class="vael-api-toc-name"><code>MergeSelected</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc"></div></a>
-<a class="vael-api-toc-item" href="#joinselectedrow"><div class="vael-api-toc-name"><code>JoinSelectedRow</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc"></div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Constants (2)</div>
@@ -172,13 +166,13 @@ console.log(q.toSql("sqlite"));
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> select&lt;
   DB = <a class="vael-type-link" href="#dbschema">DbSchema</a>,
   T <span class="vael-tok-kw">extends</span> (<span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>) | (<span class="vael-tok-kw">string</span> &amp; {}) | <a class="vael-type-link" href="#dbtableref">DbTableRef</a> = <span class="vael-tok-kw">string</span>,
-&gt;(table: T): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;;</code></pre>
+&gt;(table: T): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;;</code></pre>
 
 Construct an unbound `SELECT` query builder.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <span class="vael-tok-kw">string</span>, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <span class="vael-tok-kw">string</span>, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;</code></li><li><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;</code></li></ul></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
 
@@ -207,13 +201,13 @@ console.log(q.toSql("postgres"));
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> insertInto&lt;
   DB = <a class="vael-type-link" href="#dbschema">DbSchema</a>,
   T <span class="vael-tok-kw">extends</span> (<span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbtableref">DbTableRef</a> = <span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>,
-&gt;(table: T): <a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;;</code></pre>
+&gt;(table: T): <a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;;</code></pre>
 
 Construct an unbound `INSERT INTO` query builder.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
 
@@ -234,13 +228,13 @@ console.log(res.rowsAffected);
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> update&lt;
   DB = <a class="vael-type-link" href="#dbschema">DbSchema</a>,
   T <span class="vael-tok-kw">extends</span> (<span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbtableref">DbTableRef</a> = <span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>,
-&gt;(table: T): <a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;;</code></pre>
+&gt;(table: T): <a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;;</code></pre>
 
 Construct an unbound `UPDATE` query builder.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
 
@@ -261,13 +255,13 @@ console.log(res.rowsAffected);
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> deleteFrom&lt;
   DB = <a class="vael-type-link" href="#dbschema">DbSchema</a>,
   T <span class="vael-tok-kw">extends</span> (<span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbtableref">DbTableRef</a> = <span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>,
-&gt;(table: T): <a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;;</code></pre>
+&gt;(table: T): <a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;;</code></pre>
 
 Construct an unbound `DELETE FROM` query builder.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
 
@@ -2235,29 +2229,29 @@ console.log(q.toSql("postgres"));
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SelectBuilder&lt;
     DB = <a class="vael-type-link" href="#dbschema">DbSchema</a>,
     T <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">string</span> = <span class="vael-tok-kw">string</span>,
-    TableRow = <a class="vael-type-link" href="#dbrowfor">DbRowFor</a>&lt;DB, T&gt;,
+    TableRow = DbRowFor&lt;DB, T&gt;,
     SelectedRow = TableRow,
   &gt; <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;SelectedRow&gt; {
   from&lt;NextT <span class="vael-tok-kw">extends</span> (<span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>) | (<span class="vael-tok-kw">string</span> &amp; {}) | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>&gt;(
       table: NextT,
-    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;NextT&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, NextT&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, NextT&gt;&gt;;
+    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, TableNameOf&lt;NextT&gt;, ResolveTableRow&lt;DB, NextT&gt;, ResolveTableRow&lt;DB, NextT&gt;&gt;;
   with(name: <span class="vael-tok-kw">string</span>, cte: <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;;
   withRecursive(name: <span class="vael-tok-kw">string</span>, cte: <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;;
   distinct(): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;;
   select&lt;K <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>&gt;(
       first: K,
       ...rest: <span class="vael-tok-kw">readonly</span> K[]
-    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, <a class="vael-type-link" href="#mergeselected">MergeSelected</a>&lt;TableRow, SelectedRow, <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;TableRow, K&gt;&gt;&gt;;
+    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, MergeSelected&lt;TableRow, SelectedRow, <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;TableRow, K&gt;&gt;&gt;;
   select&lt;K <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>&gt;(
       columns: <span class="vael-tok-kw">readonly</span> [K, ...K[]],
-    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, <a class="vael-type-link" href="#mergeselected">MergeSelected</a>&lt;TableRow, SelectedRow, <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;TableRow, K&gt;&gt;&gt;;
+    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, MergeSelected&lt;TableRow, SelectedRow, <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;TableRow, K&gt;&gt;&gt;;
   select&lt;M <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, (<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>&gt;&gt;(
       projection: M,
     ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;
       DB,
       T,
       TableRow,
-      <a class="vael-type-link" href="#mergeselected">MergeSelected</a>&lt;
+      MergeSelected&lt;
         TableRow,
         SelectedRow,
         { [P in <span class="vael-tok-kw">keyof</span> M]: M[P] <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">keyof</span> TableRow ? TableRow[M[P]] : M[P] <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">infer</span> V&gt; ? V : <span class="vael-tok-kw">unknown</span> }
@@ -2353,49 +2347,49 @@ console.log(q.toSql("postgres"));
   join(
       table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
       on: <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>),
-    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
   join(
       table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
       lhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
       rhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
-    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
   innerJoin(
       table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
       on: <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>),
-    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
   innerJoin(
       table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
       lhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
       rhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
-    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
   leftJoin(
       table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
       on: <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>),
-    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
   leftJoin(
       table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
       lhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
       rhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
-    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
   rightJoin(
       table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
       on: <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>),
-    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
   rightJoin(
       table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
       lhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
       rhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
-    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
   fullJoin(
       table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
       on: <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>),
-    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
   fullJoin(
       table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
       lhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
       rhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
-    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
-  crossJoin(table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
+  crossJoin(table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
   groupBy(
       ...columns: <span class="vael-tok-kw">readonly</span> ((<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)[]
     ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;;
@@ -2452,13 +2446,13 @@ projected result row shape returned by `.all()`, `.first()`, `.one()`,
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
 <pre class="vael-sig"><code>from&lt;NextT <span class="vael-tok-kw">extends</span> (<span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>) | (<span class="vael-tok-kw">string</span> &amp; {}) | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>&gt;(
   table: NextT,
-): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;NextT&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, NextT&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, NextT&gt;&gt;;</code></pre>
+): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, TableNameOf&lt;NextT&gt;, ResolveTableRow&lt;DB, NextT&gt;, ResolveTableRow&lt;DB, NextT&gt;&gt;;</code></pre>
 
 Set or replace the `FROM` table or CTE name.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">NextT</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;NextT&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, NextT&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, NextT&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, TableNameOf&lt;NextT&gt;, ResolveTableRow&lt;DB, NextT&gt;, ResolveTableRow&lt;DB, NextT&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
@@ -2544,17 +2538,17 @@ console.log(q.toSql("sqlite"));
 <pre class="vael-sig"><code>select&lt;K <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>&gt;(
   first: K,
   ...rest: <span class="vael-tok-kw">readonly</span> K[]
-): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, <a class="vael-type-link" href="#mergeselected">MergeSelected</a>&lt;TableRow, SelectedRow, <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;TableRow, K&gt;&gt;&gt;;
+): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, MergeSelected&lt;TableRow, SelectedRow, <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;TableRow, K&gt;&gt;&gt;;
 select&lt;K <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>&gt;(
   columns: <span class="vael-tok-kw">readonly</span> [K, ...K[]],
-): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, <a class="vael-type-link" href="#mergeselected">MergeSelected</a>&lt;TableRow, SelectedRow, <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;TableRow, K&gt;&gt;&gt;;
+): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, MergeSelected&lt;TableRow, SelectedRow, <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;TableRow, K&gt;&gt;&gt;;
 select&lt;M <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, (<span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbexpr">DbExpr</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>&gt;&gt;(
   projection: M,
 ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;
   DB,
   T,
   TableRow,
-  <a class="vael-type-link" href="#mergeselected">MergeSelected</a>&lt;
+  MergeSelected&lt;
     TableRow,
     SelectedRow,
     { [P in <span class="vael-tok-kw">keyof</span> M]: M[P] <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">keyof</span> TableRow ? TableRow[M[P]] : M[P] <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">infer</span> V&gt; ? V : <span class="vael-tok-kw">unknown</span> }
@@ -2567,15 +2561,15 @@ select(
 
 Project one or more columns from `TableRow`. Chained `.select()` calls append items.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>select(first, ...rest)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>first</code></td><td><code class="vael-type-inline">K</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...rest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> K[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, <a class="vael-type-link" href="#mergeselected">MergeSelected</a>&lt;TableRow, SelectedRow, <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;TableRow, K&gt;&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>select(first, ...rest)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>first</code></td><td><code class="vael-type-inline">K</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...rest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> K[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, MergeSelected&lt;TableRow, SelectedRow, <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;TableRow, K&gt;&gt;&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>select(columns)</code></div><p>Project a non-empty array of column names from <code>TableRow</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>columns</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> [K, ...K[]]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, <a class="vael-type-link" href="#mergeselected">MergeSelected</a>&lt;TableRow, SelectedRow, <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;TableRow, K&gt;&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>select(columns)</code></div><p>Project a non-empty array of column names from <code>TableRow</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>columns</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> [K, ...K[]]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, MergeSelected&lt;TableRow, SelectedRow, <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;TableRow, K&gt;&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>select(projection)</code></div><p>Project an alias map <code>{ alias: columnOrExpr }</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>projection</code></td><td><code class="vael-type-inline">M</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;
       DB,
       T,
       TableRow,
-      <a class="vael-type-link" href="#mergeselected">MergeSelected</a>&lt;
+      MergeSelected&lt;
         TableRow,
         SelectedRow,
         { [P in <span class="vael-tok-kw">keyof</span> M]: M[P] <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">keyof</span> TableRow ? TableRow[M[P]] : M[P] <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">infer</span> V&gt; ? V : <span class="vael-tok-kw">unknown</span> }
@@ -3097,18 +3091,18 @@ console.log(q.toSql("sqlite"));
 <pre class="vael-sig"><code>join(
   table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
   on: <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>),
-): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
 join(
   table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
   lhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
   rhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
-): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;</code></pre>
+): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;</code></pre>
 
 Add an `INNER JOIN table ON ...` clause.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>join(table, on)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>on</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>join(table, on)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>on</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>join(table, lhs, rhs)</code></div><p>Add an <code>INNER JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>join(table, lhs, rhs)</code></div><p>Add an <code>INNER JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li></ul></div>
 
@@ -3136,18 +3130,18 @@ console.log(q.toSql("sqlite"));
 <pre class="vael-sig"><code>innerJoin(
   table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
   on: <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>),
-): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
 innerJoin(
   table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
   lhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
   rhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
-): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;</code></pre>
+): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;</code></pre>
 
 Add an `INNER JOIN table ON ...` clause.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>innerJoin(table, on)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>on</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>innerJoin(table, on)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>on</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>innerJoin(table, lhs, rhs)</code></div><p>Add an <code>INNER JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>innerJoin(table, lhs, rhs)</code></div><p>Add an <code>INNER JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
@@ -3175,18 +3169,18 @@ console.log(q.toSql("sqlite"));
 <pre class="vael-sig"><code>leftJoin(
   table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
   on: <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>),
-): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
 leftJoin(
   table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
   lhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
   rhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
-): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;</code></pre>
+): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;</code></pre>
 
 Add a `LEFT JOIN table ON ...` clause.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>leftJoin(table, on)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>on</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>leftJoin(table, on)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>on</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>leftJoin(table, lhs, rhs)</code></div><p>Add a <code>LEFT JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>leftJoin(table, lhs, rhs)</code></div><p>Add a <code>LEFT JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
@@ -3214,18 +3208,18 @@ console.log(q.toSql("sqlite"));
 <pre class="vael-sig"><code>rightJoin(
   table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
   on: <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>),
-): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
 rightJoin(
   table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
   lhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
   rhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
-): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;</code></pre>
+): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;</code></pre>
 
 Add a `RIGHT JOIN table ON ...` clause.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>rightJoin(table, on)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>on</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>rightJoin(table, on)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>on</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>rightJoin(table, lhs, rhs)</code></div><p>Add a <code>RIGHT JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>rightJoin(table, lhs, rhs)</code></div><p>Add a <code>RIGHT JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
@@ -3253,18 +3247,18 @@ console.log(q.toSql("postgres"));
 <pre class="vael-sig"><code>fullJoin(
   table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
   on: <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>),
-): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;
+): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;
 fullJoin(
   table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>,
   lhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
   rhs: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
-): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;</code></pre>
+): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;</code></pre>
 
 Add a `FULL OUTER JOIN table ON ...` clause (unsupported on SQLite/MySQL/MariaDB).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>fullJoin(table, on)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>on</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>fullJoin(table, on)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>on</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | ((eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>)</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>fullJoin(table, lhs, rhs)</code></div><p>Add a <code>FULL OUTER JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>fullJoin(table, lhs, rhs)</code></div><p>Add a <code>FULL OUTER JOIN table ON lhs = rhs</code> clause where both <code>lhs</code> and <code>rhs</code> are column refs/expressions.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>rhs</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
@@ -3289,13 +3283,13 @@ console.log(q.toSql("postgres"));
 #### SelectBuilder.crossJoin
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
-<pre class="vael-sig"><code>crossJoin(table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;;</code></pre>
+<pre class="vael-sig"><code>crossJoin(table: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;;</code></pre>
 
 Add a `CROSS JOIN table` clause.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, <a class="vael-type-link" href="#joinselectedrow">JoinSelectedRow</a>&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, <a class="vael-type-link" href="#dbrow">DbRow</a>, JoinSelectedRow&lt;TableRow, SelectedRow&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
@@ -3747,7 +3741,7 @@ console.log(names);
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> InsertBuilder&lt;
     DB = <a class="vael-type-link" href="#dbschema">DbSchema</a>,
     T <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">string</span> = <span class="vael-tok-kw">string</span>,
-    Row = <a class="vael-type-link" href="#dbrowfor">DbRowFor</a>&lt;DB, T&gt;,
+    Row = DbRowFor&lt;DB, T&gt;,
     ReturningRow = <span class="vael-tok-kw">never</span>,
   &gt; <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#anymutationbuilder">AnyMutationBuilder</a>&lt;ReturningRow&gt; {
   values(
@@ -4145,7 +4139,7 @@ console.log(user.id);
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> UpdateBuilder&lt;
     DB = <a class="vael-type-link" href="#dbschema">DbSchema</a>,
     T <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">string</span> = <span class="vael-tok-kw">string</span>,
-    Row = <a class="vael-type-link" href="#dbrowfor">DbRowFor</a>&lt;DB, T&gt;,
+    Row = DbRowFor&lt;DB, T&gt;,
     ReturningRow = <span class="vael-tok-kw">never</span>,
   &gt; <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#anymutationbuilder">AnyMutationBuilder</a>&lt;ReturningRow&gt; {
   set(
@@ -4842,7 +4836,7 @@ console.log(row.id);
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> DeleteBuilder&lt;
     DB = <a class="vael-type-link" href="#dbschema">DbSchema</a>,
     T <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">string</span> = <span class="vael-tok-kw">string</span>,
-    Row = <a class="vael-type-link" href="#dbrowfor">DbRowFor</a>&lt;DB, T&gt;,
+    Row = DbRowFor&lt;DB, T&gt;,
     ReturningRow = <span class="vael-tok-kw">never</span>,
   &gt; <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#anymutationbuilder">AnyMutationBuilder</a>&lt;ReturningRow&gt; {
   where&lt;K <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>&gt;(
@@ -5973,16 +5967,16 @@ console.log(frag.toSql("postgres"));
   <span class="vael-tok-kw">readonly</span> dialect: <a class="vael-type-link" href="#dbdialect">DbDialect</a>;
   from&lt;T <span class="vael-tok-kw">extends</span> (<span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>) | (<span class="vael-tok-kw">string</span> &amp; {}) | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>&gt;(
       table: T,
-    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;;
+    ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;;
   insertInto&lt;T <span class="vael-tok-kw">extends</span> (<span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>&gt;(
       table: T,
-    ): <a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;;
+    ): <a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;;
   update&lt;T <span class="vael-tok-kw">extends</span> (<span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>&gt;(
       table: T,
-    ): <a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;;
+    ): <a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;;
   deleteFrom&lt;T <span class="vael-tok-kw">extends</span> (<span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>&gt;(
       table: T,
-    ): <a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;;
+    ): <a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;;
   sql&lt;Row = <a class="vael-type-link" href="#dbrow">DbRow</a>&gt;(
       strings: TemplateStringsArray,
       ...values: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">unknown</span>[]
@@ -6030,13 +6024,13 @@ Shared query-building and execution surface implemented by both
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
 <pre class="vael-sig"><code>from&lt;T <span class="vael-tok-kw">extends</span> (<span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>) | (<span class="vael-tok-kw">string</span> &amp; {}) | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>&gt;(
   table: T,
-): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;;</code></pre>
+): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;;</code></pre>
 
 Start a fluent `SELECT` query against `table` (a schema table, CTE name, or `DbTableRef`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, expression, Proxy object, or option.</li></ul></div>
 
@@ -6064,13 +6058,13 @@ console.log(rows);
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
 <pre class="vael-sig"><code>insertInto&lt;T <span class="vael-tok-kw">extends</span> (<span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>&gt;(
   table: T,
-): <a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;;</code></pre>
+): <a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;;</code></pre>
 
 Start a fluent `INSERT INTO` query against `table`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
 
@@ -6089,13 +6083,13 @@ console.log(created.id);
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
 <pre class="vael-sig"><code>update&lt;T <span class="vael-tok-kw">extends</span> (<span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>&gt;(
   table: T,
-): <a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;;</code></pre>
+): <a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;;</code></pre>
 
 Start a fluent `UPDATE` query against `table`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
 
@@ -6114,13 +6108,13 @@ console.log(res.rowsAffected);
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
 <pre class="vael-sig"><code>deleteFrom&lt;T <span class="vael-tok-kw">extends</span> (<span class="vael-tok-kw">keyof</span> DB &amp; <span class="vael-tok-kw">string</span>) | <a class="vael-type-link" href="#dbtableref">DbTableRef</a>&gt;(
   table: T,
-): <a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;;</code></pre>
+): <a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;;</code></pre>
 
 Start a fluent `DELETE FROM` query against `table`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;, <a class="vael-type-link" href="#resolvetablerow">ResolveTableRow</a>&lt;DB, T&gt;&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, TableNameOf&lt;T&gt;, ResolveTableRow&lt;DB, T&gt;&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid identifier, table reference, or argument type.</li></ul></div>
 
@@ -6625,55 +6619,6 @@ Positional (`?`) or named (`@name`) parameters for a SQL statement.
   | <span class="vael-tok-str">&quot;notILike&quot;</span>;</code></pre>
 
 Supported binary comparison operators for fluent `where()` / `orWhere()` calls.
-
-### TableNameOf
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">type</span> TableNameOf&lt;T&gt; = T <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#dbtableref">DbTableRef</a>&lt;<span class="vael-tok-kw">infer</span> N, <span class="vael-tok-kw">string</span>&gt;
-  ? N
-  : T <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">string</span>
-    ? T
-    : <span class="vael-tok-kw">never</span>;</code></pre>
-
-### DbRowFor
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">type</span> DbRowFor&lt;DB, K&gt; = K <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">keyof</span> DB
-  ? DB[K] <span class="vael-tok-kw">extends</span> object
-    ? DB[K]
-    : <a class="vael-type-link" href="#dbrow">DbRow</a>
-  : <a class="vael-type-link" href="#dbrow">DbRow</a>;</code></pre>
-
-### ResolveTableRow
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">type</span> ResolveTableRow&lt;DB, T&gt; = <a class="vael-type-link" href="#dbrowfor">DbRowFor</a>&lt;DB, <a class="vael-type-link" href="#tablenameof">TableNameOf</a>&lt;T&gt;&gt;;</code></pre>
-
-### IsInitialUnselected
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">type</span> IsInitialUnselected&lt;TableRow, Current&gt; =
-  <span class="vael-tok-kw">string</span> <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">keyof</span> TableRow
-    ? <span class="vael-tok-kw">string</span> <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">keyof</span> Current
-      ? <span class="vael-tok-kw">true</span>
-      : <span class="vael-tok-kw">false</span>
-    : [TableRow] <span class="vael-tok-kw">extends</span> [Current]
-      ? [Current] <span class="vael-tok-kw">extends</span> [TableRow]
-        ? <span class="vael-tok-kw">true</span>
-        : <span class="vael-tok-kw">false</span>
-      : <span class="vael-tok-kw">false</span>;</code></pre>
-
-### MergeSelected
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">type</span> MergeSelected&lt;TableRow, Current, Next&gt; =
-  <a class="vael-type-link" href="#isinitialunselected">IsInitialUnselected</a>&lt;TableRow, Current&gt; <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">true</span> ? Next : Current &amp; Next;</code></pre>
-
-### JoinSelectedRow
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">type</span> JoinSelectedRow&lt;TableRow, SelectedRow&gt; =
-  <a class="vael-type-link" href="#isinitialunselected">IsInitialUnselected</a>&lt;TableRow, SelectedRow&gt; <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">true</span> ? <a class="vael-type-link" href="#dbrow">DbRow</a> : SelectedRow;</code></pre>
 
 ## Constants
 

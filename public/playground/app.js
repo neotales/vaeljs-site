@@ -1,6 +1,7 @@
 import { renderAnsiToDom } from "/playground/ansi.js";
 import { renderHighlightedCode } from "/playground/highlight.js";
 import { PRESETS } from "/playground/presets.js";
+import { extractImportedModules, insertImportStatement, renderDocsPanel } from "/playground/docs.js";
 
 const VALID_THEMES = ["shades-of-jade", "osaka-jade", "jade-citadel", "jade-scroll"];
 const THEME_STORAGE_KEY = "vael-theme-v2";
@@ -22,6 +23,7 @@ const el = {
   btnRunTests: document.getElementById("btn-run-tests"),
   btnReset: document.getElementById("btn-reset"),
   btnShare: document.getElementById("btn-share"),
+  btnDocs: document.getElementById("btn-docs"),
   statusBadge: document.getElementById("status-badge"),
   durationReadout: document.getElementById("duration-readout"),
   shareNotice: document.getElementById("share-notice"),
@@ -43,9 +45,19 @@ const el = {
   tabOutput: document.getElementById("tab-output"),
   tabTests: document.getElementById("tab-tests"),
   tabVfs: document.getElementById("tab-vfs"),
+  tabDocs: document.getElementById("tab-docs"),
   panelOutput: document.getElementById("panel-output"),
   panelTests: document.getElementById("panel-tests"),
   panelVfs: document.getElementById("panel-vfs"),
+  panelDocs: document.getElementById("panel-docs"),
+  docsSearch: document.getElementById("docs-search"),
+  docsSearchClear: document.getElementById("docs-search-clear"),
+  docsModuleSelect: document.getElementById("docs-module-select"),
+  docsFullLink: document.getElementById("docs-full-link"),
+  docsEditorChipsWrap: document.getElementById("docs-editor-chips-wrap"),
+  docsEditorChips: document.getElementById("docs-editor-chips"),
+  docsStatus: document.getElementById("docs-status"),
+  docsContent: document.getElementById("docs-content"),
   errorBanner: document.getElementById("error-banner"),
   stderrWrap: document.getElementById("stderr-wrap"),
   stderrOutput: document.getElementById("stderr-output"),
@@ -73,6 +85,15 @@ const state = {
 let worker = null;
 let nextMsgId = 1;
 let activeRequest = null;
+
+const docsState = {
+  index: null,
+  loadingPromise: null,
+  error: null,
+  selectedModule: null,
+  searchQuery: "",
+  knownModules: new Set(),
+};
 
 // ============================================================================
 // Theme Sync
@@ -333,6 +354,7 @@ function selectFile(filePath, options = {}) {
   syncEditorHighlight();
   renderFileTabs(options);
   updateEditorReadout();
+  updateDocsEditorChips();
 }
 
 function loadPreset(presetId) {
@@ -349,6 +371,7 @@ function loadPreset(presetId) {
   syncEditorHighlight();
   renderFileTabs();
   updateEditorReadout();
+  updateDocsEditorChips();
 }
 
 function clearResultsUi() {
@@ -375,7 +398,10 @@ const OUTPUT_TAB_PAIRS = [
   { tab: el.tabOutput, panel: el.panelOutput },
   { tab: el.tabTests, panel: el.panelTests },
   { tab: el.tabVfs, panel: el.panelVfs },
+  { tab: el.tabDocs, panel: el.panelDocs },
 ];
+
+let lastNonDocsTab = el.tabOutput;
 
 function activateOutputTab(targetTab) {
   for (const pair of OUTPUT_TAB_PAIRS) {
@@ -384,6 +410,13 @@ function activateOutputTab(targetTab) {
     pair.tab.tabIndex = selected ? 0 : -1;
     pair.panel.hidden = !selected;
   }
+  if (targetTab !== el.tabDocs) {
+    lastNonDocsTab = targetTab;
+  }
+  if (el.btnDocs) {
+    el.btnDocs.setAttribute("aria-pressed", targetTab === el.tabDocs ? "true" : "false");
+  }
+  updateFooterPillHighlight();
 }
 
 function setupTablistKeyboard(container, onSelect) {
@@ -677,17 +710,307 @@ function renderRuntimeInfo(info) {
   const target = info.target || "wasm32";
   const shortTarget = target.startsWith("wasm32") ? "wasm32" : target;
 
+  if (docsState.knownModules.size === 0) {
+    for (const m of modules) {
+      docsState.knownModules.add(String(m));
+    }
+    updateDocsEditorChips();
+  }
+
   el.runtimeInfoSummary.textContent = `${engine} (QuickJS-NG · ${shortTarget}) · ${modules.length} modules · 100% client-side ($0/mo)`;
 
   while (el.runtimeModulePills.firstChild) {
     el.runtimeModulePills.removeChild(el.runtimeModulePills.firstChild);
   }
   for (const modName of modules) {
-    const pill = document.createElement("span");
+    const name = String(modName);
+    const pill = document.createElement("button");
+    pill.type = "button";
     pill.className = "pg-module-pill";
-    pill.textContent = String(modName);
+    pill.dataset.module = name;
+    pill.textContent = name;
+    pill.setAttribute("aria-label", `View docs for ${name}`);
+    pill.setAttribute("aria-pressed", "false");
+    pill.addEventListener("click", async () => {
+      await openDocsTab(name);
+      if (el.panelDocs && typeof el.panelDocs.scrollIntoView === "function") {
+        el.panelDocs.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      if (el.docsModuleSelect && typeof el.docsModuleSelect.focus === "function") {
+        el.docsModuleSelect.focus({ preventScroll: false });
+      } else if (el.docsSearch && typeof el.docsSearch.focus === "function") {
+        el.docsSearch.focus({ preventScroll: false });
+      }
+    });
     el.runtimeModulePills.appendChild(pill);
   }
+  updateFooterPillHighlight();
+}
+
+// ============================================================================
+// In-Playground Documentation Viewer
+// ============================================================================
+
+function getDocUrlForModule(docsIndex, specifier) {
+  if (!docsIndex) return "/modules/overview/";
+  if (specifier === "globals" && docsIndex.globals?.docUrl) {
+    return docsIndex.globals.docUrl;
+  }
+  const mod = Array.isArray(docsIndex.modules)
+    ? docsIndex.modules.find((m) => m.specifier === specifier)
+    : null;
+  if (mod && mod.docUrl) return mod.docUrl;
+  return "/modules/overview/";
+}
+
+function updateDocsFullLink() {
+  if (!el.docsFullLink) return;
+  el.docsFullLink.href = getDocUrlForModule(docsState.index, docsState.selectedModule);
+}
+
+function updateFooterPillHighlight() {
+  if (!el.runtimeModulePills) return;
+  const docsOpen = el.tabDocs?.getAttribute("aria-selected") === "true";
+  const hasSearch = Boolean(docsState.searchQuery && docsState.searchQuery.trim());
+  const buttons = el.runtimeModulePills.querySelectorAll("button.pg-module-pill");
+  for (const btn of buttons) {
+    const active = docsOpen && !hasSearch && btn.dataset.module === docsState.selectedModule;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  }
+}
+
+function updateDocsEditorChips() {
+  if (!el.docsEditorChips || !el.docsEditorChipsWrap) return;
+  while (el.docsEditorChips.firstChild) {
+    el.docsEditorChips.removeChild(el.docsEditorChips.firstChild);
+  }
+  const code = state.files[state.activeFile] ?? "";
+  const known = docsState.knownModules.size > 0 ? docsState.knownModules : null;
+  const imported = extractImportedModules(code, known);
+  if (imported.length === 0) {
+    el.docsEditorChipsWrap.hidden = true;
+    return;
+  }
+  el.docsEditorChipsWrap.hidden = false;
+  for (const spec of imported) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "pg-docs-chip";
+    chip.textContent = spec;
+    const isActive = docsState.selectedModule === spec && !docsState.searchQuery.trim();
+    chip.setAttribute("aria-pressed", isActive ? "true" : "false");
+    chip.setAttribute("aria-label", `Open docs for ${spec}`);
+    chip.addEventListener("click", () => {
+      openDocsTab(spec);
+    });
+    el.docsEditorChips.appendChild(chip);
+  }
+}
+
+function populateDocsModuleSelect(docsIndex) {
+  if (!el.docsModuleSelect || !docsIndex) return;
+  while (el.docsModuleSelect.firstChild) {
+    el.docsModuleSelect.removeChild(el.docsModuleSelect.firstChild);
+  }
+
+  if (docsIndex.globals) {
+    const opt = document.createElement("option");
+    opt.value = "globals";
+    opt.textContent = docsIndex.globals.title || "Globals (Vael & console)";
+    el.docsModuleSelect.appendChild(opt);
+  }
+
+  const modules = Array.isArray(docsIndex.modules) ? docsIndex.modules : [];
+  for (const mod of modules) {
+    const opt = document.createElement("option");
+    opt.value = mod.specifier;
+    opt.textContent = `${mod.specifier} (${Array.isArray(mod.symbols) ? mod.symbols.length : 0})`;
+    el.docsModuleSelect.appendChild(opt);
+  }
+}
+
+async function handleDocsCopy(text) {
+  let copied = false;
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+  }
+  showNotice(copied ? "Copied snippet to clipboard." : "Clipboard unavailable in this browser context.");
+}
+
+function handleDocsInsert(snippet, mode = "cursor") {
+  if (!el.codeEditor || typeof snippet !== "string" || !snippet) return;
+  const current = state.files[state.activeFile] ?? "";
+
+  if (mode === "import") {
+    if (!/\.(?:[cm]?[jt]s|v[jt]s)$/i.test(state.activeFile)) {
+      showNotice(`Switch to a .ts/.js file to insert imports (current: ${state.activeFile})`);
+      return;
+    }
+
+    const result = insertImportStatement(current, snippet);
+    if (!result.inserted) {
+      showNotice("Import already present.");
+      return;
+    }
+
+    state.files[state.activeFile] = result.code;
+    el.codeEditor.value = result.code;
+    syncEditorHighlight();
+    updateEditorReadout();
+    updateDocsEditorChips();
+    showNotice(`Inserted import into ${state.activeFile}.`);
+    return;
+  }
+
+  const value = el.codeEditor.value;
+  const start = typeof el.codeEditor.selectionStart === "number" ? el.codeEditor.selectionStart : value.length;
+  const end = typeof el.codeEditor.selectionEnd === "number" ? el.codeEditor.selectionEnd : start;
+  const before = value.slice(0, start);
+  const after = value.slice(end);
+  const prefix = before.length > 0 && !before.endsWith("\n") ? "\n" : "";
+  const suffix = after.length > 0 && !after.startsWith("\n") && !snippet.endsWith("\n") ? "\n" : "";
+  const inserted = prefix + snippet + suffix;
+  const nextContent = before + inserted + after;
+
+  state.files[state.activeFile] = nextContent;
+  el.codeEditor.value = nextContent;
+  el.codeEditor.selectionStart = before.length + inserted.length;
+  el.codeEditor.selectionEnd = before.length + inserted.length;
+  syncEditorHighlight();
+  updateEditorReadout();
+  updateDocsEditorChips();
+  showNotice(`Inserted snippet into ${state.activeFile}.`);
+}
+
+function focusDocSymbol(symbolName, memberName) {
+  if (!el.docsContent || !symbolName) return;
+  const cards = el.docsContent.querySelectorAll("[data-symbol]");
+  for (const card of cards) {
+    if (card.dataset.symbol === symbolName) {
+      let target = card;
+      if (memberName) {
+        const members = card.querySelectorAll("[data-member]");
+        for (const m of members) {
+          if (m.dataset.member === memberName) {
+            target = m;
+            break;
+          }
+        }
+      }
+      if (typeof target.scrollIntoView === "function") {
+        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      break;
+    }
+  }
+}
+
+function renderDocsView(focusSymbol = null, focusMember = null) {
+  if (!el.docsContent || !docsState.index) return;
+  renderDocsPanel(el.docsContent, {
+    docsIndex: docsState.index,
+    selectedModule: docsState.selectedModule,
+    searchQuery: docsState.searchQuery,
+    focusSymbol,
+    focusMember,
+    onSelectModule: (specifier, symName, memName) => {
+      openDocsTab(specifier, symName, memName);
+    },
+    onCopyText: handleDocsCopy,
+    onInsertCode: handleDocsInsert,
+  });
+
+  if (el.docsModuleSelect && docsState.selectedModule) {
+    el.docsModuleSelect.value = docsState.selectedModule;
+  }
+  updateDocsFullLink();
+  updateDocsEditorChips();
+  updateFooterPillHighlight();
+  if (focusSymbol && !docsState.searchQuery.trim()) {
+    focusDocSymbol(focusSymbol, focusMember);
+  }
+}
+
+async function ensureDocsLoaded() {
+  if (docsState.index) return docsState.index;
+  if (docsState.loadingPromise) return docsState.loadingPromise;
+
+  if (el.docsStatus) {
+    el.docsStatus.className = "pg-docs-status";
+    el.docsStatus.textContent = "Loading API documentation...";
+    el.docsStatus.hidden = false;
+  }
+
+  docsState.loadingPromise = (async () => {
+    try {
+      const response = await fetch("/playground/docs-index.json");
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} while fetching API documentation`);
+      }
+      const payload = await response.json();
+      if (!payload || typeof payload !== "object" || !Array.isArray(payload.modules)) {
+        throw new Error("Invalid API documentation index payload");
+      }
+      docsState.index = payload;
+      docsState.error = null;
+      docsState.knownModules = new Set(payload.modules.map((m) => m.specifier));
+      populateDocsModuleSelect(payload);
+
+      if (!docsState.selectedModule) {
+        const imported = extractImportedModules(
+          state.files[state.activeFile] ?? "",
+          docsState.knownModules,
+        );
+        docsState.selectedModule = imported[0] || payload.modules[0]?.specifier || "globals";
+      }
+
+      if (el.docsStatus) {
+        el.docsStatus.hidden = true;
+        el.docsStatus.textContent = "";
+      }
+      return payload;
+    } catch (err) {
+      const msg = String(err && err.message ? err.message : err);
+      docsState.error = msg;
+      if (el.docsStatus) {
+        el.docsStatus.className = "pg-banner-error";
+        el.docsStatus.textContent = `Could not load playground docs: ${msg}`;
+        el.docsStatus.hidden = false;
+      }
+      return null;
+    } finally {
+      docsState.loadingPromise = null;
+    }
+  })();
+
+  return docsState.loadingPromise;
+}
+
+async function openDocsTab(targetModule = null, focusSymbol = null, focusMember = null) {
+  activateOutputTab(el.tabDocs);
+  const index = await ensureDocsLoaded();
+  if (!index) return;
+
+  if (targetModule) {
+    docsState.selectedModule = targetModule;
+    docsState.searchQuery = "";
+    if (el.docsSearch) el.docsSearch.value = "";
+    if (el.docsSearchClear) el.docsSearchClear.hidden = true;
+  } else if (!docsState.selectedModule) {
+    const imported = extractImportedModules(
+      state.files[state.activeFile] ?? "",
+      docsState.knownModules,
+    );
+    docsState.selectedModule = imported[0] || index.modules[0]?.specifier || "globals";
+  }
+
+  renderDocsView(focusSymbol, focusMember);
 }
 
 // ============================================================================
@@ -869,6 +1192,7 @@ function initEditorControls() {
     state.files[state.activeFile] = el.codeEditor.value;
     syncEditorHighlight();
     updateEditorReadout();
+    updateDocsEditorChips();
   });
 
   el.codeEditor.addEventListener("scroll", () => {
@@ -995,6 +1319,18 @@ function initToolbarActions() {
     showNotice(copied ? `Share URL copied to clipboard (${sizeLabel}).` : `Share URL updated (${sizeLabel}).`);
   });
 
+  if (el.btnDocs) {
+    el.btnDocs.addEventListener("click", async () => {
+      const isDocsOpen = el.tabDocs && el.tabDocs.getAttribute("aria-selected") === "true";
+      if (isDocsOpen) {
+        activateOutputTab(lastNonDocsTab || el.tabOutput);
+      } else {
+        await openDocsTab();
+        if (el.docsSearch) el.docsSearch.focus();
+      }
+    });
+  }
+
   document.addEventListener("keydown", (ev) => {
     if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter" && document.activeElement !== el.codeEditor) {
       ev.preventDefault();
@@ -1003,12 +1339,56 @@ function initToolbarActions() {
   });
 }
 
+function initDocsControls() {
+  if (el.docsSearch) {
+    el.docsSearch.addEventListener("input", async () => {
+      docsState.searchQuery = el.docsSearch.value;
+      if (el.docsSearchClear) {
+        el.docsSearchClear.hidden = docsState.searchQuery.length === 0;
+      }
+      const index = await ensureDocsLoaded();
+      if (index) renderDocsView();
+    });
+  }
+
+  if (el.docsSearchClear) {
+    el.docsSearchClear.addEventListener("click", () => {
+      docsState.searchQuery = "";
+      if (el.docsSearch) {
+        el.docsSearch.value = "";
+        el.docsSearch.focus();
+      }
+      el.docsSearchClear.hidden = true;
+      renderDocsView();
+    });
+  }
+
+  if (el.docsModuleSelect) {
+    el.docsModuleSelect.addEventListener("change", async () => {
+      const chosen = el.docsModuleSelect.value;
+      docsState.selectedModule = chosen;
+      docsState.searchQuery = "";
+      if (el.docsSearch) el.docsSearch.value = "";
+      if (el.docsSearchClear) el.docsSearchClear.hidden = true;
+      const index = await ensureDocsLoaded();
+      if (index) renderDocsView();
+    });
+  }
+}
+
 function initOutputTabs() {
   el.tabOutput.addEventListener("click", () => activateOutputTab(el.tabOutput));
   el.tabTests.addEventListener("click", () => activateOutputTab(el.tabTests));
   el.tabVfs.addEventListener("click", () => activateOutputTab(el.tabVfs));
+  el.tabDocs.addEventListener("click", () => openDocsTab());
 
-  setupTablistKeyboard(el.outputTabs, (tab) => activateOutputTab(tab));
+  setupTablistKeyboard(el.outputTabs, (tab) => {
+    if (tab === el.tabDocs) {
+      openDocsTab();
+    } else {
+      activateOutputTab(tab);
+    }
+  });
   setupTablistKeyboard(el.fileTabs, (tab) => {
     if (tab.dataset.path) selectFile(tab.dataset.path, { focusTab: true });
   });
@@ -1019,6 +1399,7 @@ async function boot() {
   initPresets();
   initEditorControls();
   initToolbarActions();
+  initDocsControls();
   initOutputTabs();
 
   const loadedFromHash = tryLoadFromHash();
@@ -1029,6 +1410,7 @@ async function boot() {
     syncEditorHighlight();
     renderFileTabs();
     updateEditorReadout();
+    updateDocsEditorChips();
   }
 
   await fetchRuntimeInfo();

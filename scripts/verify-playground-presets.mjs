@@ -12,6 +12,13 @@ import {
   renderHighlightedCode,
   tokenize,
 } from "../public/playground/highlight.js";
+import {
+  buildImportSnippet,
+  extractImportedModules,
+  filterDocsIndex,
+  insertImportStatement,
+  renderDocsPanel,
+} from "../public/playground/docs.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -359,3 +366,429 @@ for (const deepNest of ["`${".repeat(10_000), "`${".repeat(10_000) + "}`".repeat
 }
 
 console.log("[PASS] Syntax highlighter verified (fidelity, TS/JSON/template tokens, edge cases, deep nesting, >256KiB guard, and XSS safety)");
+
+// 5. Verify public/playground/docs-index.json
+const docsIndexPath = path.join(rootDir, "public/playground/docs-index.json");
+assert.ok(fs.existsSync(docsIndexPath), `Missing ${docsIndexPath}`);
+const docsIndexRaw = fs.readFileSync(docsIndexPath, "utf8");
+const docsIndexBytes = Buffer.byteLength(docsIndexRaw, "utf8");
+assert.ok(docsIndexBytes < 768 * 1024, `docs-index.json too large: ${docsIndexBytes} bytes`);
+
+const docsIndex = JSON.parse(docsIndexRaw);
+assert.equal(typeof docsIndex, "object");
+assert.equal(docsIndex.version, 1, "Expected docsIndex.version === 1");
+assert.ok(docsIndex.globals && typeof docsIndex.globals === "object", "Missing globals entry in docs-index.json");
+assert.equal(docsIndex.globals.docUrl, "/modules/globals/");
+assert.ok(Array.isArray(docsIndex.globals.symbols) && docsIndex.globals.symbols.length >= 2);
+assert.ok(docsIndex.globals.symbols.some((s) => s.name === "Vael"));
+assert.ok(docsIndex.globals.symbols.some((s) => s.name === "console"));
+
+assert.ok(Array.isArray(docsIndex.modules), "Missing modules array in docs-index.json");
+assert.equal(docsIndex.modules.length, info.modules.length, "docs-index.json module count must match playground_info()");
+
+const resilienceMod = docsIndex.modules.find((m) => m.specifier === "vael:resilience");
+assert.ok(resilienceMod, "Missing vael:resilience module in docs-index.json");
+for (const privateType of ["PolicyOutT", "PolicyOutE", "PolicyModeOf"]) {
+  assert.equal(
+    resilienceMod.symbols.some((s) => s.name === privateType),
+    false,
+    `Private non-exported declaration ${privateType} must not be in vael:resilience docs`,
+  );
+}
+
+const sortedSpecs = docsIndex.modules.map((m) => m.specifier);
+const expectedSortedSpecs = [...info.modules].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+assert.deepEqual(sortedSpecs, expectedSortedSpecs, "docs-index.json modules must be sorted alphabetically and match info.modules 1:1");
+
+const RAW_HTML_TAG_RE = /<\/?(?:span|div|table|thead|tbody|tr|td|th|ul|li|pre|strong|em|code)\b|<a\s|<\/a>|<p(?:\s[^>]*)?>|<\/p>/;
+function assertNoRawHtml(value, label, { isCodeExample = false } = {}) {
+  if (typeof value !== "string" || !value) return;
+  if (!isCodeExample) {
+    const prose = value.replace(/`[^`]*`/g, "");
+    assert.equal(RAW_HTML_TAG_RE.test(prose), false, `Found raw HTML tag in ${label}: ${value.slice(0, 120)}`);
+  }
+  assert.equal(value.includes("vael-tok-"), false, `Found vael-tok- class in ${label}`);
+  assert.equal(value.includes("vael-type-link"), false, `Found vael-type-link class in ${label}`);
+  assert.equal(value.includes("vael-api-"), false, `Found vael-api- class in ${label}`);
+}
+
+function assertDocEntryFieldsClean(item, label) {
+  assertNoRawHtml(item.summary, `${label}.summary`);
+  if (Array.isArray(item.params)) {
+    for (const p of item.params) {
+      assertNoRawHtml(p.name, `${label}.param.${p.name}.name`);
+      assertNoRawHtml(p.type, `${label}.param.${p.name}.type`);
+      assertNoRawHtml(p.description, `${label}.param.${p.name}.description`);
+    }
+  }
+  if (Array.isArray(item.returns)) {
+    for (const r of item.returns) {
+      assertNoRawHtml(r.type, `${label}.return.type`);
+      assertNoRawHtml(r.description, `${label}.return.description`);
+    }
+  }
+  if (Array.isArray(item.overloads)) {
+    for (let i = 0; i < item.overloads.length; i++) {
+      const ov = item.overloads[i];
+      const ovLabel = `${label}.overload[${i}]`;
+      assertNoRawHtml(ov.signatureLabel, `${ovLabel}.signatureLabel`);
+      assertNoRawHtml(ov.summary, `${ovLabel}.summary`);
+      if (Array.isArray(ov.params)) {
+        for (const p of ov.params) {
+          assertNoRawHtml(p.name, `${ovLabel}.param.${p.name}.name`);
+          assertNoRawHtml(p.type, `${ovLabel}.param.${p.name}.type`);
+          assertNoRawHtml(p.description, `${ovLabel}.param.${p.name}.description`);
+        }
+      }
+      if (Array.isArray(ov.returns)) {
+        for (const r of ov.returns) {
+          assertNoRawHtml(r.type, `${ovLabel}.return.type`);
+          assertNoRawHtml(r.description, `${ovLabel}.return.description`);
+        }
+      }
+    }
+  }
+  if (Array.isArray(item.throws)) {
+    for (let i = 0; i < item.throws.length; i++) {
+      const t = item.throws[i];
+      const tLabel = `${label}.throws[${i}]`;
+      assertNoRawHtml(t.type, `${tLabel}.type`);
+      assertNoRawHtml(t.code, `${tLabel}.code`);
+      assertNoRawHtml(t.description, `${tLabel}.description`);
+    }
+  }
+  if (Array.isArray(item.examples)) {
+    for (let i = 0; i < item.examples.length; i++) {
+      assertNoRawHtml(item.examples[i], `${label}.examples[${i}]`, { isCodeExample: true });
+    }
+  }
+}
+
+for (const entry of [docsIndex.globals, ...docsIndex.modules]) {
+  assert.ok(typeof entry.specifier === "string" && entry.specifier.length > 0);
+  assert.ok(typeof entry.slug === "string" && entry.slug.length > 0);
+  assert.equal(entry.docUrl, `/modules/${entry.slug}/`);
+  assert.ok(typeof entry.summary === "string" && entry.summary.length > 0, `Empty summary for ${entry.specifier}`);
+  assertNoRawHtml(entry.summary, `${entry.specifier}.summary`);
+  assertNoRawHtml(entry.notes, `${entry.specifier}.notes`);
+  assert.ok(Array.isArray(entry.symbols) && entry.symbols.length > 0, `Empty symbols for ${entry.specifier}`);
+
+  for (const sym of entry.symbols) {
+    assert.ok(typeof sym.name === "string" && sym.name.length > 0);
+    assert.ok(typeof sym.kind === "string" && sym.kind.length > 0);
+    assert.ok(Array.isArray(sym.signatures) && sym.signatures.length > 0, `Empty signatures for ${entry.specifier}.${sym.name}`);
+    for (const sig of sym.signatures) {
+      assertNoRawHtml(sig, `${entry.specifier}.${sym.name}.signature`);
+    }
+    assertDocEntryFieldsClean(sym, `${entry.specifier}.${sym.name}`);
+    if (Array.isArray(sym.members)) {
+      for (const m of sym.members) {
+        assert.ok(Array.isArray(m.signatures) && m.signatures.length > 0, `Empty member signatures for ${entry.specifier}.${sym.name}.${m.name}`);
+        for (const sig of m.signatures) {
+          assertNoRawHtml(sig, `${entry.specifier}.${sym.name}.${m.name}.signature`);
+        }
+        assertDocEntryFieldsClean(m, `${entry.specifier}.${sym.name}.${m.name}`);
+      }
+    }
+  }
+}
+
+console.log(`[PASS] docs-index.json verified (globals + ${docsIndex.modules.length} modules, ${(docsIndexBytes / 1024).toFixed(1)} KiB, zero raw HTML)`);
+
+// 6. Unit-test public/playground/docs.js & static strict-CSP scan across all playground frontend files
+const cspTargets = [
+  "public/playground/docs.js",
+  "public/playground/app.js",
+  "public/playground/highlight.js",
+  "public/playground/ansi.js",
+  "public/playground/theme-init.js",
+  "src/pages/playground.astro",
+];
+for (const rel of cspTargets) {
+  const raw = fs.readFileSync(path.join(rootDir, rel), "utf8");
+  let src = raw;
+  if (rel.endsWith(".js")) {
+    src = raw.replace(/\/\*[\s\S]*?\*\/|(^|[^:])\/\/.*$/gm, (_, prefix = "") => prefix);
+  } else if (rel.endsWith(".astro")) {
+    src = raw.replace(/<!--[\s\S]*?-->/g, "");
+  }
+  assert.equal(/\.innerHTML\b/.test(src), false, `Found forbidden .innerHTML in ${rel}`);
+  assert.equal(/\.outerHTML\b/.test(src), false, `Found forbidden .outerHTML in ${rel}`);
+  assert.equal(/\binsertAdjacentHTML\b/.test(src), false, `Found forbidden insertAdjacentHTML in ${rel}`);
+  assert.equal(/\bdocument\.write\s*\(/.test(src), false, `Found forbidden document.write( in ${rel}`);
+
+  if (rel.endsWith(".astro")) {
+    assert.equal(/\bon[a-z]+\s*=/i.test(src), false, `Found forbidden inline event handler attribute in ${rel}`);
+    assert.equal(/\bstyle\s*=/i.test(src), false, `Found forbidden inline style= attribute in ${rel}`);
+    const scriptTagRe = /<script\b([^>]*)>/gi;
+    let scriptMatch;
+    while ((scriptMatch = scriptTagRe.exec(src)) !== null) {
+      assert.equal(
+        /\bsrc\s*=/i.test(scriptMatch[1]),
+        true,
+        `Found forbidden inline <script> without src in ${rel}: ${scriptMatch[0]}`,
+      );
+    }
+  }
+}
+
+const sampleImportCode = [
+  'import * as ansi from "vael:ansi";',
+  'import { format } from "vael:fmt/bytes";',
+  'import { format as fmtAgain } from "vael:fmt/bytes";',
+  'import { nope } from "vael:nonexistent";',
+  'const osMod = Vael.getBuiltInModule("vael:os");',
+].join("\n");
+assert.deepEqual(
+  extractImportedModules(sampleImportCode, info.modules),
+  ["vael:ansi", "vael:fmt/bytes", "vael:os"],
+);
+
+assert.equal(buildImportSnippet("vael:ansi"), 'import * as ansi from "vael:ansi";');
+assert.equal(buildImportSnippet("vael:fmt/strip-ansi-code"), 'import * as stripAnsiCode from "vael:fmt/strip-ansi-code";');
+assert.equal(buildImportSnippet("vael:console"), 'import * as vaelConsole from "vael:console";');
+assert.equal(buildImportSnippet("vael:crypto", "blake3", "function"), 'import { blake3 } from "vael:crypto";');
+assert.equal(buildImportSnippet("vael:html", "HtmlErrorCode", "type"), 'import type { HtmlErrorCode } from "vael:html";');
+
+// Verify safe import insertion & multi-line/multi-symbol deduplication
+const multilineSource = [
+  "// Leading comment",
+  "import {",
+  "  format,",
+  "  sprintf,",
+  '} from "vael:fmt";',
+  "",
+  "console.log(format, sprintf);",
+  "",
+].join("\n");
+
+const afterMultilineInsert = insertImportStatement(multilineSource, 'import { blake3 } from "vael:crypto";');
+assert.equal(afterMultilineInsert.inserted, true);
+assert.equal(
+  afterMultilineInsert.code,
+  [
+    "// Leading comment",
+    "import {",
+    "  format,",
+    "  sprintf,",
+    '} from "vael:fmt";',
+    'import { blake3 } from "vael:crypto";',
+    "",
+    "console.log(format, sprintf);",
+    "",
+  ].join("\n"),
+);
+
+assert.equal(
+  insertImportStatement(multilineSource, 'import { sprintf } from "vael:fmt";').inserted,
+  false,
+  "Must deduplicate symbol already imported in multi-line import block",
+);
+assert.equal(
+  insertImportStatement('import { a, blake3, b } from "vael:crypto";\n', 'import { blake3 } from "vael:crypto";').inserted,
+  false,
+  "Must deduplicate symbol in single-line multi-symbol import",
+);
+assert.equal(
+  insertImportStatement('import { blake30 } from "vael:crypto";\n', 'import { blake3 } from "vael:crypto";').inserted,
+  true,
+  "Must not treat prefix match blake30 as duplicate of blake3",
+);
+assert.equal(
+  insertImportStatement(
+    'import type {\n  ParseOptions,\n  HtmlErrorCode,\n} from "vael:html";\n',
+    'import type { HtmlErrorCode } from "vael:html";',
+  ).inserted,
+  false,
+  "Must deduplicate multi-line import type symbol",
+);
+assert.equal(
+  insertImportStatement('import * as ansi from "vael:ansi";\n', 'import * as ansi from "vael:ansi";').inserted,
+  false,
+);
+assert.deepEqual(insertImportStatement("", 'import { blake3 } from "vael:crypto";'), {
+  code: 'import { blake3 } from "vael:crypto";\n',
+  inserted: true,
+});
+assert.deepEqual(insertImportStatement("const x = 1;\n", 'import { blake3 } from "vael:crypto";'), {
+  code: 'import { blake3 } from "vael:crypto";\n\nconst x = 1;\n',
+  inserted: true,
+});
+assert.deepEqual(
+  insertImportStatement('import "vael:init";\nconst x = 1;\n', 'import { blake3 } from "vael:crypto";'),
+  {
+    code: 'import "vael:init";\nimport { blake3 } from "vael:crypto";\nconst x = 1;\n',
+    inserted: true,
+  },
+);
+
+const qMatches = filterDocsIndex(docsIndex, "querySelector");
+assert.ok(qMatches.some((m) => m.moduleSpec === "vael:html" && m.memberName === "querySelector"));
+const rMatches = filterDocsIndex(docsIndex, "resolveUrl");
+assert.ok(rMatches.some((m) => m.moduleSpec === "vael:html" && m.memberName === "resolveUrl"));
+const bMatches = filterDocsIndex(docsIndex, "blake3");
+assert.ok(bMatches.some((m) => m.moduleSpec === "vael:crypto" && m.symbolName === "blake3"));
+const envErrMatches = filterDocsIndex(docsIndex, "VAEL_ENV");
+assert.ok(envErrMatches.some((m) => m.moduleSpec === "vael:env"));
+const globalMatches = filterDocsIndex(docsIndex, "getBuiltInModule");
+assert.ok(globalMatches.some((m) => m.moduleSpec === "globals" && m.memberName === "getBuiltInModule"));
+
+function createDocsMockElement(tagName) {
+  let _text = "";
+  const attrs = {};
+  const listeners = {};
+  const el = {
+    tagName: tagName.toUpperCase(),
+    className: "",
+    dataset: {},
+    attributes: attrs,
+    children: [],
+    get firstChild() {
+      return el.children[0] || null;
+    },
+    get textContent() {
+      return _text + el.children.map((c) => c.textContent).join("");
+    },
+    set textContent(val) {
+      _text = String(val);
+      el.children = [];
+    },
+    setAttribute(name, value) {
+      attrs[name] = String(value);
+    },
+    getAttribute(name) {
+      return Object.hasOwn(attrs, name) ? attrs[name] : null;
+    },
+    addEventListener(type, fn) {
+      listeners[type] = listeners[type] || [];
+      listeners[type].push(fn);
+    },
+    appendChild(child) {
+      el.children.push(child);
+      return child;
+    },
+    removeChild(child) {
+      const idx = el.children.indexOf(child);
+      if (idx !== -1) el.children.splice(idx, 1);
+    },
+  };
+  return el;
+}
+
+const docsMockDoc = {
+  createElement: (tag) => createDocsMockElement(tag),
+  createTextNode: (val) => ({ nodeType: 3, tagName: "#TEXT", children: [], textContent: String(val) }),
+};
+
+const docsBox = createDocsMockElement("div");
+renderDocsPanel(docsBox, { docsIndex, selectedModule: "vael:html" }, docsMockDoc);
+assert.ok(docsBox.children.length > 1, "Expected rendered header + symbol cards for vael:html");
+
+const xssDocsIndex = {
+  version: 1,
+  globals: {
+    specifier: "globals",
+    slug: "globals",
+    docUrl: "/modules/globals/",
+    summary: '<img src=x onerror=alert(1)>',
+    symbols: [],
+  },
+  modules: [
+    {
+      specifier: "vael:xss",
+      slug: "vael-xss",
+      docUrl: "/modules/vael-xss/",
+      summary: '<img src=x onerror=alert(1)>',
+      notes: '<script>evil()</script>',
+      symbols: [
+        {
+          name: "xssTest",
+          kind: "function",
+          summary: 'Bad <img src=x onerror=alert(1)> summary',
+          signatures: ['export function xssTest(x: "<script>evil()</script>"): void;'],
+          params: [
+            {
+              name: '<img src=x onerror=alert(1)>',
+              type: '<script>evil()</script>',
+              description: 'Param desc <img src=x onerror=alert(1)>',
+            },
+          ],
+          returns: [
+            {
+              type: '<img src=x onerror=alert(1)>',
+              description: 'Return desc <script>evil()</script>',
+            },
+          ],
+          throws: [{ type: "Error", description: '<img src=x onerror=alert(1)>' }],
+          examples: ['const payload = "<img src=x onerror=alert(1)>";'],
+          members: [
+            {
+              name: "danger",
+              kind: "method",
+              summary: '<script>evil()</script>',
+              signatures: ['danger(): void;'],
+            },
+          ],
+        },
+        {
+          name: "xssOverloads",
+          kind: "function",
+          summary: 'Overload XSS <img src=x onerror=alert(1)>',
+          signatures: ['export function xssOverloads(a: string): void;'],
+          overloads: [
+            {
+              signatureLabel: 'xssOverloads(a: "<img src=x onerror=alert(1)>"): "<script>evil()</script>"',
+              summary: 'Overload summary <script>evil()</script>',
+              params: [
+                {
+                  name: 'p_<script>evil()</script>',
+                  type: '<img src=x onerror=alert(1)>',
+                  description: 'Overload param <img src=x onerror=alert(1)>',
+                },
+              ],
+              returns: [
+                {
+                  type: '<script>evil()</script>',
+                  description: 'Overload return <img src=x onerror=alert(1)>',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const xssDocsBox = createDocsMockElement("div");
+renderDocsPanel(xssDocsBox, { docsIndex: xssDocsIndex, selectedModule: "vael:xss" }, docsMockDoc);
+
+function assertDomTreeSafe(node) {
+  assert.equal("innerHTML" in node, false, "Mock DOM node must never have innerHTML set");
+  assert.notEqual(node.tagName, "IMG", "XSS must never create <img> elements");
+  assert.notEqual(node.tagName, "SCRIPT", "XSS must never create <script> elements");
+  if (node.attributes) {
+    for (const attrName of Object.keys(node.attributes)) {
+      assert.equal(attrName.toLowerCase().startsWith("on"), false, `Unexpected event attribute ${attrName}`);
+    }
+  }
+  for (const child of node.children || []) {
+    assertDomTreeSafe(child);
+  }
+}
+
+assertDomTreeSafe(xssDocsBox);
+assert.ok(xssDocsBox.textContent.includes("<img src=x onerror=alert(1)>"));
+assert.ok(xssDocsBox.textContent.includes("<script>evil()</script>"));
+assert.ok(xssDocsBox.textContent.includes("Param desc <img src=x onerror=alert(1)>"));
+assert.ok(xssDocsBox.textContent.includes("Return desc <script>evil()</script>"));
+assert.ok(xssDocsBox.textContent.includes("Overload summary <script>evil()</script>"));
+assert.ok(xssDocsBox.textContent.includes("Overload param <img src=x onerror=alert(1)>"));
+assert.ok(xssDocsBox.textContent.includes("Overload return <img src=x onerror=alert(1)>"));
+
+const xssSearchBox = createDocsMockElement("div");
+renderDocsPanel(xssSearchBox, { docsIndex: xssDocsIndex, searchQuery: "onerror" }, docsMockDoc);
+assertDomTreeSafe(xssSearchBox);
+assert.ok(xssSearchBox.textContent.includes("<img src=x onerror=alert(1)>"));
+
+console.log("[PASS] public/playground/docs.js verified (imports, search, VAEL_* throws lookup, and XSS safety)");

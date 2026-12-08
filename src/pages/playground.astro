@@ -96,6 +96,7 @@ const themes = [
           <button id="btn-run-tests" type="button" class="pg-btn pg-btn-purple">Run Tests</button>
           <button id="btn-reset" type="button" class="pg-btn">Reset</button>
           <button id="btn-share" type="button" class="pg-btn">Share URL</button>
+          <button id="btn-docs" type="button" class="pg-btn" aria-controls="panel-docs" aria-pressed="false">Docs</button>
         </div>
 
         <div class="pg-toolbar-right">
@@ -191,6 +192,17 @@ const themes = [
               >
                 Virtual Files
               </button>
+              <button
+                id="tab-docs"
+                type="button"
+                class="pg-tab pg-tab-sans"
+                role="tab"
+                aria-selected="false"
+                tabindex="-1"
+                aria-controls="panel-docs"
+              >
+                Docs
+              </button>
             </div>
           </div>
 
@@ -226,6 +238,52 @@ const themes = [
             <p id="vfs-empty-hint" class="pg-empty-hint">
               Run the program to inspect created, modified, and binary files inside the isolated virtual filesystem.
             </p>
+          </div>
+
+          <div id="panel-docs" class="pg-panel pg-docs-panel" role="tabpanel" aria-labelledby="tab-docs" hidden>
+            <div class="pg-docs-controls">
+              <div class="pg-docs-search-row">
+                <label for="docs-search" class="sr-only">Search playground API documentation</label>
+                <input
+                  id="docs-search"
+                  type="search"
+                  class="pg-input pg-docs-search-input"
+                  placeholder="Search modules, symbols, methods, VAEL_* errors..."
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button id="docs-search-clear" type="button" class="pg-btn pg-btn-sm" hidden>Clear</button>
+              </div>
+
+              <div class="pg-docs-nav-row">
+                <div class="pg-docs-select-wrap">
+                  <label for="docs-module-select" class="pg-field-label">Module</label>
+                  <select id="docs-module-select" class="pg-select pg-docs-module-select"></select>
+                </div>
+                <a
+                  id="docs-full-link"
+                  class="pg-btn pg-btn-sm pg-docs-full-link"
+                  href="/modules/overview/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Full page ↗
+                </a>
+              </div>
+
+              <div id="docs-editor-chips-wrap" class="pg-docs-chips-wrap" hidden>
+                <span class="pg-docs-chips-label">In Editor:</span>
+                <div
+                  id="docs-editor-chips"
+                  class="pg-docs-chips"
+                  role="group"
+                  aria-label="Modules imported in active editor file"
+                ></div>
+              </div>
+            </div>
+
+            <div id="docs-status" class="pg-docs-status" role="status" aria-live="polite" hidden></div>
+            <div id="docs-content" class="pg-docs-content"></div>
           </div>
         </section>
       </main>

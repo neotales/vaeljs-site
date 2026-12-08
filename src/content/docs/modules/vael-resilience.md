@@ -91,7 +91,7 @@ console.log(res.valueOr("unavailable"));
 <a class="vael-api-toc-item" href="#syncexecoptions"><div class="vael-api-toc-name"><code>SyncExecOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>Pipeline.executeSync</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Type Aliases (23)</div>
+<div class="vael-api-toc-cat">Type Aliases (20)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#resilienceerrorcode"><div class="vael-api-toc-name"><code>ResilienceErrorCode</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Machine-readable error codes raised on <code>ResilienceError.code</code>.</div></a>
 <a class="vael-api-toc-item" href="#resiliencereason"><div class="vael-api-toc-name"><code>ResilienceReason</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Lifecycle and rejection reason tags reported on <code>Outcome</code> (<code>kind: &quot;rejected&quot;</code>), <code>ResilienceError.reason</code>, and <code>ResilienceEvent.reason</code>.</div></a>
@@ -108,9 +108,6 @@ console.log(res.valueOr("unavailable"));
 <a class="vael-api-toc-item" href="#policymode"><div class="vael-api-toc-name"><code>PolicyMode</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Execution mode of a <code>PolicySpec</code> or <code>Pipeline</code> (<code>&quot;sync&quot;</code> or <code>&quot;async&quot;</code>).</div></a>
 <a class="vael-api-toc-item" href="#fallbackvalue"><div class="vael-api-toc-name"><code>FallbackValue</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Extract the success value type contributed by a <code>Policy.fallback</code> return value <code>R</code> (<code>T</code> for <code>Ok&lt;T, unknown&gt;</code>, <code>never</code> for <code>Fail</code>, or <code>R</code>...</div></a>
 <a class="vael-api-toc-item" href="#fallbackerror"><div class="vael-api-toc-name"><code>FallbackError</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Extract the error type contributed by a <code>Policy.fallback</code> return value <code>R</code> (<code>E</code> for <code>Fail&lt;unknown, E&gt;</code> or <code>Ok&lt;unknown, E&gt;</code>, otherwise...</div></a>
-<a class="vael-api-toc-item" href="#policyoutt"><div class="vael-api-toc-name"><code>PolicyOutT</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc"></div></a>
-<a class="vael-api-toc-item" href="#policyoute"><div class="vael-api-toc-name"><code>PolicyOutE</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc"></div></a>
-<a class="vael-api-toc-item" href="#policymodeof"><div class="vael-api-toc-name"><code>PolicyModeOf</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc"></div></a>
 <a class="vael-api-toc-item" href="#pipelineint"><div class="vael-api-toc-name"><code>PipelineInT</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Intersection of input value constraints required across all <code>Policies</code> in a <code>Pipeline</code>.</div></a>
 <a class="vael-api-toc-item" href="#pipelineine"><div class="vael-api-toc-name"><code>PipelineInE</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Intersection of input error constraints required across all <code>Policies</code> in a <code>Pipeline</code>.</div></a>
 <a class="vael-api-toc-item" href="#pipelineoutt"><div class="vael-api-toc-name"><code>PipelineOutT</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Union of additional success value types contributed by policies (such as <code>Policy.fallback</code>) in a <code>Pipeline</code>.</div></a>
@@ -1443,21 +1440,6 @@ value `R` (`T` for `Ok<T, unknown>`, `never` for `Fail`, or `R` directly).
 Extract the error type contributed by a `Policy.fallback` return value `R`
 (`E` for `Fail<unknown, E>` or `Ok<unknown, E>`, otherwise `never`).
 
-### PolicyOutT
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">type</span> PolicyOutT&lt;P&gt; = P <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">infer</span> OutT, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>&gt; ? OutT : <span class="vael-tok-kw">never</span>;</code></pre>
-
-### PolicyOutE
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">type</span> PolicyOutE&lt;P&gt; = P <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">infer</span> OutE, <span class="vael-tok-kw">any</span>&gt; ? OutE : <span class="vael-tok-kw">never</span>;</code></pre>
-
-### PolicyModeOf
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">type</span> PolicyModeOf&lt;P&gt; = P <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">infer</span> Mode&gt; ? Mode : <span class="vael-tok-str">&quot;sync&quot;</span>;</code></pre>
-
 ### PipelineInT
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1496,7 +1478,7 @@ a `Pipeline`.
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> PipelineOutT&lt;Policies <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>&gt;[]&gt; =
-  <a class="vael-type-link" href="#policyoutt">PolicyOutT</a>&lt;Policies[<span class="vael-tok-kw">number</span>]&gt;;</code></pre>
+  PolicyOutT&lt;Policies[<span class="vael-tok-kw">number</span>]&gt;;</code></pre>
 
 Union of additional success value types contributed by policies (such as
 `Policy.fallback`) in a `Pipeline`.
@@ -1505,7 +1487,7 @@ Union of additional success value types contributed by policies (such as
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> PipelineOutE&lt;Policies <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>&gt;[]&gt; =
-  <a class="vael-type-link" href="#policyoute">PolicyOutE</a>&lt;Policies[<span class="vael-tok-kw">number</span>]&gt;;</code></pre>
+  PolicyOutE&lt;Policies[<span class="vael-tok-kw">number</span>]&gt;;</code></pre>
 
 Union of additional error types contributed by policies (such as
 `Policy.fallback`) in a `Pipeline`.
@@ -1514,7 +1496,7 @@ Union of additional error types contributed by policies (such as
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> PipelineMode&lt;Policies <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#policyspec">PolicySpec</a>&lt;<span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>&gt;[]&gt; =
-  [Policies[<span class="vael-tok-kw">number</span>]] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-str">&quot;sync&quot;</span> : <a class="vael-type-link" href="#policymodeof">PolicyModeOf</a>&lt;Policies[<span class="vael-tok-kw">number</span>]&gt;;</code></pre>
+  [Policies[<span class="vael-tok-kw">number</span>]] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <span class="vael-tok-str">&quot;sync&quot;</span> : PolicyModeOf&lt;Policies[<span class="vael-tok-kw">number</span>]&gt;;</code></pre>
 
 Effective execution mode (`"sync"` or `"async"`) derived from `Policies`.
 
