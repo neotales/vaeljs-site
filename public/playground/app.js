@@ -258,7 +258,10 @@ function updateEditorReadout() {
   const content = state.files[state.activeFile] ?? "";
   const lines = content.length === 0 ? 1 : content.split("\n").length;
   const bytes = textEncoder.encode(content).length;
-  const isTs = state.activeFile.endsWith(".ts") || state.activeFile.endsWith(".mts");
+  const isTs =
+    state.activeFile.endsWith(".ts") ||
+    state.activeFile.endsWith(".mts") ||
+    state.activeFile.endsWith(".vts");
 
   el.editorFileInfo.textContent = `Active: ${state.activeFile} · Entry: ${state.entry} · Mode: ${state.mode}`;
 
@@ -849,7 +852,7 @@ function handleDocsInsert(snippet, mode = "cursor") {
 
   if (mode === "import") {
     if (!/\.(?:[cm]?[jt]s|v[jt]s)$/i.test(state.activeFile)) {
-      showNotice(`Switch to a .ts/.js file to insert imports (current: ${state.activeFile})`);
+      showNotice(`Switch to a .ts/.mts/.vts/.js/.mjs/.vjs file to insert imports (current: ${state.activeFile})`);
       return;
     }
 
@@ -1263,7 +1266,14 @@ function initEditorControls() {
 
   el.btnSetEntry.addEventListener("click", () => {
     state.entry = state.activeFile;
-    if (state.entry.endsWith(".test.ts") || state.entry.endsWith(".test.mts") || state.entry.endsWith(".test.js")) {
+    if (
+      state.entry.endsWith(".test.ts") ||
+      state.entry.endsWith(".test.mts") ||
+      state.entry.endsWith(".test.vts") ||
+      state.entry.endsWith(".test.js") ||
+      state.entry.endsWith(".test.mjs") ||
+      state.entry.endsWith(".test.vjs")
+    ) {
       state.mode = "test";
     } else {
       state.mode = "run";

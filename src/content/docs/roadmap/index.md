@@ -1,6 +1,6 @@
 ---
 title: Public Roadmap
-description: Transparent release status for VaelJS v0.0.0-alpha.9 (latest full release), v0.0.0-alpha.8 and earlier alpha.0–alpha.7 milestones, crates.io and npm @neotales/types-vaeljs publication, and gated future milestones.
+description: Transparent release status for VaelJS v0.0.0-alpha.11 (latest full release), earlier alpha.0–alpha.9 milestones, crates.io publication, and gated future milestones.
 ---
 
 VaelJS is developed openly with an explicit contract: ship verified features cleanly, document limits honestly, and avoid promising unbuilt integrations before their foundations exist.
@@ -9,9 +9,23 @@ VaelJS is developed openly with an explicit contract: ship verified features cle
 VaelJS is **MIT-licensed and open source**. No paid support tiers are offered right now; community sponsorships and Bitcoin funding options will be considered after a few releases.
 :::
 
-## Shipped in `v0.0.0-alpha.9` (Latest Full Release)
+## Shipped in `v0.0.0-alpha.11` (Latest Full Release)
 
-`v0.0.0-alpha.9` is the latest full release on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.9) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets**, CycloneDX/SPDX SBOMs, SLSA build provenance + SPDX + both CycloneDX attestations, all **15/15 workspace crates** (`0.0.0-alpha.9`) on [crates.io](https://crates.io/crates/vaeljs-lite-core), and the **`@neotales/types-vaeljs`** ESM npm types package. It supersedes `v0.0.0-alpha.8` — which published all 15/15 workspace crates (`0.0.0-alpha.8`) to `crates.io` before `actions/attest@v4.2.2` rejected `cargo-cyclonedx` CycloneDX JSON missing `serialNumber` under `SOURCE_DATE_EPOCH` — adding deterministic RFC 4122 UUIDv5 `serialNumber` injection and strict CycloneDX/SPDX schema assertions alongside **+30 `vael:*` modules** across both `vjs` (**110 modules**: `68` default + `3` opt-in `vael:*` + `39` `node:*`) and `vjs-lite` (**92 default modules**: `62` `vael:*` + `30` `node:*`), expanding the Wasm Playground (`wasm32-unknown-unknown`) to **32 `vael:*` modules** across **8 curated presets**, adding complete `@throws` + `VAEL_*` JSDoc error coverage and 4 new parser fuzz harnesses, and achieving `0` open CodeQL/Dependabot alerts (`serde_json 1.0.157`):
+`v0.0.0-alpha.11` is the latest full release on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.11) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets**, CycloneDX/SPDX SBOMs, SLSA build provenance, and all **15/15 workspace crates** (`0.0.0-alpha.11`) on [crates.io](https://crates.io/crates/vaeljs-lite-core). It supersedes the partial `v0.0.0-alpha.10` crates.io publish (crates 1–11 published; crate #12 `vaeljs-lite-core` failed tarball verification on a cross-crate `include_str!`; the GitHub Release was cancelled). There are no public API changes from that cancelled tag. The tag-triggered `@neotales/types-vaeljs` npm workflow remains paused pending npm Trusted Publishing setup.
+
+| Area | What Shipped in `v0.0.0-alpha.11` (Superseding Partial `v0.0.0-alpha.10`) |
+| --- | --- |
+| **Packaging** | Shared `vael:keepass` JS facade moved into `vaeljs-std` so `vaeljs-lite-core` packages standalone. `eng/package-preflight.py` rejects cross-crate `include_str!` / `include_bytes!` escapes. |
+| **`vael:keepass`** | Native KDBX 3/4 vaults on `vjs` and `vjs-lite` (`neotales-keepass 0.0.0-alpha.6`). New databases write KDBX 4.1 / Argon2id / AES-256-CBC / GZip. Secrets stay behind explicit `reveal*`. File writes are symlink-safe and `0o600`. Absent on `wasm32`. |
+| **Post-Quantum `vael:age` & `vael:ssh`** | Breaking default: `generateIdentity()` returns ML-KEM-768+X25519 (`age1pq1...`); `{ algorithm: "x25519" }` restores the legacy pair. `inspect()` plus 147/147 C2SP/CCTV vectors (17 PQ hybrid). `vael:ssh` pins OpenSSH 10.6 composite ML-DSA host keys by wire blob (`neotales-ssh 0.0.0-alpha.5`, `neotales-x509 0.0.0-alpha.6`). |
+| **`.vjs` / `.vts`** | First-class ESM extensions across `vjs`, `vjs-lite`, `vjs lsp`, `vael.jsonc`, `npm:`, and Wasm. `.d.vts` is rejected. |
+| **Dependency stack** | `neotales-dbapi*` / `neotales-migration*` `0.0.0-alpha.3`; `neotales-resilience` / `neotales-retry` `0.0.0-alpha.2`. |
+| **Playground docs viewer** | In-browser API viewer on [`/playground/`](/playground/) over the 32 Wasm `vael:*` modules. `vael:keepass` stays native-only. |
+| **Module counts** | `vjs` **111** (108 default: 69 `vael:*` + 39 `node:*`, plus 3 opt-in messaging). `vjs-lite` **93 default** (63 `vael:*` + 30 `node:*`). `wasm32` stays at **32** `vael:*`. |
+
+## Shipped in `v0.0.0-alpha.9`
+
+`v0.0.0-alpha.9` shipped on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.9) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets**, CycloneDX/SPDX SBOMs, SLSA build provenance + SPDX + both CycloneDX attestations, all **15/15 workspace crates** (`0.0.0-alpha.9`) on [crates.io](https://crates.io/crates/vaeljs-lite-core), and the **`@neotales/types-vaeljs`** ESM npm types package. It supersedes `v0.0.0-alpha.8` — which published all 15/15 workspace crates (`0.0.0-alpha.8`) to `crates.io` before `actions/attest@v4.2.2` rejected `cargo-cyclonedx` CycloneDX JSON missing `serialNumber` under `SOURCE_DATE_EPOCH` — adding deterministic RFC 4122 UUIDv5 `serialNumber` injection and strict CycloneDX/SPDX schema assertions alongside **+30 `vael:*` modules** across both `vjs` (**110 modules**: `68` default + `3` opt-in `vael:*` + `39` `node:*`) and `vjs-lite` (**92 default modules**: `62` `vael:*` + `30` `node:*`), expanding the Wasm Playground (`wasm32-unknown-unknown`) to **32 `vael:*` modules** across **8 curated presets**, adding complete `@throws` + `VAEL_*` JSDoc error coverage and 4 new parser fuzz harnesses, and achieving `0` open CodeQL/Dependabot alerts (`serde_json 1.0.157`):
 
 | Area | What Shipped in `v0.0.0-alpha.9` (Superseding `v0.0.0-alpha.8` Crates-Only Release) |
 | --- | --- |
@@ -68,8 +82,8 @@ VaelJS is **MIT-licensed and open source**. No paid support tiers are offered ri
 ## Launched (M10)
 
 - **M10 — `vaeljs.com` Docs Sync & Interactive Playground (`/playground/`):**
-  - **Docs & Scorecard Sync (Done):** Complete 110-module API reference (with `@throws` + `VAEL_*` Exceptions blocks), live Node.js `v22.14.0` + WPT conformance scorecard, and practical How-To guides.
-  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` compiled to `wasm32` (expanded to **32 `vael:*` modules** across **8 curated presets** in `v0.0.0-alpha.8`) against a virtual in-memory filesystem at **$0/mo** on Cloudflare Static Assets. See the [Interactive Playground Design](/architecture/playground/).
+  - **Docs & Scorecard Sync (Done):** Complete 111-module API reference (with `@throws` + `VAEL_*` Exceptions blocks), live Node.js `v22.14.0` + WPT conformance scorecard, and practical How-To guides.
+  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` compiled to `wasm32` (**32 `vael:*` modules** across **8 curated presets**, plus an in-page docs viewer in `v0.0.0-alpha.11`) against a virtual in-memory filesystem at **$0/mo** on Cloudflare Static Assets. `.vjs` / `.vts` run; `vael:keepass` does not. See the [Interactive Playground Design](/architecture/playground/).
 
 ## Deferred & Gated Future Milestones
 
@@ -79,6 +93,6 @@ VaelJS is **MIT-licensed and open source**. No paid support tiers are offered ri
 
 ## Verification & Architecture Docs
 
-- **[Module Reference Overview](/modules/overview/):** Complete index of all 110 `vael:*` and `node:*` modules.
+- **[Module Reference Overview](/modules/overview/):** Complete index of all 111 `vael:*` and `node:*` modules.
 - **[Node.js Compatibility Matrix](/architecture/node-compat-matrix/):** Live Node `v22.14.0` & WPT URL conformance scorecard across all 39 `vjs` / 30 `vjs-lite` modules.
 - **[Validation, QA & Security Gates](/architecture/validation-and-security/):** 3-tier QA gates, Known Answer Test (KAT) targets, 13 `cargo-fuzz` parser harnesses, SBOM/SLSA provenance, and release signing architecture.

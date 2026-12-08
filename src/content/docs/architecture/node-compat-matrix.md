@@ -1,12 +1,12 @@
 ---
 title: "Node.js Compatibility Matrix"
-description: Live audit of all 72 Node.js 22/24 LTS built-in modules in VaelJS (39 shipped in vjs and 30 in vjs-lite in v0.0.0-alpha.8, plus wasm32 status), architectural divergences, and Node v22.14.0 + WPT conformance scorecard.
+description: Live audit of all 72 Node.js 22/24 LTS built-in modules in VaelJS (39 shipped in vjs and 30 in vjs-lite, live in v0.0.0-alpha.11, plus wasm32 status), architectural divergences, and Node v22.14.0 + WPT conformance scorecard.
 ---
 
 VaelJS treats `node:*` compatibility as an **opt-outable automation and npm-ESM interoperability layer** rather than a drop-in Node.js clone. This reference audits every built-in specifier in **Node.js 22 LTS (*Jod*)** and **Node.js 24 LTS (*Krypton*)** against **`vjs`** (V8), **`vjs-lite`** (QuickJS), and **`wasm32`**, backed by our pinned upstream conformance harness.
 
-:::note[Release Scope (`v0.0.0-alpha.8`)]
-All **39 `vjs` / 30 `vjs-lite`** `node:*` modules below (Initial Core, Tier 1, and Tier 2 — including `node:fs/promises`, `node:timers`, `node:timers/promises`, async `node:zlib`, async `node:crypto`, and `node:child_process.execFile` on native `vjs-lite` via `HostReactor` and `TimerQueue`) are live in **`v0.0.0-alpha.8`**. None of the `node:*` modules are available on `wasm32-unknown-unknown` (`vaeljs-node-core` requires native OS/filesystem/process surfaces).
+:::note[Release Scope (`v0.0.0-alpha.11`)]
+All **39 `vjs` / 30 `vjs-lite`** `node:*` modules below (Initial Core, Tier 1, and Tier 2 — including `node:fs/promises`, `node:timers`, `node:timers/promises`, async `node:zlib`, async `node:crypto`, and `node:child_process.execFile` on native `vjs-lite` via `HostReactor` and `TimerQueue`) are live in **`v0.0.0-alpha.11`**. The `node:*` surface is unchanged since `v0.0.0-alpha.8`. None of the `node:*` modules are available on `wasm32-unknown-unknown` (`vaeljs-node-core` requires native OS/filesystem/process surfaces).
 :::
 
 ## Summary Across 72 Node.js 22/24 Built-in Modules
@@ -78,7 +78,7 @@ Every skipped upstream Node test in `node-compat-tests.jsonc` is explicitly cate
 
 ---
 
-## Shipped `node:*` Modules in `v0.0.0-alpha.8` (39 `vjs` / 30 `vjs-lite`; 0 `wasm32`)
+## Shipped `node:*` Modules in `v0.0.0-alpha.11` (39 `vjs` / 30 `vjs-lite`; 0 `wasm32`)
 
 ### Initial Core (11 `vjs` / 11 `vjs-lite`)
 
@@ -113,7 +113,7 @@ Every skipped upstream Node test in `node-compat-tests.jsonc` is explicitly cate
 | [`node:timers/promises`](/modules/node-timers-promises/) | Yes (Tokio) | Yes (`TimerQueue`) | Promise-based `setTimeout`, `setInterval`, `setImmediate`, `scheduler.wait` (native builds with `timers` on `vjs-lite`; unavailable on `wasm32`). |
 | [`node:util`](/modules/node-util/) | Yes | Yes | `format`, `inspect`, `promisify`, `callbackify`, `deprecate`, `inherits`, `parseArgs`, `styleText`, `TextEncoder`, `TextDecoder`, `types`. |
 | [`node:util/types`](/modules/node-util-types/) | Yes | Yes | Engine tag checks (`isUint8Array`, `isDate`, `isRegExp`, `isPromise`, `isNativeError`, `isProxy`, etc.). |
-| [`node:zlib`](/modules/node-zlib/) | Sync + Async + Stream | Sync + Async + Stream | Sync `gzipSync`/`gunzipSync`/`deflateSync`/`inflateSync`/`brotli*`/`zstd*` + `crc32` + callback-async and streaming classes (`HostReactor` on `vjs-lite`). |
+| [`node:zlib`](/modules/node-zlib/) | Sync + Async + Stream | Sync + Async + Stream | Sync, callback-async, and streaming `gzip`/`gunzip`/`deflate`/`inflate`/`deflateRaw`/`inflateRaw`/`unzip` plus `crc32` (`HostReactor` on `vjs-lite`). No `brotli*` or `zstd*`. |
 
 ### Tier 2 — Networking & Diagnostics (14 `vjs` / 5 `vjs-lite`)
 

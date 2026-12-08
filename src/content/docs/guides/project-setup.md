@@ -5,8 +5,8 @@ description: How to configure vael.jsonc manifests and workspaces, emit .d.ts de
 
 This guide walks through setting up a new VaelJS TypeScript project from scratch — covering `vael.jsonc` manifests, monorepo workspaces, `.d.ts` declaration emission, `tsconfig.json`, `vjs lsp` editor integration, `vael.lock` + `.npmrc`, and test directory layout.
 
-:::note[Release Scope (`v0.0.0-alpha.9`)]
-All features documented in this guide — including `vjs lsp` (`vaeljs-lsp`), `vjs db migrate`, `vael:db/migrate`, `@neotales/types-vaeljs`, and the full **110-module `vjs` (107 default + 3 opt-in) / 92-default-module `vjs-lite`** standard library — are live in **`v0.0.0-alpha.9`**.
+:::note[Release Scope (`v0.0.0-alpha.11`)]
+All features documented in this guide — including `vjs lsp` (`vaeljs-lsp`), `vjs db migrate`, `vael:db/migrate`, `.vjs` / `.vts` modules, and the full **111-module `vjs` (108 default + 3 opt-in) / 93-default-module `vjs-lite`** standard library — are live in **`v0.0.0-alpha.11`**. Emit declarations with `vjs types`. The tag-triggered npm publish of `@neotales/types-vaeljs` is paused pending npm Trusted Publishing setup.
 :::
 
 ## 1. Recommended Project Layout
@@ -121,10 +121,10 @@ Any file inside a workspace member (or at the workspace root) can then import `@
 Both `vjs` and `vjs-lite` embed profile-accurate TypeScript declarations (`vaeljs-dts`). Materialize them into `./types` so external `tsc` checks and editors have exact signatures for `Vael`, `console`, `vael:*`, and `node:*`:
 
 ```sh
-# Emit the full vjs (V8, 110 modules) declaration tree into ./types
+# Emit the full vjs (V8, 111 modules) declaration tree into ./types
 vjs types --out-dir ./types
 
-# Or emit the vjs-lite (QuickJS, 92 default modules) profile if targeting portable scripts
+# Or emit the vjs-lite (QuickJS, 93 default modules) profile if targeting portable scripts
 vjs types --profile lite --out-dir ./types
 # Equivalent:
 vjs-lite types --out-dir ./types

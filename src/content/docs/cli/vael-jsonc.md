@@ -40,7 +40,7 @@ VaelJS projects use **`vael.jsonc`** for package metadata, `imports` maps, and m
 | `version` | No | Exact SemVer string (e.g., `1.2.3-alpha.1`). Ranges and tags are rejected. |
 | `description` | No | String up to 4,096 bytes. |
 | `authors` | No | Array of up to 64 non-empty strings (max 256 bytes each, trimmed). |
-| `exports` | No | String or object mapping `.` / `./subpath` to `./...` (`.ts`, `.mts`, `.js`, `.mjs`), max 1,024 entries. `"main"` is rejected. |
+| `exports` | No | String or object mapping `.` / `./subpath` to `./...` (`.ts`, `.mts`, `.vts`, `.js`, `.mjs`, `.vjs`), max 1,024 entries. `"main"` and `.d.vts` are rejected. |
 | `imports` | No | Object mapping exact keys or trailing-`/` prefixes to local paths or canonical schemes, max 1,024 entries. Bare targets are rejected. |
 | `workspaces` | No | Array of member directory patterns expanded deterministically by `Workspace::load`. |
 | `include` / `exclude` | No | Arrays of up to 256 relative glob strings (syntax-checked only; not applied at runtime). |

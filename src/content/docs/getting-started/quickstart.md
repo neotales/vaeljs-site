@@ -3,7 +3,7 @@ title: Quickstart
 description: Run your first TypeScript script, execute tests with vael:test, emit .d.ts declarations, and configure vael.jsonc.
 ---
 
-VaelJS executes ECMAScript modules (`.js`, `.mjs`) and erasable TypeScript (`.ts`, `.mts`) directly with no build or bundling step.
+VaelJS executes ECMAScript modules (`.js`, `.mjs`, `.vjs`) and erasable TypeScript (`.ts`, `.mts`, `.vts`) directly with no build or bundling step. `.vjs` and `.vts` are unconditionally ESM. Declaration files (`.d.ts`, `.d.mts`, `.d.vts`, `.d.cts`) are rejected.
 
 ## 1. Run Your First TypeScript Script
 

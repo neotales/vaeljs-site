@@ -191,7 +191,7 @@ export default defineConfig({
             { label: "Overview", slug: "modules/overview" },
             { label: "Globals (Vael & console)", slug: "modules/globals" },
             {
-              label: "vael:* Standard Library (71)",
+              label: "vael:* Standard Library (72)",
               collapsed: false,
               items: [
                 { label: "vael:age", slug: "modules/vael-age" },
@@ -226,6 +226,7 @@ export default defineConfig({
                 { label: "vael:fs/acl", slug: "modules/vael-fs-acl" },
                 { label: "vael:html", slug: "modules/vael-html" },
                 { label: "vael:http", slug: "modules/vael-http" },
+                { label: "vael:keepass", slug: "modules/vael-keepass" },
                 { label: "vael:linux/keyring", slug: "modules/vael-linux-keyring" },
                 { label: "vael:linux/libsecret", slug: "modules/vael-linux-libsecret" },
                 { label: "vael:linux/mounts", slug: "modules/vael-linux-mounts" },

@@ -3,7 +3,7 @@ title: Commands & Flags
 description: Exact CLI reference for vjs and vjs-lite subcommands (including vjs lsp and vjs db migrate), flags, environment variables, secret hygiene, exit codes, and argv[0] behavior.
 ---
 
-Both **`vjs`** and **`vjs-lite`** execute ECMAScript modules (`.js`, `.mjs`, extensionless) and erasable TypeScript (`.ts`, `.mts`), run isolated test suites, and emit `.d.ts` declarations. `vjs` also provides the **`lsp`** Language Server Protocol subcommand and **`db migrate`** SQL migration CLI.
+Both **`vjs`** and **`vjs-lite`** execute ECMAScript modules (`.js`, `.mjs`, `.vjs`, extensionless) and erasable TypeScript (`.ts`, `.mts`, `.vts`), run isolated test suites, and emit `.d.ts` declarations. `.vjs` and `.vts` are unconditionally ESM. `.d.vts` is rejected. `vjs` also provides the **`lsp`** Language Server Protocol subcommand and **`db migrate`** SQL migration CLI.
 
 ## Subcommands
 
@@ -127,7 +127,7 @@ vjs db migrate <subcommand> [options]
 | `--offline` | Both | Refuse network fetches for npm packages; resolve strictly from the verified CAS cache. |
 | `--no-npm` | Both | Disable `npm:` specifiers and `package.json` dependency/`#imports` resolution. |
 | `-h`, `--help` | Both | Print help (alone, after `test`, after `types`, after `lsp` in `vjs`, or after `--allow-remote` in `vjs`). |
-| `-V`, `--version` | Both | Print `<name> <version>` (e.g., `vjs 0.0.0-alpha.9`). |
+| `-V`, `--version` | Both | Print `<name> <version>` (e.g., `vjs 0.0.0-alpha.11`). |
 | `--` | Both | End option parsing so a file or glob starting with `-` can be passed. |
 
 ## Environment Variables

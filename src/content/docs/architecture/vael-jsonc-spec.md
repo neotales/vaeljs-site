@@ -56,8 +56,8 @@ Only `name` is required. Absent optional fields must be omitted; explicit `null`
 
 ### `exports`
 
-- Single string or non-empty object mapping `.` or `./subpath` keys to `./...` targets ending in `.ts`, `.mts`, `.js`, or `.mjs` (max `1,024` entries; keys `<= 512` bytes, targets `<= 1,024` bytes).
-- Rejects `*`, `?`, `.` / `..` segments, escaping paths, `.tsx`, `.jsx`, `.cts`, `.cjs`, `.d.ts`, JSON, Wasm, conditional export objects, and `null` exclusions.
+- Single string or non-empty object mapping `.` or `./subpath` keys to `./...` targets ending in `.ts`, `.mts`, `.vts`, `.js`, `.mjs`, or `.vjs` (max `1,024` entries; keys `<= 512` bytes, targets `<= 1,024` bytes).
+- Rejects `*`, `?`, `.` / `..` segments, escaping paths, `.tsx`, `.jsx`, `.cts`, `.cjs`, `.d.ts`, `.d.mts`, `.d.vts`, `.d.cts`, JSON, Wasm, conditional export objects, and `null` exclusions.
 - No `main` fallback: `"main"` is explicitly rejected with a message pointing to `exports`.
 
 ### `imports`

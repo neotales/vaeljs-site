@@ -950,7 +950,14 @@ Error codes reported on `SshError.code` (`name = "SshError"`).
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> SshHostTrustOptions =
   | {
-      <span class="vael-tok-cmt">/** Explicit SSH-format Ed25519 host public-key blob. @since 0.0.0-alpha.0 */</span>
+      <span class="vael-tok-cmt">/**
+       * Explicit SSH-format host public-key wire blob (max 16 KiB; supports
+       * classical `ssh-ed25519`/`ssh-rsa`/`ecdsa-sha2-nistp*`, pure ML-DSA,
+       * and OpenSSH 10.6+ composite PQ `ssh-mldsa44-ed25519` /
+       * `ssh-mldsa87-p384` keys).
+       *
+       * @since 0.0.0-alpha.0
+       */</span>
       hostKey: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
       <span class="vael-tok-cmt">/** Must be omitted when `hostKey` is provided. @since 0.0.0-alpha.0 */</span>
       knownHosts?: <span class="vael-tok-kw">undefined</span>;
@@ -958,7 +965,17 @@ Error codes reported on `SshError.code` (`name = "SshError"`).
   | {
       <span class="vael-tok-cmt">/** Must be omitted when `knownHosts` is provided. @since 0.0.0-alpha.0 */</span>
       hostKey?: <span class="vael-tok-kw">undefined</span>;
-      <span class="vael-tok-cmt">/** In-memory `known_hosts` host-key records. @since 0.0.0-alpha.0 */</span>
+      <span class="vael-tok-cmt">/**
+       * In-memory `known_hosts` host-key records.
+       *
+       * `neotales-ssh 0.0.0-alpha.5` prefers composite PQ host certificates
+       * (`ssh-mldsa44-ed25519-cert`, `ssh-mldsa87-p384-cert`) before raw keys
+       * during `knownHosts` negotiation. A server that advertises an
+       * untrusted composite host certificate therefore fails closed even when
+       * a matching raw `ssh-ed25519` line is present in `knownHosts`.
+       *
+       * @since 0.0.0-alpha.0
+       */</span>
       knownHosts: <span class="vael-tok-kw">string</span>;
     };</code></pre>
 

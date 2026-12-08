@@ -14,7 +14,7 @@ Core zero-`node_modules` ESM `npm:` loading, SHA-256/512 CAS caching, `vael.lock
 Three capabilities are kept strictly separate so enabling one does not silently pull in the others:
 
 1. **ESM `npm:` packages (`vaeljs-npm`):** Resolution, verified CAS extraction, and execution of strict ESM package graphs.
-2. **`node:*` compatibility (`vaeljs-node-core`):** Separately opt-outable (`--no-node-compat`) Node.js compatibility modules (**39** modules in `vjs` / **30** native modules in `vjs-lite` in `v0.0.0-alpha.8`, alongside **71** `vael:*` modules [68 default + 3 opt-in] in `vjs` and **62** default in `vjs-lite`, including `node:fs`, `node:fs/promises`, `node:timers`, `node:timers/promises`, `node:child_process`, `node:crypto`, `node:zlib`, `node:buffer`, `node:os`, `node:path`, `node:process`, `node:url`, and more; omitted on `wasm32`; see [Node Compatibility Matrix](/architecture/node-compat-matrix/)).
+2. **`node:*` compatibility (`vaeljs-node-core`):** Separately opt-outable (`--no-node-compat`) Node.js compatibility modules (**39** modules in `vjs` / **30** native modules in `vjs-lite` in `v0.0.0-alpha.11`, alongside **72** `vael:*` modules [69 default + 3 opt-in] in `vjs` and **63** default in `vjs-lite`, including `node:fs`, `node:fs/promises`, `node:timers`, `node:timers/promises`, `node:child_process`, `node:crypto`, `node:zlib`, `node:buffer`, `node:os`, `node:path`, `node:process`, `node:url`, and more; omitted on `wasm32`; see [Node Compatibility Matrix](/architecture/node-compat-matrix/)).
 3. **Project `package.json` & `vael.jsonc`:** Local projects can consume `package.json` `dependencies` and `#imports` alongside `vael.jsonc` `imports` and `workspaces`, without creating a `node_modules` tree.
 
 **Deliberate non-goals (fail closed):**
@@ -36,7 +36,7 @@ Three capabilities are kept strictly separate so enabling one does not silently 
    - Active resolution conditions are `["import", "default"]` in manifest key order (`node`, `node-addons`, `require`, `browser`, and `types` are not claimed).
    - Rejected `exports` targets never fall back to `main` or arbitrary deep file paths.
 4. **Strict ESM classification:**
-   - `.mjs` is always ESM; `.js` inside an npm package requires `"type": "module"` in its nearest `package.json`; `.ts`/`.mts` use erasable TypeScript stripping when permitted.
+   - `.mjs` and `.vjs` are always ESM. `.js` inside an npm package requires `"type": "module"` in its nearest `package.json`. `.vts` is always erasable TypeScript and unconditionally ESM. `.ts`/`.mts` use erasable TypeScript stripping when permitted. `.d.vts` is rejected.
 
 ## Reproducibility, CAS Cache & Security
 

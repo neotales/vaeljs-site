@@ -5,7 +5,7 @@
 
 export const MAX_HIGHLIGHT_CHARS = 262_144;
 
-const TS_EXTENSIONS = new Set([".ts", ".mts", ".cts", ".tsx", ".js", ".mjs", ".cjs", ".jsx"]);
+const TS_EXTENSIONS = new Set([".ts", ".mts", ".vts", ".cts", ".tsx", ".js", ".mjs", ".vjs", ".cjs", ".jsx"]);
 const JSON_EXTENSIONS = new Set([".json", ".jsonc"]);
 const TEMPLATE_EXTENSIONS = new Set([".tmpl", ".tpl", ".gotmpl", ".html", ".htm", ".xml", ".svg"]);
 

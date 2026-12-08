@@ -2,7 +2,7 @@
  * TypeScript AST-powered Node / JSR-style API Reference Generator for VaelJS.
  *
  * Parses `vaeljs-dts/types/**\/*.d.ts` via the TypeScript Compiler API and emits
- * one Starlight reference page per module (all 110 modules + globals + overview)
+ * one Starlight reference page per module (all 111 modules + globals + overview)
  * under `src/content/docs/modules/`.
  *
  * Usage:
@@ -167,7 +167,7 @@ const BUILTIN_TYPE_URLS: Record<string, string> = {
 };
 
 const MODULE_META: Record<string, ModuleMeta> = {
-  // vael:* Standard Library (71 modules)
+  // vael:* Standard Library (72 modules)
   "vael:age": {
     cargoFeature: "Always enabled in `vaeljs-core` (absent in `vaeljs-lite-core`)",
   },
@@ -279,6 +279,10 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "vael:http": {
     cargoFeature: "`vael-http` (enabled by default in `vaeljs-core`; absent in `vaeljs-lite-core`)",
+  },
+  "vael:keepass": {
+    cargoFeature: "`vael-keepass` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Native `vjs` and native `vjs-lite` only (KDBX 3/4 via `neotales-keepass`); absent on `wasm32` and from `vaeljs-playground-wasm`. In `virtual-fs` mode byte helpers still work and file helpers throw `VAEL_KEEPASS_UNSUPPORTED`.",
   },
   "vael:linux/keyring": {
     cargoFeature: "`vael-linux` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
@@ -2245,7 +2249,7 @@ VaelJS exposes a canonical, explicit module surface across both the full V8 runt
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.9\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} modules) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} modules) | Per-module features (enabled by default; \`--no-default-features\` to strip) |
+| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.11\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} modules) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} modules) | Per-module features (enabled by default; \`--no-default-features\` to strip) |
 
 ## Canonical \`vael:*\` Specifier Rules
 

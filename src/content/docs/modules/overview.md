@@ -1,13 +1,13 @@
 ---
 title: Modules Overview
-description: Complete index of all 110 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
+description: Complete index of all 111 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
 ---
 
 VaelJS exposes a canonical, explicit module surface across both the full V8 runtime (`vjs`) and the QuickJS runtime (`vjs-lite`). Built-in modules use the `vael:*` scheme, and opt-outable Node.js automation compatibility modules use the `node:*` scheme.
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0`–`v0.0.0-alpha.9` | `vjs` (V8: 110 modules) & `vjs-lite` (QuickJS: 92 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
+| `v0.0.0-alpha.0`–`v0.0.0-alpha.11` | `vjs` (V8: 111 modules) & `vjs-lite` (QuickJS: 93 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
 
 ## Canonical `vael:*` Specifier Rules
 
@@ -43,11 +43,11 @@ vjs-lite types --profile v8 > vjs.d.ts
 vjs types --out-dir ./types
 ```
 
-## `vael:*` Standard Library (71 Modules)
+## `vael:*` Standard Library (72 Modules)
 
 | Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Summary | Since |
 | --- | --- | --- | --- | --- |
-| [`vael:age`](/modules/vael-age/) | Yes | No | X25519 binary age v1 encryption, decryption, and keypair utilities. | `0.0.0-alpha.0` |
+| [`vael:age`](/modules/vael-age/) | Yes | No | Post-quantum hybrid (`mlkem768x25519`) and classical (`X25519`) binary age v1 encryption, decryption, header inspection, and keypair util... | `0.0.0-alpha.0` |
 | [`vael:amqp`](/modules/vael-amqp/) | Yes | No | Async AMQP 0-9-1 messaging client (`vael:amqp`). | `0.0.0-alpha.2` |
 | [`vael:ansi`](/modules/vael-ansi/) | Yes | Yes | Terminal ANSI escape sequences, SGR text styling, cursor and screen control, OSC 8 hyperlinks, synchronized output, and ANSI-aware text l... | `0.0.0-alpha.2` |
 | [`vael:archive`](/modules/vael-archive/) | Yes | Yes | Hardened archive creation, listing, reading, and extraction (`tar`, `tar.gz`, `tar.zst`, `zip`). | `0.0.0-alpha.2` |
@@ -79,6 +79,7 @@ vjs types --out-dir ./types
 | [`vael:fs/acl`](/modules/vael-fs-acl/) | Yes | Yes | Windows NTFS DACLs, extended POSIX.1e ACLs, extended attributes (`xattr`), and basic mode metadata. | `0.0.0-alpha.2` |
 | [`vael:html`](/modules/vael-html/) | Yes | Yes | Synchronous HTML5 parsing, CSS selector querying, DOM traversal, attribute and `dataset` helpers, URL resolution, and safe tree manipulat... | `0.0.0-alpha.8` |
 | [`vael:http`](/modules/vael-http/) | Yes | No | Go-style HTTP/1.1 server, ServeMux router, middleware, and immutable request/response types. | `0.0.0-alpha.0` |
+| [`vael:keepass`](/modules/vael-keepass/) | Yes | Yes | `vael:keepass` — headless KeePass KDBX 4.1 vault access. | `0.0.0-alpha.10` |
 | [`vael:linux/keyring`](/modules/vael-linux-keyring/) | Yes | Yes | Linux kernel `keyctl` session, user, and per-proc keyring secret storage. | `0.0.0-alpha.8` |
 | [`vael:linux/libsecret`](/modules/vael-linux-libsecret/) | Yes | Yes | Linux freedesktop.org Secret Service (`libsecret-1.so.0`) via lazy runtime `dlopen`. | `0.0.0-alpha.8` |
 | [`vael:linux/mounts`](/modules/vael-linux-mounts/) | Yes | Yes | Bounded `/proc/self/mountinfo` parser and active mount point lookup. | `0.0.0-alpha.8` |
