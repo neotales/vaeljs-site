@@ -9,7 +9,9 @@ VaelJS ships two standalone CLI binaries on [GitHub Releases](https://github.com
 
 The installers download a release archive over HTTPS (TLS 1.2 or newer), verify it against `SHA256SUMS.txt`, and install into `~/.vael` (`%USERPROFILE%\.vael` on Windows). They do not call the GitHub API. An omitted version is the one-line tag at `https://raw.githubusercontent.com/neotales/vaeljs/dev/latest.txt`, then [`https://vaeljs.com/latest.txt`](https://vaeljs.com/latest.txt) if that fetch fails. A script executed as a file reads `latest.txt` beside itself only when both of those fail.
 
-### Linux / macOS
+### Linux, macOS, and Windows Git Bash
+
+`install.sh` runs on Linux, macOS, and Windows Git Bash / MSYS2 / Cygwin (bash 3.2 or newer). Linux and macOS install the `.tar.gz` archives. Windows Git Bash installs the `.zip` archives.
 
 ```sh
 curl -fsSL https://vaeljs.com/install.sh | bash
@@ -23,11 +25,11 @@ curl -fsSL https://vaeljs.com/install.sh | bash -s -- --all
 curl -fsSL https://vaeljs.com/install.sh | bash -s -- --version v0.0.0-alpha.11
 ```
 
-`VAEL_VERSION`, `VAEL_BIN` (`vjs`, `vjs-lite`, or `all`), and `VAEL_INSTALL_DIR` set the same choices. The script never edits shell profiles. If `~/.vael/bin` is not on `PATH`, it prints the `export` line. `--no-modify-path` (or `VAEL_NO_MODIFY_PATH=1`) skips that hint. A checksum mismatch exits before extract. On Windows Git Bash, use the PowerShell installer below.
+`VAEL_VERSION`, `VAEL_BIN` (`vjs`, `vjs-lite`, or `all`), and `VAEL_INSTALL_DIR` set the same choices. The script never edits shell profiles. If `~/.vael/bin` is not on `PATH`, it prints the `export` line (and, on Git Bash, the Windows directory to add to the user `Path` by hand). `--no-modify-path` (or `VAEL_NO_MODIFY_PATH=1`) skips that hint. A checksum mismatch exits before extract. An archive member that is a symlink, a hardlink (`link to` or `->` in the tar listing, including a bsdtar line whose mode is still `-`), a path escape (`..`, a rooted path, a drive letter, or a backslash that leaves the extract root), or over the 256 MiB cap is rejected before extract. On Windows Git Bash, `Unblock-File` is best-effort and runs only after the checksum matches, when `powershell.exe` or `pwsh` is available.
 
-### Windows PowerShell
+### PowerShell
 
-Windows PowerShell 5.1 and PowerShell 7+:
+`install.ps1` runs on Windows PowerShell 5.1 and PowerShell 7+, and on Linux and macOS with PowerShell 7+.
 
 ```powershell
 irm https://vaeljs.com/install.ps1 | iex
@@ -39,9 +41,11 @@ irm https://vaeljs.com/install.ps1 | iex
 & ([scriptblock]::Create((irm https://vaeljs.com/install.ps1))) -Version v0.0.0-alpha.11
 ```
 
-The Windows installer computes the SHA-256 of the zip and compares it to `SHA256SUMS.txt` before it does anything else with the file. Only after that match does it call `Unblock-File` on the verified zip, extract it (rejecting entries that would escape the temp directory), and call `Unblock-File` again on the installed `.exe`. A mismatch throws and does not extract. Unless `-NoModifyPath` or `VAEL_NO_MODIFY_PATH=1` is set, it adds `%USERPROFILE%\.vael\bin` to the user `Path` without duplicating an existing entry.
+On Windows, the installer computes the SHA-256 of the zip and compares it to `SHA256SUMS.txt` before it does anything else with the file. Only after that match does it call `Unblock-File` on the verified zip, extract it (rejecting entries that would escape the temp directory, and refusing a tree whose bytes on disk exceed 256 MiB or that contains a reparse point or symlink), and call `Unblock-File` again on the installed `.exe`. A mismatch throws and does not extract. Unless `-NoModifyPath` or `VAEL_NO_MODIFY_PATH=1` is set, it adds the resolved `bin` directory to the current user's `Path` without duplicating an existing entry. That directory is `%USERPROFILE%\.vael\bin` expanded to an absolute path, or `<InstallDir>\bin` when `-InstallDir` or `VAEL_INSTALL_DIR` is set. It does not modify the system `Path` or rewrite unexpanded `%VAR%` entries.
 
-Binaries land in `~/.vael/bin`, bundled declarations in `~/.vael/types/<bin>/`, and `LICENSE.md` in `~/.vael/LICENSE.md`.
+On Linux and macOS, `install.ps1` downloads the `.tar.gz`, verifies SHA-256, and rejects a non-regular member, a hardlink (`link to` or `->` in the tar listing), a path escape, or an archive over the 256 MiB cap before extract. It does not edit `~/.bashrc` or `~/.zshrc`. If `bin` is not on `PATH`, it prints an `export` line. `Unblock-File` is Windows-only and is not called on Linux or macOS.
+
+Binaries land in `~/.vael/bin` (`<bin>.exe` on Windows), bundled declarations in `~/.vael/types/<bin>/`, and `LICENSE.md` in `~/.vael/LICENSE.md`.
 
 ## Prebuilt Release Binaries
 
