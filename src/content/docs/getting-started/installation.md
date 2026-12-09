@@ -1,9 +1,47 @@
 ---
 title: Installation
-description: Download prebuilt vjs and vjs-lite binaries across 6 targets, verify SHA-256 checksums, or build from source.
+description: Install vjs and vjs-lite with a checksum-verified one-liner, or download prebuilt archives and build from source.
 ---
 
 VaelJS ships two standalone CLI binaries on [GitHub Releases](https://github.com/neotales/vaeljs/releases): **`vjs`** (V8) and **`vjs-lite`** (QuickJS). Each archive includes the binary, `LICENSE.md`, and a profile-matched `types/` declaration directory.
+
+## Quick Install
+
+The installers download a release archive over HTTPS (TLS 1.2 or newer), verify it against `SHA256SUMS.txt`, and install into `~/.vael` (`%USERPROFILE%\.vael` on Windows). They do not call the GitHub API. An omitted version is the one-line tag at `https://raw.githubusercontent.com/neotales/vaeljs/dev/latest.txt`, then [`https://vaeljs.com/latest.txt`](https://vaeljs.com/latest.txt) if that fetch fails. A script executed as a file reads `latest.txt` beside itself only when both of those fail.
+
+### Linux / macOS
+
+```sh
+curl -fsSL https://vaeljs.com/install.sh | bash
+```
+
+Install only `vjs-lite`, both binaries, or a specific tag:
+
+```sh
+curl -fsSL https://vaeljs.com/install.sh | bash -s -- --lite
+curl -fsSL https://vaeljs.com/install.sh | bash -s -- --all
+curl -fsSL https://vaeljs.com/install.sh | bash -s -- --version v0.0.0-alpha.11
+```
+
+`VAEL_VERSION`, `VAEL_BIN` (`vjs`, `vjs-lite`, or `all`), and `VAEL_INSTALL_DIR` set the same choices. The script never edits shell profiles. If `~/.vael/bin` is not on `PATH`, it prints the `export` line. `--no-modify-path` (or `VAEL_NO_MODIFY_PATH=1`) skips that hint. A checksum mismatch exits before extract. On Windows Git Bash, use the PowerShell installer below.
+
+### Windows PowerShell
+
+Windows PowerShell 5.1 and PowerShell 7+:
+
+```powershell
+irm https://vaeljs.com/install.ps1 | iex
+```
+
+```powershell
+& ([scriptblock]::Create((irm https://vaeljs.com/install.ps1))) -Lite
+& ([scriptblock]::Create((irm https://vaeljs.com/install.ps1))) -All
+& ([scriptblock]::Create((irm https://vaeljs.com/install.ps1))) -Version v0.0.0-alpha.11
+```
+
+The Windows installer computes the SHA-256 of the zip and compares it to `SHA256SUMS.txt` before it does anything else with the file. Only after that match does it call `Unblock-File` on the verified zip, extract it (rejecting entries that would escape the temp directory), and call `Unblock-File` again on the installed `.exe`. A mismatch throws and does not extract. Unless `-NoModifyPath` or `VAEL_NO_MODIFY_PATH=1` is set, it adds `%USERPROFILE%\.vael\bin` to the user `Path` without duplicating an existing entry.
+
+Binaries land in `~/.vael/bin`, bundled declarations in `~/.vael/types/<bin>/`, and `LICENSE.md` in `~/.vael/LICENSE.md`.
 
 ## Prebuilt Release Binaries
 
