@@ -31,7 +31,7 @@ console.log(builtinModules.includes("fs"));
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (4)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#createrequire"><div class="vael-api-toc-name"><code>createRequire</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Unsupported CommonJS loader stub (Zero-CJS).</div></a>
+<a class="vael-api-toc-item" href="#createrequire"><div class="vael-api-toc-name"><code>createRequire</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Confined CommonJS loader factory.</div></a>
 <a class="vael-api-toc-item" href="#findpackagejson"><div class="vael-api-toc-name"><code>findPackageJSON</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Locate the nearest <code>package.json</code> file starting from <code>specifier</code>.</div></a>
 <a class="vael-api-toc-item" href="#isbuiltin"><div class="vael-api-toc-name"><code>isBuiltin</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>moduleName</code> names a built-in module (with or without <code>&quot;node:&quot;</code>).</div></a>
 <a class="vael-api-toc-item" href="#syncbuiltinesmexports"><div class="vael-api-toc-name"><code>syncBuiltinESMExports</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronize live bindings between ESM and CommonJS views of built-in modules.</div></a>
@@ -40,7 +40,7 @@ console.log(builtinModules.includes("fs"));
 <div class="vael-api-toc-cat">Interfaces (2)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#requireresolve"><div class="vael-api-toc-name"><code>RequireResolve</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolution function attached as <code>.resolve</code> on the loader returned by <code>createRequire()</code>.</div></a>
-<a class="vael-api-toc-item" href="#noderequire"><div class="vael-api-toc-name"><code>NodeRequire</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">CommonJS stub loader returned by <code>createRequire()</code>.</div></a>
+<a class="vael-api-toc-item" href="#noderequire"><div class="vael-api-toc-name"><code>NodeRequire</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Confined CommonJS loader returned by <code>createRequire()</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Constants (1)</div>
@@ -59,18 +59,30 @@ console.log(builtinModules.includes("fs"));
 ### createRequire
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createRequire(filename: <span class="vael-tok-kw">string</span> | import(<span class="vael-tok-str">&quot;node:url&quot;</span>).URL): <span class="vael-tok-kw">never</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createRequire(filename: <span class="vael-tok-kw">string</span> | import(<span class="vael-tok-str">&quot;node:url&quot;</span>).URL): <a class="vael-type-link" href="#noderequire">NodeRequire</a>;</code></pre>
 
-Unsupported CommonJS loader stub (Zero-CJS).
+Confined CommonJS loader factory.
 
-VaelJS is strictly ESM-only without CommonJS loading: calling `createRequire()`
-always throws an `Error` with `code = "ERR_UNSUPPORTED"`.
+User scripts stay strict ESM. `createRequire(filename)` returns a confined
+loader only when `filename` is an `npm://` URL already in the resolved
+npm graph (unless `--no-npm-cjs`) or a `file://` URL / path inside an
+embedder's opted-in `local_cjs_root`. Every other filename throws.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>filename</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | import(<span class="vael-tok-str">&quot;node:url&quot;</span>).URL</code></td><td>File path or <code>file://</code> URL used as the resolution anchor.</td></tr></tbody></table></div>
+- `vjs` and `vjs-lite`: works for in-graph `npm://` URLs and opted-in local
+  roots. A normal user `file:` script throws `ERR_UNSUPPORTED`.
+- `wasm32`: throws `ERR_UNSUPPORTED`. Wasm does not enable `node-compat`
+  or CommonJS.
+- `--no-npm-cjs` with no `local_cjs_root`: throws `ERR_UNSUPPORTED`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">never</span></code> — Never returns.</div></div>
+The returned loader cannot read host files outside its package or root,
+cannot load `.node` addons, and does not install `Buffer`, `process`, or
+timers on `globalThis`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — Always throws with <code>code = &quot;ERR_UNSUPPORTED&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>filename</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | import(<span class="vael-tok-str">&quot;node:url&quot;</span>).URL</code></td><td><code>npm://</code> URL, <code>file://</code> URL, or path used as the resolution anchor.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#noderequire">NodeRequire</a></code> — A confined CommonJS loader.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — <code>ERR_UNSUPPORTED</code> when <code>filename</code> is a normal user script, a path outside <code>local_cjs_root</code>, an unshipped builtin, or CommonJS is unavailable (<code>wasm32</code>, <code>--no-npm-cjs</code>, or no <code>node-compat</code>).<br><br><code>ERR_REQUIRE_ESM</code> when the confined loader targets an ECMAScript module.<br><br><code>ERR_INVALID_ARG_TYPE</code> when <code>filename</code> is not a string or URL.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -177,11 +189,13 @@ Resolve a module specifier relative to the base path of `createRequire()`.
 ```ts
 import { createRequire } from "node:module";
 
+const req = createRequire("npm://registry.npmjs.org/left-pad/1.3.0/0/index.js");
+console.log(req.resolve("./index.js"));
+
 try {
-  const req = createRequire(import.meta.url);
-  console.log(req.resolve("./config.json"));
+  createRequire(import.meta.url);
 } catch (err) {
-  console.error((err as NodeJS.ErrnoException).code); // "ERR_UNSUPPORTED" in VaelJS
+  console.error((err as { code?: string }).code); // "ERR_UNSUPPORTED"
 }
 ```
 
@@ -213,40 +227,42 @@ function inspectPaths(resolve: RequireResolve, id: string): string[] | null {
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> NodeRequire {
-  (id: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">never</span>;
+  (id: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">any</span>;
   resolve: <a class="vael-type-link" href="#requireresolve">RequireResolve</a>;
-  <span class="vael-tok-kw">readonly</span> cache: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;;
+  cache: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;;
   <span class="vael-tok-kw">readonly</span> extensions: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;;
   <span class="vael-tok-kw">readonly</span> main: <span class="vael-tok-kw">unknown</span>;
 }</code></pre>
 
-CommonJS stub loader returned by `createRequire()`.
+Confined CommonJS loader returned by `createRequire()`.
 
-VaelJS is ESM-only (Zero-CJS): invoking the returned function or `.resolve()`
-throws `TypeError` with `code = "ERR_UNSUPPORTED"`.
+On `vjs` and `vjs-lite` the function resolves only inside the `npm://`
+package or opted-in `local_cjs_root` that `createRequire` was anchored to.
+A user script never receives this object: `createRequire` throws first.
+`wasm32` does not return it.
 
 <div class="vael-api-sublabel">Call Signature</div>
-<pre class="vael-sig"><code>(id: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">never</span>;</code></pre>
+<pre class="vael-sig"><code>(id: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">any</span>;</code></pre>
 
-Always throws `ERR_UNSUPPORTED` because CommonJS loading is not supported in VaelJS.
+Load a confined CommonJS or JSON module.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>id</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Module specifier or path.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>id</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Relative specifier, <code>node:</code> builtin, or path inside the anchor.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">never</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">any</span></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code = &quot;ERR_UNSUPPORTED&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — <code>ERR_UNSUPPORTED</code> for host paths, undeclared packages, <code>.node</code> addons, and unshipped builtins.<br><br><code>ERR_REQUIRE_ESM</code> for ECMAScript targets.<br><br><code>ERR_INVALID_ARG_TYPE</code> when <code>id</code> is not a string.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
 import type { NodeRequire } from "node:module";
 
-function tryRequire(req: NodeRequire, id: string): void {
-  req(id); // Always throws ERR_UNSUPPORTED in VaelJS
+function tryRequire(req: NodeRequire, id: string): unknown {
+  return req(id);
 }
 ```
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>resolve</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#requireresolve">RequireResolve</a></code></td><td>Module path resolver (throws <code>ERR_UNSUPPORTED</code> when invoked).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>cache</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td>Empty read-only placeholder cache map.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>extensions</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td>Empty read-only extension handler map.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>main</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Always <code>undefined</code> (ESM runtime).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>resolve</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#requireresolve">RequireResolve</a></code></td><td>Module path resolver.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>cache</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td>Confined module cache. Deleting a cache entry drops it so the next load evaluates that module again. <code>cache</code> is writable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>extensions</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td>Empty read-only extension handler map.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>main</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Always <code>undefined</code> (ESM runtime).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 ## Constants
 

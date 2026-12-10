@@ -31,7 +31,7 @@ await rm("/tmp/vael-promises-demo", { recursive: true, force: true });
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (21)</div>
+<div class="vael-api-toc-cat">Functions (22)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#readfile"><div class="vael-api-toc-name"><code>readFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Asynchronously read the entire contents of <code>path</code> as bytes.</div></a>
 <a class="vael-api-toc-item" href="#writefile"><div class="vael-api-toc-name"><code>writeFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Asynchronously write <code>data</code> to <code>path</code>, replacing the file if it already exists.</div></a>
@@ -54,6 +54,7 @@ await rm("/tmp/vael-promises-demo", { recursive: true, force: true });
 <a class="vael-api-toc-item" href="#cp"><div class="vael-api-toc-name"><code>cp</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously copy files or directories from <code>src</code> to <code>dest</code>.</div></a>
 <a class="vael-api-toc-item" href="#truncate"><div class="vael-api-toc-name"><code>truncate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously truncate (or extend) the file at <code>path</code> to <code>len</code> bytes.</div></a>
 <a class="vael-api-toc-item" href="#watch"><div class="vael-api-toc-name"><code>watch</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return an async iterator yielding filesystem change events for <code>filename</code>.</div></a>
+<a class="vael-api-toc-item" href="#utimes"><div class="vael-api-toc-name"><code>utimes</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Filesystem access and copy mode constants.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (10)</div>
@@ -70,15 +71,17 @@ await rm("/tmp/vael-promises-demo", { recursive: true, force: true });
 <a class="vael-api-toc-item" href="#filehandle"><div class="vael-api-toc-name"><code>FileHandle</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Promise-based open file descriptor wrapper returned by <code>open()</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Type Aliases (2)</div>
+<div class="vael-api-toc-cat">Type Aliases (4)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#textencoding"><div class="vael-api-toc-name"><code>TextEncoding</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Supported text encodings for filesystem string operations.</div></a>
-<a class="vael-api-toc-item" href="#pathinput"><div class="vael-api-toc-name"><code>PathInput</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Filesystem path string or <code>file://</code> URL-like object.</div></a>
+<a class="vael-api-toc-item" href="#pathinput"><div class="vael-api-toc-name"><code>PathInput</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Filesystem path string, UTF-8 <code>Uint8Array</code> / <code>Buffer</code>, or <code>file://</code> URL-like object.</div></a>
+<a class="vael-api-toc-item" href="#pathlike"><div class="vael-api-toc-name"><code>PathLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Alias of PathInput.</div></a>
+<a class="vael-api-toc-item" href="#timelike"><div class="vael-api-toc-name"><code>TimeLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Timestamp accepted by <code>utimes</code>: a <code>Date</code>, finite Unix seconds, or a numeric string.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Constants (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#constants-1"><div class="vael-api-toc-name"><code>constants</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Filesystem access and copy mode constants.</div></a>
+<a class="vael-api-toc-item" href="#constants-1"><div class="vael-api-toc-name"><code>constants</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc"></div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
@@ -99,11 +102,11 @@ Asynchronously read the entire contents of `path` as bytes.
 
 Asynchronously read the entire contents of `path` as an encoded string.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Filesystem path or <code>file://</code> URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ encoding?: <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span> } | <span class="vael-tok-kw">null</span> | <a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding: <a class="vael-type-link" href="#textencoding">TextEncoding</a> }</code></td><td>Optional object with <code>encoding: null | undefined</code> (or <code>null</code>); Encoding name or <code>{ encoding }</code> object.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Filesystem path or <code>file://</code> URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ encoding?: <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span> } | <span class="vael-tok-kw">null</span> | <a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding: <a class="vael-type-link" href="#textencoding">TextEncoding</a> }</code></td><td>Optional object with <code>encoding: null | undefined</code> (or <code>null</code>).<br><br>Encoding name or <code>{ encoding }</code> object.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code> — Promise resolving to a <code>Buffer</code> (<code>Uint8Array</code> subclass) containing the file bytes.</li><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code> — Promise resolving to the decoded string contents.</li></ul></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>path</code> or <code>options</code> types; on invalid argument types or unknown encoding (<code>ERR_UNKNOWN_ENCODING</code>).</li><li><code>Error</code> — with <code>code</code> <code>&quot;ENOENT&quot;</code>, <code>&quot;EACCES&quot;</code>, <code>&quot;EISDIR&quot;</code>, <code>&quot;EINVAL&quot;</code>, <code>&quot;ERR_FS_FILE_TOO_LARGE&quot;</code>, or <code>&quot;EIO&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>path</code> or <code>options</code> types.<br><br>on invalid argument types or unknown encoding (<code>ERR_UNKNOWN_ENCODING</code>).</li><li><code>Error</code> — with <code>code</code> <code>&quot;ENOENT&quot;</code>, <code>&quot;EACCES&quot;</code>, <code>&quot;EISDIR&quot;</code>, <code>&quot;EINVAL&quot;</code>, <code>&quot;ERR_FS_FILE_TOO_LARGE&quot;</code>, or <code>&quot;EIO&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -211,14 +214,14 @@ console.log(info.isSymbolicLink());
 ### readdir
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> readdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: { withFileTypes?: <span class="vael-tok-kw">false</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>[]&gt;;
-<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> readdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options: { withFileTypes: <span class="vael-tok-kw">true</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dirent">Dirent</a>[]&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> readdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: { withFileTypes?: <span class="vael-tok-kw">false</span>; recursive?: <span class="vael-tok-kw">boolean</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>[]&gt;;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> readdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options: { withFileTypes: <span class="vael-tok-kw">true</span>; recursive?: <span class="vael-tok-kw">boolean</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dirent">Dirent</a>[]&gt;;</code></pre>
 
 Asynchronously read directory entry names.
 
 Asynchronously read directory entries as `Dirent` objects.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Directory path or <code>file://</code> URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ withFileTypes?: <span class="vael-tok-kw">false</span> } | { withFileTypes: <span class="vael-tok-kw">true</span> }</code></td><td>Optional <code>{ withFileTypes?: false }</code>; <code>{ withFileTypes: true }</code>.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Directory path or <code>file://</code> URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ withFileTypes?: <span class="vael-tok-kw">false</span>; recursive?: <span class="vael-tok-kw">boolean</span> } | { withFileTypes: <span class="vael-tok-kw">true</span>; recursive?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Optional <code>{ withFileTypes?: false }</code>.<br><br><code>{ withFileTypes: true }</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>[]&gt;</code> — Promise resolving to an array of entry names inside <code>path</code>.</li><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dirent">Dirent</a>[]&gt;</code> — Promise resolving to an array of <code>Dirent</code> objects inside <code>path</code>.</li></ul></div>
 
@@ -477,7 +480,7 @@ Asynchronously read the target of the symbolic link at `path` as a string.
 
 Asynchronously read the target of the symbolic link at `path` as raw bytes.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Symbolic link path or <code>file://</code> URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> } | <span class="vael-tok-kw">null</span> | <span class="vael-tok-str">&quot;buffer&quot;</span> | { encoding: <span class="vael-tok-str">&quot;buffer&quot;</span> }</code></td><td>Optional encoding (<code>&quot;utf8&quot;</code> default); <code>{ encoding: &quot;buffer&quot; }</code>.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Symbolic link path or <code>file://</code> URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> } | <span class="vael-tok-kw">null</span> | <span class="vael-tok-str">&quot;buffer&quot;</span> | { encoding: <span class="vael-tok-str">&quot;buffer&quot;</span> }</code></td><td>Optional encoding (<code>&quot;utf8&quot;</code> default).<br><br><code>{ encoding: &quot;buffer&quot; }</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code> — Promise resolving to the symlink target string.</li><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code> — Promise resolving to the symlink target as <code>Uint8Array</code>.</li></ul></div>
 
@@ -580,6 +583,34 @@ for await (const ev of watch("/tmp", { signal: ac.signal })) {
   console.log(ev.eventType, ev.filename);
   ac.abort();
 }
+```
+
+### utimes
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> utimes(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, atime: <a class="vael-type-link" href="#timelike">TimeLike</a>, mtime: <a class="vael-type-link" href="#timelike">TimeLike</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Filesystem access and copy mode constants.
+
+Change the access and modification times of `path`, following symbolic links.
+
+Regular files work on Linux, macOS, and Windows. Directory timestamps may throw
+`"EACCES"` on Windows. Available on `vjs` and native `vjs-lite`. Not available on `wasm32`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>File path, <code>Uint8Array</code> / <code>Buffer</code>, or <code>file://</code> URL.</td></tr><tr><td><code>atime</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#timelike">TimeLike</a></code></td><td>Access time as a <code>Date</code>, finite Unix seconds, or numeric string.</td></tr><tr><td><code>mtime</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#timelike">TimeLike</a></code></td><td>Modification time in the same forms as <code>atime</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise resolving when the timestamps are updated.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code</code> <code>&quot;ERR_INVALID_ARG_TYPE&quot;</code> for an invalid path or time type.</li><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> for <code>NaN</code> or non-finite times.</li><li><code>Error</code> — with <code>code</code> <code>&quot;ENOENT&quot;</code>, <code>&quot;EACCES&quot;</code>, <code>&quot;EINVAL&quot;</code>, or <code>&quot;EIO&quot;</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { stat, utimes, writeFile } from "node:fs/promises";
+
+await writeFile("/tmp/vael-utimes.txt", "t");
+await utimes("/tmp/vael-utimes.txt", new Date(), "1700000000");
+console.log((await stat("/tmp/vael-utimes.txt")).mtimeMs);
 ```
 
 ## Interfaces
@@ -745,6 +776,7 @@ console.log(s.isCharacterDevice());
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> Dirent {
   <span class="vael-tok-kw">readonly</span> name: <span class="vael-tok-kw">string</span>;
   <span class="vael-tok-kw">readonly</span> parentPath: <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">readonly</span> path: <span class="vael-tok-kw">string</span>;
   isFile(): <span class="vael-tok-kw">boolean</span>;
   isDirectory(): <span class="vael-tok-kw">boolean</span>;
   isSymbolicLink(): <span class="vael-tok-kw">boolean</span>;
@@ -752,7 +784,7 @@ console.log(s.isCharacterDevice());
 
 Directory entry returned by `readdir` with `withFileTypes: true`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Entry filename relative to the directory passed to <code>readdir</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>parentPath</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path to the parent directory containing this entry.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Basename of this directory entry.<br><br>Always the entry basename, never a relative path. With <code>{ recursive: true, withFileTypes: true }</code>, the containing directory is Dirent.parentPath. String-mode <code>{ recursive: true }</code> returns relative paths instead of <code>Dirent</code> objects.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>parentPath</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path to the parent directory containing this entry.<br><br>With <code>{ recursive: true, withFileTypes: true }</code>, this is the directory that contains the entry. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>path</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Legacy alias of Dirent.parentPath, matching Node 22.<br><br>Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -1284,9 +1316,34 @@ Supported text encodings for filesystem string operations.
 ### PathInput
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> PathInput = <span class="vael-tok-kw">string</span> | { <span class="vael-tok-kw">readonly</span> href: <span class="vael-tok-kw">string</span>; <span class="vael-tok-kw">readonly</span> protocol: <span class="vael-tok-kw">string</span> };</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> PathInput = <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | { <span class="vael-tok-kw">readonly</span> href: <span class="vael-tok-kw">string</span>; <span class="vael-tok-kw">readonly</span> protocol: <span class="vael-tok-kw">string</span> };</code></pre>
 
-Filesystem path string or `file://` URL-like object.
+Filesystem path string, UTF-8 `Uint8Array` / `Buffer`, or `file://` URL-like object.
+
+`SharedArrayBuffer` views and non-`Uint8Array` views throw `TypeError` with
+`code` `"ERR_INVALID_ARG_TYPE"`. A `Uint8Array` / `Buffer` that is not valid
+UTF-8, or that contains a NUL byte, throws `TypeError` with `code`
+`"ERR_INVALID_ARG_VALUE"`. Empty paths and string paths containing a NUL
+byte throw `Error` with `code` `"EINVAL"`. Available on `vjs` and native
+`vjs-lite`. Not available on `wasm32`.
+
+### PathLike
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> PathLike = <a class="vael-type-link" href="#pathinput">PathInput</a>;</code></pre>
+
+Alias of PathInput.
+
+Available on `vjs` and native `vjs-lite`. Not available on `wasm32`.
+
+### TimeLike
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> TimeLike = <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span>;</code></pre>
+
+Timestamp accepted by `utimes`: a `Date`, finite Unix seconds, or a numeric string.
+
+Available on `vjs` and native `vjs-lite`. Not available on `wasm32`.
 
 ## Constants
 
@@ -1294,8 +1351,6 @@ Filesystem path string or `file://` URL-like object.
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> constants: <a class="vael-type-link" href="#fsconstants">FsConstants</a>;</code></pre>
-
-Filesystem access and copy mode constants.
 
 ## Default Export
 
@@ -1345,6 +1400,8 @@ Filesystem access and copy mode constants.
   truncate: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#truncate">truncate</a>;
   <span class="vael-tok-cmt">/** Asynchronously watch for file changes. @since 0.0.0-alpha.2 */</span>
   watch: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#watch">watch</a>;
+  <span class="vael-tok-cmt">/** Change file access and modification times. @since 0.0.0-alpha.12 */</span>
+  utimes: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#utimes">utimes</a>;
   <span class="vael-tok-cmt">/** Filesystem access and copy mode constants. @since 0.0.0-alpha.0 */</span>
   <span class="vael-tok-kw">readonly</span> constants: <a class="vael-type-link" href="#fsconstants">FsConstants</a>;
 };

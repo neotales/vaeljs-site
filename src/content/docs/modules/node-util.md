@@ -33,7 +33,7 @@ console.log(parsed.values.flag, parsed.positionals);
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (9)</div>
+<div class="vael-api-toc-cat">Functions (11)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#format"><div class="vael-api-toc-name"><code>format</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Format a string using <code>printf</code>-style placeholders (<code>%s</code>, <code>%d</code>, <code>%i</code>, <code>%f</code>, <code>%j</code>, <code>%o</code>, <code>%O</code>, <code>%c</code>, <code>%%</code>).</div></a>
 <a class="vael-api-toc-item" href="#formatwithoptions"><div class="vael-api-toc-name"><code>formatWithOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Format a string using <code>printf</code>-style placeholders and <code>inspectOptions</code>.</div></a>
@@ -44,6 +44,8 @@ console.log(parsed.values.flag, parsed.positionals);
 <a class="vael-api-toc-item" href="#styletext"><div class="vael-api-toc-name"><code>styleText</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Apply ANSI/VT formatting <code>format</code> to <code>text</code>.</div></a>
 <a class="vael-api-toc-item" href="#stripvtcontrolcharacters"><div class="vael-api-toc-name"><code>stripVTControlCharacters</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Remove VT / ANSI escape sequences from <code>str</code>.</div></a>
 <a class="vael-api-toc-item" href="#isdeepstrictequal"><div class="vael-api-toc-name"><code>isDeepStrictEqual</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>val1</code> and <code>val2</code> are strictly deeply equal.</div></a>
+<a class="vael-api-toc-item" href="#debuglog"><div class="vael-api-toc-name"><code>debuglog</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Create a <code>NODE_DEBUG</code> logger for <code>section</code>.</div></a>
+<a class="vael-api-toc-item" href="#debug"><div class="vael-api-toc-name"><code>debug</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Alias of debuglog.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (2)</div>
@@ -52,7 +54,7 @@ console.log(parsed.values.flag, parsed.positionals);
 <a class="vael-api-toc-item" href="#textdecoder"><div class="vael-api-toc-name"><code>TextDecoder</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">WHATWG <code>TextDecoder</code> implementation.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (10)</div>
+<div class="vael-api-toc-cat">Interfaces (11)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#inspectoptions"><div class="vael-api-toc-name"><code>InspectOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options controlling <code>inspect()</code> and <code>formatWithOptions()</code> output.</div></a>
 <a class="vael-api-toc-item" href="#inspectfunction"><div class="vael-api-toc-name"><code>InspectFunction</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Callable <code>inspect</code> helper interface exposing <code>inspect.custom</code>.</div></a>
@@ -64,6 +66,7 @@ console.log(parsed.values.flag, parsed.positionals);
 <a class="vael-api-toc-item" href="#textdecoderoptions"><div class="vael-api-toc-name"><code>TextDecoderOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new TextDecoder(label, options)</code>.</div></a>
 <a class="vael-api-toc-item" href="#textdecodeoptions"><div class="vael-api-toc-name"><code>TextDecodeOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>TextDecoder.prototype.decode(input, options)</code>.</div></a>
 <a class="vael-api-toc-item" href="#utiltypes"><div class="vael-api-toc-name"><code>UtilTypes</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Runtime type-checking predicates exposed on <code>util.types</code> (<code>node:util/types</code>).</div></a>
+<a class="vael-api-toc-item" href="#debuglogger"><div class="vael-api-toc-name"><code>DebugLogger</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Debug logger created by debuglog.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (2)</div>
@@ -311,6 +314,58 @@ import { isDeepStrictEqual } from "node:util";
 
 console.log(isDeepStrictEqual({ a: [1, 2] }, { a: [1, 2] })); // true
 console.log(isDeepStrictEqual({ a: 1 }, { a: "1" })); // false
+```
+
+### debuglog
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> debuglog(section: <span class="vael-tok-kw">string</span>, callback?: (logger: <a class="vael-type-link" href="#debuglogger">DebugLogger</a>) =&gt; <span class="vael-tok-kw">void</span>): <a class="vael-type-link" href="#debuglogger">DebugLogger</a>;</code></pre>
+
+Create a `NODE_DEBUG` logger for `section`.
+
+Available in both `vjs` and `vjs-lite`, including `wasm32`. `NODE_DEBUG`
+is a comma- or whitespace-separated, case-insensitive list of section names
+with `*` glob support. Enabled loggers write `<SECTION> <pid>: ` plus the
+formatted message to stderr.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>section</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Debug section name such as <code>&quot;http&quot;</code> or <code>&quot;net&quot;</code>.</td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(logger: <a class="vael-type-link" href="#debuglogger">DebugLogger</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional function invoked once, on the first log call, with the logger.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#debuglogger">DebugLogger</a></code> — Logger function with an <code>enabled</code> property.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code = &quot;ERR_INVALID_ARG_TYPE&quot;</code> when <code>section</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { debuglog } from "node:util";
+
+const log = debuglog("http");
+console.log(log.enabled);
+log("status %s", "ok");
+```
+
+### debug
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> debug(section: <span class="vael-tok-kw">string</span>, callback?: (logger: <a class="vael-type-link" href="#debuglogger">DebugLogger</a>) =&gt; <span class="vael-tok-kw">void</span>): <a class="vael-type-link" href="#debuglogger">DebugLogger</a>;</code></pre>
+
+Alias of debuglog.
+
+Available in both `vjs` and `vjs-lite`, including `wasm32`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>section</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Debug section name.</td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(logger: <a class="vael-type-link" href="#debuglogger">DebugLogger</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional function invoked once on the first log call.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#debuglogger">DebugLogger</a></code> — Logger function with an <code>enabled</code> property.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code = &quot;ERR_INVALID_ARG_TYPE&quot;</code> when <code>section</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { debug } from "node:util";
+
+const log = debug("net");
+console.log(typeof log, log.enabled);
 ```
 
 ## Classes
@@ -1420,6 +1475,38 @@ import { types } from "node:util";
 console.log(types.isWeakSet(new WeakSet())); // true
 ```
 
+### DebugLogger
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> DebugLogger {
+  (...args: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;
+  enabled: <span class="vael-tok-kw">boolean</span>;
+}</code></pre>
+
+Debug logger created by debuglog.
+
+<div class="vael-api-sublabel">Call Signature</div>
+<pre class="vael-sig"><code>(...args: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Write a formatted debug line when this section is enabled.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Format string and substitution values, passed to <code>format</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when formatting the message fails.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { debuglog } from "node:util";
+
+const log = debuglog("http");
+log("request %s", "ok");
+```
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>enabled</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>NODE_DEBUG</code> enables this section.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr></tbody></table></div>
+
 ## Type Aliases
 
 ### ParseArgsToken
@@ -1566,6 +1653,10 @@ Runtime type-checking predicates (`node:util/types`).
   TextDecoder: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#textdecoder">TextDecoder</a>;
   <span class="vael-tok-cmt">/** Deep strict equality check. @since 0.0.0-alpha.2 */</span>
   isDeepStrictEqual: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#isdeepstrictequal">isDeepStrictEqual</a>;
+  <span class="vael-tok-cmt">/** Create a `NODE_DEBUG` logger. @since 0.0.0-alpha.12 */</span>
+  debuglog: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#debuglog">debuglog</a>;
+  <span class="vael-tok-cmt">/** Alias of `debuglog`. @since 0.0.0-alpha.12 */</span>
+  debug: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#debug">debug</a>;
   <span class="vael-tok-cmt">/** Runtime type-checking predicates (`node:util/types`). @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> types: <a class="vael-type-link" href="#utiltypes">UtilTypes</a>;
 };

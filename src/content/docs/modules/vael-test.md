@@ -88,7 +88,7 @@ Generator functions are rejected with `VAEL_TEST_UNSUPPORTED`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>name</code>; on invalid arguments or unknown options.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_TEST_DURING_RUN&quot;</code> or <code>&quot;VAEL_TEST_LIMIT&quot;</code>; with <code>code</code> <code>&quot;VAEL_TEST_DURING_RUN&quot;</code>, <code>&quot;VAEL_TEST_LIMIT&quot;</code>, <code>&quot;VAEL_TEST_UNSUPPORTED&quot;</code>, or <code>&quot;VAEL_TEST_NO_TIMER&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>name</code>.<br><br>on invalid arguments or unknown options.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_TEST_DURING_RUN&quot;</code> or <code>&quot;VAEL_TEST_LIMIT&quot;</code>.<br><br>with <code>code</code> <code>&quot;VAEL_TEST_DURING_RUN&quot;</code>, <code>&quot;VAEL_TEST_LIMIT&quot;</code>, <code>&quot;VAEL_TEST_UNSUPPORTED&quot;</code>, or <code>&quot;VAEL_TEST_NO_TIMER&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -195,7 +195,7 @@ console.log(err.code, err.failures.length); // "VAEL_TEST_FAILURES" 1
 
 Options accepted by `test(name, fn, options)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>timeout</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Per-test timeout in milliseconds (<code>1..=2_147_483_647</code>, default <code>30_000</code> in <code>vjs</code> V8). Supported in <code>vjs</code> and native <code>vjs-lite</code> builds with <code>timers</code>; throws <code>VAEL_TEST_NO_TIMER</code> when host timers are absent (such as <code>wasm32</code> or builds without <code>timers</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>timeout</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Per-test timeout in milliseconds (<code>1..=2_147_483_647</code>, default <code>30_000</code> in <code>vjs</code> V8).<br><br>Supported in <code>vjs</code> and native <code>vjs-lite</code> builds with <code>timers</code>; throws <code>VAEL_TEST_NO_TIMER</code> when host timers are absent (such as <code>wasm32</code> or builds without <code>timers</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 ### RunOptions
 

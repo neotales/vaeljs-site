@@ -32,10 +32,11 @@ process.exitCode = 0;
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (14)</div>
+<div class="vael-api-toc-cat">Functions (15)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#cwd"><div class="vael-api-toc-name"><code>cwd</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Return the current working directory.</div></a>
 <a class="vael-api-toc-item" href="#chdir"><div class="vael-api-toc-name"><code>chdir</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Change the current working directory to <code>directory</code>.</div></a>
+<a class="vael-api-toc-item" href="#getbuiltinmodule"><div class="vael-api-toc-name"><code>getBuiltinModule</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Return the already-built module object for a shipped <code>node:*</code> builtin.</div></a>
 <a class="vael-api-toc-item" href="#exit"><div class="vael-api-toc-name"><code>exit</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Terminate the process synchronously with <code>code</code>.</div></a>
 <a class="vael-api-toc-item" href="#nexttick"><div class="vael-api-toc-name"><code>nextTick</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Schedule <code>callback</code> to run on the next-tick queue after the current synchronous turn.</div></a>
 <a class="vael-api-toc-item" href="#uptime"><div class="vael-api-toc-name"><code>uptime</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the number of seconds the current process has been running.</div></a>
@@ -125,6 +126,33 @@ import { chdir, cwd } from "node:process";
 const prev = cwd();
 chdir("/tmp");
 chdir(prev);
+```
+
+### getBuiltinModule
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getBuiltinModule(specifier: <span class="vael-tok-kw">string</span>): object | <span class="vael-tok-kw">undefined</span>;</code></pre>
+
+Return the already-built module object for a shipped `node:*` builtin.
+
+`specifier` is normalized with a `node:` prefix when missing. Non-string
+arguments, prototype keys (`"toString"`, `"__proto__"`, `"constructor"`),
+and unshipped names (`"vm"`, `"node:vm"`) return `undefined` and never throw.
+`node:async_hooks` is the module on `vjs` and `undefined` on `vjs-lite`.
+`wasm32` does not install `node:process`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>specifier</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Builtin name, with or without a <code>node:</code> prefix.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">object | <span class="vael-tok-kw">undefined</span></code> — The shipped module object, or <code>undefined</code> when it is not in the active engine's map.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getBuiltinModule } from "node:process";
+
+const fs = getBuiltinModule("fs");
+const missing = getBuiltinModule("vm");
+console.log(typeof fs, missing);
 ```
 
 ### exit

@@ -7,7 +7,7 @@ VaelJS exposes a canonical, explicit module surface across both the full V8 runt
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0`–`v0.0.0-alpha.11` | `vjs` (V8: 111 modules) & `vjs-lite` (QuickJS: 93 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
+| `v0.0.0-alpha.0`–`v0.0.0-alpha.12` | `vjs` (V8: 111 modules) & `vjs-lite` (QuickJS: 93 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
 
 ## Canonical `vael:*` Specifier Rules
 
@@ -137,7 +137,7 @@ All `node:*` modules require the `node-compat` Cargo feature (enabled by default
 | [`node:dns`](/modules/node-dns/) | Yes | No | Node-compatible DNS name resolution and `Resolver` APIs (`node:dns`). | `0.0.0-alpha.2` |
 | [`node:dns/promises`](/modules/node-dns-promises/) | Yes | No | Node-compatible promise-based DNS resolution and `Resolver` APIs (`node:dns/promises`). | `0.0.0-alpha.2` |
 | [`node:events`](/modules/node-events/) | Yes | Yes | Node-compatible event emitter, async event helpers, and abort listener utilities. | `0.0.0-alpha.2` |
-| [`node:fs`](/modules/node-fs/) | Yes | Yes | Node-compatible synchronous and promise-based filesystem operations. | `0.0.0-alpha.0` |
+| [`node:fs`](/modules/node-fs/) | Yes | Yes | Node-compatible synchronous, callback, and promise-based filesystem operations. | `0.0.0-alpha.0` |
 | [`node:fs/promises`](/modules/node-fs-promises/) | Yes | Yes | Node-compatible promise-based filesystem operations. | `0.0.0-alpha.0` |
 | [`node:http`](/modules/node-http/) | Yes | No | Node-compatible HTTP/1.1 client and server APIs (`node:http`). | `0.0.0-alpha.2` |
 | [`node:https`](/modules/node-https/) | Yes | No | Node-compatible HTTPS (HTTP/1.1 over TLS) client and server APIs (`node:https`). | `0.0.0-alpha.2` |

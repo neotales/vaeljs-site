@@ -29,7 +29,7 @@ console.log(hostname(), homedir(), tmpdir());
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (11)</div>
+<div class="vael-api-toc-cat">Functions (13)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#platform"><div class="vael-api-toc-name"><code>platform</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Return the operating system platform identifier.</div></a>
 <a class="vael-api-toc-item" href="#arch"><div class="vael-api-toc-name"><code>arch</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Return the operating system CPU architecture identifier.</div></a>
@@ -42,12 +42,17 @@ console.log(hostname(), homedir(), tmpdir());
 <a class="vael-api-toc-item" href="#machine"><div class="vael-api-toc-name"><code>machine</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Return the machine type string.</div></a>
 <a class="vael-api-toc-item" href="#availableparallelism"><div class="vael-api-toc-name"><code>availableParallelism</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return an estimate of the default amount of parallelism a program should use.</div></a>
 <a class="vael-api-toc-item" href="#release"><div class="vael-api-toc-name"><code>release</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the operating system release string.</div></a>
+<a class="vael-api-toc-item" href="#userinfo"><div class="vael-api-toc-name"><code>userInfo</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Return the current user's uid, gid, username, home directory, and shell.</div></a>
+<a class="vael-api-toc-item" href="#networkinterfaces"><div class="vael-api-toc-name"><code>networkInterfaces</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Return a map of network interface name to address records.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (2)</div>
+<div class="vael-api-toc-cat">Interfaces (5)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#cpuinfo"><div class="vael-api-toc-name"><code>CpuInfo</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">CPU core descriptor returned in the array from <code>cpus()</code>.</div></a>
 <a class="vael-api-toc-item" href="#osconstants"><div class="vael-api-toc-name"><code>OsConstants</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Operating system constants exposed on <code>os.constants</code>.</div></a>
+<a class="vael-api-toc-item" href="#userinfo-1"><div class="vael-api-toc-name"><code>UserInfo</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">User identity returned by userInfo.</div></a>
+<a class="vael-api-toc-item" href="#userinfooptions"><div class="vael-api-toc-name"><code>UserInfoOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Encoding selector for userInfo.</div></a>
+<a class="vael-api-toc-item" href="#networkinterfaceinfo"><div class="vael-api-toc-name"><code>NetworkInterfaceInfo</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">One address record from networkInterfaces.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Constants (3)</div>
@@ -258,6 +263,85 @@ import { release } from "node:os";
 console.log(release());
 ```
 
+### userInfo
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> userInfo(): <a class="vael-type-link" href="#userinfo-1">UserInfo</a>&lt;<span class="vael-tok-kw">string</span>&gt;;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> userInfo(options: { encoding?: <span class="vael-tok-str">&quot;utf8&quot;</span> }): <a class="vael-type-link" href="#userinfo-1">UserInfo</a>&lt;<span class="vael-tok-kw">string</span>&gt;;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> userInfo(options: { encoding: <span class="vael-tok-str">&quot;buffer&quot;</span> }): <a class="vael-type-link" href="#userinfo-1">UserInfo</a>&lt;<a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a>&gt;;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> userInfo(options?: <a class="vael-type-link" href="#userinfooptions">UserInfoOptions</a>): <a class="vael-type-link" href="#userinfo-1">UserInfo</a>&lt;<span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a>&gt;;</code></pre>
+
+Return the current user's uid, gid, username, home directory, and shell.
+
+Available in both `vjs` and `vjs-lite` on Linux, macOS, and Windows.
+`wasm32` throws `ERR_UNSUPPORTED`.
+
+Return string user fields. Omitted `encoding` defaults to `"utf8"`.
+
+Return `Buffer` user fields.
+
+Return user fields as strings or `Buffer`s depending on `encoding`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ encoding?: <span class="vael-tok-str">&quot;utf8&quot;</span> } | { encoding: <span class="vael-tok-str">&quot;buffer&quot;</span> } | <a class="vael-type-link" href="#userinfooptions">UserInfoOptions</a></code></td><td>Encoding selector. <code>&quot;utf8&quot;</code> and omitted both return strings.<br><br>Encoding selector with <code>encoding</code> set to <code>&quot;buffer&quot;</code>.<br><br>Optional encoding selector.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link" href="#userinfo-1">UserInfo</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code> — User identity with string fields.</li><li><code class="vael-type-inline"><a class="vael-type-link" href="#userinfo-1">UserInfo</a>&lt;<a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a>&gt;</code> — User identity whose string fields are <code>Buffer</code>s.</li><li><code class="vael-type-inline"><a class="vael-type-link" href="#userinfo-1">UserInfo</a>&lt;<span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a>&gt;</code> — User identity. String fields are <code>Buffer</code>s when <code>encoding</code> is <code>&quot;buffer&quot;</code>.</li></ul></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code = &quot;ERR_UNSUPPORTED&quot;</code> on <code>wasm32</code> or when the host cannot identify the user.</li><li><code>TypeError</code> — with <code>code = &quot;ERR_INVALID_ARG_TYPE&quot;</code> when <code>options</code> is not an object.<br><br>with <code>code = &quot;ERR_INVALID_ARG_VALUE&quot;</code> when <code>encoding</code> is not <code>&quot;utf8&quot;</code> or <code>&quot;buffer&quot;</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { userInfo } from "node:os";
+
+const user = userInfo();
+console.log(user.username, user.homedir);
+const buffered = userInfo({ encoding: "buffer" });
+console.log(buffered.username.length);
+```
+
+```ts
+import { userInfo } from "node:os";
+
+console.log(userInfo({ encoding: "utf8" }).username);
+```
+
+```ts
+import { userInfo } from "node:os";
+
+console.log(userInfo({ encoding: "buffer" }).homedir.length);
+```
+
+```ts
+import { userInfo } from "node:os";
+
+const user = userInfo({ encoding: "utf8" });
+console.log(user.uid, user.gid);
+```
+
+### networkInterfaces
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> networkInterfaces(): <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <a class="vael-type-link" href="#networkinterfaceinfo">NetworkInterfaceInfo</a>[]&gt;;</code></pre>
+
+Return a map of network interface name to address records.
+
+Available in both `vjs` and `vjs-lite` on Linux, macOS, and Windows.
+`wasm32` throws `ERR_UNSUPPORTED`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <a class="vael-type-link" href="#networkinterfaceinfo">NetworkInterfaceInfo</a>[]&gt;</code> — Interface name to address list. The map has a null prototype.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code = &quot;ERR_UNSUPPORTED&quot;</code> on <code>wasm32</code> or when enumeration fails.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { networkInterfaces } from "node:os";
+
+const ifaces = networkInterfaces();
+const first = Object.values(ifaces)[0];
+console.log(first?.[0]?.address);
+```
+
 ## Interfaces
 
 ### CpuInfo
@@ -350,6 +434,54 @@ Operating system constants exposed on `os.constants`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>signals</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">number</span>&gt;&gt;</code></td><td>POSIX/platform signal numbers (<code>SIGINT</code>, <code>SIGTERM</code>, etc.).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>errno</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">number</span>&gt;&gt;</code></td><td>POSIX/platform <code>errno</code> error codes (<code>ENOENT</code>, <code>EACCES</code>, etc.).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>priority</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">number</span>&gt;&gt;</code></td><td>Process scheduling priority constants (<code>PRIORITY_LOW</code>, <code>PRIORITY_NORMAL</code>, etc.).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>dlopen</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">number</span>&gt;&gt;</code></td><td>Dynamic linker flags (<code>RTLD_LAZY</code>, <code>RTLD_NOW</code>, etc.).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>UV_UDP_REUSEADDR</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Socket address reuse constant (<code>UV_UDP_REUSEADDR</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
+### UserInfo
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> UserInfo&lt;T <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a> = <span class="vael-tok-kw">string</span>&gt; {
+  uid: <span class="vael-tok-kw">number</span>;
+  gid: <span class="vael-tok-kw">number</span>;
+  username: T;
+  homedir: T;
+  shell: T | <span class="vael-tok-kw">null</span>;
+}</code></pre>
+
+User identity returned by userInfo.
+
+On `vjs` and `vjs-lite` native targets this is the real process user.
+`wasm32` throws instead of returning this object.
+
+`T` is `string` by default and `Buffer` when `encoding` is `"buffer"`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>uid</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Numeric uid, or <code>-1</code> when the platform has none.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>gid</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Numeric gid, or <code>-1</code> when the platform has none.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>username</code> </td><td><code class="vael-type-inline">T</code></td><td>Account name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>homedir</code> </td><td><code class="vael-type-inline">T</code></td><td>Home directory.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>shell</code> </td><td><code class="vael-type-inline">T | <span class="vael-tok-kw">null</span></code></td><td>Login shell, or <code>null</code> when unavailable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr></tbody></table></div>
+
+### UserInfoOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> UserInfoOptions {
+  encoding?: <span class="vael-tok-str">&quot;utf8&quot;</span> | <span class="vael-tok-str">&quot;buffer&quot;</span>;
+}</code></pre>
+
+Encoding selector for userInfo.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;utf8&quot;</span> | <span class="vael-tok-str">&quot;buffer&quot;</span></code></td><td><code>&quot;utf8&quot;</code> returns strings. <code>&quot;buffer&quot;</code> returns <code>Buffer</code>s.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr></tbody></table></div>
+
+### NetworkInterfaceInfo
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> NetworkInterfaceInfo {
+  address: <span class="vael-tok-kw">string</span>;
+  netmask: <span class="vael-tok-kw">string</span>;
+  family: <span class="vael-tok-str">&quot;IPv4&quot;</span> | <span class="vael-tok-str">&quot;IPv6&quot;</span>;
+  mac: <span class="vael-tok-kw">string</span>;
+  internal: <span class="vael-tok-kw">boolean</span>;
+  cidr: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>;
+  scopeid?: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+One address record from networkInterfaces.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>address</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>IP address string.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>netmask</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Subnet mask string.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>family</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;IPv4&quot;</span> | <span class="vael-tok-str">&quot;IPv6&quot;</span></code></td><td><code>&quot;IPv4&quot;</code> or <code>&quot;IPv6&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>mac</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Lowercase MAC address.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>internal</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><code>true</code> for loopback interfaces.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>cidr</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>CIDR notation, or <code>null</code> when unavailable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>scopeid</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>IPv6 scope id. Absent for IPv4.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr></tbody></table></div>
+
 ## Constants
 
 ### EOL
@@ -407,6 +539,10 @@ Operating system signal, errno, priority, and dlopen constants.
   <span class="vael-tok-kw">readonly</span> devNull: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#devnull">devNull</a>;
   <span class="vael-tok-cmt">/** Operating system constants. @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> constants: <a class="vael-type-link" href="#osconstants">OsConstants</a>;
+  <span class="vael-tok-cmt">/** Return the current user identity. @since 0.0.0-alpha.12 */</span>
+  userInfo: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#userinfo">userInfo</a>;
+  <span class="vael-tok-cmt">/** Return network interface addresses. @since 0.0.0-alpha.12 */</span>
+  networkInterfaces: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#networkinterfaces">networkInterfaces</a>;
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
 

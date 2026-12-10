@@ -27,13 +27,13 @@ Host plugins written against `HostModule`, `HostValue`, `HostError`, `HostMarsha
 
 ## 2. Basic Single-Shot Embedding
 
-Add `vaeljs-lite-core` or `vaeljs-core` from [crates.io](https://crates.io/crates/vaeljs-lite-core) (all 15 workspace crates are published at `0.0.0-alpha.11`):
+Add `vaeljs-lite-core` or `vaeljs-core` from [crates.io](https://crates.io/crates/vaeljs-lite-core). `0.0.0-alpha.12` is published for all 15 workspace crates:
 
 ```toml
 [dependencies]
-vaeljs-lite-core = "0.0.0-alpha.11"
+vaeljs-lite-core = "0.0.0-alpha.12"
 # Or, for the V8 runtime:
-# vaeljs-core = "0.0.0-alpha.11"
+# vaeljs-core = "0.0.0-alpha.12"
 ```
 
 ```rust
@@ -279,7 +279,7 @@ Embedders that already run on Tokio or want `vael:db` / `vael:db/migrate` on Qui
 ```toml
 [dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
-vaeljs-lite-core = { version = "0.0.0-alpha.11", features = ["vael-db-all"] }
+vaeljs-lite-core = { version = "0.0.0-alpha.12", features = ["vael-db-all"] }
 ```
 
 ```rust
@@ -384,7 +384,7 @@ With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`,
 # Minimal footprint: pure ES module evaluation + only vael:fs and vael:template
 # (omits vaeljs-remote, vaeljs-npm, node-compat, timers, and typescript)
 [dependencies]
-vaeljs-lite-core = { version = "0.0.0-alpha.11", default-features = false, features = ["vael-fs", "vael-template"] }
+vaeljs-lite-core = { version = "0.0.0-alpha.12", default-features = false, features = ["vael-fs", "vael-template"] }
 ```
 
 :::caution[Compile-Time Surface Selection, Not a Sandbox]

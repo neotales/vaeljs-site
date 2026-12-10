@@ -89,6 +89,8 @@ Only `name` is required. Absent optional fields must be omitted; explicit `null`
 - **Connection fields:** `driver` (`"sqlite" | "postgres" | "mysql" | "mariadb" | "mssql"`), `host`, `port` (`1..=65535`), `database`, `user`, `passwordEnv`, `tls` (`boolean`), `tlsMode` (`"verifyFull" | "insecure" | "plaintext"`), and `caFile` (requires `verifyFull` TLS mode; `tls` and `tlsMode` must not conflict).
 - **Migration fields:** `migrationsDir`, `table` (`[a-z_][a-z0-9_]*`, `<= 55` bytes), `schema` (`[a-z_][a-z0-9_]*`, `<= 63` bytes), `module`, `managedObjects` (up to `1,024` `table` or `schema.table` entries), `lockTimeoutMs` (`1..=i32::MAX`), `baselineVersion` (`1..=i64::MAX`), and `bindings` (up to `256` unique `key -> [a-z_][a-z0-9_]*` identifier mappings).
 
+`tasks` is a real field in `v0.0.0-alpha.12` (string shorthand or `{ command, description?, dependencies?, cwd? }`). `env` and `dotenv` on a task are unknown keys and are rejected. See [vael.jsonc & Workspaces](/cli/vael-jsonc/#tasks-v000-alpha12).
+
 ## Reserved Keys
 
 | Key | Rejection Reason |
@@ -99,7 +101,6 @@ Only `name` is required. Absent optional fields must be omitted; explicit `null`
 | `main` | Use `exports`; no `main` fallback |
 | `workspace` | Use `workspaces` |
 | `importMap` | Use `imports` |
-| `tasks` | Task runner not implemented |
 | `compilerOptions` | Erasable TypeScript stripping only |
 | `lint` | Lint configuration not implemented |
 | `fmt` | Format configuration not implemented |

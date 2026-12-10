@@ -84,6 +84,8 @@ interface ExportedSymbol {
 interface ModuleMeta {
   cargoFeature: string;
   notes?: string;
+  /** Replaces the generated frontmatter description and the summary's first sentence. */
+  description?: string;
 }
 
 interface ModuleSpec {
@@ -466,6 +468,8 @@ const MODULE_META: Record<string, ModuleMeta> = {
   "node:fs": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
     notes: "Both synchronous `*Sync` APIs and `fs.promises` (`FsPromises`) work on `vjs` and native `vjs-lite` (`HostReactor`); not available on `wasm32`.",
+    description:
+      "Node-compatible synchronous, callback, and promise-based filesystem operations.",
   },
   "node:fs/promises": {
     cargoFeature: "`node-compat` (enabled by default in `vjs` and native `vjs-lite`; not available on `wasm32`; disable with `--no-node-compat`)",
@@ -621,9 +625,19 @@ function stripHtmlTags(html: string): string {
 /**
  * Convert simple inline Markdown (`code`, **bold**) inside a JSDoc paragraph
  * into safe inline HTML for structured cards/tables.
+ *
+ * Blank-line breaks stay as paragraph breaks. A single newline inside one
+ * paragraph still collapses to a space.
  */
 function formatInlineMdToHtml(raw: string): string {
-  const normalized = raw.replace(/\s*\n\s*/g, " ").trim();
+  const paragraphs = raw
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.replace(/\s*\n\s*/g, " ").trim())
+    .filter(Boolean);
+  return paragraphs.map(formatInlineParagraph).join("<br><br>");
+}
+
+function formatInlineParagraph(normalized: string): string {
   const parts = normalized.split(/(`[^`]*`)/g);
   return parts
     .map((part) => {
@@ -1051,13 +1065,17 @@ function deduplicateDescriptions(descs: string[]): string[] {
   });
 }
 
+/**
+ * Joins descriptions that came from different overloads.
+ *
+ * A semicolon glues a trailing availability note onto the next overload.
+ * A blank line keeps each overload's text in its own paragraph.
+ */
 function joinDescriptions(descs: string[]): string {
   const clean = deduplicateDescriptions(descs);
   if (clean.length === 0) return "";
   if (clean.length === 1) return clean[0];
-  const hadPeriod = clean.some((d) => d.trimEnd().endsWith("."));
-  const joined = clean.map((d) => stripTrailingPeriod(d)).join("; ");
-  return hadPeriod ? `${joined}.` : joined;
+  return clean.join("\n\n");
 }
 
 function joinUnionTypeHtml(types: string[]): string {
@@ -1771,11 +1789,21 @@ function parseModuleFile(spec: ModuleSpec, primaryPath: string, litePath?: strin
 
   return {
     spec,
-    summary: modDoc.summary,
+    summary: withModuleDescription(spec.specifier, modDoc.summary),
     since: modDoc.since,
     examples: modDoc.examples,
     symbols,
   };
+}
+
+/** Replaces the summary's first sentence when module metadata supplies one. */
+function withModuleDescription(specifier: string, summary: string): string {
+  const override = MODULE_META[specifier]?.description;
+  if (!override) return summary;
+  const paragraphs = summary.split(/\n\s*\n/);
+  if (paragraphs.length === 0) return override;
+  paragraphs[0] = override;
+  return paragraphs.join("\n\n").trim();
 }
 
 // ---------------------------------------------------------------------------
@@ -2249,7 +2277,7 @@ VaelJS exposes a canonical, explicit module surface across both the full V8 runt
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.11\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} modules) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} modules) | Per-module features (enabled by default; \`--no-default-features\` to strip) |
+| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.12\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} modules) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} modules) | Per-module features (enabled by default; \`--no-default-features\` to strip) |
 
 ## Canonical \`vael:*\` Specifier Rules
 

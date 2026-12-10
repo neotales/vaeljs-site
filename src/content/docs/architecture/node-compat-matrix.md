@@ -1,12 +1,12 @@
 ---
 title: "Node.js Compatibility Matrix"
-description: Live audit of all 72 Node.js 22/24 LTS built-in modules in VaelJS (39 shipped in vjs and 30 in vjs-lite, live in v0.0.0-alpha.11, plus wasm32 status), architectural divergences, and Node v22.14.0 + WPT conformance scorecard.
+description: Live audit of all 72 Node.js 22/24 LTS built-in modules in VaelJS (39 shipped in vjs and 30 in vjs-lite, expanded in v0.0.0-alpha.12, plus wasm32 status), architectural divergences, and the Top-100 npm scorecard.
 ---
 
 VaelJS treats `node:*` compatibility as an **opt-outable automation and npm-ESM interoperability layer** rather than a drop-in Node.js clone. This reference audits every built-in specifier in **Node.js 22 LTS (*Jod*)** and **Node.js 24 LTS (*Krypton*)** against **`vjs`** (V8), **`vjs-lite`** (QuickJS), and **`wasm32`**, backed by our pinned upstream conformance harness.
 
-:::note[Release Scope (`v0.0.0-alpha.11`)]
-All **39 `vjs` / 30 `vjs-lite`** `node:*` modules below (Initial Core, Tier 1, and Tier 2 — including `node:fs/promises`, `node:timers`, `node:timers/promises`, async `node:zlib`, async `node:crypto`, and `node:child_process.execFile` on native `vjs-lite` via `HostReactor` and `TimerQueue`) are live in **`v0.0.0-alpha.11`**. The `node:*` surface is unchanged since `v0.0.0-alpha.8`. None of the `node:*` modules are available on `wasm32-unknown-unknown` (`vaeljs-node-core` requires native OS/filesystem/process surfaces).
+:::note[Release Scope (`v0.0.0-alpha.12`)]
+All **39 `vjs` / 30 `vjs-lite`** `node:*` modules below are live in **`v0.0.0-alpha.12`**. The specifier list is unchanged since `v0.0.0-alpha.8`. Phases 1–3C expanded the implementations: streaming `child_process.spawn`, callback `fs`, streaming `zlib` plus pure-Rust brotli `9.1.5`, legacy `url`, `util.debuglog`, callable `Buffer`, `os.userInfo` / `networkInterfaces`, and V8 `AsyncLocalStorage` propagation across `http` / `net` / `scheduleMicrotask`. Confined `npm:` CommonJS is on by default. None of the `node:*` modules are available on `wasm32-unknown-unknown`.
 :::
 
 ## Summary Across 72 Node.js 22/24 Built-in Modules
@@ -24,11 +24,26 @@ All **39 `vjs` / 30 `vjs-lite`** `node:*` modules below (Initial Core, Tier 1, a
 
 1. **Canonical `node:` specifiers only:** Bare specifiers like `"fs"` or `"path"` never alias `node:*` unless explicitly mapped in `vael.jsonc`. `node:*` modules are omitted from `Vael.getBuiltInModulesList()` and `Vael.getBuiltInModule("node:*")` returns `undefined`.
 2. **Zero ambient Node or Web globals:** `globalThis` exposes only `Vael` and `console`. `globalThis.process`, `globalThis.Buffer`, `globalThis.URL`, and `require` remain `undefined`.
-3. **Strict ESM-only, zero CJS, zero N-API:** `.cjs`, `.cts`, `.node` native addons, and `.js` inside packages without `"type": "module"` fail closed.
+3. **User scripts stay strict ESM. `npm:` CommonJS is confined (`v0.0.0-alpha.12`):** Entry scripts, project files, and `.cjs` / `.cts` entrypoints stay ESM-only and fail closed. CommonJS package files inside a resolved `npm:` graph load through one shared wrapper on `vjs` and `vjs-lite`. `--no-npm-cjs` keeps `npm:` ESM and rejects those files. `createRequire()` from a normal user script throws `ERR_UNSUPPORTED`. N-API `.node` addons stay excluded. `globalThis.Buffer`, `globalThis.process`, and `require` stay `undefined` in user code.
 4. **Engine isolation & zero-`unsafe` core:** `vaeljs-node-core` carries `#![forbid(unsafe_code)]` with zero JS-engine or Tokio dependencies; `vjs-lite` runs a pure microtask queue plus the zero-Tokio `HostReactor` and `TimerQueue` (for `vael:*` and `node:timers*`/`node:fs/promises`/async `zlib`/`crypto`/`child_process.execFile`) without Tokio, Hyper, or TCP server listeners.
 5. **Opt-outable & native-only:** Enabled by default via the `node-compat` Cargo feature on native targets (disable at build time with `--no-default-features` or per invocation with `--no-node-compat`), and omitted on `wasm32-unknown-unknown`. Live exports are verified 1:1 against `vaeljs-dts` by `dts_drift`.
 
 ---
+
+## Top-100 npm Compatibility Scorecard (`v0.0.0-alpha.12`)
+
+The manual Top-100 harness (`workflow_dispatch` only, never a push or release gate) smoke-tests 100 curated npm packages on both binaries. The capture dated `2026-12-09T23:52:23.918Z` is **`64/100` (`64%`) on `vjs`** and **`63/100` (`63%`) on `vjs-lite`**, up from the prior **`37%` / `36%`** baseline. Combined: **127 passed / 73 failed** out of 200 runs (`63.5%`). Four runs timed out.
+
+| Failure class | Count | Share of the 73 failures |
+| --- | --- | --- |
+| `missing-api` | 34 | 46.6% |
+| `runtime-error` | 15 | 20.5% |
+| `missing-node-builtin` | 10 | 13.7% |
+| `npm-resolve-error` | 8 | 11.0% |
+| `timeout` | 4 | 5.5% |
+| `cjs-unsupported` | 2 | 2.7% |
+
+`cjs-unsupported` is no longer the dominant miss. The remaining gaps are mostly APIs the package called and this runtime does not ship (`node:v8`, `node:http2`, and ambient `Buffer` / `process` on `globalThis` among them). Confined CommonJS does not install those globals.
 
 ## Live Node.js & WPT Conformance Scorecard
 
@@ -73,28 +88,28 @@ Every skipped upstream Node test in `node-compat-tests.jsonc` is explicitly cate
   - Rejects code points `> U+00FF` in `latin1` buffer indexing (`test-buffer-indexof.mjs`).
   - Freezes module namespace exports (`test-os-eol.mjs`).
   - Preserves full filename in `path.basename` when suffix equals basename (`test-path-basename.mjs`) and rejects relative Win32 drive bases without an absolute root in `path.win32.resolve` (`test-path-resolve.mjs`).
-- **`missing-api` (9 tests):** Specific unimplemented legacy or edge-case surfaces (`KeyObject` / `createSecretKey`, callback `fs.mkdtemp`, legacy `url.parse`, `util.inspect.defaultOptions`, Win32 `path.win32` UNC/separator edge cases).
+- **`missing-api` (9 tests):** The pinned `node-compat-tests.jsonc` still categorizes these as unimplemented, including callback `fs.mkdtemp` and legacy `url.parse`. Those two APIs shipped in `v0.0.0-alpha.12` and this harness file has not been reclassified. The pass/skip counts above are the recorded harness, not a fresh alpha.12 rerun. Other recorded misses remain `KeyObject` / `createSecretKey`, `util.inspect.defaultOptions`, and Win32 `path.win32` UNC/separator edge cases.
 - **WPT `url` explicit divergences (`wpt_url.test.js`):** Out of `915` `urltestdata.json` vectors (`839` pass directly, `76` known divergences) and `284` `setters_tests.json` vectors (`183` pass directly, `101` known divergences), divergences are pinned per-vector to `MAX_URL_BYTES` (`64 KiB`), leading/embedded NUL byte rejection, strict `decodeURIComponent` query parsing, and `rust-url 2.5.9` WHATWG edge cases.
 
 ---
 
-## Shipped `node:*` Modules in `v0.0.0-alpha.11` (39 `vjs` / 30 `vjs-lite`; 0 `wasm32`)
+## Shipped `node:*` Modules in `v0.0.0-alpha.12` (39 `vjs` / 30 `vjs-lite`; 0 `wasm32`)
 
 ### Initial Core (11 `vjs` / 11 `vjs-lite`)
 
 | Module | `vjs` (V8) | `vjs-lite` (QuickJS) | Shipped Scope & Notes |
 | --- | --- | --- | --- |
-| [`node:buffer`](/modules/node-buffer/) | Yes | Yes (parity) | `Buffer` (`extends Uint8Array`), `from`, `alloc`, `allocUnsafe` (zero-filled), `concat`, `compare`, `equals`, `indexOf`, `swap16`/`32`/`64`, `isBuffer`, `isEncoding`, `byteLength`, `toString`, `toJSON`. Fails closed on invalid hex/base64 and invalid `latin1` > `U+00FF`. |
-| [`node:child_process`](/modules/node-child-process/) | `spawnSync`, `execFileSync`, `execFile` | `spawnSync`, `execFileSync`, `execFile` | Direct shell-free execution (`shell: true` throws `ERR_UNSUPPORTED`), 4,096 args/env cap, 10 MiB default `maxBuffer`. Async `execFile` backed by `HostReactor` on `vjs-lite`. |
+| [`node:buffer`](/modules/node-buffer/) | Yes | Yes (parity) | `Buffer` (`extends Uint8Array`), callable `Buffer(...)` (`v0.0.0-alpha.12`), `from`, `alloc`, `allocUnsafe` (zero-filled), `concat`, `compare`, `equals`, `indexOf`, `swap16`/`32`/`64`, `isBuffer`, `isEncoding`, `byteLength`, `toString`, `toJSON`. Fails closed on invalid hex/base64 and invalid `latin1` > `U+00FF`. Not installed on `globalThis`. |
+| [`node:child_process`](/modules/node-child-process/) | `spawn`, `spawnSync`, `execFileSync`, `execFile` | `spawn`, `spawnSync`, `execFileSync`, `execFile` | Direct shell-free execution (`shell: true` throws `ERR_UNSUPPORTED`), 4,096 args/env cap, 10 MiB default `maxBuffer`. Streaming `spawn` / `stdio` and `process.env` forwarding shipped in `v0.0.0-alpha.12`. Async `execFile` and `spawn` are backed by `HostReactor` on `vjs-lite`. |
 | [`node:crypto`](/modules/node-crypto/) | Full | Full | `randomBytes`, `randomUUID`, `createHash`, `createHmac`, `createCipheriv`/`createDecipheriv`, `pbkdf2*`, `scrypt*`, `hkdf*`, `randomFill*`, `timingSafeEqual`, `webcrypto`. Async helpers backed by `HostReactor` on `vjs-lite`. SHA-2 only (MD5/SHA-1 rejected). |
-| [`node:fs`](/modules/node-fs/) | Sync + `.promises` | Sync + `.promises` | Sync file, dir, stat, link, `accessSync`, `chmodSync`, `mkdtempSync`, `constants`, and `fs.promises` (`HostReactor` on `vjs-lite`). |
+| [`node:fs`](/modules/node-fs/) | Sync + callback + `.promises` | Sync + callback + `.promises` | Sync file, dir, stat, link, `accessSync`, `chmodSync`, `mkdtempSync`, `constants`, and `fs.promises` (`HostReactor` on `vjs-lite`). `v0.0.0-alpha.12` adds 15 callback APIs (`readFile`, `writeFile`, `appendFile`, `stat`, `lstat`, `mkdir`, `readdir`, `access`, `mkdtemp`, `rm`, `unlink`, `rename`, `copyFile`, `realpath`, `utimes`), `Buffer` paths, `utimes` / `utimesSync`, and bounded recursive `readdir`. |
 | [`node:fs/promises`](/modules/node-fs-promises/) | Yes | Yes | Async filesystem promises (Tokio `spawn_blocking` on `vjs`, `HostReactor` on `vjs-lite`). |
-| [`node:os`](/modules/node-os/) | Yes | Yes (parity) | `platform`, `arch`, `EOL`, `homedir`, `tmpdir`, `hostname`, `cpus`, `endianness`, `type`, `machine`, `release`, `availableParallelism`, `devNull`, `constants`. |
+| [`node:os`](/modules/node-os/) | Yes | Yes (parity) | `platform`, `arch`, `EOL`, `homedir`, `tmpdir`, `hostname`, `cpus`, `endianness`, `type`, `machine`, `release`, `availableParallelism`, `devNull`, `constants`, plus `userInfo` and `networkInterfaces` (`v0.0.0-alpha.12`; `uid`/`gid` are `i64`, `-1` when the platform has none). |
 | [`node:path`](/modules/node-path/) | Yes | Yes (parity) | Host dialect (`win32` or `posix`), `join`, `resolve`, `normalize`, `relative`, `dirname`, `basename`, `extname`, `parse`, `format`, `isAbsolute`, `posix`, `win32` (64 KiB path bound, NUL rejected). |
 | [`node:path/posix`](/modules/node-path-posix/) | Yes | Yes (parity) | Forced POSIX dialect (`sep = "/"`, `delimiter = ":"`). |
 | [`node:path/win32`](/modules/node-path-win32/) | Yes | Yes (parity) | Forced Win32 dialect (`sep = "\\"`, `delimiter = ";"`), drive/UNC aware. |
-| [`node:process`](/modules/node-process/) | Yes | Yes | `argv`, `cwd`, `chdir`, `env` (Proxy), `exit`, `exitCode`, `platform`, `arch`, `pid`, `version`, `versions`, `hrtime` (+ `.bigint()`). |
-| [`node:url`](/modules/node-url/) | Yes | Yes (parity) | `URL` (`canParse`, `parse`), `URLSearchParams`, `fileURLToPath`, `pathToFileURL` (64 KiB `MAX_URL_BYTES` cap, NUL rejected). |
+| [`node:process`](/modules/node-process/) | Yes | Yes | `argv`, `cwd`, `chdir`, `env` (Proxy; forwarded to `child_process` children in `v0.0.0-alpha.12`), `exit`, `exitCode`, `platform`, `arch`, `pid`, `version`, `versions`, `hrtime` (+ `.bigint()`), `getBuiltinModule`. Not installed on `globalThis`. |
+| [`node:url`](/modules/node-url/) | Yes | Yes (parity) | `URL` (`canParse`, `parse`), `URLSearchParams`, `fileURLToPath`, `pathToFileURL`, plus legacy `parse` / `format` / `resolve` / `Url` (`v0.0.0-alpha.12`). 64 KiB `MAX_URL_BYTES` cap, NUL rejected. |
 
 ### Tier 1 — CLI & npm ESM Core (14 `vjs` / 14 `vjs-lite`)
 
@@ -104,29 +119,29 @@ Every skipped upstream Node test in `node-compat-tests.jsonc` is explicitly cate
 | [`node:assert/strict`](/modules/node-assert-strict/) | Yes | Yes | Strict-mode alias of `node:assert`. |
 | [`node:events`](/modules/node-events/) | Yes | Yes (pure JS) | `EventEmitter`, `once`, `on`, `getEventListeners`, `setMaxListeners`, `addAbortListener`. |
 | [`node:querystring`](/modules/node-querystring/) | Yes | Yes | Pure-JS `parse`, `stringify`, `escape`, `unescape`, `encode`, `decode`. |
-| [`node:stream`](/modules/node-stream/) | Yes | Yes (pure JS) | `Readable`, `Writable`, `Duplex`, `Transform`, `PassThrough`, `pipeline`, `finished`, `compose`, `addAbortSignal`. |
+| [`node:stream`](/modules/node-stream/) | Yes | Yes (pure JS) | `Readable`, `Writable`, `Duplex`, `Transform`, `PassThrough`, `Stream`, `pipeline`, `finished`, `compose`, `addAbortSignal`. `v0.0.0-alpha.12` adds Node 26 empty-EOF `readable`-listener parity. |
 | [`node:stream/consumers`](/modules/node-stream-consumers/) | Yes | Yes | `text`, `json`, `buffer`, `arrayBuffer`, `bytes`, `blob`. |
 | [`node:stream/promises`](/modules/node-stream-promises/) | Yes | Yes | Promise-returning `pipeline` and `finished`. |
 | [`node:stream/web`](/modules/node-stream-web/) | Yes | Yes | WHATWG `ReadableStream`, `WritableStream`, `TransformStream`, queuing strategies. |
 | [`node:string_decoder`](/modules/node-string-decoder/) | Yes | Yes | Pure-JS `StringDecoder` for multi-byte UTF-8/UTF-16LE sequences across chunks. |
 | [`node:timers`](/modules/node-timers/) | Yes (Tokio) | Yes (`TimerQueue`) | `setTimeout`, `setInterval`, `setImmediate`, `clear*` (native builds with `timers` on `vjs-lite`; unavailable on `wasm32`). |
 | [`node:timers/promises`](/modules/node-timers-promises/) | Yes (Tokio) | Yes (`TimerQueue`) | Promise-based `setTimeout`, `setInterval`, `setImmediate`, `scheduler.wait` (native builds with `timers` on `vjs-lite`; unavailable on `wasm32`). |
-| [`node:util`](/modules/node-util/) | Yes | Yes | `format`, `inspect`, `promisify`, `callbackify`, `deprecate`, `inherits`, `parseArgs`, `styleText`, `TextEncoder`, `TextDecoder`, `types`. |
+| [`node:util`](/modules/node-util/) | Yes | Yes | `format`, `inspect`, `promisify`, `callbackify`, `deprecate`, `inherits`, `parseArgs`, `styleText`, `TextEncoder`, `TextDecoder`, `types`, plus linear ReDoS-free `debuglog` / `debug` (`v0.0.0-alpha.12`). |
 | [`node:util/types`](/modules/node-util-types/) | Yes | Yes | Engine tag checks (`isUint8Array`, `isDate`, `isRegExp`, `isPromise`, `isNativeError`, `isProxy`, etc.). |
-| [`node:zlib`](/modules/node-zlib/) | Sync + Async + Stream | Sync + Async + Stream | Sync, callback-async, and streaming `gzip`/`gunzip`/`deflate`/`inflate`/`deflateRaw`/`inflateRaw`/`unzip` plus `crc32` (`HostReactor` on `vjs-lite`). No `brotli*` or `zstd*`. |
+| [`node:zlib`](/modules/node-zlib/) | Sync + Async + Stream | Sync + Async + Stream | Sync, callback-async, and incremental streaming `gzip`/`gunzip`/`deflate`/`inflate`/`deflateRaw`/`inflateRaw`/`unzip` plus `flush` and `crc32` (`HostReactor` on `vjs-lite`). `v0.0.0-alpha.12` adds pure-Rust brotli `9.1.5` (`brotliCompress*` / `brotliDecompress*` / `createBrotliCompress` / `createBrotliDecompress`). No `zstd*`. |
 
 ### Tier 2 — Networking & Diagnostics (14 `vjs` / 5 `vjs-lite`)
 
 | Module | `vjs` (V8) | `vjs-lite` (QuickJS) | Shipped Scope |
 | --- | --- | --- | --- |
-| [`node:async_hooks`](/modules/node-async-hooks/) | Yes (`AsyncLocalStorage`) | — | Context propagation (`AsyncLocalStorage`, `AsyncResource`) without legacy `createHook()`. |
+| [`node:async_hooks`](/modules/node-async-hooks/) | Yes (`AsyncLocalStorage`) | — | Context propagation (`AsyncLocalStorage`, `AsyncResource`) without legacy `createHook()`. `v0.0.0-alpha.12` propagates the store across `http`, `net`, and `scheduleMicrotask` on V8. |
 | [`node:console`](/modules/node-console/) | Yes | Yes | Thin adapter over [`vael:console`](/modules/vael-console/) plus `Console` constructor. |
 | [`node:diagnostics_channel`](/modules/node-diagnostics-channel/) | Yes | Yes | Lightweight pub-sub (`channel`, `hasSubscribers`, `subscribe`, `tracingChannel`). |
 | [`node:dns`](/modules/node-dns/) | Yes (Tokio) | — | `lookup`, `resolve*`, `Resolver`, `getServers`. |
 | [`node:dns/promises`](/modules/node-dns-promises/) | Yes (Tokio) | — | Promise variant of `node:dns`. |
 | [`node:http`](/modules/node-http/) | Yes (`hyper`/Tokio) | — | HTTP/1.1 `request`, `get`, `createServer`, `Agent`, `Server`, `IncomingMessage`, `ServerResponse`, `STATUS_CODES`, `METHODS`. |
 | [`node:https`](/modules/node-https/) | Yes (`rustls` + `http`) | — | HTTPS client/server wrapper over `node:http` + `node:tls`. |
-| [`node:module`](/modules/node-module/) | Yes (metadata) | Yes (metadata) | `builtinModules`, `isBuiltin`, `findPackageJSON`. `createRequire` remains excluded / `ERR_UNSUPPORTED` (zero-CJS invariant). |
+| [`node:module`](/modules/node-module/) | Yes (metadata) | Yes (metadata) | `builtinModules`, `isBuiltin`, `findPackageJSON`. `createRequire` is the confined loader factory: a normal user script, a path outside an embedder `local_cjs_root`, `wasm32`, `--no-npm-cjs`, or missing `node-compat` throws `ERR_UNSUPPORTED`. |
 | [`node:net`](/modules/node-net/) | Yes (Tokio TCP/Unix) | — | `Socket`, `Server`, `createServer`, `connect`, `createConnection`, `isIP*`, `BlockList`, `SocketAddress`. |
 | [`node:perf_hooks`](/modules/node-perf-hooks/) | Full | Subset | `performance`, `PerformanceEntry`, `PerformanceMark`, `PerformanceMeasure`, `PerformanceObserver`, `constants`; `monitorEventLoopDelay` is V8-only. |
 | [`node:readline`](/modules/node-readline/) | Yes | — | Line-oriented CLI input over `node:stream`, `node:tty`, and `node:events`. |

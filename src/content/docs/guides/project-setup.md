@@ -5,8 +5,8 @@ description: How to configure vael.jsonc manifests and workspaces, emit .d.ts de
 
 This guide walks through setting up a new VaelJS TypeScript project from scratch — covering `vael.jsonc` manifests, monorepo workspaces, `.d.ts` declaration emission, `tsconfig.json`, `vjs lsp` editor integration, `vael.lock` + `.npmrc`, and test directory layout.
 
-:::note[Release Scope (`v0.0.0-alpha.11`)]
-All features documented in this guide — including `vjs lsp` (`vaeljs-lsp`), `vjs db migrate`, `vael:db/migrate`, `.vjs` / `.vts` modules, and the full **111-module `vjs` (108 default + 3 opt-in) / 93-default-module `vjs-lite`** standard library — are live in **`v0.0.0-alpha.11`**. Emit declarations with `vjs types`. The tag-triggered npm publish of `@neotales/types-vaeljs` is paused pending npm Trusted Publishing setup.
+:::note[Release Scope (`v0.0.0-alpha.12`)]
+The **111-module `vjs` (108 default + 3 opt-in) / 93-default-module `vjs-lite`** standard library, `vjs lsp`, `vjs db migrate`, and `.vjs` / `.vts` are unchanged in count from `v0.0.0-alpha.11`. **`v0.0.0-alpha.12`** adds `vjs add` / `vjs install`, `vael.lock` v2, `vael.jsonc` `"tasks"`, and confined `npm:` CommonJS. Emit declarations with `vjs types`. The tag-triggered npm publish of `@neotales/types-vaeljs` is removed until npm setup exists.
 :::
 
 ## 1. Recommended Project Layout
@@ -14,7 +14,7 @@ All features documented in this guide — including `vjs lsp` (`vaeljs-lsp`), `v
 ```text
 my-service/
 ├── vael.jsonc          # Required @scope/name, exports, imports, optional workspaces & db
-├── vael.lock           # Generated canonical v1 lockfile for npm: / package.json deps
+├── vael.lock           # v2 lockfile written by `vjs add` / `vjs install` (npm-only v1 still loads)
 ├── .npmrc              # Optional non-secret scoped HTTPS routing (registry= / @scope:registry= only)
 ├── tsconfig.json       # Editor / tsc type checking (noEmit + erasableSyntaxOnly)
 ├── migrations/         # Optional SQL migrations managed by `vjs db migrate` / `vael:db/migrate`

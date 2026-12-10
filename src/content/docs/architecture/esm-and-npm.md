@@ -1,12 +1,12 @@
 ---
 title: ESM & npm Resolution
-description: "Design and implemented architecture of zero-node_modules ESM npm: resolution, CAS caching, vael.lock v1, .npmrc auth, and CommonJS rejection in vjs and vjs-lite."
+description: "Design and implemented architecture of zero-node_modules npm: resolution, vael.lock v2, confined npm: CommonJS, CAS caching, and .npmrc auth in vjs and vjs-lite."
 ---
 
-This document captures the resolution contract behind `vaeljs-npm` and `vaeljs-remote` in `vjs` (`v0.0.0-alpha.0`) and `vjs-lite` (`0.0.0-alpha.1`), explaining why VaelJS resolves `npm:` packages without `node_modules`, lifecycle scripts, or CommonJS.
+This document captures the resolution contract behind `vaeljs-npm` and `vaeljs-remote` in `vjs` (`v0.0.0-alpha.0`) and `vjs-lite` (`0.0.0-alpha.1`), and the `v0.0.0-alpha.12` additions: `vjs add` / `vjs install`, `vael.lock` v2, and confined `npm:` CommonJS. User scripts stay strict ESM. Nothing creates `node_modules`. Lifecycle scripts never run.
 
 :::note[Implementation Status]
-Core zero-`node_modules` ESM `npm:` loading, SHA-256/512 CAS caching, `vael.lock` v1, `.npmrc` scoped registry auth, `package.json` `dependencies` / `#imports`, opt-outable `node:*` compatibility modules, and opt-in `jsr:` / `gh:` / `https:` imports shipped in **`vjs`** in `v0.0.0-alpha.0` and in **`vjs-lite`** in **`0.0.0-alpha.1`** with zero Tokio/hyper via blocking `ureq` + `rustls`.
+Core zero-`node_modules` ESM `npm:` loading, SHA-256/512 CAS caching, `vael.lock`, `.npmrc` scoped registry auth, `package.json` `dependencies` / `#imports`, opt-outable `node:*` compatibility modules, and opt-in `jsr:` / `gh:` / `https:` imports shipped in **`vjs`** in `v0.0.0-alpha.0` and in **`vjs-lite`** in **`0.0.0-alpha.1`** with zero Tokio/hyper via blocking `ureq` + `rustls`. **`v0.0.0-alpha.12`** adds confined `npm:` CommonJS (opt out with `--no-npm-cjs`), `vael.lock` v2, and offline CAS loads for locked `jsr:` and package-form `github:`.
 :::
 
 ## Scope & Design Boundaries
@@ -14,12 +14,12 @@ Core zero-`node_modules` ESM `npm:` loading, SHA-256/512 CAS caching, `vael.lock
 Three capabilities are kept strictly separate so enabling one does not silently pull in the others:
 
 1. **ESM `npm:` packages (`vaeljs-npm`):** Resolution, verified CAS extraction, and execution of strict ESM package graphs.
-2. **`node:*` compatibility (`vaeljs-node-core`):** Separately opt-outable (`--no-node-compat`) Node.js compatibility modules (**39** modules in `vjs` / **30** native modules in `vjs-lite` in `v0.0.0-alpha.11`, alongside **72** `vael:*` modules [69 default + 3 opt-in] in `vjs` and **63** default in `vjs-lite`, including `node:fs`, `node:fs/promises`, `node:timers`, `node:timers/promises`, `node:child_process`, `node:crypto`, `node:zlib`, `node:buffer`, `node:os`, `node:path`, `node:process`, `node:url`, and more; omitted on `wasm32`; see [Node Compatibility Matrix](/architecture/node-compat-matrix/)).
+2. **`node:*` compatibility (`vaeljs-node-core`):** Separately opt-outable (`--no-node-compat`) Node.js compatibility modules (**39** modules in `vjs` / **30** native modules in `vjs-lite` in `v0.0.0-alpha.12`, alongside **72** `vael:*` modules [69 default + 3 opt-in] in `vjs` and **63** default in `vjs-lite`, including `node:fs`, `node:fs/promises`, `node:timers`, `node:timers/promises`, `node:child_process`, `node:crypto`, `node:zlib`, `node:buffer`, `node:os`, `node:path`, `node:process`, `node:url`, and more; omitted on `wasm32`; see [Node Compatibility Matrix](/architecture/node-compat-matrix/)).
 3. **Project `package.json` & `vael.jsonc`:** Local projects can consume `package.json` `dependencies` and `#imports` alongside `vael.jsonc` `imports` and `workspaces`, without creating a `node_modules` tree.
 
 **Deliberate non-goals (fail closed):**
 
-- **No CommonJS:** `.cjs`, `.cts`, `require()`, `createRequire()`, and `"type": "commonjs"` `.js` files are rejected rather than wrapped or auto-converted.
+- **No user-script CommonJS:** Entry scripts and project files stay strict ESM. `.cjs` / `.cts` entrypoints, `require()` in user code, and `createRequire()` on a normal user path are rejected (`ERR_UNSUPPORTED`). **`v0.0.0-alpha.12`** evaluates CommonJS only inside a resolved `npm:` package (and an embedder's opt-in local CJS root). `--no-npm-cjs` restores the old package-file rejection without disabling `npm:` ESM. N-API `.node` addons stay excluded.
 - **No lifecycle scripts or native addons:** `preinstall`, `install`, `postinstall`, and `prepare` scripts never run; `.node`, `.dll`, `.so`, `.so.*`, `.dylib`, `.exe`, and `.wasm` binaries are excluded from CAS extraction.
 - **No `node_modules` directory:** Packages live exclusively in the verified content-addressed store.
 
@@ -46,9 +46,10 @@ Three capabilities are kept strictly separate so enabling one does not silently 
 - Tarballs are verified against `sha512` SRI digests before atomic extraction into a private temporary directory (rejecting traversal, unsafe links, device files, and native addons).
 - Extracted files are stored read-only (`0444` on Unix) keyed by SHA-256. Every read verifies `O_NOFOLLOW`, exact byte length, and in-memory SHA-256 so tampering with extracted cache files is caught before execution even in `--offline` mode.
 
-### Lockfile (`vael.lock` v1)
+### Lockfile (`vael.lock` v1 and v2)
 
 - Records requested specifiers (`"pkg@^1.0.0"`), resolved package keys (`"pkg@1.2.3"`), versions, `integrity` digests, mandatory `treeSha256` (fail-closed if missing on a pinned entry), `tarballUrl`, and dependency edges in canonical sorted JSON (max `16 MiB`).
+- `vjs add` and `vjs install` write **v2**, which adds `jsr` and `github` sections. npm-only v1 files still load. A runtime persist of an untouched v1 file stays v1.
 - `--frozen-lockfile` fails on missing, stale, or mismatched entries without network mutation.
 - `--offline` forbids all network I/O and serves strictly from `vael.lock` and the verified CAS cache.
 - `--no-npm` disables `npm:` and `package.json` resolution entirely.

@@ -5,8 +5,8 @@ description: Complete technical comparison of vjs (V8) and vjs-lite (QuickJS), i
 
 VaelJS provides two compatible runtimes built on shared module policy, TypeScript stripping, the shared `HostModule` Embedder Host Plugin API, and core Rust crates: **`vjs`** (V8) and **`vjs-lite`** (QuickJS).
 
-:::note[Release Scope (`v0.0.0-alpha.11`)]
-The **111-module `vjs` (108 default + 3 opt-in) / 93-default-module `vjs-lite`** matrix (adding native `vael:keepass`, first-class `.vjs` / `.vts` extensions, post-quantum `vael:age` / `vael:ssh`, and 32 `vael:*` modules on `wasm32` — `vael:keepass` excluded) documented below reflects **`v0.0.0-alpha.11`**.
+:::note[Release Scope (`v0.0.0-alpha.12`)]
+The **111-module `vjs` (108 default + 3 opt-in) / 93-default-module `vjs-lite`** matrix below is unchanged from `v0.0.0-alpha.11` (native `vael:keepass`, `.vjs` / `.vts`, post-quantum `vael:age` / `vael:ssh`, 32 `vael:*` modules on `wasm32`). **`v0.0.0-alpha.12`** adds confined `npm:` CommonJS, `vjs add` / `vjs install`, `vael.lock` v2, `vael.jsonc` tasks, and the `node:*` Phase 1–3C expansions inside the same module counts.
 :::
 
 ## Runtime Comparison
@@ -19,7 +19,7 @@ The **111-module `vjs` (108 default + 3 opt-in) / 93-default-module `vjs-lite`**
 | **Module Extensions** | `.js` / `.mjs` / `.vjs` and erasable `.ts` / `.mts` / `.vts` via `deno_ast` (always enabled). `.vjs` and `.vts` are unconditionally ESM, including under `npm:`. `.d.vts` is rejected. | Same extensions via `deno_ast` (opt-outable in Rust via `--no-default-features`). `.vjs` still runs when `typescript` is off. |
 | **Built-in Modules** | **111 total**: 72 `vael:*` (69 default + 3 opt-in messaging) + 39 `node:*` (**108 default**) | **93 default**: 63 `vael:*` + 30 `node:*` (+ opt-in `vael:db` & `vael:db/migrate` via `vael-db`..`vael-db-all`) |
 | **`vael.jsonc` & Workspaces** | Built-in discovery + `--config` / `--no-config` | Built-in discovery + `--config` / `--no-config` (opt-in `manifest` feature in core crate) |
-| **`npm:` & `package.json`** | Yes (offline-first CAS cache, `vael.lock` v1, `.npmrc`) | Yes (offline-first CAS cache, `vael.lock` v1, `.npmrc`, zero Tokio/hyper via blocking `ureq` + `rustls`) |
+| **`npm:` & `package.json`** | Yes (offline-first CAS cache, `vael.lock` v2 from `add` / `install`, confined `npm:` CommonJS, `.npmrc`) | Yes (same, zero Tokio/hyper via blocking `ureq` + `rustls`) |
 | **Remote (`https:`, `gh:`, `jsr:`)** | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` | Opt-in via `--allow-remote` or `VAELJS_ALLOW_REMOTE=1` (blocking `ureq` + `rustls`) |
 | **Test Timeouts** | Default `30_000` ms (`test(name, fn, { timeout })`) | Supported on native `vjs-lite` (`timers` feature); `wasm32` / `--no-default-features` reject with `VAEL_TEST_NO_TIMER` |
 | **Rust Embedding Footprint** | Full V8 + Tokio + Hyper (`vaeljs-core`, native-only; shares `HostModule` plugin API) | Compact QuickJS-only default (`vaeljs-lite-core`, zero V8/Tokio/Hyper; opt-in `tokio-reactor`/`vael-db*`; `wasm32` support) |

@@ -5,8 +5,9 @@ description: "Node-compatible synchronous, callback, and streaming zlib compress
 
 Node-compatible synchronous, callback, and streaming zlib compression (`node:zlib`).
 
-Available in both `vjs` and native `vjs-lite` runtimes (synchronous,
-callback, and streaming APIs; not available on `wasm32`). Enabled by
+Synchronous APIs, including `brotliCompressSync` and `brotliDecompressSync`,
+are available in `vjs` and `vjs-lite`, including `wasm32`. Callback and
+streaming APIs are native-only (not available on `wasm32`). Enabled by
 default unless `--no-node-compat` is passed.
 
 <div class="vael-api-header-card">
@@ -30,7 +31,7 @@ console.log(gunzipSync(compressed).toString());
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (22)</div>
+<div class="vael-api-toc-cat">Functions (28)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#gzipsync"><div class="vael-api-toc-name"><code>gzipSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously compress <code>buf</code> with gzip.</div></a>
 <a class="vael-api-toc-item" href="#gunzipsync"><div class="vael-api-toc-name"><code>gunzipSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously decompress gzip data in <code>buf</code>.</div></a>
@@ -47,20 +48,27 @@ console.log(gunzipSync(compressed).toString());
 <a class="vael-api-toc-item" href="#deflateraw"><div class="vael-api-toc-name"><code>deflateRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously compress <code>buf</code> with raw deflate and invoke <code>callback</code>.</div></a>
 <a class="vael-api-toc-item" href="#inflateraw"><div class="vael-api-toc-name"><code>inflateRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously decompress raw deflate data in <code>buf</code> and invoke <code>callback</code>.</div></a>
 <a class="vael-api-toc-item" href="#unzip"><div class="vael-api-toc-name"><code>unzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously decompress gzip- or deflate-compressed data and invoke <code>callback</code>.</div></a>
-<a class="vael-api-toc-item" href="#creategzip"><div class="vael-api-toc-name"><code>createGzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming gzip compression transform stream.</div></a>
-<a class="vael-api-toc-item" href="#creategunzip"><div class="vael-api-toc-name"><code>createGunzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming gzip decompression transform stream.</div></a>
+<a class="vael-api-toc-item" href="#creategzip"><div class="vael-api-toc-name"><code>createGzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create an incremental gzip compression transform.</div></a>
+<a class="vael-api-toc-item" href="#creategunzip"><div class="vael-api-toc-name"><code>createGunzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create an incremental gzip decompression transform.</div></a>
 <a class="vael-api-toc-item" href="#createdeflate"><div class="vael-api-toc-name"><code>createDeflate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming zlib deflate compression transform stream.</div></a>
 <a class="vael-api-toc-item" href="#createinflate"><div class="vael-api-toc-name"><code>createInflate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming zlib inflate decompression transform stream.</div></a>
 <a class="vael-api-toc-item" href="#createdeflateraw"><div class="vael-api-toc-name"><code>createDeflateRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming raw deflate compression transform stream.</div></a>
 <a class="vael-api-toc-item" href="#createinflateraw"><div class="vael-api-toc-name"><code>createInflateRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming raw inflate decompression transform stream.</div></a>
 <a class="vael-api-toc-item" href="#createunzip"><div class="vael-api-toc-name"><code>createUnzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a streaming auto-detecting gzip/deflate decompression transform stream.</div></a>
+<a class="vael-api-toc-item" href="#brotlicompresssync"><div class="vael-api-toc-name"><code>brotliCompressSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Synchronously compress <code>buf</code> with Brotli.</div></a>
+<a class="vael-api-toc-item" href="#brotlidecompresssync"><div class="vael-api-toc-name"><code>brotliDecompressSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Synchronously decompress Brotli data in <code>buf</code>.</div></a>
+<a class="vael-api-toc-item" href="#brotlicompress"><div class="vael-api-toc-name"><code>brotliCompress</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Asynchronously compress <code>buf</code> with Brotli and invoke <code>callback</code>.</div></a>
+<a class="vael-api-toc-item" href="#brotlidecompress"><div class="vael-api-toc-name"><code>brotliDecompress</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Asynchronously decompress Brotli data and invoke <code>callback</code>.</div></a>
+<a class="vael-api-toc-item" href="#createbrotlicompress"><div class="vael-api-toc-name"><code>createBrotliCompress</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Create an incremental Brotli compression transform.</div></a>
+<a class="vael-api-toc-item" href="#createbrotlidecompress"><div class="vael-api-toc-name"><code>createBrotliDecompress</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Create an incremental Brotli decompression transform.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (3)</div>
+<div class="vael-api-toc-cat">Interfaces (4)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#zliboptions"><div class="vael-api-toc-name"><code>ZlibOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Compression and decompression options accepted by <code>node:zlib</code> functions.</div></a>
-<a class="vael-api-toc-item" href="#zlibstream"><div class="vael-api-toc-name"><code>ZlibStream</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Streaming transform interface returned by <code>createGzip</code>, <code>createGunzip</code>, and siblings.</div></a>
+<a class="vael-api-toc-item" href="#zlibstream"><div class="vael-api-toc-name"><code>ZlibStream</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Incremental transform returned by <code>createGzip</code>, <code>createGunzip</code>, <code>createBrotliCompress</code>, and siblings.</div></a>
 <a class="vael-api-toc-item" href="#zlibconstants"><div class="vael-api-toc-name"><code>ZlibConstants</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Numeric constants exposed on <code>zlib.constants</code>.</div></a>
+<a class="vael-api-toc-item" href="#brotlioptions"><div class="vael-api-toc-name"><code>BrotliOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Options for Brotli compress and decompress helpers.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (2)</div>
@@ -474,11 +482,16 @@ unzip(deflateSync("hello"), { maxOutputLength: 1024 }, (err, result) => {
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createGzip(options?: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>): <a class="vael-type-link" href="#zlibstream">ZlibStream</a>;</code></pre>
 
-Create a streaming gzip compression transform stream.
+Create an incremental gzip compression transform.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional compression options.</td></tr></tbody></table></div>
+Writes emit compressed bytes before `end()`, including the gzip header on the first chunk.
+Cumulative input is capped at 64 MiB. At most 256 streams may be open per isolate.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Gzip <code>ZlibStream</code> transform.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional compression options (<code>level</code>, <code>maxOutputLength</code>).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Incremental gzip <code>ZlibStream</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when <code>level</code> is outside <code>-1</code> or <code>0..=9</code>.</li><li><code>Error</code> — with <code>code</code> <code>&quot;EINVAL&quot;</code> when 256 streams are already open. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -495,11 +508,16 @@ gzip.end("streaming payload");
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createGunzip(options?: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>): <a class="vael-type-link" href="#zlibstream">ZlibStream</a>;</code></pre>
 
-Create a streaming gzip decompression transform stream.
+Create an incremental gzip decompression transform.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional decompression options.</td></tr></tbody></table></div>
+Compressed chunks emit plaintext before `end()`. Gzip headers are rejected above 64 KiB.
+Output defaults to 64 MiB and fails closed above a 1000x expansion after 1 MiB.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Gunzip <code>ZlibStream</code> transform.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional decompression options (<code>maxOutputLength</code>).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Incremental gunzip <code>ZlibStream</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when <code>maxOutputLength</code> is not a non-negative integer.<br><br>with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when output or the compression ratio exceeds the cap. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li><li><code>Error</code> — with <code>code</code> <code>&quot;EINVAL&quot;</code> for a corrupt gzip stream or when 256 streams are open.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -518,9 +536,14 @@ gunzip.end(gzipSync("hello"));
 
 Create a streaming zlib deflate compression transform stream.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional compression options.</td></tr></tbody></table></div>
+Writes emit compressed bytes before `end()`. Cumulative input is capped at 64 MiB.
+At most 256 streams may be open per isolate.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Deflate <code>ZlibStream</code> transform.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional compression options (<code>level</code>, <code>maxOutputLength</code>).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Incremental deflate <code>ZlibStream</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when <code>level</code> is outside <code>-1</code> or <code>0..=9</code>.</li><li><code>Error</code> — with <code>code</code> <code>&quot;EINVAL&quot;</code> when 256 streams are already open. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -539,9 +562,14 @@ deflate.end("streaming payload");
 
 Create a streaming zlib inflate decompression transform stream.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional decompression options.</td></tr></tbody></table></div>
+Compressed chunks emit plaintext before `end()`. Output defaults to 64 MiB and
+fails closed above a 1000x expansion after 1 MiB.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Inflate <code>ZlibStream</code> transform.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional decompression options (<code>maxOutputLength</code>).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Incremental inflate <code>ZlibStream</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when <code>maxOutputLength</code> is not a non-negative integer.<br><br>with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when output or the compression ratio exceeds the cap. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li><li><code>Error</code> — with <code>code</code> <code>&quot;EINVAL&quot;</code> for a corrupt deflate stream or when 256 streams are open.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -560,9 +588,14 @@ inflate.end(deflateSync("hello"));
 
 Create a streaming raw deflate compression transform stream.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional compression options.</td></tr></tbody></table></div>
+Writes emit compressed bytes before `end()`. Cumulative input is capped at 64 MiB.
+At most 256 streams may be open per isolate.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Raw deflate <code>ZlibStream</code> transform.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional compression options (<code>level</code>, <code>maxOutputLength</code>).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Incremental raw deflate <code>ZlibStream</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when <code>level</code> is outside <code>-1</code> or <code>0..=9</code>.</li><li><code>Error</code> — with <code>code</code> <code>&quot;EINVAL&quot;</code> when 256 streams are already open. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -581,9 +614,14 @@ deflateRaw.end("raw stream");
 
 Create a streaming raw inflate decompression transform stream.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional decompression options.</td></tr></tbody></table></div>
+Compressed chunks emit plaintext before `end()`. Output defaults to 64 MiB and
+fails closed above a 1000x expansion after 1 MiB.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Raw inflate <code>ZlibStream</code> transform.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional decompression options (<code>maxOutputLength</code>).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Incremental raw inflate <code>ZlibStream</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when <code>maxOutputLength</code> is not a non-negative integer.<br><br>with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when output or the compression ratio exceeds the cap. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li><li><code>Error</code> — with <code>code</code> <code>&quot;EINVAL&quot;</code> for a corrupt raw deflate stream or when 256 streams are open.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -602,9 +640,14 @@ inflateRaw.end(deflateRawSync("raw stream"));
 
 Create a streaming auto-detecting gzip/deflate decompression transform stream.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional decompression options.</td></tr></tbody></table></div>
+Gzip and zlib headers may arrive split across chunks, including a 1-byte first
+chunk. Output defaults to 64 MiB and fails closed above a 1000x expansion after 1 MiB.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Unzip <code>ZlibStream</code> transform.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td>Optional decompression options (<code>maxOutputLength</code>).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Incremental unzip <code>ZlibStream</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when <code>maxOutputLength</code> is not a non-negative integer.<br><br>with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when output or the compression ratio exceeds the cap. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li><li><code>Error</code> — with <code>code</code> <code>&quot;EINVAL&quot;</code> for a corrupt gzip or deflate stream, or when 256 streams are open.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -614,6 +657,172 @@ import { createUnzip, gzipSync } from "node:zlib";
 const unzip = createUnzip();
 unzip.on("data", (chunk) => console.log(new TextDecoder().decode(chunk)));
 unzip.end(gzipSync("hello"));
+```
+
+### brotliCompressSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> brotliCompressSync(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, options?: <a class="vael-type-link" href="#brotlioptions">BrotliOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+
+Synchronously compress `buf` with Brotli.
+
+Quality defaults to `11` (default, best ratio) and lgwin to `22`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Input data.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#brotlioptions">BrotliOptions</a></code></td><td>Optional Brotli parameters. <code>params[BROTLI_PARAM_QUALITY]</code> is <code>0..=11</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Brotli-compressed <code>Buffer</code> (<code>Uint8Array</code> subclass).</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code</code> <code>&quot;ERR_INVALID_ARG_TYPE&quot;</code> when <code>options</code> or <code>params</code> is not an object.</li><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when quality is outside <code>0..=11</code> or lgwin is outside <code>10..=24</code>.<br><br>with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when <code>buf</code> exceeds 64 MiB. Available on <code>vjs</code> and <code>vjs-lite</code>, including <code>wasm32</code>. Callback and streaming APIs are native-only (not available on <code>wasm32</code>).</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { brotliCompressSync, brotliDecompressSync, constants } from "node:zlib";
+
+const compressed = brotliCompressSync("hello brotli", {
+  params: { [constants.BROTLI_PARAM_QUALITY]: 4 },
+});
+console.log(new TextDecoder().decode(brotliDecompressSync(compressed)));
+```
+
+### brotliDecompressSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> brotliDecompressSync(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, options?: <a class="vael-type-link" href="#brotlioptions">BrotliOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+
+Synchronously decompress Brotli data in `buf`.
+
+Output defaults to 64 MiB, hard-capped at 128 MiB, and fails closed above a 1000x expansion after 1 MiB.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Brotli-compressed input.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#brotlioptions">BrotliOptions</a></code></td><td>Optional <code>maxOutputLength</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Decompressed <code>Buffer</code> (<code>Uint8Array</code> subclass).</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code</code> <code>&quot;ERR_INVALID_ARG_TYPE&quot;</code> when <code>options</code> is not an object.</li><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when <code>maxOutputLength</code> is not a non-negative integer.<br><br>with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when input, output, or the expansion ratio exceeds the cap. Available on <code>vjs</code> and <code>vjs-lite</code>, including <code>wasm32</code>. Callback and streaming APIs are native-only (not available on <code>wasm32</code>).</li><li><code>Error</code> — with <code>code</code> <code>&quot;EINVAL&quot;</code> when <code>buf</code> is truncated or not Brotli.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { brotliCompressSync, brotliDecompressSync } from "node:zlib";
+
+const raw = brotliDecompressSync(brotliCompressSync("hello"), { maxOutputLength: 1024 });
+console.log(new TextDecoder().decode(raw));
+```
+
+### brotliCompress
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> brotliCompress(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> brotliCompress(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, options: <a class="vael-type-link" href="#brotlioptions">BrotliOptions</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Asynchronously compress `buf` with Brotli and invoke `callback`.
+
+A throwing callback is invoked once. `util.promisify(brotliCompress)` works.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>brotliCompress(buf, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Input data.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compresscallback">CompressCallback</a></code></td><td>Callback receiving <code>(err, result)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing. The result is delivered to <code>callback</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>brotliCompress(buf, options, callback)</code></div><p>Asynchronously compress <code>buf</code> with Brotli options and invoke <code>callback</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Input data.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#brotlioptions">BrotliOptions</a></code></td><td>Brotli parameters.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compresscallback">CompressCallback</a></code></td><td>Callback receiving <code>(err, result)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing. The result is delivered to <code>callback</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code</code> <code>&quot;ERR_INVALID_ARG_TYPE&quot;</code> when <code>callback</code> is not a function.</li><li><code>Error</code> — asynchronously via <code>callback</code> with <code>code</code> <code>&quot;EINVAL&quot;</code> or <code>&quot;ERR_OUT_OF_RANGE&quot;</code>. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.<br><br>asynchronously via <code>callback</code> with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code>. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when quality or lgwin is out of range.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { brotliCompress } from "node:zlib";
+
+brotliCompress("hello", (err, result) => {
+  if (!err) console.log(result.byteLength);
+});
+```
+
+```ts
+import { brotliCompress, constants } from "node:zlib";
+
+brotliCompress("hello", { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }, (err, result) => {
+  if (!err) console.log(result.byteLength);
+});
+```
+
+### brotliDecompress
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> brotliDecompress(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> brotliDecompress(buf: <a class="vael-type-link" href="#inputtype">InputType</a>, options: <a class="vael-type-link" href="#brotlioptions">BrotliOptions</a>, callback: <a class="vael-type-link" href="#compresscallback">CompressCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Asynchronously decompress Brotli data and invoke `callback`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>brotliDecompress(buf, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Brotli-compressed input.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compresscallback">CompressCallback</a></code></td><td>Callback receiving <code>(err, result)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing. The result is delivered to <code>callback</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>brotliDecompress(buf, options, callback)</code></div><p>Asynchronously decompress Brotli data using <code>options</code> and invoke <code>callback</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buf</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Brotli-compressed input.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#brotlioptions">BrotliOptions</a></code></td><td>Decompression options, including <code>maxOutputLength</code>.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#compresscallback">CompressCallback</a></code></td><td>Callback receiving <code>(err, result)</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing. The result is delivered to <code>callback</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code</code> <code>&quot;ERR_INVALID_ARG_TYPE&quot;</code> when <code>callback</code> is not a function.</li><li><code>Error</code> — asynchronously via <code>callback</code> with <code>code</code> <code>&quot;EINVAL&quot;</code> for malformed Brotli. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.<br><br>asynchronously via <code>callback</code> with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when output exceeds the cap. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when <code>maxOutputLength</code> is not a non-negative integer.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { brotliCompressSync, brotliDecompress } from "node:zlib";
+
+brotliDecompress(brotliCompressSync("hello"), (err, result) => {
+  if (!err) console.log(new TextDecoder().decode(result));
+});
+```
+
+```ts
+import { brotliCompressSync, brotliDecompress } from "node:zlib";
+
+brotliDecompress(brotliCompressSync("hello"), { maxOutputLength: 64 }, (err, result) => {
+  if (!err) console.log(result.byteLength);
+});
+```
+
+### createBrotliCompress
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createBrotliCompress(options?: <a class="vael-type-link" href="#brotlioptions">BrotliOptions</a>): <a class="vael-type-link" href="#zlibstream">ZlibStream</a>;</code></pre>
+
+Create an incremental Brotli compression transform.
+
+Large writes emit compressed bytes before `end()`. At most 256 streams may be open per isolate.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#brotlioptions">BrotliOptions</a></code></td><td>Optional Brotli parameters.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Incremental Brotli compress <code>ZlibStream</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when quality or lgwin is out of range.</li><li><code>Error</code> — with <code>code</code> <code>&quot;EINVAL&quot;</code> when 256 streams are already open. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createBrotliCompress } from "node:zlib";
+
+const brotli = createBrotliCompress();
+brotli.on("data", (chunk) => console.log(chunk.byteLength));
+brotli.end("streaming brotli");
+```
+
+### createBrotliDecompress
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createBrotliDecompress(options?: <a class="vael-type-link" href="#brotlioptions">BrotliOptions</a>): <a class="vael-type-link" href="#zlibstream">ZlibStream</a>;</code></pre>
+
+Create an incremental Brotli decompression transform.
+
+Compressed chunks emit plaintext before `end()`. Output defaults to 64 MiB with a 1000x ratio guard.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#brotlioptions">BrotliOptions</a></code></td><td>Optional <code>maxOutputLength</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zlibstream">ZlibStream</a></code> — Incremental Brotli decompress <code>ZlibStream</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when <code>maxOutputLength</code> is not a non-negative integer.<br><br>with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when output or the expansion ratio exceeds the cap. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li><li><code>Error</code> — with <code>code</code> <code>&quot;EINVAL&quot;</code> for a corrupt Brotli stream.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { brotliCompressSync, createBrotliDecompress } from "node:zlib";
+
+const brotli = createBrotliDecompress();
+brotli.on("data", (chunk) => console.log(new TextDecoder().decode(chunk)));
+brotli.end(brotliCompressSync("hello"));
 ```
 
 ## Interfaces
@@ -654,12 +863,20 @@ Compression and decompression options accepted by `node:zlib` functions.
   write(chunk: <span class="vael-tok-kw">string</span>, encoding: <span class="vael-tok-kw">string</span>, callback?: (error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;
   end(callback?: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">this</span>;
   end(chunk: <a class="vael-type-link" href="#inputtype">InputType</a>, callback?: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">this</span>;
-  flush(kind?: <span class="vael-tok-kw">number</span> | (() =&gt; <span class="vael-tok-kw">void</span>), callback?: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
+  flush(
+      kind?: <span class="vael-tok-kw">number</span> | ((error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>),
+      callback?: (error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>,
+    ): <span class="vael-tok-kw">void</span>;
   close(callback?: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
   destroy(error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a>): <span class="vael-tok-kw">this</span>;
 }</code></pre>
 
-Streaming transform interface returned by `createGzip`, `createGunzip`, and siblings.
+Incremental transform returned by `createGzip`, `createGunzip`, `createBrotliCompress`, and siblings.
+
+Each `write()` feeds the live Rust codec and may emit `'data'` before `end()`.
+Cumulative input and output default to 64 MiB (hard output max 128 MiB). Output
+that expands more than 1000x after 1 MiB fails closed. At most 256 streams may
+be open per isolate. Available on `vjs` and native `vjs-lite`. Not available on `wasm32`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>bytesWritten</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of bytes written to the underlying zlib engine.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -815,15 +1032,33 @@ gzip.end("final payload", () => console.log("done"));
 #### ZlibStream.flush
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
-<pre class="vael-sig"><code>flush(kind?: <span class="vael-tok-kw">number</span> | (() =&gt; <span class="vael-tok-kw">void</span>), callback?: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code>flush(
+  kind?: <span class="vael-tok-kw">number</span> | ((error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>),
+  callback?: (error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>,
+): <span class="vael-tok-kw">void</span>;</code></pre>
 
-Flush pending output from the zlib stream.
+Flush pending codec output.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>kind</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | (() =&gt; <span class="vael-tok-kw">void</span>)</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+`kind` defaults to `constants.Z_SYNC_FLUSH` for zlib streams and
+`constants.BROTLI_OPERATION_FLUSH` for Brotli streams when omitted or when
+the first argument is `callback`. Accepted kinds are `Z_NO_FLUSH`,
+`Z_PARTIAL_FLUSH`, `Z_SYNC_FLUSH`, `Z_FULL_FLUSH`, `Z_FINISH`, `Z_BLOCK`,
+and the Brotli operation constants. Every accepted kind performs the same
+sync flush of bytes already buffered in the codec; distinct zlib flush
+modes are not implemented.
+
+Flushed bytes are pushed as `'data'` before `callback` runs. `callback` is
+invoked asynchronously with no arguments on success, and is not re-invoked
+if it throws. A destroyed, ended, or failed stream passes an error to
+`callback` when one was given, otherwise emits `'error'`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>kind</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | ((error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>)</code></td><td>Flush constant, or the callback when <code>kind</code> is omitted.</td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Invoked asynchronously after the flush. Receives an error when the stream is closed or the flush fails.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
-<div class="vael-api-sublabel">Example</div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code</code> <code>&quot;ERR_INVALID_ARG_TYPE&quot;</code> when <code>kind</code> is not a number or <code>callback</code> is not a function.</li><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when <code>kind</code> is not an accepted flush constant. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
 
 ```ts
 import { constants, createGzip } from "node:zlib";
@@ -831,6 +1066,14 @@ import { constants, createGzip } from "node:zlib";
 const gzip = createGzip();
 gzip.write("chunk");
 gzip.flush(constants.Z_SYNC_FLUSH, () => console.log("synced"));
+```
+
+```ts
+import { createBrotliCompress } from "node:zlib";
+
+const brotli = createBrotliCompress();
+brotli.write("chunk");
+brotli.flush(() => console.log("flushed"));
 ```
 
 #### ZlibStream.close
@@ -913,11 +1156,44 @@ gzip.destroy();
   <span class="vael-tok-kw">readonly</span> Z_DEFAULT_LEVEL: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> Z_MIN_LEVEL: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> Z_MAX_LEVEL: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_OPERATION_PROCESS: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_OPERATION_FLUSH: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_OPERATION_FINISH: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_OPERATION_EMIT_METADATA: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_PARAM_MODE: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_MODE_GENERIC: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_MODE_TEXT: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_MODE_FONT: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_PARAM_QUALITY: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_MIN_QUALITY: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_MAX_QUALITY: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_DEFAULT_QUALITY: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_PARAM_LGWIN: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_MIN_WINDOW_BITS: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_MAX_WINDOW_BITS: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_DEFAULT_WINDOW: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> BROTLI_PARAM_SIZE_HINT: <span class="vael-tok-kw">number</span>;
 }</code></pre>
 
 Numeric constants exposed on `zlib.constants`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>Z_NO_FLUSH</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>No flush (<code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_PARTIAL_FLUSH</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Partial flush (<code>1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_SYNC_FLUSH</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Sync flush (<code>2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_FULL_FLUSH</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Full flush (<code>3</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_FINISH</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Finish flush (<code>4</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_BLOCK</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Block flush (<code>5</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_OK</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Success status (<code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_STREAM_END</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Stream end status (<code>1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_NEED_DICT</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Preset dictionary needed (<code>2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_ERRNO</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>System error status (<code>-1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_STREAM_ERROR</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Stream error status (<code>-2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_DATA_ERROR</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Data error status (<code>-3</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MEM_ERROR</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Memory error status (<code>-4</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_BUF_ERROR</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Buffer error status (<code>-5</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_VERSION_ERROR</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Version mismatch status (<code>-6</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_NO_COMPRESSION</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Compression level <code>0</code> (no compression).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_BEST_SPEED</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Compression level <code>1</code> (fastest).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_BEST_COMPRESSION</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Compression level <code>9</code> (best ratio).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_DEFAULT_COMPRESSION</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default compression level (<code>-1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_FILTERED</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Filtered strategy (<code>1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_HUFFMAN_ONLY</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Huffman-only strategy (<code>2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_RLE</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Run-length encoding strategy (<code>3</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_FIXED</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Fixed Huffman strategy (<code>4</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_DEFAULT_STRATEGY</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default compression strategy (<code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_DEFAULT_WINDOWBITS</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default <code>windowBits</code> (<code>15</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MIN_WINDOWBITS</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Minimum <code>windowBits</code> (<code>8</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MAX_WINDOWBITS</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum <code>windowBits</code> (<code>15</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_DEFAULT_CHUNK</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default chunk size (<code>16384</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MIN_CHUNK</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Minimum chunk size (<code>64</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MAX_CHUNK</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum chunk size (<code>Infinity</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_DEFAULT_MEMLEVEL</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default memory level (<code>8</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MIN_MEMLEVEL</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Minimum memory level (<code>1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MAX_MEMLEVEL</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum memory level (<code>9</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_DEFAULT_LEVEL</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default compression level (<code>-1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MIN_LEVEL</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Minimum compression level (<code>-1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MAX_LEVEL</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum compression level (<code>9</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>Z_NO_FLUSH</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>No flush (<code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_PARTIAL_FLUSH</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Partial flush (<code>1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_SYNC_FLUSH</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Sync flush (<code>2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_FULL_FLUSH</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Full flush (<code>3</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_FINISH</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Finish flush (<code>4</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_BLOCK</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Block flush (<code>5</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_OK</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Success status (<code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_STREAM_END</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Stream end status (<code>1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_NEED_DICT</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Preset dictionary needed (<code>2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_ERRNO</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>System error status (<code>-1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_STREAM_ERROR</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Stream error status (<code>-2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_DATA_ERROR</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Data error status (<code>-3</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MEM_ERROR</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Memory error status (<code>-4</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_BUF_ERROR</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Buffer error status (<code>-5</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_VERSION_ERROR</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Version mismatch status (<code>-6</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_NO_COMPRESSION</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Compression level <code>0</code> (no compression).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_BEST_SPEED</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Compression level <code>1</code> (fastest).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_BEST_COMPRESSION</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Compression level <code>9</code> (best ratio).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_DEFAULT_COMPRESSION</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default compression level (<code>-1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_FILTERED</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Filtered strategy (<code>1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_HUFFMAN_ONLY</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Huffman-only strategy (<code>2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_RLE</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Run-length encoding strategy (<code>3</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_FIXED</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Fixed Huffman strategy (<code>4</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_DEFAULT_STRATEGY</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default compression strategy (<code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_DEFAULT_WINDOWBITS</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default <code>windowBits</code> (<code>15</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MIN_WINDOWBITS</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Minimum <code>windowBits</code> (<code>8</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MAX_WINDOWBITS</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum <code>windowBits</code> (<code>15</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_DEFAULT_CHUNK</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default chunk size (<code>16384</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MIN_CHUNK</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Minimum chunk size (<code>64</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MAX_CHUNK</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum chunk size (<code>Infinity</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_DEFAULT_MEMLEVEL</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default memory level (<code>8</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MIN_MEMLEVEL</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Minimum memory level (<code>1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MAX_MEMLEVEL</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum memory level (<code>9</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_DEFAULT_LEVEL</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default compression level (<code>-1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MIN_LEVEL</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Minimum compression level (<code>-1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>Z_MAX_LEVEL</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum compression level (<code>9</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>BROTLI_OPERATION_PROCESS</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Brotli process operation (<code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_OPERATION_FLUSH</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Brotli flush operation (<code>1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_OPERATION_FINISH</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Brotli finish operation (<code>2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_OPERATION_EMIT_METADATA</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Brotli emit-metadata operation (<code>3</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_PARAM_MODE</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Brotli mode parameter id (<code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_MODE_GENERIC</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Generic Brotli mode (<code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_MODE_TEXT</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Text Brotli mode (<code>1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_MODE_FONT</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Font Brotli mode (<code>2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_PARAM_QUALITY</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Brotli quality parameter id (<code>1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_MIN_QUALITY</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Minimum Brotli quality (<code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_MAX_QUALITY</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum Brotli quality (<code>11</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_DEFAULT_QUALITY</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default Brotli quality (<code>11</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_PARAM_LGWIN</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Brotli lgwin parameter id (<code>2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_MIN_WINDOW_BITS</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Minimum Brotli lgwin (<code>10</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_MAX_WINDOW_BITS</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum Brotli lgwin (<code>24</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_DEFAULT_WINDOW</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default Brotli lgwin (<code>22</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>BROTLI_PARAM_SIZE_HINT</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Brotli size-hint parameter id (<code>5</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr></tbody></table></div>
+
+### BrotliOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> BrotliOptions {
+  params?: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">number</span>, <span class="vael-tok-kw">number</span>&gt;;
+  info?: <span class="vael-tok-kw">boolean</span>;
+  maxOutputLength?: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Options for Brotli compress and decompress helpers.
+
+`params` is read with own-property checks. Only `BROTLI_PARAM_QUALITY` (`0..=11`)
+and `BROTLI_PARAM_LGWIN` (`10..=24`) are applied. Other Brotli parameters are ignored.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>params</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">number</span>, <span class="vael-tok-kw">number</span>&gt;</code></td><td>Brotli parameter map. Use <code>constants.BROTLI_PARAM_QUALITY</code> and <code>constants.BROTLI_PARAM_LGWIN</code> as keys.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>info</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Return <code>{ buffer, engine }</code> metadata when <code>true</code> on sync calls.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>maxOutputLength</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum decompressed output bytes (default 64 MiB, hard max 128 MiB).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr></tbody></table></div>
 
 ## Type Aliases
 
@@ -1001,6 +1277,18 @@ Bidirectional zlib status code map (`Z_OK` -> `0`, `"0"` -> `"Z_OK"`, etc.).
   createInflateRaw: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createinflateraw">createInflateRaw</a>;
   <span class="vael-tok-cmt">/** Create an unzip transform stream. @since 0.0.0-alpha.2 */</span>
   createUnzip: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createunzip">createUnzip</a>;
+  <span class="vael-tok-cmt">/** Synchronously Brotli-compress data. @since 0.0.0-alpha.12 */</span>
+  brotliCompressSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#brotlicompresssync">brotliCompressSync</a>;
+  <span class="vael-tok-cmt">/** Synchronously Brotli-decompress data. @since 0.0.0-alpha.12 */</span>
+  brotliDecompressSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#brotlidecompresssync">brotliDecompressSync</a>;
+  <span class="vael-tok-cmt">/** Asynchronously Brotli-compress data. @since 0.0.0-alpha.12 */</span>
+  brotliCompress: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#brotlicompress">brotliCompress</a>;
+  <span class="vael-tok-cmt">/** Asynchronously Brotli-decompress data. @since 0.0.0-alpha.12 */</span>
+  brotliDecompress: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#brotlidecompress">brotliDecompress</a>;
+  <span class="vael-tok-cmt">/** Create a Brotli compress transform. @since 0.0.0-alpha.12 */</span>
+  createBrotliCompress: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createbrotlicompress">createBrotliCompress</a>;
+  <span class="vael-tok-cmt">/** Create a Brotli decompress transform. @since 0.0.0-alpha.12 */</span>
+  createBrotliDecompress: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createbrotlidecompress">createBrotliDecompress</a>;
   <span class="vael-tok-cmt">/** Zlib numeric constants. @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> constants: <a class="vael-type-link" href="#zlibconstants">ZlibConstants</a>;
   <span class="vael-tok-cmt">/** Bidirectional zlib status code map. @since 0.0.0-alpha.2 */</span>

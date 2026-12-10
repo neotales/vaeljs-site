@@ -1,6 +1,6 @@
 ---
 title: Public Roadmap
-description: Transparent release status for VaelJS v0.0.0-alpha.11 (latest full release), earlier alpha.0–alpha.9 milestones, crates.io publication, and gated future milestones.
+description: Transparent release status for VaelJS v0.0.0-alpha.12, the latest published full release, earlier alpha milestones, and gated future work.
 ---
 
 VaelJS is developed openly with an explicit contract: ship verified features cleanly, document limits honestly, and avoid promising unbuilt integrations before their foundations exist.
@@ -9,9 +9,24 @@ VaelJS is developed openly with an explicit contract: ship verified features cle
 VaelJS is **MIT-licensed and open source**. No paid support tiers are offered right now; community sponsorships and Bitcoin funding options will be considered after a few releases.
 :::
 
-## Shipped in `v0.0.0-alpha.11` (Latest Full Release)
+## Shipped in `v0.0.0-alpha.12`
 
-`v0.0.0-alpha.11` is the latest full release on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.11) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets**, CycloneDX/SPDX SBOMs, SLSA build provenance, and all **15/15 workspace crates** (`0.0.0-alpha.11`) on [crates.io](https://crates.io/crates/vaeljs-lite-core). It supersedes the partial `v0.0.0-alpha.10` crates.io publish (crates 1–11 published; crate #12 `vaeljs-lite-core` failed tarball verification on a cross-crate `include_str!`; the GitHub Release was cancelled). There are no public API changes from that cancelled tag. The tag-triggered `@neotales/types-vaeljs` npm workflow remains paused pending npm Trusted Publishing setup.
+`v0.0.0-alpha.12` is the latest published full release (`2026-12-09`) on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.12) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets**, CycloneDX/SPDX SBOMs, SLSA build provenance, and all **15/15** workspace crates (`0.0.0-alpha.12`) on [crates.io](https://crates.io/crates/vaeljs-lite-core). Module counts are unchanged from `v0.0.0-alpha.11`. Hosted `latest.txt` names this tag.
+
+| Area | What Shipped in `v0.0.0-alpha.12` |
+| --- | --- |
+| **Confined `npm:` CommonJS** | On by default inside a resolved `npm:` package on `vjs` and `vjs-lite`. User scripts stay strict ESM. `--no-npm-cjs` keeps `npm:` ESM and rejects CommonJS package files. |
+| **Top-100 npm scorecard** | Manual harness: **`64/100` (`64%`) on `vjs`**, **`63/100` (`63%`) on `vjs-lite`**, up from **`37%` / `36%`**. Not a push or release gate. |
+| **`node:*` Phases 1–3C** | Same 39 / 30 specifiers. Adds `child_process.spawn`, callback `fs`, streaming `zlib` plus brotli `9.1.5`, legacy `url`, `util.debuglog`, callable `Buffer`, `os.userInfo` / `networkInterfaces`, and V8 `AsyncLocalStorage` propagation. |
+| **`vjs add` / `vjs install`** | `npm:`, `jsr:` `moduleGraph2`, and gated `github:` / `gh:` packages. `vael.lock` v2. One lockfile per `vael.jsonc` workspace. Zero `node_modules`. Zero lifecycle scripts. |
+| **Tasks and CLI** | `vael.jsonc` `"tasks"`, `vjs tasks`, top-level shorthand via `neotales-exec-script 0.0.0-alpha.6`, `-e` / `--eval`, inline `KEY=VALUE`, concise `--help`. |
+| **Installers** | `install.sh` (Linux, macOS, Windows Git Bash / MSYS2 / Cygwin) and `install.ps1` (Windows PowerShell 5.1 / 7+, Linux / macOS `pwsh` 7+). |
+| **Dependencies** | `neotales-dbapi*` / `neotales-migration*` `0.0.0-alpha.4`. `neotales-exec` / `neotales-exec-script` `0.0.0-alpha.6`. Tag-driven `@neotales/types-vaeljs` npm workflow removed until npm setup exists. |
+| **Module counts** | `vjs` **111** (108 default). `vjs-lite` **93 default**. `wasm32` stays at **32** `vael:*`. |
+
+## Shipped in `v0.0.0-alpha.11`
+
+`v0.0.0-alpha.11` shipped on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.11) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets**, CycloneDX/SPDX SBOMs, SLSA build provenance, and all **15/15 workspace crates** (`0.0.0-alpha.11`) on [crates.io](https://crates.io/crates/vaeljs-lite-core). It supersedes the partial `v0.0.0-alpha.10` crates.io publish (crates 1–11 published; crate #12 `vaeljs-lite-core` failed tarball verification on a cross-crate `include_str!`; the GitHub Release was cancelled). There are no public API changes from that cancelled tag. The tag-triggered `@neotales/types-vaeljs` npm workflow was later removed.
 
 | Area | What Shipped in `v0.0.0-alpha.11` (Superseding Partial `v0.0.0-alpha.10`) |
 | --- | --- |
@@ -83,7 +98,7 @@ VaelJS is **MIT-licensed and open source**. No paid support tiers are offered ri
 
 - **M10 — `vaeljs.com` Docs Sync & Interactive Playground (`/playground/`):**
   - **Docs & Scorecard Sync (Done):** Complete 111-module API reference (with `@throws` + `VAEL_*` Exceptions blocks), live Node.js `v22.14.0` + WPT conformance scorecard, and practical How-To guides.
-  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` compiled to `wasm32` (**32 `vael:*` modules** across **8 curated presets**, plus an in-page docs viewer in `v0.0.0-alpha.11`) against a virtual in-memory filesystem at **$0/mo** on Cloudflare Static Assets. `.vjs` / `.vts` run; `vael:keepass` does not. See the [Interactive Playground Design](/architecture/playground/).
+  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` compiled to `wasm32` (**32 `vael:*` modules** across **8 curated presets**, plus an in-page docs viewer whose index is regenerated from `v0.0.0-alpha.12` declarations) against a virtual in-memory filesystem at **$0/mo** on Cloudflare Static Assets. The Wasm artifact itself is unchanged from `v0.0.0-alpha.11`. `.vjs` / `.vts` run; `vael:keepass` does not. See the [Interactive Playground Design](/architecture/playground/).
 
 ## Deferred & Gated Future Milestones
 

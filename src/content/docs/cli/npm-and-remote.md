@@ -1,9 +1,9 @@
 ---
 title: npm & Remote Loading
-description: "Zero-node_modules npm package loading via CAS and vael.lock, .npmrc scoped registries, and opt-in jsr:, gh:, and https: imports in vjs and vjs-lite."
+description: "Zero-node_modules npm, jsr, and github packages via vjs add / vjs install, vael.lock v2, confined npm: CommonJS, and opt-in remote file imports."
 ---
 
-Both **`vjs`** (since `v0.0.0-alpha.0`) and **`vjs-lite`** (since `v0.0.0-alpha.1`) support `npm:` packages, project `package.json` dependencies, ancestor `vael.jsonc` bare import maps, and remote `jsr:`, `gh:`/`github:`, and `https:` imports—without creating `node_modules` or running lifecycle scripts. `vjs-lite` implements remote and registry transport synchronously with zero Tokio or hyper via blocking `ureq` + `rustls` (unless built with `--no-default-features` to omit `remote` and `npm`).
+Both **`vjs`** (since `v0.0.0-alpha.0`) and **`vjs-lite`** (since `v0.0.0-alpha.1`) support `npm:` packages, project `package.json` dependencies, ancestor `vael.jsonc` bare import maps, and remote `jsr:`, `gh:`/`github:`, and `https:` imports—without creating `node_modules` or running lifecycle scripts. **`v0.0.0-alpha.12`** adds `vjs add` / `vjs install`, `vael.lock` v2, offline CAS loads for locked `jsr:` and package-form `github:`, and confined `npm:` CommonJS. `vjs-lite` implements remote and registry transport synchronously with zero Tokio or hyper via blocking `ureq` + `rustls` (unless built with `--no-default-features` to omit `remote` and `npm`).
 
 ## Zero-`node_modules` `npm:` Packages
 
@@ -19,17 +19,58 @@ Key architectural guarantees in `vjs` and `vjs-lite` (`vaeljs-npm`):
 - **No `node_modules` directory:** Packages are extracted into a shared content-addressed store (CAS) under `$XDG_CACHE_HOME/vaeljs/packages` (or `$HOME/.cache/vaeljs/packages`).
 - **Content verification:** Every tarball is checked against its `sha512` SRI digest, extracted files are stored read-only (`0444` on Unix) by SHA-256, and reads verify `O_NOFOLLOW`, file length, and SHA-256 in memory.
 - **Zero install scripts or native addons:** `preinstall`, `install`, `postinstall`, and `prepare` scripts are never executed. Native and binary artifacts (`.node`, `.dll`, `.so`, `.so.*`, `.dylib`, `.exe`, `.wasm`) are excluded from CAS.
-- **Strict ESM only:** `exports` and `#imports` resolve with active conditions `["import", "default"]`. CommonJS (`.cjs` or `"type": "commonjs"` `.js`) is rejected.
-- **Offline by default:** Missing packages or uncached `vael.lock` entries require `--allow-remote` (or `VAELJS_ALLOW_REMOTE=1`) to fetch from the registry.
+- **Confined CommonJS inside `npm:` (`v0.0.0-alpha.12`):** `.cjs`, and `.js` in a package whose nearest `"type"` is not `"module"`, load through a shared wrapper on `vjs` and `vjs-lite`. User scripts stay strict ESM. `vjs app.cjs` is still rejected. `--no-npm-cjs` keeps `npm:` ESM loading and rejects those package files. `createRequire()` from a normal user script still throws `ERR_UNSUPPORTED`. Native `.node` addons stay excluded.
+- **Offline by default for a run:** Missing packages or uncached `vael.lock` entries require `--allow-remote` (or `VAELJS_ALLOW_REMOTE=1`) to fetch from the registry. A pin written by `add` or `install` loads from the CAS with no `--allow-remote`.
 
 ### Policy Flags for `npm:`
 
 | Flag | Effect |
 | --- | --- |
 | `--allow-remote` | Allow fetching missing npm packuments/tarballs from HTTPS registries. |
-| `--frozen-lockfile` | Refuse any resolution not pinned in `vael.lock` v1 or failing integrity checks. |
+| `--frozen-lockfile` | Refuse any resolution not pinned in `vael.lock` (v1 or v2) or failing integrity checks. |
 | `--offline` | Forbid all network requests; serve strictly from `vael.lock` and the verified CAS cache. |
 | `--no-npm` | Disable `npm:` and `package.json` resolution completely for the run. |
+| `--no-npm-cjs` | Keep `npm:` ESM loading. Reject CommonJS package files. Does not enable user-script CJS. |
+
+## `vjs add` and `vjs install` (`v0.0.0-alpha.12`)
+
+`add` mutates a manifest and `vael.lock`. `install` mutates only the lockfile and the cache. `vjs install <specifier>` exits `2`. It is not an alias of `add`. Both commands ignore `VAELJS_ALLOW_REMOTE`. They may use the network unless `--offline` (and, for `install`, `--frozen-lockfile`) is set. Exact flags and diagnostics are in [Commands & Flags](/cli/commands/).
+
+```sh
+vjs add npm:zod@^3.24.0
+vjs add --dev npm:typescript@^6
+vjs add jsr:@std/assert@^1
+vjs add github:owner/repo@v1.2.3
+vjs install
+vjs install --frozen-lockfile
+vjs install --offline
+```
+
+| Specifier | Where it is written | What the lockfile pins |
+| --- | --- | --- |
+| `npm:<pkg>[@<range-or-tag>]` | `vael.jsonc` `imports`, or `package.json` `dependencies` / `devDependencies` when no `vael.jsonc` exists | npm package key + `sha512` SRI + `treeSha256` |
+| `jsr:@scope/pkg[@<range>]` | `vael.jsonc` `imports` only | JSR `moduleGraph2` graph, loaded later from the CAS |
+| `github:<owner>/<repo>[@<ref>]` or `gh:` | `vael.jsonc` `imports` only, stored as `github:` | 40-character commit SHA |
+
+`jsr:` and package-form `github:` fail when the only manifest is `package.json`. `add` will not create `vael.jsonc` beside an existing `package.json`. A GitHub repo is installed only when the root has `vael.jsonc` `exports`, or `package.json` `engines.vaeljs` / `engines.vjs`. Otherwise the diagnostic is:
+
+```text
+github:{owner}/{repo} is not a VaelJS package.
+The repo root has neither vael.jsonc with exports nor package.json engines.vaeljs / engines.vjs.
+Arbitrary Node repositories are not installed.
+Add a root vael.jsonc, or add "engines": { "vaeljs": ">=0.0.0-alpha.11" }.
+npm, pnpm, and yarn do not fail an install because of an unrecognized engines key.
+```
+
+Redirects for that archive are `codeload.github.com` only. File-form `gh:owner/repo@ref/path.ts` is still one remote file and still requires `--allow-remote`. It is not an `add` specifier.
+
+`vael.jsonc` wins over a sibling `package.json`. `--config <path>` wins outright and must name `vael.jsonc` or `package.json`. A workspace shares one `vael.lock` beside the workspace root manifest. `package.json` `workspaces` are not walked. `install` does not prune stale pins.
+
+Optional string entrypoint fields in `package.json` (`main`, `module`, `types`, `typings`) may be boolean `false`. `exports` and `imports` still fail closed on a bad shape.
+
+## `vael.lock` v2
+
+`add` and `install` write schema **v2**. npm-only **v1** files still load. A runtime persist of an untouched v1 file stays v1. v2 adds `jsr` and `github` sections beside the existing `specifiers` and `packages` maps. Unknown fields are still rejected. A v2 file does not open in a binary that only knows v1.
 
 ## `.npmrc` Scoped Registries & Auth
 

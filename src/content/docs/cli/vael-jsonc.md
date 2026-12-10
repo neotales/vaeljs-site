@@ -1,6 +1,6 @@
 ---
 title: vael.jsonc & Workspaces
-description: Manifest schema, strict JSONC dialect, bounded discovery, workspace resolution, and vael.lock v1 format.
+description: Manifest schema, tasks, strict JSONC dialect, bounded discovery, workspace resolution, and vael.lock v2.
 ---
 
 VaelJS projects use **`vael.jsonc`** for package metadata, `imports` maps, and monorepo `workspaces`. The schema is intentionally strict: unknown keys, duplicate keys, and explicit `null` fields are rejected rather than ignored.
@@ -29,6 +29,17 @@ VaelJS projects use **`vael.jsonc`** for package metadata, `imports` maps, and m
 
   // Expand workspace member directories deterministically
   "workspaces": ["packages/*"],
+
+  // Deno-style tasks (v0.0.0-alpha.12). No env field.
+  "tasks": {
+    "build": "vjs build.vts",
+    "test:all": {
+      "command": "vjs test tests/",
+      "description": "build, then test",
+      "dependencies": ["build"],
+      "cwd": "packages/app"
+    }
+  }
 }
 ```
 
@@ -42,7 +53,8 @@ VaelJS projects use **`vael.jsonc`** for package metadata, `imports` maps, and m
 | `authors` | No | Array of up to 64 non-empty strings (max 256 bytes each, trimmed). |
 | `exports` | No | String or object mapping `.` / `./subpath` to `./...` (`.ts`, `.mts`, `.vts`, `.js`, `.mjs`, `.vjs`), max 1,024 entries. `"main"` and `.d.vts` are rejected. |
 | `imports` | No | Object mapping exact keys or trailing-`/` prefixes to local paths or canonical schemes, max 1,024 entries. Bare targets are rejected. |
-| `workspaces` | No | Array of member directory patterns expanded deterministically by `Workspace::load`. |
+| `workspaces` | No | Array of member directory patterns expanded deterministically by `Workspace::load`. Members do not inherit root `tasks`. |
+| `tasks` | No | Object of up to 256 tasks (`v0.0.0-alpha.12`). String shorthand or `{ command, description?, dependencies?, cwd? }`. Unknown keys, including `env` and `dotenv`, are rejected. |
 | `include` / `exclude` | No | Arrays of up to 256 relative glob strings (syntax-checked only; not applied at runtime). |
 | `db` | No | Non-secret database and migration metadata (`driver`, `host`, `port`, `database`, `user`, `passwordEnv`, `tls`, `tlsMode`, `caFile`, `migrationsDir`, `table`, `schema`, `module`, `managedObjects`, `lockTimeoutMs`, `baselineVersion`, `bindings`). Plaintext `password`, `url`, and inline URL credentials are rejected (`SecretInManifest`). |
 
@@ -66,13 +78,31 @@ When running a local file, `vjs` and `vjs-lite` search upward from the entry fil
 - `vael:*` and `node:*` specifiers are never intercepted by `imports` maps.
 - In both `vjs` and `vjs-lite` (since `0.0.0-alpha.1`), ancestor `vael.jsonc` bare `imports` maps resolve `npm:`, `jsr:`, `gh:`/`github:`, and `https:` targets. Remote targets (`https:`, `gh:`/`github:`, `jsr:`) and online `npm:` fetches require `--allow-remote` or `VAELJS_ALLOW_REMOTE=1`, while `npm:` resolution respects `--offline`, `--frozen-lockfile`, and `--no-npm`.
 
-## `vael.lock` v1
+## Tasks (`v0.0.0-alpha.12`)
 
-When `vjs` or `vjs-lite` (since `0.0.0-alpha.1`) resolves `npm:` specifiers or `package.json` dependencies, it pins exact versions and integrity digests in **`vael.lock`** (`version: 1`, max **16 MiB**, canonical sorted JSON):
+`vjs tasks` lists. `vjs tasks <name>` and top-level shorthand (`vjs build`) run. A regular file of that name wins over shorthand. Reserved names run only as `vjs tasks <name>`. See [Commands & Flags](/cli/commands/#tasks-tasks).
 
+| Rule | Limit |
+| --- | --- |
+| Task count | 256 |
+| Name | 1–64 bytes. First byte `[A-Za-z0-9_]`. Rest `[A-Za-z0-9_:-]`. |
+| `command` | Required. Stored as written. Trimmed text must be non-empty. Max 4,096 bytes. No NUL. Control characters other than `\n`, `\r`, and `\t` are rejected. |
+| `description` | Optional list text. Max 4,096 bytes. Not passed to the runner. |
+| `dependencies` | Optional array of up to 32 task names. Duplicates in one array are a parse error. Missing targets fail at run, not at parse. |
+| `cwd` | Optional relative path, 1–1,024 bytes. Absolute paths, drive prefixes, `\`, `.` / `..` segments, and glob characters are rejected. Existence and symlink containment are checked at run, and the directory must stay inside the manifest directory. |
+
+There is no `env` field. A `KEY=VALUE` prefix is the way to pass an environment variable. Execution uses `neotales-exec-script 0.0.0-alpha.6` with templates off, so `{{ }}` in a command is literal text. Arguments after the task name are `$1`, `$2`, … on that task only. A cycle or a missing dependency exits `2`.
+
+## `vael.lock` v2
+
+When `vjs` or `vjs-lite` resolves `npm:` specifiers or `package.json` dependencies, it pins exact versions and integrity digests in **`vael.lock`** (max **16 MiB**, canonical sorted JSON):
+
+- **v1** is `{ version, specifiers, packages }`. npm-only v1 files still load. A runtime persist of an untouched v1 file stays v1.
+- **v2** is what `vjs add` and `vjs install` write. It adds `jsr` and `github` sections. Unknown fields are rejected. A v2 file does not open in a binary that only knows v1.
 - Maps each requested specifier (e.g., `"pkg@^1.0.0"`) to its resolved package key (`"pkg@1.2.3"`).
 - Records per-package `version`, `integrity` (`sha512-...` SRI or SHA-256), mandatory `treeSha256` (resolution fails closed if missing), `tarballUrl`, and resolved `dependencies`.
-- Use `--frozen-lockfile` in CI to fail if any dependency is missing from `vael.lock` or fails verification.
+- `jsr:` pins the `moduleGraph2` graph. Package-form `github:` / `gh:` pins a 40-character commit SHA.
+- Use `--frozen-lockfile` on `install` or on a run to fail if any dependency is missing from `vael.lock` or fails verification. `add` rejects `--frozen-lockfile`.
 
 :::note[Design Specifications]
 For deeper implementation notes, see the [vael.jsonc Manifest Spec](/architecture/vael-jsonc-spec/).

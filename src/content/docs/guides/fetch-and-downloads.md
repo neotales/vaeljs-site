@@ -6,7 +6,7 @@ description: Practical guide to SSRF-hardened API calls with fetch/fetchSync, Fe
 [`vael:fetch`](/modules/vael-fetch/) provides an outbound HTTP/HTTPS client (`fetch`, `fetchSync`) and a streaming atomic file downloader (`download`, `downloadSync`). Neither `fetch` nor any Web global is installed on `globalThis` — import explicitly from `"vael:fetch"`.
 
 :::note[Release Scope & `vjs` / `vjs-lite` Parity]
-`vael:fetch` is live in `v0.0.0-alpha.11` (gated by the default `vael-fetch` Cargo feature on native runtimes; not available on `wasm32`).
+`vael:fetch` is live in `v0.0.0-alpha.12` (gated by the default `vael-fetch` Cargo feature on native runtimes; not available on `wasm32`).
 
 - **Both `vjs` (V8) and native `vjs-lite` (QuickJS):** Expose the full async and sync surface — async `fetch()`, async `download()` (with `AbortSignal` and `onProgress`), sync `fetchSync()`, sync `downloadSync()`, and `FetchError`. On `vjs-lite`, async requests run via the zero-Tokio `HostReactor` + `ureq` + `rustls` (zero Tokio/Hyper).
 :::
@@ -119,12 +119,12 @@ Use `download()` or `downloadSync()` (both run on `vjs` and native `vjs-lite`) i
 ```ts
 import { download } from "vael:fetch";
 
-// Replace with the 64-char SHA-256 digest for this archive from the release's SHA256SUMS.txt
+// Replace with the 64-char SHA-256 digest for this archive from the release's SHA256SUMS.txt.
 const expectedSha256 = "<64-char-hex-digest-from-SHA256SUMS.txt>";
 
 const result = await download(
-  "https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.11/vjs-v0.0.0-alpha.11-linux-amd64.tar.gz",
-  "./artifacts/vjs-v0.0.0-alpha.11-linux-amd64.tar.gz",
+  "https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.12/vjs-v0.0.0-alpha.12-linux-amd64.tar.gz",
+  "./artifacts/vjs-v0.0.0-alpha.12-linux-amd64.tar.gz",
   {
     expectedSha256,
     maxBytes: 128 * 1024 * 1024, // 128 MiB cap
