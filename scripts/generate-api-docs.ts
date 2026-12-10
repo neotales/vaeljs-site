@@ -2,7 +2,7 @@
  * TypeScript AST-powered Node / JSR-style API Reference Generator for VaelJS.
  *
  * Parses `vaeljs-dts/types/**\/*.d.ts` via the TypeScript Compiler API and emits
- * one Starlight reference page per module (all 111 modules + globals + overview)
+ * one Starlight reference page per module (all 113 modules + globals + overview)
  * under `src/content/docs/modules/`.
  *
  * Usage:
@@ -429,7 +429,7 @@ const MODULE_META: Record<string, ModuleMeta> = {
     cargoFeature: "`vael-win32` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
     notes: "Importable on all native OSes (`isAvailable()` returns `false` and operations throw `VAEL_UNSUPPORTED_PLATFORM` off Windows); not available on `wasm32`.",
   },
-  // node:* Compatibility Modules (39 modules)
+  // node:* Compatibility Modules (41 modules on vjs, 32 on vjs-lite)
   "node:assert": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
@@ -448,6 +448,10 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "node:console": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:constants": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+    notes: "Flattens `os.constants`, `fs.constants`, and `crypto.constants` into one merged object, matching Node's deprecated `node:constants` module. Runs on both `vjs` and native `vjs-lite`; not available on `wasm32`.",
   },
   "node:crypto": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
@@ -550,6 +554,10 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "node:util/types": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+  },
+  "node:v8": {
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+    notes: "`getHeapStatistics`, `getHeapSpaceStatistics`, `getHeapCodeStatistics`, and `getHeapSnapshot`-adjacent counters report this runtime's numbers. `Serializer`/`Deserializer` `writeValue`/`readValue` throw `ERR_NOT_IMPLEMENTED`, `setFlagsFromString` is a no-op, and `startupSnapshot.isBuildingSnapshot()` is always `false`. Runs on both `vjs` and native `vjs-lite`; not available on `wasm32`.",
   },
   "node:zlib": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
@@ -2277,7 +2285,7 @@ VaelJS exposes a canonical, explicit module surface across both the full V8 runt
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.12\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} modules) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} modules) | Per-module features (enabled by default; \`--no-default-features\` to strip) |
+| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.13\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} modules) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} modules) | Per-module features (enabled by default; \`--no-default-features\` to strip) |
 
 ## Canonical \`vael:*\` Specifier Rules
 

@@ -19,7 +19,7 @@ Host plugins written against `HostModule`, `HostValue`, `HostError`, `HostMarsha
 | **JS Engine** | V8 (`deno_core 0.413.0`) | QuickJS-NG (`rquickjs 0.15.0`) | QuickJS-NG (`rquickjs 0.15.0`) | QuickJS-NG (`rquickjs 0.15.0`) |
 | **`Vael.engine`** | `"vael"` | `"vael-lite"` | `"vael-lite"` | `"vael-lite"` |
 | **Tokio Dependency** | Always (internal `driver` + `ops` Tokio runtimes) | **Zero Tokio** (`HostReactor` + `Condvar` + `WorkerPool`) | **Opt-in Tokio** (`RuntimeOptions::with_tokio_handle` or lazy runtime) | **Zero Tokio** (`tokio` compiled out) |
-| **Default Built-ins** | `69 vael:*` + `39 node:*` (`108` default; `111` with messaging) | `63 vael:*` + `30 node:*` (`93` default) | `93` default + `vael:db` & `vael:db/migrate` (`sqlite`..`all`) | Up to `32` pure/VFS `vael:*` modules (`vael:keepass` excluded; see [Wasm Matrix](#7-wasm-wasm32-compatibility-matrix)) |
+| **Default Built-ins** | `69 vael:*` + `41 node:*` (`110` default; `113` with messaging) | `63 vael:*` + `32 node:*` (`95` default) | `95` default + `vael:db` & `vael:db/migrate` (`sqlite`..`all`) | Up to `32` pure/VFS `vael:*` modules (`vael:keepass` excluded; see [Wasm Matrix](#7-wasm-wasm32-compatibility-matrix)) |
 | **HTTP Server / Brokers** | `vael:http` (`hyper`), opt-in `vael:{redis,nats,amqp}` | Absent (use V8 or host plugins) | Absent (use V8 or host plugins) | Absent |
 | **Memory Bounds** | `with_memory_limit` (`8 MiB` floor, V8 heap + `4 MiB` grace) | Exact `js_malloc` (`64 KiB` floor) + `with_max_stack_size` | Exact `js_malloc` (`64 KiB` floor) + `with_max_stack_size` | Exact `js_malloc` + `256 KiB` Wasm stack cap |
 | **Loop Budget** | Process / host supervision | `with_interrupt_budget(ticks)` (VM opcode poll counter) | `with_interrupt_budget(ticks)` (VM opcode poll counter) | `with_interrupt_budget(ticks)` |
@@ -27,13 +27,13 @@ Host plugins written against `HostModule`, `HostValue`, `HostError`, `HostMarsha
 
 ## 2. Basic Single-Shot Embedding
 
-Add `vaeljs-lite-core` or `vaeljs-core` from [crates.io](https://crates.io/crates/vaeljs-lite-core). `0.0.0-alpha.12` is published for all 15 workspace crates:
+Add `vaeljs-lite-core` or `vaeljs-core` from [crates.io](https://crates.io/crates/vaeljs-lite-core). `0.0.0-alpha.13` is published for all 15 workspace crates:
 
 ```toml
 [dependencies]
-vaeljs-lite-core = "0.0.0-alpha.12"
+vaeljs-lite-core = "0.0.0-alpha.13"
 # Or, for the V8 runtime:
-# vaeljs-core = "0.0.0-alpha.12"
+# vaeljs-core = "0.0.0-alpha.13"
 ```
 
 ```rust
@@ -89,6 +89,8 @@ fn main() -> Result<(), vaeljs_lite_core::Error> {
 ### `RuntimeOptions`, Remote, `npm:`, and `vael.jsonc` Manifests
 
 `Runtime::new()` keeps **remote fetches disabled (`remote = None`)**, performs **zero implicit `vael.jsonc` discovery**, and enables `node:*` (`node-compat`) and local/CAS `npm:` resolution (`npm`) when compiled in:
+
+- **Node globals (`node-compat` feature):** `RuntimeOptions::with_node_globals(true)` installs the 39 opt-in Node globals on `globalThis` (default `false`; the CLI equivalent is `--node-globals`). Disabling `node-compat` suppresses them.
 
 - **Remote & JSR (`remote` feature):** Opt in with `Runtime::with_remote(RemoteOptions::new())` or `RuntimeOptions::with_remote(...)`, and execute remote entrypoints via `Runtime::run_url(url)` (`https:`, `gh:`/`github:`, `jsr:`). Calling `run_url` without `with_remote` fails closed with `Error::RemoteDisabled`.
 - **`npm:` & `package.json` (`npm` feature):** Configure `NpmOptions` (`with_enabled`, `with_frozen_lockfile`, `with_offline`, `with_cache_dir`, `with_registry_origin`) via `RuntimeOptions::with_npm(...)` or shortcuts (`without_npm()`, `with_frozen_lockfile(...)`, `with_offline(...)`, `with_npm_cache_dir(...)`). Online registry fetches require `with_remote(...)` as well.
@@ -279,7 +281,7 @@ Embedders that already run on Tokio or want `vael:db` / `vael:db/migrate` on Qui
 ```toml
 [dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
-vaeljs-lite-core = { version = "0.0.0-alpha.12", features = ["vael-db-all"] }
+vaeljs-lite-core = { version = "0.0.0-alpha.13", features = ["vael-db-all"] }
 ```
 
 ```rust
@@ -371,7 +373,7 @@ With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`,
 | `vael-uuid` | Yes | `vael:uuid`, `vael:uuid/v4`, `vael:uuid/v7` |
 | `vael-win32-pe` | Yes (via `vael-win32`) | Pure-Rust PE `VS_VERSIONINFO` byte parser (`vael:win32/pe` `parseVersionInfo`; `wasm32`-safe) |
 | `vael-win32` | Yes | All 8 `vael:win32/*` modules (`accounts`, `cred`, `env`, `pe`, `registry`, `scheduler`, `service`, `shortcut`; implies `vael-win32-pe`) |
-| `node-compat` | Yes | `30` sync & `HostReactor`-backed async `node:*` compatibility modules (`vaeljs-node-core`) |
+| `node-compat` | Yes | `32` sync & `HostReactor`-backed async `node:*` compatibility modules (`vaeljs-node-core`) |
 | `typescript` | Yes | Erasable `.ts`/`.mts`/`.vts` stripping (`vaeljs-module-policy/typescript` / `deno_ast`). `.vjs` is ESM JavaScript and does not require this feature. |
 | `remote` | Yes | `https:`, `gh:`/`github:`, `jsr:` loading via `vaeljs-remote` (`ureq` + `rustls`, zero Tokio/hyper), `RemoteOptions`, `Runtime::with_remote`, `Runtime::run_url` |
 | `npm` | Yes | `npm:`, `package.json`, `vael.lock`, `.npmrc` CAS resolution (`vaeljs-npm`, implies `remote`), `NpmOptions`, `RuntimeOptions::with_npm` |
@@ -384,7 +386,7 @@ With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`,
 # Minimal footprint: pure ES module evaluation + only vael:fs and vael:template
 # (omits vaeljs-remote, vaeljs-npm, node-compat, timers, and typescript)
 [dependencies]
-vaeljs-lite-core = { version = "0.0.0-alpha.12", default-features = false, features = ["vael-fs", "vael-template"] }
+vaeljs-lite-core = { version = "0.0.0-alpha.13", default-features = false, features = ["vael-fs", "vael-template"] }
 ```
 
 :::caution[Compile-Time Surface Selection, Not a Sandbox]
@@ -409,7 +411,7 @@ Cargo features control which modules and dependencies are linked into your binar
 | **32 Wasm-compatible `vael:*` modules** (`ansi`, `assert`, `chars`, `concurrency`, `console`, `crypto` sync, `darwin/plist` [XML + `bplist00`], `dotenv`, `env` [`MemoryEnvStore`, no `$(cmd)`], `error`, `fmt/*`, VFS `fs`, `html`, `os` [constants], `os/dirs`, `path`, `resilience/*`, `results`, `slices`, `strings`, `template`, `test`, `uuid/*`, `win32/pe` [`parseVersionInfo`]) | Yes | Yes | Yes | Yes | Matches `vaeljs-playground-wasm` (`timers`/`vael:test { timeout }`, `env` `$(cmd)`, and `darwin/plist` FS helpers fail deterministically on `wasm32`). |
 | **Native-only host OS & platform built-ins** (`vael:os/{release,user,signals,sysinfo,proc,service,keyring}`, `vael:win32/{accounts,cred,env,registry,scheduler,service,shortcut}`, `vael:unix/*`, `vael:linux/*`, `vael:darwin/{keychain,launchd}`, `vael:freebsd/*`) | Yes | Yes | Yes | **No** | Host OS probes, user/group lookups, signal hooks, system services, keyrings, registries, jails, and systemd/launchd are compiled out on `wasm32-unknown-unknown` (`not(target_arch = "wasm32")`). |
 | **Native I/O built-ins** (`timers`, `vael:fs` host, `vael:fs/acl`, `vael:exec`, `vael:fetch`, `vael:ssh`, `vael:archive`, `vael:keepass`) | Yes | Yes (feature-gated) | Yes | **No** | OS threads, sockets, processes, disk I/O, and KDBX file helpers are unavailable on `wasm32-unknown-unknown`. `vael:keepass` is native V8 + native QuickJS only. |
-| **`node:*` compatibility (`node-compat`)** | Yes (`39` modules) | Yes (`30` modules) | Yes (`30` modules) | **No** | `vaeljs-node-core` requires native OS/filesystem/process surfaces. |
+| **`node:*` compatibility (`node-compat`)** | Yes (`41` modules) | Yes (`32` modules) | Yes (`32` modules) | **No** | `vaeljs-node-core` requires native OS/filesystem/process surfaces. |
 | **`vael:db` & `vael:db/migrate`** | Yes (`sqlite`..`all`) | Off (zero-Tokio default) | Yes (`vael-db`..`vael-db-all`) | **No** | Requires Tokio + SQLite/network drivers; compiled out on `wasm32`. |
 | **Native-only V8 modules** (`vael:age`, `vael:cron`, `vael:http`, `vael:stdio`, `vael:{redis,nats,amqp}`, `node:{net,tls,http,https,dns*,readline*,async_hooks}`) | Yes | No | No | **No** | Require V8, Tokio, Hyper, or `vaeljs-messaging-core`. |
 | **Dependencies (`tokio`, `deno_core`, `v8`)** | Tokio + V8 | **0 Tokio, 0 V8** | **Opt-in Tokio, 0 V8** | **0 Tokio, 0 V8** | Preserves `vjs-lite` and Wasm isolation invariants. |

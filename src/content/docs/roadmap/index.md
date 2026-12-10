@@ -1,6 +1,6 @@
 ---
 title: Public Roadmap
-description: Transparent release status for VaelJS v0.0.0-alpha.12, the latest published full release, earlier alpha milestones, and gated future work.
+description: Transparent release status for VaelJS v0.0.0-alpha.13, the latest published full release, earlier alpha milestones, and gated future work.
 ---
 
 VaelJS is developed openly with an explicit contract: ship verified features cleanly, document limits honestly, and avoid promising unbuilt integrations before their foundations exist.
@@ -9,9 +9,24 @@ VaelJS is developed openly with an explicit contract: ship verified features cle
 VaelJS is **MIT-licensed and open source**. No paid support tiers are offered right now; community sponsorships and Bitcoin funding options will be considered after a few releases.
 :::
 
+## Shipped in `v0.0.0-alpha.13`
+
+`v0.0.0-alpha.13` is the latest published full release (`2026-12-10`) on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.13) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets**, CycloneDX/SPDX SBOMs, SLSA build provenance, and all **15/15** workspace crates (`0.0.0-alpha.13`) on [crates.io](https://crates.io/crates/vaeljs-lite-core). Hosted `latest.txt` names this tag.
+
+| Area | What Shipped in `v0.0.0-alpha.13` |
+| --- | --- |
+| **Opt-in `--node-globals`** | 39 Node globals (`process`, `Buffer`, `URL`, `crypto`, WHATWG streams, `structuredClone`, …) installed only on request; `VAELJS_NODE_GLOBALS`, `--no-node-globals`, and `RuntimeOptions::with_node_globals`. Default off. |
+| **ES2025 import attributes** | `import ... with { type: "json" | "text" | "bytes" }` for local, `npm:`, remote/locked, and `virtual-fs` modules on V8 and QuickJS, 16 MiB cap, fail-closed validation. |
+| **CJS / ESM interop** | Confined synchronous `require(esm)`, outer-closure CJS wrapper, callable builtin `require` shapes, `NODE_IMPORT_CONDITIONS`, `npm://` `fileURLToPath` / `createRequire`, and a QuickJS `Error.prepareStackTrace` / `CallSite` shim. |
+| **`node:*` API growth** | `node:constants`, `node:v8`, Zstd in `node:zlib`, `crypto.KeyObject` / `create*Key`, exported `fs.Dirent` + `rmdir`, V8 `async_hooks.createHook`. Module counts: **41 `vjs` / 32 `vjs-lite`**. |
+| **Resolver & cache** | Abbreviated packuments, pre-download `optionalDependencies` platform filtering, path/tar normalization, native and nested `node_modules/` skips, `npm:` alias dependencies, and batched CAS durability. |
+| **Scorecards** | Top-100 **`91/100` `vjs` / `83/100` `vjs-lite`** with `--node-globals` (from `64/63`). Top-500 **`425/500`** (`94.7%` strict-applicable) / **`403/500`** (`89.8%`). Zero timeouts across 2,400 runs. |
+| **CLI UX** | `vael.json` discovery, strict `--config` allow-list, `package.json` `"scripts"` task fallback, and bare `npm:` names in `vjs add`. |
+| **Module counts** | `vjs` **113** (110 default: 69 `vael:*` + 41 `node:*`, plus 3 opt-in messaging). `vjs-lite` **95 default** (63 `vael:*` + 32 `node:*`). `wasm32` stays at **32** `vael:*`. |
+
 ## Shipped in `v0.0.0-alpha.12`
 
-`v0.0.0-alpha.12` is the latest published full release (`2026-12-09`) on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.12) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets**, CycloneDX/SPDX SBOMs, SLSA build provenance, and all **15/15** workspace crates (`0.0.0-alpha.12`) on [crates.io](https://crates.io/crates/vaeljs-lite-core). Module counts are unchanged from `v0.0.0-alpha.11`. Hosted `latest.txt` names this tag.
+`v0.0.0-alpha.12` shipped on [GitHub Releases](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.12) across all 6 prebuilt binary targets (`linux`/`macos`/`windows` × `amd64`/`arm64`) with **24 release assets**, CycloneDX/SPDX SBOMs, SLSA build provenance, and all **15/15** workspace crates (`0.0.0-alpha.12`) on [crates.io](https://crates.io/crates/vaeljs-lite-core). Module counts are unchanged from `v0.0.0-alpha.11`. Hosted `latest.txt` names this tag.
 
 | Area | What Shipped in `v0.0.0-alpha.12` |
 | --- | --- |
@@ -97,8 +112,8 @@ VaelJS is **MIT-licensed and open source**. No paid support tiers are offered ri
 ## Launched (M10)
 
 - **M10 — `vaeljs.com` Docs Sync & Interactive Playground (`/playground/`):**
-  - **Docs & Scorecard Sync (Done):** Complete 111-module API reference (with `@throws` + `VAEL_*` Exceptions blocks), live Node.js `v22.14.0` + WPT conformance scorecard, and practical How-To guides.
-  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` compiled to `wasm32` (**32 `vael:*` modules** across **8 curated presets**, plus an in-page docs viewer whose index is regenerated from `v0.0.0-alpha.12` declarations) against a virtual in-memory filesystem at **$0/mo** on Cloudflare Static Assets. The Wasm artifact itself is unchanged from `v0.0.0-alpha.11`. `.vjs` / `.vts` run; `vael:keepass` does not. See the [Interactive Playground Design](/architecture/playground/).
+  - **Docs & Scorecard Sync (Done):** Complete 113-module API reference (with `@throws` + `VAEL_*` Exceptions blocks), live Node.js `v22.14.0` + WPT conformance scorecard, and practical How-To guides.
+  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` compiled to `wasm32` (**32 `vael:*` modules** across **8 curated presets**, plus an in-page docs viewer whose index is regenerated from `v0.0.0-alpha.13` declarations) against a virtual in-memory filesystem at **$0/mo** on Cloudflare Static Assets. The Wasm artifact itself is unchanged from `v0.0.0-alpha.11`. `.vjs` / `.vts` run; `vael:keepass` does not. See the [Interactive Playground Design](/architecture/playground/).
 
 ## Deferred & Gated Future Milestones
 
@@ -108,6 +123,6 @@ VaelJS is **MIT-licensed and open source**. No paid support tiers are offered ri
 
 ## Verification & Architecture Docs
 
-- **[Module Reference Overview](/modules/overview/):** Complete index of all 111 `vael:*` and `node:*` modules.
-- **[Node.js Compatibility Matrix](/architecture/node-compat-matrix/):** Live Node `v22.14.0` & WPT URL conformance scorecard across all 39 `vjs` / 30 `vjs-lite` modules.
+- **[Module Reference Overview](/modules/overview/):** Complete index of all 113 `vael:*` and `node:*` modules.
+- **[Node.js Compatibility Matrix](/architecture/node-compat-matrix/):** Live Node `v22.14.0` & WPT URL conformance scorecard across all 41 `vjs` / 32 `vjs-lite` modules, plus the Top-100 / Top-500 npm scorecards.
 - **[Validation, QA & Security Gates](/architecture/validation-and-security/):** 3-tier QA gates, Known Answer Test (KAT) targets, 13 `cargo-fuzz` parser harnesses, SBOM/SLSA provenance, and release signing architecture.

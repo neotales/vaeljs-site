@@ -31,7 +31,7 @@ await rm("/tmp/vael-promises-demo", { recursive: true, force: true });
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (22)</div>
+<div class="vael-api-toc-cat">Functions (23)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#readfile"><div class="vael-api-toc-name"><code>readFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Asynchronously read the entire contents of <code>path</code> as bytes.</div></a>
 <a class="vael-api-toc-item" href="#writefile"><div class="vael-api-toc-name"><code>writeFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Asynchronously write <code>data</code> to <code>path</code>, replacing the file if it already exists.</div></a>
@@ -41,6 +41,7 @@ await rm("/tmp/vael-promises-demo", { recursive: true, force: true });
 <a class="vael-api-toc-item" href="#readdir"><div class="vael-api-toc-name"><code>readdir</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Asynchronously read directory entry names.</div></a>
 <a class="vael-api-toc-item" href="#mkdir"><div class="vael-api-toc-name"><code>mkdir</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Asynchronously create a directory at <code>path</code>.</div></a>
 <a class="vael-api-toc-item" href="#rm"><div class="vael-api-toc-name"><code>rm</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Asynchronously remove files and directories at <code>path</code>.</div></a>
+<a class="vael-api-toc-item" href="#rmdir"><div class="vael-api-toc-name"><code>rmdir</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Remove a directory.</div></a>
 <a class="vael-api-toc-item" href="#unlink"><div class="vael-api-toc-name"><code>unlink</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Asynchronously remove a file or symbolic link at <code>path</code>.</div></a>
 <a class="vael-api-toc-item" href="#rename"><div class="vael-api-toc-name"><code>rename</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Asynchronously rename <code>oldPath</code> to <code>newPath</code>.</div></a>
 <a class="vael-api-toc-item" href="#copyfile"><div class="vael-api-toc-name"><code>copyFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Asynchronously copy <code>src</code> to <code>dest</code>.</div></a>
@@ -283,6 +284,27 @@ Asynchronously remove files and directories at `path`.
 import { rm } from "node:fs/promises";
 
 await rm("/tmp/vael-app", { recursive: true, force: true });
+```
+
+### rmdir
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> rmdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: { recursive?: <span class="vael-tok-kw">boolean</span>; maxRetries?: <span class="vael-tok-kw">number</span>; retryDelay?: <span class="vael-tok-kw">number</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Remove a directory.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Directory to remove.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ recursive?: <span class="vael-tok-kw">boolean</span>; maxRetries?: <span class="vael-tok-kw">number</span>; retryDelay?: <span class="vael-tok-kw">number</span> }</code></td><td>Recursive and retry options. <code>retryDelay</code> waits on a timer between attempts when <code>node:timers</code> is available, and does not busy-spin the isolate.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise that settles when the directory is removed.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { mkdirSync } from "node:fs";
+import { rmdir } from "node:fs/promises";
+
+mkdirSync("/tmp/vael-rmdir-p");
+await rmdir("/tmp/vael-rmdir-p");
 ```
 
 ### unlink

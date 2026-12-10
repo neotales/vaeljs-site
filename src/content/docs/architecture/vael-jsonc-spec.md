@@ -9,8 +9,8 @@ The format is inspired by Deno's `deno.json`, not compatible with it: unknown ke
 
 ## File Discovery & Boundaries
 
-- **Conventional filename:** `vael.jsonc` (`MANIFEST_FILE_NAME`).
-- **Bounded upward discovery:** `discover_manifest` searches upward from the entry file's directory up to `MAX_DISCOVERY_DEPTH = 64` directories, tracking canonicalized visited directories and honoring an optional `stop_dir`.
+- **Conventional filenames:** `vael.jsonc` (`MANIFEST_FILE_NAME`), then `vael.json` (`MANIFEST_JSON_FILE_NAME`), in each directory. `vael.json` is plain JSON with the same schema and no comments; an existing file is edited in place and must stay valid JSON.
+- **Bounded upward discovery:** `discover_manifest` searches upward from the entry file's directory up to `MAX_DISCOVERY_DEPTH = 64` directories, tracking canonicalized visited directories and honoring an optional `stop_dir`. A nearer `vael.json` wins over a parent `vael.jsonc`. A candidate that exists but is unreadable or malformed fails closed instead of falling back to the other name or a parent.
 - **Size-bounded reads:** `Manifest::from_path` reads at most `MAX_MANIFEST_BYTES + 1` bytes so oversized files fail without unbounded allocation.
 - **CLI vs Embedding:** Both `vjs` and `vjs-lite` run automatic discovery by default (unless `--no-config` or explicit `--config <path>` is passed; combining both exits with code `2`). Embedders using `Runtime::new()` in `vaeljs-core` or `vaeljs-lite-core` get **zero** implicit discovery unless opting in with `ImportResolver`.
 - **Remote isolation:** Only local `file:` referrers consult `vael.jsonc` `imports` and `workspaces`. Remote (`https:`, `jsr:`) referrers cannot resolve into local `file:` paths through a local manifest.
@@ -89,7 +89,7 @@ Only `name` is required. Absent optional fields must be omitted; explicit `null`
 - **Connection fields:** `driver` (`"sqlite" | "postgres" | "mysql" | "mariadb" | "mssql"`), `host`, `port` (`1..=65535`), `database`, `user`, `passwordEnv`, `tls` (`boolean`), `tlsMode` (`"verifyFull" | "insecure" | "plaintext"`), and `caFile` (requires `verifyFull` TLS mode; `tls` and `tlsMode` must not conflict).
 - **Migration fields:** `migrationsDir`, `table` (`[a-z_][a-z0-9_]*`, `<= 55` bytes), `schema` (`[a-z_][a-z0-9_]*`, `<= 63` bytes), `module`, `managedObjects` (up to `1,024` `table` or `schema.table` entries), `lockTimeoutMs` (`1..=i32::MAX`), `baselineVersion` (`1..=i64::MAX`), and `bindings` (up to `256` unique `key -> [a-z_][a-z0-9_]*` identifier mappings).
 
-`tasks` is a real field in `v0.0.0-alpha.12` (string shorthand or `{ command, description?, dependencies?, cwd? }`). `env` and `dotenv` on a task are unknown keys and are rejected. See [vael.jsonc & Workspaces](/cli/vael-jsonc/#tasks-v000-alpha12).
+`tasks` is a real field in `v0.0.0-alpha.12` (string shorthand or `{ command, description?, dependencies?, cwd? }`). `env` and `dotenv` on a task are unknown keys and are rejected. Since `v0.0.0-alpha.13`, the nearest `package.json` `"scripts"` map is used as a fallback for tasks, with `vael` tasks winning on a name collision. See [vael.jsonc & Workspaces](/cli/vael-jsonc/#tasks-v000-alpha12).
 
 ## Reserved Keys
 

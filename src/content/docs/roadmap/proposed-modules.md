@@ -1,15 +1,15 @@
 ---
 title: "Module Contracts & Roadmap Status"
-description: Live shipping status for vael:* modules and Rust embedding through v0.0.0-alpha.12 (confined npm CommonJS, tasks, vael.lock v2, and the alpha.11 stdlib).
+description: Live shipping status for vael:* modules and Rust embedding through v0.0.0-alpha.13 (opt-in node globals, import attributes, CJS/ESM interop, and the alpha.12 CLI/stdlib).
 ---
 
-This page tracks the status of VaelJS `vael:*` standard-library contracts and ecosystem tooling. Modules marked **Shipped** are implemented in `vaeljs-core` / `vaeljs-lite-core`, verified against `vaeljs-dts`, and live through **`v0.0.0-alpha.12`** (module counts unchanged from `v0.0.0-alpha.11`; historical `v0.0.0-alpha.0`–`v0.0.0-alpha.9` rollout milestones stay on the [Public Roadmap](/roadmap/)). Links below point directly to the live generated API reference for each module.
+This page tracks the status of VaelJS `vael:*` standard-library contracts and ecosystem tooling. Modules marked **Shipped** are implemented in `vaeljs-core` / `vaeljs-lite-core`, verified against `vaeljs-dts`, and live through **`v0.0.0-alpha.13`** (historical `v0.0.0-alpha.0`–`v0.0.0-alpha.12` rollout milestones stay on the [Public Roadmap](/roadmap/)). Links below point directly to the live generated API reference for each module.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>Roadmap Status Key</code></span>
     <div class="vael-api-pills">
-      <span class="vael-pill vael-pill-both">Shipped (v0.0.0-alpha.12)</span>
+      <span class="vael-pill vael-pill-both">Shipped (v0.0.0-alpha.13)</span>
       <span class="vael-pill vael-pill-since">Opt-in Cargo feature</span>
       <span class="vael-pill vael-pill-kind">Gated / Deferred</span>
     </div>
@@ -17,14 +17,23 @@ This page tracks the status of VaelJS `vael:*` standard-library contracts and ec
   <div class="vael-api-feature">Every heavier module remains compile-time opt-outable via Cargo features so minimal <code>vjs</code> and <code>vjs-lite</code> embeddings stay lean.</div>
 </div>
 
-## Shipped (`v0.0.0-alpha.12`, the published binary release) — Confined `npm:` CommonJS, Tasks, and `vael.lock` v2
+## Shipped (`v0.0.0-alpha.13`, the published binary release) — Opt-In Node Globals, Import Attributes, and CJS/ESM Interop
+
+| Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
+| --- | --- | --- | --- |
+| **Opt-in `--node-globals`** | `vjs` and native `vjs-lite` (not `wasm32`) | `node-compat` (default) | [Node Matrix](/architecture/node-compat-matrix/#opt-in-node-globals) · [Commands](/cli/commands/) |
+| **ES2025 import attributes** | `vjs`, native `vjs-lite`, and `virtual-fs` | `vaeljs-module-policy` | [Commands](/cli/commands/) · [ESM & npm](/architecture/esm-and-npm/) |
+| **Confined `require(esm)` + `npm://` URLs** | `vjs` and native `vjs-lite` | `npm` + `node-compat` (default) | [npm & Remote](/cli/npm-and-remote/) |
+| **`node:constants`, `node:v8`, Zstd, `KeyObject`, `Dirent` / `rmdir`, `createHook`** | Same 41 `vjs` / 32 `vjs-lite` specifiers | `node-compat` (default, native only) | [Node Matrix](/architecture/node-compat-matrix/) |
+
+## Shipped (`v0.0.0-alpha.12`) — Confined `npm:` CommonJS, Tasks, and `vael.lock` v2
 
 | Module / Tool | Profile Support | Cargo Feature | Reference & Guides |
 | --- | --- | --- | --- |
 | **Confined `npm:` CommonJS** | `vjs` and native `vjs-lite` (not `wasm32`) | `npm` (default). Opt out with `--no-npm-cjs` | [ESM & npm](/architecture/esm-and-npm/) · [npm & Remote](/cli/npm-and-remote/) |
 | **`vjs add` / `vjs install` + `vael.lock` v2** | `vjs` and `vjs-lite` | `npm` (default) | [Commands](/cli/commands/) · [vael.jsonc](/cli/vael-jsonc/) |
 | **`vael.jsonc` tasks** | `vjs` and `vjs-lite` | `manifest` | [Commands](/cli/commands/#tasks-tasks) · [vael.jsonc](/cli/vael-jsonc/#tasks-v000-alpha12) |
-| **`node:*` Phases 1–3C** | Same 39 `vjs` / 30 `vjs-lite` specifiers | `node-compat` (default, native only) | [Node Matrix](/architecture/node-compat-matrix/) |
+| **`node:*` Phases 1–3C** | 39 `vjs` / 30 `vjs-lite` specifiers (now 41 / 32) | `node-compat` (default, native only) | [Node Matrix](/architecture/node-compat-matrix/) |
 
 ## Shipped (`v0.0.0-alpha.11`) — KeePass, Post-Quantum age/ssh, and `.vjs` / `.vts`
 

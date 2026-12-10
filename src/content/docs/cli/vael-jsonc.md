@@ -1,9 +1,11 @@
 ---
-title: vael.jsonc & Workspaces
-description: Manifest schema, tasks, strict JSONC dialect, bounded discovery, workspace resolution, and vael.lock v2.
+title: vael.jsonc, vael.json & Workspaces
+description: Manifest schema, vael.json and package.json scripts, tasks, strict JSONC dialect, bounded discovery, workspace resolution, and vael.lock v2.
 ---
 
-VaelJS projects use **`vael.jsonc`** for package metadata, `imports` maps, and monorepo `workspaces`. The schema is intentionally strict: unknown keys, duplicate keys, and explicit `null` fields are rejected rather than ignored.
+VaelJS projects use **`vael.jsonc`** for package metadata, `imports` maps, and monorepo `workspaces`. Since `v0.0.0-alpha.13`, a plain-JSON **`vael.json`** is accepted with the same schema and no comments. The schema is intentionally strict: unknown keys, duplicate keys, and explicit `null` fields are rejected rather than ignored.
+
+In each directory `vael.jsonc` is checked first, then `vael.json`. A nearer `vael.json` still beats a parent `vael.jsonc`. A candidate that exists but is unreadable or malformed fails closed instead of falling back to the other filename or a parent manifest.
 
 ## Example `vael.jsonc`
 
@@ -66,10 +68,10 @@ VaelJS projects use **`vael.jsonc`** for package metadata, `imports` maps, and m
 
 ## Manifest & Workspace Discovery
 
-When running a local file, `vjs` and `vjs-lite` search upward from the entry file's directory for `vael.jsonc` (bounded to **`MAX_DISCOVERY_DEPTH = 64`** parent directories):
+When running a local file, `vjs` and `vjs-lite` search upward from the entry file's directory for `vael.jsonc`, then `vael.json` in each directory (bounded to **`MAX_DISCOVERY_DEPTH = 64`** parent directories):
 
-1. If a `vael.jsonc` is found and its directory sits inside an enclosing workspace root (`workspaces` non-empty), the workspace resolver loads all members and resolves `@scope/pkg` imports across workspace packages.
-2. Pass `--config <path>` to load an explicit manifest (exits `2` if missing or invalid), or `--no-config` to skip discovery.
+1. If a manifest is found and its directory sits inside an enclosing workspace root (`workspaces` non-empty), the workspace resolver loads all members and resolves `@scope/pkg` imports across workspace packages.
+2. Pass `--config <path>` to load an explicit manifest (exits `2` if missing or invalid), or `--no-config` to skip discovery. The name must be `vael.jsonc` or `vael.json`; `add` and `install` also accept `package.json`.
 3. In Rust embedding (`Runtime::new()`), automatic discovery is **off**—opt in explicitly with `ImportResolver` (`vaeljs-manifest`).
 
 ### Resolution Boundaries
@@ -78,9 +80,9 @@ When running a local file, `vjs` and `vjs-lite` search upward from the entry fil
 - `vael:*` and `node:*` specifiers are never intercepted by `imports` maps.
 - In both `vjs` and `vjs-lite` (since `0.0.0-alpha.1`), ancestor `vael.jsonc` bare `imports` maps resolve `npm:`, `jsr:`, `gh:`/`github:`, and `https:` targets. Remote targets (`https:`, `gh:`/`github:`, `jsr:`) and online `npm:` fetches require `--allow-remote` or `VAELJS_ALLOW_REMOTE=1`, while `npm:` resolution respects `--offline`, `--frozen-lockfile`, and `--no-npm`.
 
-## Tasks (`v0.0.0-alpha.12`)
+## Tasks (`v0.0.0-alpha.12`+)
 
-`vjs tasks` lists. `vjs tasks <name>` and top-level shorthand (`vjs build`) run. A regular file of that name wins over shorthand. Reserved names run only as `vjs tasks <name>`. See [Commands & Flags](/cli/commands/#tasks-tasks).
+`vjs tasks` lists tasks from `vael.jsonc` / `vael.json` plus the nearest `package.json` `"scripts"` map. `vjs tasks <name>` and top-level shorthand (`vjs build`) run. A regular file of that name wins over shorthand. Reserved names run only as `vjs tasks <name>`. A `vael` task wins over a same-named `package.json` script, and a script never shadows a built-in subcommand or a file. Scripts are read as strict JSON (comments and trailing commas are not scripts), a `package.json` over 1 MiB is rejected, and no lifecycle hook is executed. See [Commands & Flags](/cli/commands/#tasks-tasks).
 
 | Rule | Limit |
 | --- | --- |

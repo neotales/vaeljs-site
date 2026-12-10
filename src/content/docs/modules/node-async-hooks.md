@@ -33,10 +33,11 @@ console.log(result);
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (2)</div>
+<div class="vael-api-toc-cat">Functions (3)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#executionasyncid"><div class="vael-api-toc-name"><code>executionAsyncId</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the unique numeric ID of the current async execution context.</div></a>
 <a class="vael-api-toc-item" href="#triggerasyncid"><div class="vael-api-toc-name"><code>triggerAsyncId</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the async ID of the context that scheduled the current execution.</div></a>
+<a class="vael-api-toc-item" href="#createhook"><div class="vael-api-toc-name"><code>createHook</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create an async hook. Lifecycle callbacks are validated and then no-ops.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (2)</div>
@@ -45,10 +46,12 @@ console.log(result);
 <a class="vael-api-toc-item" href="#asyncresource"><div class="vael-api-toc-name"><code>AsyncResource</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Explicit async resource wrapper used to preserve async context across custom queueing or callback boundaries.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (2)</div>
+<div class="vael-api-toc-cat">Interfaces (4)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#asynclocalstorageoptions"><div class="vael-api-toc-name"><code>AsyncLocalStorageOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new AsyncLocalStorage(options)</code>.</div></a>
 <a class="vael-api-toc-item" href="#asyncresourceoptions"><div class="vael-api-toc-name"><code>AsyncResourceOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new AsyncResource(type, options)</code>.</div></a>
+<a class="vael-api-toc-item" href="#hookcallbacks"><div class="vael-api-toc-name"><code>HookCallbacks</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Callbacks accepted by <code>createHook</code>.</div></a>
+<a class="vael-api-toc-item" href="#asynchook"><div class="vael-api-toc-name"><code>AsyncHook</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Hook handle returned by <code>createHook</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
@@ -93,6 +96,26 @@ import { triggerAsyncId } from "node:async_hooks";
 Promise.resolve().then(() => {
   console.log("trigger:", triggerAsyncId());
 });
+```
+
+### createHook
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createHook(callbacks: <a class="vael-type-link" href="#hookcallbacks">HookCallbacks</a>): <a class="vael-type-link" href="#asynchook">AsyncHook</a>;</code></pre>
+
+Create an async hook. Lifecycle callbacks are validated and then no-ops.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callbacks</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#hookcallbacks">HookCallbacks</a></code></td><td>Hook callbacks. Each present field must be a function.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#asynchook">AsyncHook</a></code> — Hook with <code>enable()</code> and <code>disable()</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createHook } from "node:async_hooks";
+
+const hook = createHook({ init() {}, destroy() {} });
+hook.enable().disable();
 ```
 
 ## Classes
@@ -514,6 +537,68 @@ Options accepted by `new AsyncResource(type, options)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>triggerAsyncId</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Async execution ID of the triggering resource (default <code>executionAsyncId()</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>requireManualDestroy</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Disable automatic destroy hook emission on GC when <code>true</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
+### HookCallbacks
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> HookCallbacks {
+  init?: (asyncId: <span class="vael-tok-kw">number</span>, <span class="vael-tok-kw">type</span>: <span class="vael-tok-kw">string</span>, triggerAsyncId: <span class="vael-tok-kw">number</span>, resource: object) =&gt; <span class="vael-tok-kw">void</span>;
+  before?: (asyncId: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span>;
+  after?: (asyncId: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span>;
+  destroy?: (asyncId: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span>;
+  promiseResolve?: (asyncId: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span>;
+}</code></pre>
+
+Callbacks accepted by `createHook`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>init</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(asyncId: <span class="vael-tok-kw">number</span>, <span class="vael-tok-kw">type</span>: <span class="vael-tok-kw">string</span>, triggerAsyncId: <span class="vael-tok-kw">number</span>, resource: object) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>before</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(asyncId: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>after</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(asyncId: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>destroy</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(asyncId: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>promiseResolve</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(asyncId: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+
+### AsyncHook
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> AsyncHook {
+  enable(): <span class="vael-tok-kw">this</span>;
+  disable(): <span class="vael-tok-kw">this</span>;
+}</code></pre>
+
+Hook handle returned by `createHook`.
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### AsyncHook.enable
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>enable(): <span class="vael-tok-kw">this</span>;</code></pre>
+
+Enable the hook.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — This hook, for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createHook } from "node:async_hooks";
+
+const hook = createHook({ init() {} }).enable();
+hook.disable();
+```
+
+#### AsyncHook.disable
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>disable(): <span class="vael-tok-kw">this</span>;</code></pre>
+
+Disable the hook.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — This hook, for chaining.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createHook } from "node:async_hooks";
+
+createHook({ destroy() {} }).enable().disable();
+```
+
 ## Default Export
 
 ### default export
@@ -528,6 +613,8 @@ Options accepted by `new AsyncResource(type, options)`.
   executionAsyncId: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#executionasyncid">executionAsyncId</a>;
   <span class="vael-tok-cmt">/** Return triggering async ID. @since 0.0.0-alpha.2 */</span>
   triggerAsyncId: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#triggerasyncid">triggerAsyncId</a>;
+  <span class="vael-tok-cmt">/** Create an async hook. */</span>
+  createHook: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createhook">createHook</a>;
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
 

@@ -32,7 +32,7 @@ rmSync("/tmp/vael-fs-demo", { recursive: true, force: true });
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (46)</div>
+<div class="vael-api-toc-cat">Functions (48)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#readfilesync"><div class="vael-api-toc-name"><code>readFileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously read the entire contents of <code>path</code> as bytes.</div></a>
 <a class="vael-api-toc-item" href="#writefilesync"><div class="vael-api-toc-name"><code>writeFileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously write <code>data</code> to <code>path</code>, replacing the file if it already exists.</div></a>
@@ -43,6 +43,7 @@ rmSync("/tmp/vael-fs-demo", { recursive: true, force: true });
 <a class="vael-api-toc-item" href="#readdirsync"><div class="vael-api-toc-name"><code>readdirSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously read directory entry names.</div></a>
 <a class="vael-api-toc-item" href="#mkdirsync"><div class="vael-api-toc-name"><code>mkdirSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously create a directory at <code>path</code>.</div></a>
 <a class="vael-api-toc-item" href="#rmsync"><div class="vael-api-toc-name"><code>rmSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously remove files and directories at <code>path</code>.</div></a>
+<a class="vael-api-toc-item" href="#rmdirsync"><div class="vael-api-toc-name"><code>rmdirSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously remove a directory.</div></a>
 <a class="vael-api-toc-item" href="#unlinksync"><div class="vael-api-toc-name"><code>unlinkSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously remove a file or symbolic link at <code>path</code>.</div></a>
 <a class="vael-api-toc-item" href="#renamesync"><div class="vael-api-toc-name"><code>renameSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously rename <code>oldPath</code> to <code>newPath</code>.</div></a>
 <a class="vael-api-toc-item" href="#copyfilesync"><div class="vael-api-toc-name"><code>copyFileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously copy <code>src</code> to <code>dest</code>.</div></a>
@@ -80,12 +81,17 @@ rmSync("/tmp/vael-fs-demo", { recursive: true, force: true });
 <a class="vael-api-toc-item" href="#copyfile"><div class="vael-api-toc-name"><code>copyFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Asynchronously copy a file and invoke <code>callback(err)</code>.</div></a>
 <a class="vael-api-toc-item" href="#realpath"><div class="vael-api-toc-name"><code>realpath</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Asynchronously resolve a canonical path and invoke <code>callback(err, resolved)</code>.</div></a>
 <a class="vael-api-toc-item" href="#utimes"><div class="vael-api-toc-name"><code>utimes</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Asynchronously change access and modification times and invoke <code>callback(err)</code>.</div></a>
+<a class="vael-api-toc-item" href="#rmdir"><div class="vael-api-toc-name"><code>rmdir</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Asynchronously remove a directory.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (15)</div>
+<div class="vael-api-toc-cat">Classes (1)</div>
+<div class="vael-api-toc-grid">
+<a class="vael-api-toc-item" href="#dirent"><div class="vael-api-toc-name"><code>Dirent</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Directory entry returned by <code>readdirSync</code> / <code>readdir</code> with <code>withFileTypes: true</code>.</div></a>
+</div></div>
+<div class="vael-api-toc-group">
+<div class="vael-api-toc-cat">Interfaces (14)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#stats"><div class="vael-api-toc-name"><code>Stats</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">File metadata returned by <code>statSync</code>, <code>lstatSync</code>, <code>stat</code>, and <code>lstat</code>.</div></a>
-<a class="vael-api-toc-item" href="#dirent"><div class="vael-api-toc-name"><code>Dirent</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Directory entry returned by <code>readdirSync</code> / <code>readdir</code> with <code>withFileTypes: true</code>.</div></a>
 <a class="vael-api-toc-item" href="#fsconstants"><div class="vael-api-toc-name"><code>FsConstants</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Filesystem access and copy mode constants.</div></a>
 <a class="vael-api-toc-item" href="#abortsignallike"><div class="vael-api-toc-name"><code>AbortSignalLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Minimal abort-signal contract accepted by <code>watch()</code>.</div></a>
 <a class="vael-api-toc-item" href="#readsyncoptions"><div class="vael-api-toc-name"><code>ReadSyncOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>readSync()</code>.</div></a>
@@ -345,6 +351,28 @@ Synchronously remove files and directories at `path`.
 import { rmSync } from "node:fs";
 
 rmSync("/tmp/vael-dir", { recursive: true, force: true });
+```
+
+### rmdirSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> rmdirSync(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: { recursive?: <span class="vael-tok-kw">boolean</span>; maxRetries?: <span class="vael-tok-kw">number</span>; retryDelay?: <span class="vael-tok-kw">number</span> }): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Synchronously remove a directory.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Directory to remove.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ recursive?: <span class="vael-tok-kw">boolean</span>; maxRetries?: <span class="vael-tok-kw">number</span>; retryDelay?: <span class="vael-tok-kw">number</span> }</code></td><td><code>recursive</code> removes a tree. <code>maxRetries</code> applies only when <code>recursive</code> is true. Sync <code>retryDelay</code> is not a sleep: retries run immediately and do not busy-spin the isolate.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code</code> <code>&quot;ENOENT&quot;</code>, <code>&quot;ENOTDIR&quot;</code>, or <code>&quot;ENOTEMPTY&quot;</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { mkdirSync, rmdirSync } from "node:fs";
+
+mkdirSync("/tmp/vael-rmdir");
+rmdirSync("/tmp/vael-rmdir");
 ```
 
 ### unlinkSync
@@ -1366,6 +1394,127 @@ utimes("/tmp/vael-utimes.txt", new Date(), 1_700_000_000, (err) => {
 });
 ```
 
+### rmdir
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> rmdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> rmdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options: { recursive?: <span class="vael-tok-kw">boolean</span>; maxRetries?: <span class="vael-tok-kw">number</span>; retryDelay?: <span class="vael-tok-kw">number</span> }, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Asynchronously remove a directory.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>rmdir(path, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Directory to remove.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td>Completion callback.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>rmdir(path, options, callback)</code></div><p>Asynchronously remove a directory with options.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Directory to remove.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline">{ recursive?: <span class="vael-tok-kw">boolean</span>; maxRetries?: <span class="vael-tok-kw">number</span>; retryDelay?: <span class="vael-tok-kw">number</span> }</code></td><td>Recursive and retry options.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td>Completion callback.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { mkdirSync, rmdir } from "node:fs";
+
+mkdirSync("/tmp/vael-rmdir-cb");
+rmdir("/tmp/vael-rmdir-cb", (err) => {
+  if (err) console.error(err.code);
+});
+```
+
+```ts
+import { mkdirSync, rmdir } from "node:fs";
+
+mkdirSync("/tmp/vael-rmdir-opt");
+rmdir("/tmp/vael-rmdir-opt", { recursive: true }, (err) => {
+  if (err) console.error(err.code);
+});
+```
+
+## Classes
+
+### Dirent
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Dirent {
+  <span class="vael-tok-kw">constructor</span>();
+  <span class="vael-tok-kw">readonly</span> name: <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">readonly</span> parentPath: <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">readonly</span> path: <span class="vael-tok-kw">string</span>;
+  isFile(): <span class="vael-tok-kw">boolean</span>;
+  isDirectory(): <span class="vael-tok-kw">boolean</span>;
+  isSymbolicLink(): <span class="vael-tok-kw">boolean</span>;
+}</code></pre>
+
+Directory entry returned by `readdirSync` / `readdir` with `withFileTypes: true`.
+
+<div class="vael-api-sublabel">Constructor</div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>();</code></pre>
+
+Construct a directory entry. User code normally receives these from `readdir`.
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Dirent, readdirSync } from "node:fs";
+
+class Named extends Dirent {}
+console.log(readdirSync("/tmp", { withFileTypes: true })[0] instanceof Dirent);
+```
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Basename of this directory entry.<br><br>Always the entry basename, never a relative path. With <code>{ recursive: true, withFileTypes: true }</code>, the containing directory is Dirent.parentPath. String-mode <code>{ recursive: true }</code> returns relative paths instead of <code>Dirent</code> objects.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>parentPath</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path to the parent directory containing this entry.<br><br>When <code>readdir</code> / <code>readdirSync</code> is called with <code>{ recursive: true, withFileTypes: true }</code>, this is the directory that contains the entry (not the entry's relative path). Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>path</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Legacy alias of Dirent.parentPath, matching Node 22.<br><br>Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### Dirent.isFile
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
+<pre class="vael-sig"><code>isFile(): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Return `true` if the entry is a regular file.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> for a regular file, otherwise <code>false</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { readdirSync } from "node:fs";
+
+const files = readdirSync("/tmp", { withFileTypes: true }).filter((d) => d.isFile());
+console.log(files.length);
+```
+
+#### Dirent.isDirectory
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
+<pre class="vael-sig"><code>isDirectory(): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Return `true` if the entry is a directory.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> for a directory, otherwise <code>false</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { readdirSync } from "node:fs";
+
+const dirs = readdirSync("/tmp", { withFileTypes: true }).filter((d) => d.isDirectory());
+console.log(dirs.length);
+```
+
+#### Dirent.isSymbolicLink
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
+<pre class="vael-sig"><code>isSymbolicLink(): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Return `true` if the entry is a symbolic link.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> for a symbolic link, otherwise <code>false</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { readdirSync } from "node:fs";
+
+const links = readdirSync("/tmp", { withFileTypes: true }).filter((d) => d.isSymbolicLink());
+console.log(links.length);
+```
+
 ## Interfaces
 
 ### Stats
@@ -1514,78 +1663,6 @@ Return `true` if the entry is a character device.
 import { statSync } from "node:fs";
 
 console.log(statSync("/dev/null").isCharacterDevice());
-```
-
-### Dirent
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> Dirent {
-  <span class="vael-tok-kw">readonly</span> name: <span class="vael-tok-kw">string</span>;
-  <span class="vael-tok-kw">readonly</span> parentPath: <span class="vael-tok-kw">string</span>;
-  <span class="vael-tok-kw">readonly</span> path: <span class="vael-tok-kw">string</span>;
-  isFile(): <span class="vael-tok-kw">boolean</span>;
-  isDirectory(): <span class="vael-tok-kw">boolean</span>;
-  isSymbolicLink(): <span class="vael-tok-kw">boolean</span>;
-}</code></pre>
-
-Directory entry returned by `readdirSync` / `readdir` with `withFileTypes: true`.
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Basename of this directory entry.<br><br>Always the entry basename, never a relative path. With <code>{ recursive: true, withFileTypes: true }</code>, the containing directory is Dirent.parentPath. String-mode <code>{ recursive: true }</code> returns relative paths instead of <code>Dirent</code> objects.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>parentPath</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path to the parent directory containing this entry.<br><br>When <code>readdir</code> / <code>readdirSync</code> is called with <code>{ recursive: true, withFileTypes: true }</code>, this is the directory that contains the entry (not the entry's relative path). Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>path</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Legacy alias of Dirent.parentPath, matching Node 22.<br><br>Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr></tbody></table></div>
-
-<div class="vael-api-sublabel">Methods</div>
-
-#### Dirent.isFile
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code>isFile(): <span class="vael-tok-kw">boolean</span>;</code></pre>
-
-Return `true` if the entry is a regular file.
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> for a regular file, otherwise <code>false</code>.</div></div>
-
-<div class="vael-api-sublabel">Example</div>
-
-```ts
-import { readdirSync } from "node:fs";
-
-const files = readdirSync("/tmp", { withFileTypes: true }).filter((d) => d.isFile());
-console.log(files.length);
-```
-
-#### Dirent.isDirectory
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code>isDirectory(): <span class="vael-tok-kw">boolean</span>;</code></pre>
-
-Return `true` if the entry is a directory.
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> for a directory, otherwise <code>false</code>.</div></div>
-
-<div class="vael-api-sublabel">Example</div>
-
-```ts
-import { readdirSync } from "node:fs";
-
-const dirs = readdirSync("/tmp", { withFileTypes: true }).filter((d) => d.isDirectory());
-console.log(dirs.length);
-```
-
-#### Dirent.isSymbolicLink
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code>isSymbolicLink(): <span class="vael-tok-kw">boolean</span>;</code></pre>
-
-Return `true` if the entry is a symbolic link.
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> for a symbolic link, otherwise <code>false</code>.</div></div>
-
-<div class="vael-api-sublabel">Example</div>
-
-```ts
-import { readdirSync } from "node:fs";
-
-const links = readdirSync("/tmp", { withFileTypes: true }).filter((d) => d.isSymbolicLink());
-console.log(links.length);
 ```
 
 ### FsConstants

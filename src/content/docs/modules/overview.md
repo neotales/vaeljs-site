@@ -1,13 +1,13 @@
 ---
 title: Modules Overview
-description: Complete index of all 111 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
+description: Complete index of all 113 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
 ---
 
 VaelJS exposes a canonical, explicit module surface across both the full V8 runtime (`vjs`) and the QuickJS runtime (`vjs-lite`). Built-in modules use the `vael:*` scheme, and opt-outable Node.js automation compatibility modules use the `node:*` scheme.
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0`–`v0.0.0-alpha.12` | `vjs` (V8: 111 modules) & `vjs-lite` (QuickJS: 93 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
+| `v0.0.0-alpha.0`–`v0.0.0-alpha.13` | `vjs` (V8: 113 modules) & `vjs-lite` (QuickJS: 95 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
 
 ## Canonical `vael:*` Specifier Rules
 
@@ -120,7 +120,7 @@ vjs types --out-dir ./types
 | [`vael:win32/service`](/modules/vael-win32-service/) | Yes | Yes | Windows Service Control Manager (SCM, `advapi32.dll`) management. | `0.0.0-alpha.8` |
 | [`vael:win32/shortcut`](/modules/vael-win32-shortcut/) | Yes | Yes | Windows `.lnk` shell shortcut creation and inspection via COM `IShellLinkW` and `IPersistFile`. | `0.0.0-alpha.8` |
 
-## `node:*` Compatibility Modules (39 Modules)
+## `node:*` Compatibility Modules (41 Modules)
 
 All `node:*` modules require the `node-compat` Cargo feature (enabled by default) and can be disabled at runtime with `--no-node-compat`.
 
@@ -132,6 +132,7 @@ All `node:*` modules require the `node-compat` Cargo feature (enabled by default
 | [`node:buffer`](/modules/node-buffer/) | Yes | Yes | Node-compatible `Buffer` implementation backed by `Uint8Array`. | `0.0.0-alpha.0` |
 | [`node:child_process`](/modules/node-child-process/) | Yes | Yes | Node-compatible synchronous and async child process execution without a shell. | `0.0.0-alpha.0` |
 | [`node:console`](/modules/node-console/) | Yes | Yes | Node-compatible `Console` class and formatted console logging utilities (`node:console`). | `0.0.0-alpha.2` |
+| [`node:constants`](/modules/node-constants/) | Yes | Yes | Node-compatible merged constants (`node:constants`). | `0.0.0-alpha.13` |
 | [`node:crypto`](/modules/node-crypto/) | Yes | Yes | Node-compatible cryptographic hashes, HMACs, CSPRNG, PBKDF2, and constant-time comparison. | `0.0.0-alpha.0` |
 | [`node:diagnostics_channel`](/modules/node-diagnostics-channel/) | Yes | Yes | Node-compatible diagnostics channels for publishing and subscribing to named diagnostic message streams (`node:diagnostics_channel`). | `0.0.0-alpha.2` |
 | [`node:dns`](/modules/node-dns/) | Yes | No | Node-compatible DNS name resolution and `Resolver` APIs (`node:dns`). | `0.0.0-alpha.2` |
@@ -164,4 +165,5 @@ All `node:*` modules require the `node-compat` Cargo feature (enabled by default
 | [`node:url`](/modules/node-url/) | Yes | Yes | Node-compatible WHATWG `URL`, `URLSearchParams`, and `file://` path conversion helpers. | `0.0.0-alpha.0` |
 | [`node:util`](/modules/node-util/) | Yes | Yes | Node-compatible formatting, inspection, promisification, CLI argument parsing, VT/ANSI helpers, and UTF-8 text encoding utilities. | `0.0.0-alpha.2` |
 | [`node:util/types`](/modules/node-util-types/) | Yes | Yes | Node-compatible runtime type-checking predicates (`node:util/types`). | `0.0.0-alpha.2` |
+| [`node:v8`](/modules/node-v8/) | Yes | Yes | Node-compatible `node:v8` surface. | `0.0.0-alpha.13` |
 | [`node:zlib`](/modules/node-zlib/) | Yes | Yes | Node-compatible synchronous, callback, and streaming zlib compression (`node:zlib`). | `0.0.0-alpha.2` |

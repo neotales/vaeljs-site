@@ -269,7 +269,7 @@ export default defineConfig({
               ],
             },
             {
-              label: "node:* Compatibility (39)",
+              label: "node:* Compatibility (41)",
               collapsed: true,
               items: [
                 { label: "node:assert", slug: "modules/node-assert" },
@@ -278,6 +278,7 @@ export default defineConfig({
                 { label: "node:buffer", slug: "modules/node-buffer" },
                 { label: "node:child_process", slug: "modules/node-child-process" },
                 { label: "node:console", slug: "modules/node-console" },
+                { label: "node:constants", slug: "modules/node-constants" },
                 { label: "node:crypto", slug: "modules/node-crypto" },
                 { label: "node:diagnostics_channel", slug: "modules/node-diagnostics-channel" },
                 { label: "node:dns", slug: "modules/node-dns" },
@@ -310,6 +311,7 @@ export default defineConfig({
                 { label: "node:url", slug: "modules/node-url" },
                 { label: "node:util", slug: "modules/node-util" },
                 { label: "node:util/types", slug: "modules/node-util-types" },
+                { label: "node:v8", slug: "modules/node-v8" },
                 { label: "node:zlib", slug: "modules/node-zlib" },
               ],
             },
