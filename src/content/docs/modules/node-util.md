@@ -15,7 +15,7 @@ Available in both `vjs` and `vjs-lite` runtimes. Enabled by default unless
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-
+  <div class="vael-api-note"><code>aborted(signal, resource)</code> uses <code>WeakRef</code> / <code>FinalizationRegistry</code>; <code>parseEnv</code> uses a linear parser on both engines.</div>
 </div>
 
 ## Example
@@ -33,7 +33,7 @@ console.log(parsed.values.flag, parsed.positionals);
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (11)</div>
+<div class="vael-api-toc-cat">Functions (13)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#format"><div class="vael-api-toc-name"><code>format</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Format a string using <code>printf</code>-style placeholders (<code>%s</code>, <code>%d</code>, <code>%i</code>, <code>%f</code>, <code>%j</code>, <code>%o</code>, <code>%O</code>, <code>%c</code>, <code>%%</code>).</div></a>
 <a class="vael-api-toc-item" href="#formatwithoptions"><div class="vael-api-toc-name"><code>formatWithOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Format a string using <code>printf</code>-style placeholders and <code>inspectOptions</code>.</div></a>
@@ -41,9 +41,11 @@ console.log(parsed.values.flag, parsed.positionals);
 <a class="vael-api-toc-item" href="#deprecate"><div class="vael-api-toc-name"><code>deprecate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Wrap <code>fn</code> to mark it deprecated and emit a deprecation warning once with <code>msg</code>.</div></a>
 <a class="vael-api-toc-item" href="#inherits"><div class="vael-api-toc-name"><code>inherits</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Inherit prototype methods from <code>superConstructor</code> onto <code>constructor</code>.</div></a>
 <a class="vael-api-toc-item" href="#parseargs"><div class="vael-api-toc-name"><code>parseArgs</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Parse command-line option flags and positional arguments.</div></a>
+<a class="vael-api-toc-item" href="#parseenv"><div class="vael-api-toc-name"><code>parseEnv</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Parse <code>.env</code>-formatted key/value configuration text into a null-prototype object.</div></a>
 <a class="vael-api-toc-item" href="#styletext"><div class="vael-api-toc-name"><code>styleText</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Apply ANSI/VT formatting <code>format</code> to <code>text</code>.</div></a>
 <a class="vael-api-toc-item" href="#stripvtcontrolcharacters"><div class="vael-api-toc-name"><code>stripVTControlCharacters</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Remove VT / ANSI escape sequences from <code>str</code>.</div></a>
 <a class="vael-api-toc-item" href="#isdeepstrictequal"><div class="vael-api-toc-name"><code>isDeepStrictEqual</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>val1</code> and <code>val2</code> are strictly deeply equal.</div></a>
+<a class="vael-api-toc-item" href="#aborted"><div class="vael-api-toc-name"><code>aborted</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Return a promise that resolves when <code>signal</code> becomes aborted while tracking <code>resource</code> weakly.</div></a>
 <a class="vael-api-toc-item" href="#debuglog"><div class="vael-api-toc-name"><code>debuglog</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Create a <code>NODE_DEBUG</code> logger for <code>section</code>.</div></a>
 <a class="vael-api-toc-item" href="#debug"><div class="vael-api-toc-name"><code>debug</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Alias of debuglog.</div></a>
 </div></div>
@@ -54,7 +56,7 @@ console.log(parsed.values.flag, parsed.positionals);
 <a class="vael-api-toc-item" href="#textdecoder"><div class="vael-api-toc-name"><code>TextDecoder</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">WHATWG <code>TextDecoder</code> implementation.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (11)</div>
+<div class="vael-api-toc-cat">Interfaces (12)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#inspectoptions"><div class="vael-api-toc-name"><code>InspectOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options controlling <code>inspect()</code> and <code>formatWithOptions()</code> output.</div></a>
 <a class="vael-api-toc-item" href="#inspectfunction"><div class="vael-api-toc-name"><code>InspectFunction</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Callable <code>inspect</code> helper interface exposing <code>inspect.custom</code>.</div></a>
@@ -66,6 +68,7 @@ console.log(parsed.values.flag, parsed.positionals);
 <a class="vael-api-toc-item" href="#textdecoderoptions"><div class="vael-api-toc-name"><code>TextDecoderOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new TextDecoder(label, options)</code>.</div></a>
 <a class="vael-api-toc-item" href="#textdecodeoptions"><div class="vael-api-toc-name"><code>TextDecodeOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>TextDecoder.prototype.decode(input, options)</code>.</div></a>
 <a class="vael-api-toc-item" href="#utiltypes"><div class="vael-api-toc-name"><code>UtilTypes</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Runtime type-checking predicates exposed on <code>util.types</code> (<code>node:util/types</code>).</div></a>
+<a class="vael-api-toc-item" href="#utilabortsignallike"><div class="vael-api-toc-name"><code>UtilAbortSignalLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Minimal abort-signal contract accepted by aborted.</div></a>
 <a class="vael-api-toc-item" href="#debuglogger"><div class="vael-api-toc-name"><code>DebugLogger</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Debug logger created by debuglog.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -246,6 +249,28 @@ const { tokens } = parseArgs({ args: ["--flag", "file.ts"], options: { flag: { t
 console.log(tokens?.length);
 ```
 
+### parseEnv
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> parseEnv(content: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span>&gt;;</code></pre>
+
+Parse `.env`-formatted key/value configuration text into a null-prototype object.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>content</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Raw <code>.env</code> file contents.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span>&gt;</code> — Null-prototype dictionary mapping parsed environment variable names to strings.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — <code>ERR_INVALID_ARG_TYPE</code> when <code>content</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { parseEnv } from "node:util";
+
+const parsed = parseEnv("PORT=3000\nHOST=localhost\n");
+console.log(parsed.PORT);
+```
+
 ### styleText
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -314,6 +339,34 @@ import { isDeepStrictEqual } from "node:util";
 
 console.log(isDeepStrictEqual({ a: [1, 2] }, { a: [1, 2] })); // true
 console.log(isDeepStrictEqual({ a: 1 }, { a: "1" })); // false
+```
+
+### aborted
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> aborted(signal: <a class="vael-type-link" href="#utilabortsignallike">UtilAbortSignalLike</a>, resource: object): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Return a promise that resolves when `signal` becomes aborted while
+tracking `resource` weakly.
+
+Validates `signal` and `resource` before checking `signal.aborted`. When
+`resource` is garbage-collected before `signal` aborts, the internal abort
+listener is removed and the returned promise remains pending.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>signal</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#utilabortsignallike">UtilAbortSignalLike</a></code></td><td>Abort signal to observe.</td></tr><tr><td><code>resource</code></td><td><code class="vael-type-inline">object</code></td><td>Required object or function associated weakly with this subscription.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise resolving once <code>signal</code> aborts while <code>resource</code> is still alive, or rejecting with <code>TypeError</code> (<code>ERR_INVALID_ARG_TYPE</code>).</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { aborted } from "node:util";
+
+const ac = new AbortController();
+const resource = {};
+const done = aborted(ac.signal, resource);
+ac.abort();
+await done;
 ```
 
 ### debuglog
@@ -1475,6 +1528,63 @@ import { types } from "node:util";
 console.log(types.isWeakSet(new WeakSet())); // true
 ```
 
+### UtilAbortSignalLike
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> UtilAbortSignalLike {
+  <span class="vael-tok-kw">readonly</span> aborted: <span class="vael-tok-kw">boolean</span>;
+  addEventListener(<span class="vael-tok-kw">type</span>: <span class="vael-tok-kw">string</span>, listener: (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span>, options?: { once?: <span class="vael-tok-kw">boolean</span> }): <span class="vael-tok-kw">void</span>;
+  removeEventListener?(<span class="vael-tok-kw">type</span>: <span class="vael-tok-kw">string</span>, listener: (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
+}</code></pre>
+
+Minimal abort-signal contract accepted by aborted.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>aborted</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### UtilAbortSignalLike.addEventListener
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>addEventListener(<span class="vael-tok-kw">type</span>: <span class="vael-tok-kw">string</span>, listener: (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span>, options?: { once?: <span class="vael-tok-kw">boolean</span> }): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Subscribe an abort listener to this signal.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ once?: <span class="vael-tok-kw">boolean</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { UtilAbortSignalLike } from "node:util";
+
+function watch(sig: UtilAbortSignalLike) {
+  sig.addEventListener("abort", () => {}, { once: true });
+}
+```
+
+#### UtilAbortSignalLike.removeEventListener
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>removeEventListener?(<span class="vael-tok-kw">type</span>: <span class="vael-tok-kw">string</span>, listener: (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Remove a previously subscribed abort listener.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { UtilAbortSignalLike } from "node:util";
+
+function unwatch(sig: UtilAbortSignalLike, fn: () => void) {
+  sig.removeEventListener?.("abort", fn);
+}
+```
+
 ### DebugLogger
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1643,6 +1753,8 @@ Runtime type-checking predicates (`node:util/types`).
   inherits: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#inherits">inherits</a>;
   <span class="vael-tok-cmt">/** Parse command-line arguments. @since 0.0.0-alpha.2 */</span>
   parseArgs: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#parseargs">parseArgs</a>;
+  <span class="vael-tok-cmt">/** Parse `.env` text into key/value pairs. @since 0.0.0-alpha.14 */</span>
+  parseEnv: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#parseenv">parseEnv</a>;
   <span class="vael-tok-cmt">/** Apply ANSI/VT formatting to text. @since 0.0.0-alpha.2 */</span>
   styleText: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#styletext">styleText</a>;
   <span class="vael-tok-cmt">/** Strip VT/ANSI escape sequences from a string. @since 0.0.0-alpha.2 */</span>
@@ -1653,6 +1765,8 @@ Runtime type-checking predicates (`node:util/types`).
   TextDecoder: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#textdecoder">TextDecoder</a>;
   <span class="vael-tok-cmt">/** Deep strict equality check. @since 0.0.0-alpha.2 */</span>
   isDeepStrictEqual: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#isdeepstrictequal">isDeepStrictEqual</a>;
+  <span class="vael-tok-cmt">/** Resolve when an `AbortSignal` aborts. @since 0.0.0-alpha.14 */</span>
+  aborted: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#aborted">aborted</a>;
   <span class="vael-tok-cmt">/** Create a `NODE_DEBUG` logger. @since 0.0.0-alpha.12 */</span>
   debuglog: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#debuglog">debuglog</a>;
   <span class="vael-tok-cmt">/** Alias of `debuglog`. @since 0.0.0-alpha.12 */</span>

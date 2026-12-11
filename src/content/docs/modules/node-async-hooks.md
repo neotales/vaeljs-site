@@ -6,15 +6,18 @@ description: "Node-compatible async context propagation (`AsyncLocalStorage`, `A
 Node-compatible async context propagation (`AsyncLocalStorage`, `AsyncResource`,
 `executionAsyncId`, `triggerAsyncId`) (`node:async_hooks`).
 
-Available in `vjs` only (not available in `vjs-lite`). Enabled by default
-unless `--no-node-compat` is passed.
+Available in `vjs` and `vjs-lite` when Node compatibility is enabled.
+On Lite, context propagation is supported through patched promise `.then()`,
+timers, and explicit callback/resource wrappers; QuickJS does not expose the
+continuation hook needed to guarantee propagation across native `async`/`await`.
+`createHook()` validates callbacks but is a no-op observer on both engines.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "node:async_hooks"</code></span>
-    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span></div>
+    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
-  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default in <code>vjs</code>; absent in <code>vjs-lite</code>; disable with <code>--no-node-compat</code>)</div>
+  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
 
 </div>
 
@@ -24,10 +27,13 @@ unless `--no-node-compat` is passed.
 import { AsyncLocalStorage } from "node:async_hooks";
 
 const storage = new AsyncLocalStorage<{ requestId: string }>();
-const result = await storage.run({ requestId: "req-1" }, async () => {
-  return storage.getStore()?.requestId;
+storage.run({ requestId: "req-1" }, () => {
+  // The store is restored for the continuation; this form works on both
+  // V8 and Lite.
+  Promise.resolve().then(() => {
+    console.log(storage.getStore()?.requestId); // "req-1"
+  });
 });
-console.log(result);
 ```
 
 <div class="vael-api-toc">
@@ -35,28 +41,28 @@ console.log(result);
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (3)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#executionasyncid"><div class="vael-api-toc-name"><code>executionAsyncId</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the unique numeric ID of the current async execution context.</div></a>
-<a class="vael-api-toc-item" href="#triggerasyncid"><div class="vael-api-toc-name"><code>triggerAsyncId</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the async ID of the context that scheduled the current execution.</div></a>
-<a class="vael-api-toc-item" href="#createhook"><div class="vael-api-toc-name"><code>createHook</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create an async hook. Lifecycle callbacks are validated and then no-ops.</div></a>
+<a class="vael-api-toc-item" href="#executionasyncid"><div class="vael-api-toc-name"><code>executionAsyncId</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the unique numeric ID of the current async execution context.</div></a>
+<a class="vael-api-toc-item" href="#triggerasyncid"><div class="vael-api-toc-name"><code>triggerAsyncId</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the async ID of the context that scheduled the current execution.</div></a>
+<a class="vael-api-toc-item" href="#createhook"><div class="vael-api-toc-name"><code>createHook</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create an async hook. Lifecycle callbacks are validated and then no-ops.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (2)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#asynclocalstorage"><div class="vael-api-toc-name"><code>AsyncLocalStorage</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronous context store preserving values across promises, timers, and async callbacks.</div></a>
-<a class="vael-api-toc-item" href="#asyncresource"><div class="vael-api-toc-name"><code>AsyncResource</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Explicit async resource wrapper used to preserve async context across custom queueing or callback boundaries.</div></a>
+<a class="vael-api-toc-item" href="#asynclocalstorage"><div class="vael-api-toc-name"><code>AsyncLocalStorage</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronous context store preserving values across promises, timers, and async callbacks.</div></a>
+<a class="vael-api-toc-item" href="#asyncresource"><div class="vael-api-toc-name"><code>AsyncResource</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Explicit async resource wrapper used to preserve async context across custom queueing or callback boundaries.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (4)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#asynclocalstorageoptions"><div class="vael-api-toc-name"><code>AsyncLocalStorageOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new AsyncLocalStorage(options)</code>.</div></a>
-<a class="vael-api-toc-item" href="#asyncresourceoptions"><div class="vael-api-toc-name"><code>AsyncResourceOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new AsyncResource(type, options)</code>.</div></a>
-<a class="vael-api-toc-item" href="#hookcallbacks"><div class="vael-api-toc-name"><code>HookCallbacks</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Callbacks accepted by <code>createHook</code>.</div></a>
-<a class="vael-api-toc-item" href="#asynchook"><div class="vael-api-toc-name"><code>AsyncHook</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Hook handle returned by <code>createHook</code>.</div></a>
+<a class="vael-api-toc-item" href="#asynclocalstorageoptions"><div class="vael-api-toc-name"><code>AsyncLocalStorageOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new AsyncLocalStorage(options)</code>.</div></a>
+<a class="vael-api-toc-item" href="#asyncresourceoptions"><div class="vael-api-toc-name"><code>AsyncResourceOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new AsyncResource(type, options)</code>.</div></a>
+<a class="vael-api-toc-item" href="#hookcallbacks"><div class="vael-api-toc-name"><code>HookCallbacks</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Callbacks accepted by <code>createHook</code>.</div></a>
+<a class="vael-api-toc-item" href="#asynchook"><div class="vael-api-toc-name"><code>AsyncHook</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Hook handle returned by <code>createHook</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default export object providing the <code>node:async_hooks</code> API.</div></a>
+<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default export object providing the <code>node:async_hooks</code> API.</div></a>
 </div></div>
 </div>
 
@@ -64,7 +70,7 @@ console.log(result);
 
 ### executionAsyncId
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> executionAsyncId(): <span class="vael-tok-kw">number</span>;</code></pre>
 
 Return the unique numeric ID of the current async execution context.
@@ -81,7 +87,7 @@ console.log(executionAsyncId());
 
 ### triggerAsyncId
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> triggerAsyncId(): <span class="vael-tok-kw">number</span>;</code></pre>
 
 Return the async ID of the context that scheduled the current execution.
@@ -100,7 +106,7 @@ Promise.resolve().then(() => {
 
 ### createHook
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createHook(callbacks: <a class="vael-type-link" href="#hookcallbacks">HookCallbacks</a>): <a class="vael-type-link" href="#asynchook">AsyncHook</a>;</code></pre>
 
 Create an async hook. Lifecycle callbacks are validated and then no-ops.
@@ -122,7 +128,7 @@ hook.enable().disable();
 
 ### AsyncLocalStorage
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> AsyncLocalStorage&lt;T = <span class="vael-tok-kw">unknown</span>&gt; {
   <span class="vael-tok-kw">readonly</span> name: <span class="vael-tok-kw">string</span>;
   <span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#asynclocalstorageoptions">AsyncLocalStorageOptions</a>&lt;T&gt;);
@@ -213,8 +219,9 @@ als.run(42, () => console.log(als.getStore())); // 42
   ...args: TArgs
 ): R;</code></pre>
 
-Run `callback` synchronously with `store` bound for all async operations
-initiated within its dynamic extent.
+Run `callback` with `store` bound. On Lite, native `async`/`await`
+continuation propagation is not guaranteed; use explicit bound callbacks
+or promise `.then()`/supported timers for context-sensitive work.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>store</code></td><td><code class="vael-type-inline">T</code></td><td>Context store value.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(...args: TArgs) =&gt; R</code></td><td>Function to invoke inside the store context.</td></tr><tr><td><code>...args</code></td><td><code class="vael-type-inline">TArgs</code></td><td>Additional arguments forwarded to <code>callback</code>.</td></tr></tbody></table></div>
 
@@ -226,11 +233,21 @@ initiated within its dynamic extent.
 import { AsyncLocalStorage } from "node:async_hooks";
 
 const als = new AsyncLocalStorage<{ traceId: string }>();
-const out = await als.run({ traceId: "t-100" }, async () => {
-  await Promise.resolve();
-  return als.getStore()?.traceId;
+als.run({ traceId: "t-100" }, () => {
+  Promise.resolve().then(() => {
+    console.log(als.getStore()?.traceId); // "t-100"
+  });
 });
-console.log(out);
+```
+
+```ts
+import { AsyncLocalStorage } from "node:async_hooks";
+
+const als = new AsyncLocalStorage<{ traceId: string }>();
+als.run({ traceId: "t-100" }, () => {
+  const read = AsyncLocalStorage.bind(() => als.getStore()?.traceId);
+  read();
+});
 ```
 
 ```ts
@@ -334,7 +351,7 @@ console.log(runInSnapshot(() => als.getStore())); // 7
 
 ### AsyncResource
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> AsyncResource {
   <span class="vael-tok-kw">constructor</span>(<span class="vael-tok-kw">type</span>: <span class="vael-tok-kw">string</span>, triggerAsyncId?: <span class="vael-tok-kw">number</span> | <a class="vael-type-link" href="#asyncresourceoptions">AsyncResourceOptions</a>);
   <span class="vael-tok-kw">static</span> bind&lt;Func <span class="vael-tok-kw">extends</span> (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">any</span>, ThisArg = <span class="vael-tok-kw">unknown</span>&gt;(
@@ -515,7 +532,7 @@ console.log(resource.triggerAsyncId());
 
 ### AsyncLocalStorageOptions
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> AsyncLocalStorageOptions&lt;T = <span class="vael-tok-kw">unknown</span>&gt; {
   defaultValue?: T;
   name?: <span class="vael-tok-kw">string</span>;
@@ -527,7 +544,7 @@ Options accepted by `new AsyncLocalStorage(options)`.
 
 ### AsyncResourceOptions
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> AsyncResourceOptions {
   triggerAsyncId?: <span class="vael-tok-kw">number</span>;
   requireManualDestroy?: <span class="vael-tok-kw">boolean</span>;
@@ -539,7 +556,7 @@ Options accepted by `new AsyncResource(type, options)`.
 
 ### HookCallbacks
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> HookCallbacks {
   init?: (asyncId: <span class="vael-tok-kw">number</span>, <span class="vael-tok-kw">type</span>: <span class="vael-tok-kw">string</span>, triggerAsyncId: <span class="vael-tok-kw">number</span>, resource: object) =&gt; <span class="vael-tok-kw">void</span>;
   before?: (asyncId: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span>;
@@ -554,7 +571,7 @@ Callbacks accepted by `createHook`.
 
 ### AsyncHook
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> AsyncHook {
   enable(): <span class="vael-tok-kw">this</span>;
   disable(): <span class="vael-tok-kw">this</span>;
@@ -603,7 +620,7 @@ createHook({ destroy() {} }).enable().disable();
 
 ### default export
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">const</span> _default: {
   <span class="vael-tok-cmt">/** `AsyncLocalStorage` constructor. @since 0.0.0-alpha.2 */</span>
   AsyncLocalStorage: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#asynclocalstorage">AsyncLocalStorage</a>;

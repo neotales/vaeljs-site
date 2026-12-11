@@ -22,9 +22,20 @@ bun run check
 # Build the production static site into ./dist
 bun run build
 
+# Verify the shipped Wasm artifact, all 8 presets, and the docs viewer
+bun scripts/verify-playground-presets.mjs
+
 # Preview the built static site locally
 bun run preview
 ```
+
+To refresh API pages and the playground docs index from a sibling VaelJS checkout:
+
+```sh
+VAELJS_DTS_DIR=../vaeljs/vaeljs-dts/types bun run generate:api
+```
+
+The generator does not rebuild Wasm. Validate the existing artifact with the preset verifier after regeneration.
 
 ## Cloudflare Deployment ($0/mo Free Tier)
 
@@ -43,10 +54,9 @@ bun run preview:cf
 bun run deploy
 ```
 
-### Option B: Cloudflare Pages (Git Integration)
+### Production automation
 
-Connect the `neotales/vaeljs-site` repository in Cloudflare Pages:
-
-- **Build command:** `bun run build`
-- **Build output directory:** `dist`
-- **Production branch:** `main` (or preview deployments from `dev`)
+Pushes to `dev` run [CI](.github/workflows/ci.yml) and [Deploy](.github/workflows/deploy.yml).
+Both check, build, and verify the playground. Deploy then publishes the bundle to Cloudflare Workers
+and checks the live home, playground, and modules overview routes. Workflow credentials are managed
+in GitHub, not this repository.

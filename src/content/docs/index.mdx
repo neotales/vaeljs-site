@@ -41,11 +41,11 @@ import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
       />
     </picture>
     <p>
-      <span class="vael-badge-gold">v0.0.0-alpha.13 · 113/95 modules</span> &nbsp; MIT-licensed, open source, and built in Rust across 6 prebuilt binary targets. Hosted <code>latest.txt</code> names <code>v0.0.0-alpha.13</code>.
+      <span class="vael-badge-gold">v0.0.0-alpha.14 · 115/99 modules</span> &nbsp; MIT-licensed, open source, and built in Rust across 6 prebuilt binary targets. Hosted <code>latest.txt</code> names <code>v0.0.0-alpha.14</code>.
     </p>
     <div class="vael-dragon-pills">
-      <span class="vael-pill vael-pill-v8">vjs · V8 (113 modules)</span>
-      <span class="vael-pill vael-pill-lite">vjs-lite · QuickJS (95 default modules)</span>
+      <span class="vael-pill vael-pill-v8">vjs · V8 (115 total, 112 default modules)</span>
+      <span class="vael-pill vael-pill-lite">vjs-lite · QuickJS (99 default modules)</span>
       <span class="vael-pill vael-pill-kind">HostModule Plugin API · Zero node_modules</span>
     </div>
   </div>
@@ -68,10 +68,10 @@ import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 <CardGrid stagger>
   <Card title="Built-in vael:* Standard Library (72 V8 / 63 Lite)" icon="rocket">
-    Canonical <code>vael:*</code> modules cover typed <code>vael:error</code>, <code>vael:results</code>, structured <code>vael:concurrency</code>, and <code>vael:resilience</code> policies, plus <code>vael:env</code> &amp; <code>vael:dotenv</code>, synchronous HTML5 <code>vael:html</code>, pure-constant <code>vael:os</code>, uniform native <code>vael:os/*</code> probes &amp; facades, 20 OS-native <code>vael:&#123;win32,unix,linux,darwin,freebsd&#125;/*</code> modules, native <code>vael:keepass</code> (KDBX, excluded on Wasm), async + sync <code>vael:fetch</code>, argv-only <code>vael:exec</code> &amp; file locks, <code>vael:ansi</code> / <code>vael:fmt</code>, hardened <code>vael:archive</code>, <code>vael:ssh</code> SFTP, multi-driver <code>vael:db</code> (default on <code>vjs</code>, opt-in <code>vael-db*</code> on <code>vjs-lite</code>) + <code>vael:db/migrate</code>, <code>vael:http</code>, <code>vael:fs/acl</code>, <code>vael:os/dirs</code>, <code>vael:crypto</code> (AES-256/SHA-2/BLAKE3), post-quantum <code>vael:age</code>, <code>vael:template</code>, and <code>vael:test</code> — plus 41 <code>node:*</code> modules on <code>vjs</code> (32 on <code>vjs-lite</code>).
+    Canonical <code>vael:*</code> modules cover typed errors, results, structured concurrency, resilience, environment handling, HTML5 parsing, OS probes, KeePass, SSRF-hardened fetch and atomic downloads, argv-only exec, archives, SSH SFTP, SQL databases, HTTP services, crypto, templates, and tests — plus 43 <code>node:*</code> modules on <code>vjs</code> (36 on <code>vjs-lite</code>), including real worker threads on both engines and HTTP/2 clients on V8.
   </Card>
   <Card title="Zero-node_modules npm: & vjs lsp" icon="approve-check">
-    Import <code>npm:</code> packages, including confined CommonJS and synchronous <code>require(esm)</code>, without creating <code>node_modules</code> or running install scripts. Opt into 39 Node globals with <code>--node-globals</code>, and load JSON, text, or bytes with <code>import ... with &#123; type &#125;</code>. <code>vjs add</code> and <code>vjs install</code> pin <code>npm:</code>, <code>jsr:</code>, and gated <code>github:</code> packages in <code>vael.lock</code> v2. Pair with pure-Rust <code>vjs lsp --stdio</code> and <code>vael.jsonc</code> tasks.
+    Import <code>npm:</code> packages, including confined CommonJS and synchronous <code>require(esm)</code>, without creating <code>node_modules</code> or running install scripts. Web/WinterCG globals are enabled by default; <code>--node-globals</code> adds only <code>global</code>, <code>process</code>, <code>Buffer</code>, <code>setImmediate</code>, and <code>clearImmediate</code>. Load JSON, text, or bytes with <code>import ... with &#123; type &#125;</code>. <code>vjs add</code> and <code>vjs install</code> pin packages in <code>vael.lock</code> v2. Pair with pure-Rust <code>vjs lsp --stdio</code> and manifest tasks.
   </Card>
   <Card title="Go-Style WebApps on vael:http" icon="setting">
     Build server-rendered and JSON services with <code>ServeMux</code> routing, immutable <code>(req, ctx) =&gt; Response</code> handlers, zero-socket <code>router.fetch()</code> tests, <code>vael:db</code> transactions, and XSS-safe <code>vael:template</code>.
@@ -87,7 +87,7 @@ VaelJS is the open-source runtime foundation of the Vael ecosystem:
 
 | Project | Domain | Role | Status (`2026-12`) |
 | --- | --- | --- | --- |
-| **VaelJS** | [vaeljs.com](https://vaeljs.com) | Dual-engine JS/TS runtimes (`vjs` + `vjs-lite`), stdlib, LSP, and Rust embedding | **`v0.0.0-alpha.13` · 113/95 modules** |
+| **VaelJS** | [vaeljs.com](https://vaeljs.com) | Dual-engine JS/TS runtimes (`vjs` + `vjs-lite`), stdlib, LSP, and Rust embedding | **`v0.0.0-alpha.14` · 115 total / 99 default modules** |
 | **Vaelspire** | [vaelspire.com](https://vaelspire.com) | Identity & access foundation (OIDC, OAuth2, RBAC, workload identity) | In development |
 | **Vaelguard** | [vaelguard.com](https://vaelguard.com) | Secrets management, envelope encryption, and key custody | In development |
 | **Vaelhoard** | [vaelhoard.com](https://vaelhoard.com) | Private & self-hosted artifact registry (`vael:@`, `jsr:@`, `npm:`, OCI, binaries) | Planned (gated on Vaelspire + Vaelguard) |
@@ -107,13 +107,13 @@ VaelJS is the open-source runtime foundation of the Vael ecosystem:
     href="/guides/project-setup/"
   />
   <LinkCard
-    title="vjs vs vjs-lite (113 vs 95 Default Modules)"
-    description="Compare all 113 V8 modules (110 default + 3 opt-in) vs 95 default QuickJS modules, async HostReactor parity, opt-in vael-db*, Wasm matrix, and Rust embedding."
+    title="vjs vs vjs-lite (112 vs 99 Default Modules)"
+    description="Compare 115 V8 modules (112 default + 3 opt-in) vs 99 default QuickJS modules, worker threads, HTTP/2 clients, default Web globals, Wasm matrix, and Rust embedding."
     href="/getting-started/vjs-vs-vjs-lite/"
   />
   <LinkCard
     title="Node.js Conformance Scorecard"
-    description="Live Node v22.14.0 & WPT URL test results across 41 vjs / 32 vjs-lite node:* compatibility modules, plus the 91/100 and 83/100 npm scorecards."
+    description="43 vjs / 36 vjs-lite node:* modules, 32/32 upstream adapter checks on both engines, and measured vjs --node-globals npm scores of 100/100, 441/500, and 846/1000."
     href="/architecture/node-compat-matrix/"
   />
 </CardGrid>

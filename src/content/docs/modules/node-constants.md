@@ -14,7 +14,7 @@ and `crypto.constants` into one object, matching Node's `node:constants`.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.13</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-  <div class="vael-api-note">Flattens <code>os.constants</code>, <code>fs.constants</code>, and <code>crypto.constants</code> into one merged object, matching Node's deprecated <code>node:constants</code> module. Runs on both <code>vjs</code> and native <code>vjs-lite</code>; not available on <code>wasm32</code>.</div>
+  <div class="vael-api-note">Flattens <code>os.constants</code>, <code>fs.constants</code>, and <code>crypto.constants</code> into one merged object, matching Node's deprecated <code>node:constants</code> module. The <code>node:constants</code> / <code>fs.constants</code> prototype is frozen. Runs on both <code>vjs</code> and native <code>vjs-lite</code>; not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example

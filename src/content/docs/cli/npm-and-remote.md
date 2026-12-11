@@ -23,17 +23,18 @@ Key architectural guarantees in `vjs` and `vjs-lite` (`vaeljs-npm`):
 - **Confined synchronous `require(esm)` (`v0.0.0-alpha.13`):** inside that same `npm:` graph, `require()` of an ES module returns the namespace. The load is single-use (`active_root`), sharing the module map on V8; QuickJS refuses it when the target has top-level `await`. `eval`, `new Function`, `JsrModuleLoader`, and custom `HostModule` overrides do not cross the boundary.
 - **Import attributes (`v0.0.0-alpha.13`):** `import data from "npm:pkg/data.json" with { type: "json" }` (and `text` / `bytes`) works for local, `npm:`, remote, locked, and `virtual-fs` modules. Only `type` is accepted; bodies are capped at 16 MiB; JSON is default-export-only and never executed.
 - **Faster resolution (`v0.0.0-alpha.13`):** registry metadata is requested in npm's abbreviated form (`Accept: application/vnd.npm.install-v1+json`, with a `406` fallback and an `Accept`-scoped cache key), `optionalDependencies` that cannot match the host are dropped before download, and verified blobs are flushed in batches instead of one `sync_data` per file.
+- **Resolver hardening (`v0.0.0-alpha.14`):** source-SCC cycle breaking, Kahn topological peer resolution, transitive `npm:` alias peer retry, budgeted diamond memoization, `../..` root fallback, single-version fallback for oversized packuments, bounded CJS export discovery, and JS/TS structural preflight. See the [measured Top-100/500/1000 scorecards](/architecture/node-compat-matrix/).
 - **Offline by default for a run:** Missing packages or uncached `vael.lock` entries require `--allow-remote` (or `VAELJS_ALLOW_REMOTE=1`) to fetch from the registry. A pin written by `add` or `install` loads from the CAS with no `--allow-remote`.
 
 ### Policy Flags for `npm:`
 
-| Flag | Effect |
-| --- | --- |
-| `--allow-remote` | Allow fetching missing npm packuments/tarballs from HTTPS registries. |
-| `--frozen-lockfile` | Refuse any resolution not pinned in `vael.lock` (v1 or v2) or failing integrity checks. |
-| `--offline` | Forbid all network requests; serve strictly from `vael.lock` and the verified CAS cache. |
-| `--no-npm` | Disable `npm:` and `package.json` resolution completely for the run. |
-| `--no-npm-cjs` | Keep `npm:` ESM loading. Reject CommonJS package files. Does not enable user-script CJS. |
+| Flag                | Effect                                                                                   |
+|---------------------|------------------------------------------------------------------------------------------|
+| `--allow-remote`    | Allow fetching missing npm packuments/tarballs from HTTPS registries.                    |
+| `--frozen-lockfile` | Refuse any resolution not pinned in `vael.lock` (v1 or v2) or failing integrity checks.  |
+| `--offline`         | Forbid all network requests; serve strictly from `vael.lock` and the verified CAS cache. |
+| `--no-npm`          | Disable `npm:` and `package.json` resolution completely for the run.                     |
+| `--no-npm-cjs`      | Keep `npm:` ESM loading. Reject CommonJS package files. Does not enable user-script CJS. |
 
 ## `vjs add` and `vjs install` (`v0.0.0-alpha.12`)
 
@@ -50,11 +51,11 @@ vjs install --frozen-lockfile
 vjs install --offline
 ```
 
-| Specifier | Where it is written | What the lockfile pins |
-| --- | --- | --- |
-| `npm:<pkg>[@<range-or-tag>]` | `vael.jsonc` `imports`, or `package.json` `dependencies` / `devDependencies` when no `vael.jsonc` exists | npm package key + `sha512` SRI + `treeSha256` |
-| `jsr:@scope/pkg[@<range>]` | `vael.jsonc` `imports` only | JSR `moduleGraph2` graph, loaded later from the CAS |
-| `github:<owner>/<repo>[@<ref>]` or `gh:` | `vael.jsonc` `imports` only, stored as `github:` | 40-character commit SHA |
+| Specifier                                | Where it is written                                                                                      | What the lockfile pins                              |
+|------------------------------------------|----------------------------------------------------------------------------------------------------------|-----------------------------------------------------|
+| `npm:<pkg>[@<range-or-tag>]`             | `vael.jsonc` `imports`, or `package.json` `dependencies` / `devDependencies` when no `vael.jsonc` exists | npm package key + `sha512` SRI + `treeSha256`       |
+| `jsr:@scope/pkg[@<range>]`               | `vael.jsonc` `imports` only                                                                              | JSR `moduleGraph2` graph, loaded later from the CAS |
+| `github:<owner>/<repo>[@<ref>]` or `gh:` | `vael.jsonc` `imports` only, stored as `github:`                                                         | 40-character commit SHA                             |
 
 `jsr:` and package-form `github:` fail when the only manifest is `package.json`. `add` will not create `vael.jsonc` beside an existing `package.json`. A GitHub repo is installed only when the root has `vael.jsonc` `exports`, or `package.json` `engines.vaeljs` / `engines.vjs`. Otherwise the diagnostic is:
 

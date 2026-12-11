@@ -6,7 +6,9 @@ description: Practical guide to SSRF-hardened API calls with fetch/fetchSync, Fe
 [`vael:fetch`](/modules/vael-fetch/) provides an outbound HTTP/HTTPS client (`fetch`, `fetchSync`) and a streaming atomic file downloader (`download`, `downloadSync`). Neither `fetch` nor any Web global is installed on `globalThis` — import explicitly from `"vael:fetch"`.
 
 :::note[Release Scope & `vjs` / `vjs-lite` Parity]
-`vael:fetch` is live in `v0.0.0-alpha.13` (gated by the default `vael-fetch` Cargo feature on native runtimes; not available on `wasm32`).
+`vael:fetch` is live in `v0.0.0-alpha.14` (gated by the default `vael-fetch` Cargo feature on native runtimes; not available on `wasm32`).
+
+Native alpha.14 also enables streaming WHATWG global `fetch` / `Headers` / `Request` / `Response` without `--node-globals`. Global `fetch` permits private and loopback endpoints. It does **not** inherit `vael:fetch`'s SSRF-hardened defaults or atomic download/progress extensions. The examples below explicitly import `vael:fetch`; keep that import when those protections are required.
 
 - **Both `vjs` (V8) and native `vjs-lite` (QuickJS):** Expose the full async and sync surface — async `fetch()`, async `download()` (with `AbortSignal` and `onProgress`), sync `fetchSync()`, sync `downloadSync()`, and `FetchError`. On `vjs-lite`, async requests run via the zero-Tokio `HostReactor` + `ureq` + `rustls` (zero Tokio/Hyper).
 :::
@@ -76,20 +78,20 @@ console.log(created.status, created.redirected, created.url);
 
 ### `FetchErrorCode` Reference
 
-| Error Code | Trigger |
-| --- | --- |
-| `VAEL_FETCH_INVALID_URL` | Non-`http:`/`https:` URL, malformed URL, or embedded userinfo. |
-| `VAEL_FETCH_INVALID_OPTION` | Invalid `timeoutMs`, `maxRedirects`, `maxBytes`, `body`+`json` conflict, or `body` on `GET`/`HEAD`. |
-| `VAEL_FETCH_SSRF_BLOCKED` | Target or redirect resolved to a private/loopback/link-local/metadata IP while `allowPrivateIps` is `false`. |
-| `VAEL_FETCH_DNS_TIMEOUT` | DNS resolution exceeded timeout. |
-| `VAEL_FETCH_TIMEOUT` | Overall request or download deadline (`timeoutMs`) expired. |
-| `VAEL_FETCH_TOO_MANY_REDIRECTS` | Redirect chain exceeded `maxRedirects` (default `10`, max `20`). |
-| `VAEL_FETCH_BODY_TOO_LARGE` | Response exceeded `maxResponseBytes` or download exceeded `maxBytes`. |
-| `VAEL_FETCH_HTTP_STATUS` | Non-2xx status code during `download()` / `downloadSync()` (`err.status` is set). |
-| `VAEL_FETCH_CHECKSUM_MISMATCH` | Downloaded bytes did not match `expectedSha256` (temp file is deleted, `destPath` untouched). |
-| `VAEL_FETCH_ALREADY_EXISTS` | `destPath` already exists and `overwrite` is `false` (default). |
-| `VAEL_FETCH_NETWORK` / `VAEL_FETCH_IO` | Transport/TLS failure or destination directory / atomic rename failure. |
-| `VAEL_FETCH_INVALID_UTF8` / `VAEL_FETCH_INVALID_JSON` | Strict UTF-8 or JSON decode failure in `res.text()` / `res.json()`. |
+| Error Code                                            | Trigger                                                                                                      |
+|-------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| `VAEL_FETCH_INVALID_URL`                              | Non-`http:`/`https:` URL, malformed URL, or embedded userinfo.                                               |
+| `VAEL_FETCH_INVALID_OPTION`                           | Invalid `timeoutMs`, `maxRedirects`, `maxBytes`, `body`+`json` conflict, or `body` on `GET`/`HEAD`.          |
+| `VAEL_FETCH_SSRF_BLOCKED`                             | Target or redirect resolved to a private/loopback/link-local/metadata IP while `allowPrivateIps` is `false`. |
+| `VAEL_FETCH_DNS_TIMEOUT`                              | DNS resolution exceeded timeout.                                                                             |
+| `VAEL_FETCH_TIMEOUT`                                  | Overall request or download deadline (`timeoutMs`) expired.                                                  |
+| `VAEL_FETCH_TOO_MANY_REDIRECTS`                       | Redirect chain exceeded `maxRedirects` (default `10`, max `20`).                                             |
+| `VAEL_FETCH_BODY_TOO_LARGE`                           | Response exceeded `maxResponseBytes` or download exceeded `maxBytes`.                                        |
+| `VAEL_FETCH_HTTP_STATUS`                              | Non-2xx status code during `download()` / `downloadSync()` (`err.status` is set).                            |
+| `VAEL_FETCH_CHECKSUM_MISMATCH`                        | Downloaded bytes did not match `expectedSha256` (temp file is deleted, `destPath` untouched).                |
+| `VAEL_FETCH_ALREADY_EXISTS`                           | `destPath` already exists and `overwrite` is `false` (default).                                              |
+| `VAEL_FETCH_NETWORK` / `VAEL_FETCH_IO`                | Transport/TLS failure or destination directory / atomic rename failure.                                      |
+| `VAEL_FETCH_INVALID_UTF8` / `VAEL_FETCH_INVALID_JSON` | Strict UTF-8 or JSON decode failure in `res.text()` / `res.json()`.                                          |
 
 ```ts
 import { fetch, FetchError } from "vael:fetch";
@@ -123,8 +125,8 @@ import { download } from "vael:fetch";
 const expectedSha256 = "<64-char-hex-digest-from-SHA256SUMS.txt>";
 
 const result = await download(
-  "https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.13/vjs-v0.0.0-alpha.13-linux-amd64.tar.gz",
-  "./artifacts/vjs-v0.0.0-alpha.13-linux-amd64.tar.gz",
+  "https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.14/vjs-v0.0.0-alpha.14-linux-amd64.tar.gz",
+  "./artifacts/vjs-v0.0.0-alpha.14-linux-amd64.tar.gz",
   {
     expectedSha256,
     maxBytes: 128 * 1024 * 1024, // 128 MiB cap

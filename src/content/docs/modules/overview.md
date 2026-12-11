@@ -1,13 +1,15 @@
 ---
 title: Modules Overview
-description: Complete index of all 113 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
+description: Complete index of all 115 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
 ---
 
 VaelJS exposes a canonical, explicit module surface across both the full V8 runtime (`vjs`) and the QuickJS runtime (`vjs-lite`). Built-in modules use the `vael:*` scheme, and opt-outable Node.js automation compatibility modules use the `node:*` scheme.
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0`–`v0.0.0-alpha.13` | `vjs` (V8: 113 modules) & `vjs-lite` (QuickJS: 95 modules) | Per-module features (enabled by default; `--no-default-features` to strip) |
+| `v0.0.0-alpha.0`–`v0.0.0-alpha.14` | `vjs` (V8: 115 total, 112 default) & `vjs-lite` (QuickJS: 99 default) | Per-module features; 3 messaging modules opt-in on V8 |
+
+Default counts: **112** on V8 (69 `vael:*` + 43 `node:*`), **99** on native Lite (63 + 36; 97 without `timers`), and **32** `vael:*` modules in the Wasm playground. Lite database modules are opt-in.
 
 ## Canonical `vael:*` Specifier Rules
 
@@ -24,7 +26,7 @@ console.log(id, config.length);
 
 ## Ambient Globals (`Vael` & `console`)
 
-Both runtimes install only two ambient globals — `Vael` and `console` — with no browser or legacy host globals. See the full [Globals Reference](/modules/globals/) for exact TypeScript interfaces and `Vael.getBuiltInModule()` mappings.
+Native runtimes enable Web/WinterCG globals by default in `v0.0.0-alpha.14`; only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate` require `--node-globals`. `--no-node-compat` suppresses both layers. See the [Globals Reference](/modules/globals/) for the default Web surface and `Vael.getBuiltInModule()` mappings. The Wasm playground artifact is unchanged.
 
 ## Generating TypeScript Declarations (`types`)
 
@@ -120,7 +122,7 @@ vjs types --out-dir ./types
 | [`vael:win32/service`](/modules/vael-win32-service/) | Yes | Yes | Windows Service Control Manager (SCM, `advapi32.dll`) management. | `0.0.0-alpha.8` |
 | [`vael:win32/shortcut`](/modules/vael-win32-shortcut/) | Yes | Yes | Windows `.lnk` shell shortcut creation and inspection via COM `IShellLinkW` and `IPersistFile`. | `0.0.0-alpha.8` |
 
-## `node:*` Compatibility Modules (41 Modules)
+## `node:*` Compatibility Modules (43 Modules)
 
 All `node:*` modules require the `node-compat` Cargo feature (enabled by default) and can be disabled at runtime with `--no-node-compat`.
 
@@ -128,7 +130,7 @@ All `node:*` modules require the `node-compat` Cargo feature (enabled by default
 | --- | --- | --- | --- | --- |
 | [`node:assert`](/modules/node-assert/) | Yes | Yes | Node-compatible assertion utilities (`node:assert`). | `0.0.0-alpha.2` |
 | [`node:assert/strict`](/modules/node-assert-strict/) | Yes | Yes | Node-compatible strict-mode assertion utilities (`node:assert/strict`). | `0.0.0-alpha.2` |
-| [`node:async_hooks`](/modules/node-async-hooks/) | Yes | No | Node-compatible async context propagation (`AsyncLocalStorage`, `AsyncResource`, `executionAsyncId`, `triggerAsyncId`) (`node:async_hooks`). | `0.0.0-alpha.2` |
+| [`node:async_hooks`](/modules/node-async-hooks/) | Yes | Yes | Node-compatible async context propagation (`AsyncLocalStorage`, `AsyncResource`, `executionAsyncId`, `triggerAsyncId`) (`node:async_hooks`). | `0.0.0-alpha.2` |
 | [`node:buffer`](/modules/node-buffer/) | Yes | Yes | Node-compatible `Buffer` implementation backed by `Uint8Array`. | `0.0.0-alpha.0` |
 | [`node:child_process`](/modules/node-child-process/) | Yes | Yes | Node-compatible synchronous and async child process execution without a shell. | `0.0.0-alpha.0` |
 | [`node:console`](/modules/node-console/) | Yes | Yes | Node-compatible `Console` class and formatted console logging utilities (`node:console`). | `0.0.0-alpha.2` |
@@ -141,6 +143,7 @@ All `node:*` modules require the `node-compat` Cargo feature (enabled by default
 | [`node:fs`](/modules/node-fs/) | Yes | Yes | Node-compatible synchronous, callback, and promise-based filesystem operations. | `0.0.0-alpha.0` |
 | [`node:fs/promises`](/modules/node-fs-promises/) | Yes | Yes | Node-compatible promise-based filesystem operations. | `0.0.0-alpha.0` |
 | [`node:http`](/modules/node-http/) | Yes | No | Node-compatible HTTP/1.1 client and server APIs (`node:http`). | `0.0.0-alpha.2` |
+| [`node:http2`](/modules/node-http2/) | Yes | No | Node-compatible HTTP/2 client APIs (`node:http2`). | `0.0.0-alpha.14` |
 | [`node:https`](/modules/node-https/) | Yes | No | Node-compatible HTTPS (HTTP/1.1 over TLS) client and server APIs (`node:https`). | `0.0.0-alpha.2` |
 | [`node:module`](/modules/node-module/) | Yes | Yes | Node-compatible module metadata and CommonJS loader helpers (`node:module`). | `0.0.0-alpha.2` |
 | [`node:net`](/modules/node-net/) | Yes | No | Node-compatible TCP/IPC servers, sockets, and IP address utilities (`node:net`). | `0.0.0-alpha.2` |
@@ -151,8 +154,8 @@ All `node:*` modules require the `node-compat` Cargo feature (enabled by default
 | [`node:perf_hooks`](/modules/node-perf-hooks/) | Yes | Yes | Node-compatible high-resolution timing and performance measurement utilities (`node:perf_hooks`). | `0.0.0-alpha.2` |
 | [`node:process`](/modules/node-process/) | Yes | Yes | Node-compatible process metadata, environment variables, working directory, and exit control. | `0.0.0-alpha.0` |
 | [`node:querystring`](/modules/node-querystring/) | Yes | Yes | Node-compatible URL query string parsing and serialization (`node:querystring`). | `0.0.0-alpha.2` |
-| [`node:readline`](/modules/node-readline/) | Yes | No | Node-compatible line-by-line readable stream interface and cursor helpers (`node:readline`). | `0.0.0-alpha.2` |
-| [`node:readline/promises`](/modules/node-readline-promises/) | Yes | No | Node-compatible promise-based readline interface and buffered cursor helper (`node:readline/promises`). | `0.0.0-alpha.2` |
+| [`node:readline`](/modules/node-readline/) | Yes | Yes | Node-compatible line-by-line readable stream interface and cursor helpers (`node:readline`). | `0.0.0-alpha.2` |
+| [`node:readline/promises`](/modules/node-readline-promises/) | Yes | Yes | Node-compatible promise-based readline interface and buffered cursor helper (`node:readline/promises`). | `0.0.0-alpha.2` |
 | [`node:stream`](/modules/node-stream/) | Yes | Yes | Node-compatible streaming abstractions (`Stream`, `Readable`, `Writable`, `Duplex`, `Transform`, `PassThrough`, `pipeline`, `finished`... | `0.0.0-alpha.2` |
 | [`node:stream/consumers`](/modules/node-stream-consumers/) | Yes | Yes | Node-compatible stream consumption utilities (`node:stream/consumers`). | `0.0.0-alpha.2` |
 | [`node:stream/promises`](/modules/node-stream-promises/) | Yes | Yes | Node-compatible promise-based stream helpers (`node:stream/promises`). | `0.0.0-alpha.2` |
@@ -166,4 +169,5 @@ All `node:*` modules require the `node-compat` Cargo feature (enabled by default
 | [`node:util`](/modules/node-util/) | Yes | Yes | Node-compatible formatting, inspection, promisification, CLI argument parsing, VT/ANSI helpers, and UTF-8 text encoding utilities. | `0.0.0-alpha.2` |
 | [`node:util/types`](/modules/node-util-types/) | Yes | Yes | Node-compatible runtime type-checking predicates (`node:util/types`). | `0.0.0-alpha.2` |
 | [`node:v8`](/modules/node-v8/) | Yes | Yes | Node-compatible `node:v8` surface. | `0.0.0-alpha.13` |
+| [`node:worker_threads`](/modules/node-worker-threads/) | Yes | Yes | Node-compatible `node:worker_threads`, including a live OS-thread `Worker`. | `0.0.0-alpha.14` |
 | [`node:zlib`](/modules/node-zlib/) | Yes | Yes | Node-compatible synchronous, callback, and streaming zlib compression (`node:zlib`). | `0.0.0-alpha.2` |

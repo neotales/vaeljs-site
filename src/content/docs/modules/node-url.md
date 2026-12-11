@@ -14,7 +14,7 @@ Available in both `vjs` and `vjs-lite` runtimes. Enabled by default unless
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-
+  <div class="vael-api-note"><code>domainToASCII</code> / <code>domainToUnicode</code> use pure-Rust <code>idna</code>; <code>urlToHttpOptions</code> is available on both engines.</div>
 </div>
 
 ## Example
@@ -33,13 +33,16 @@ console.log(fileUrl.href, fileURLToPath(fileUrl));
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (5)</div>
+<div class="vael-api-toc-cat">Functions (8)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#fileurltopath"><div class="vael-api-toc-name"><code>fileURLToPath</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Convert a <code>file://</code> URL string or <code>URL</code> object to a platform filesystem path.</div></a>
 <a class="vael-api-toc-item" href="#pathtofileurl"><div class="vael-api-toc-name"><code>pathToFileURL</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Convert a filesystem <code>path</code> to a <code>file://</code> <code>URL</code> object.</div></a>
 <a class="vael-api-toc-item" href="#parse"><div class="vael-api-toc-name"><code>parse</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Parse a URL with the legacy Node.js <code>url.parse</code> algorithm.</div></a>
 <a class="vael-api-toc-item" href="#format"><div class="vael-api-toc-name"><code>format</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Serialize a WHATWG <code>URL</code> or a legacy URL object.</div></a>
 <a class="vael-api-toc-item" href="#resolve"><div class="vael-api-toc-name"><code>resolve</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Resolve <code>to</code> against <code>from</code> using legacy Node.js URL resolution.</div></a>
+<a class="vael-api-toc-item" href="#domaintoascii"><div class="vael-api-toc-name"><code>domainToASCII</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Convert an internationalized <code>domain</code> name to its Punycode ASCII form.</div></a>
+<a class="vael-api-toc-item" href="#domaintounicode"><div class="vael-api-toc-name"><code>domainToUnicode</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Convert a Punycode ASCII or internationalized <code>domain</code> name to Unicode.</div></a>
+<a class="vael-api-toc-item" href="#urltohttpoptions"><div class="vael-api-toc-name"><code>urlToHttpOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Convert a WHATWG <code>URL</code> instance into an options object for <code>node:http</code> / <code>node:https</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (3)</div>
@@ -49,9 +52,10 @@ console.log(fileUrl.href, fileURLToPath(fileUrl));
 <a class="vael-api-toc-item" href="#url-1"><div class="vael-api-toc-name"><code>Url</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Legacy Node.js <code>Url</code> constructor.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (1)</div>
+<div class="vael-api-toc-cat">Interfaces (2)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#urlobject"><div class="vael-api-toc-name"><code>UrlObject</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Legacy <code>url.Url</code> object produced by parse.</div></a>
+<a class="vael-api-toc-item" href="#httprequestoptions"><div class="vael-api-toc-name"><code>HttpRequestOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Plain options object returned by urlToHttpOptions.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
@@ -184,6 +188,81 @@ Available in both `vjs` and `vjs-lite`, including `wasm32`.
 import { resolve } from "node:url";
 
 console.log(resolve("http://example.com/a/b", "../c"));
+```
+
+### domainToASCII
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> domainToASCII(domain: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Convert an internationalized `domain` name to its Punycode ASCII form.
+
+Returns `""` when `domain` is empty or invalid.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>domain</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Domain string or value coerced to string.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — ASCII domain string or <code>&quot;&quot;</code> on invalid input.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — <code>ERR_MISSING_ARGS</code> when called with no arguments.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { domainToASCII } from "node:url";
+
+console.log(domainToASCII("español.com"));
+```
+
+### domainToUnicode
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> domainToUnicode(domain: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Convert a Punycode ASCII or internationalized `domain` name to Unicode.
+
+Returns `""` when `domain` is empty or invalid.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>domain</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Domain string or value coerced to string.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Unicode domain string or <code>&quot;&quot;</code> on invalid input.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — <code>ERR_MISSING_ARGS</code> when called with no arguments.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { domainToUnicode } from "node:url";
+
+console.log(domainToUnicode("xn--espaol-zwa.com"));
+```
+
+### urlToHttpOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> urlToHttpOptions(url: <a class="vael-type-link" href="#url">URL</a>): <a class="vael-type-link" href="#httprequestoptions">HttpRequestOptions</a> &amp; <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span>, <span class="vael-tok-kw">unknown</span>&gt;;</code></pre>
+
+Convert a WHATWG `URL` instance into an options object for `node:http` / `node:https`.
+
+Copies all own enumerable string and symbol properties from `url` onto the
+returned plain object (preserving an own `"__proto__"` data property without
+altering the prototype) before applying the normalized URL fields (`protocol`,
+`hostname` with balanced `[...]` IPv6 brackets stripped, `hash`, `search`,
+`pathname`, `path`, `href`, optional `port`, and optional decoded `auth`).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#url">URL</a></code></td><td>WHATWG <code>URL</code> or URL-like object.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httprequestoptions">HttpRequestOptions</a> &amp; <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span>, <span class="vael-tok-kw">unknown</span>&gt;</code> — Plain request options object carrying copied own enumerable properties and normalized URL fields.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — <code>ERR_INVALID_ARG_TYPE</code> when <code>url</code> is not an object.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { URL, urlToHttpOptions } from "node:url";
+
+const url = new URL("https://example.com:8443/api?v=1");
+const opts = urlToHttpOptions(url);
+console.log(opts.path, opts.port);
 ```
 
 ## Classes
@@ -793,6 +872,25 @@ Available in both `vjs` and `vjs-lite`, including `wasm32`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>protocol</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Scheme including the trailing colon, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>slashes</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span> | <span class="vael-tok-kw">null</span></code></td><td><code>true</code> when the URL has a <code>//</code> authority, otherwise <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>auth</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td><code>user:password</code> authority, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>host</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Hostname and optional port, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>port</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Port string, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>hostname</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Hostname without port, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>hash</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Fragment including <code>#</code>, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>search</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Query including <code>?</code>, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>query</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">string</span>[]&gt;</code></td><td>Query string or null-prototype object when <code>parseQueryString</code> is set.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>pathname</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Pathname, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>path</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td><code>pathname</code> plus <code>search</code>, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr><tr><td><code>href</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Serialized URL.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></td></tr></tbody></table></div>
 
+### HttpRequestOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> HttpRequestOptions {
+  protocol?: <span class="vael-tok-kw">string</span>;
+  hostname?: <span class="vael-tok-kw">string</span>;
+  hash?: <span class="vael-tok-kw">string</span>;
+  search?: <span class="vael-tok-kw">string</span>;
+  pathname?: <span class="vael-tok-kw">string</span>;
+  path?: <span class="vael-tok-kw">string</span>;
+  href?: <span class="vael-tok-kw">string</span>;
+  port?: <span class="vael-tok-kw">number</span>;
+  auth?: <span class="vael-tok-kw">string</span>;
+}</code></pre>
+
+Plain options object returned by urlToHttpOptions.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>protocol</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>URL protocol including trailing colon.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>hostname</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>URL hostname with IPv6 brackets stripped.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>hash</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Fragment identifier including leading <code>#</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>search</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Query string including leading <code>?</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>pathname</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path component of the URL.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>path</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Concatenated <code>pathname</code> and <code>search</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>href</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Full serialized URL string.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>port</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Numeric port when <code>url.port</code> is non-empty.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>auth</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Decoded <code>username:password</code> credentials when present.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
+
 ## Default Export
 
 ### default export
@@ -815,6 +913,12 @@ Available in both `vjs` and `vjs-lite`, including `wasm32`.
   resolve: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#resolve">resolve</a>;
   <span class="vael-tok-cmt">/** Legacy `Url` constructor. @since 0.0.0-alpha.12 */</span>
   Url: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#url-1">Url</a>;
+  <span class="vael-tok-cmt">/** Convert an internationalized domain name to ASCII. @since 0.0.0-alpha.14 */</span>
+  domainToASCII: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#domaintoascii">domainToASCII</a>;
+  <span class="vael-tok-cmt">/** Convert an ASCII or Punycode domain name to Unicode. @since 0.0.0-alpha.14 */</span>
+  domainToUnicode: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#domaintounicode">domainToUnicode</a>;
+  <span class="vael-tok-cmt">/** Convert a WHATWG `URL` into `http.request` options. @since 0.0.0-alpha.14 */</span>
+  urlToHttpOptions: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#urltohttpoptions">urlToHttpOptions</a>;
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
 

@@ -20,7 +20,7 @@ sensitive credentials across origins, and bounds response/download memory.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>vael-fetch</code> (enabled by default in <code>vaeljs-core</code> and <code>vaeljs-lite-core</code>)</div>
-  <div class="vael-api-note">Both async (<code>fetch</code>, <code>download</code> with <code>AbortSignal</code> and progress) and synchronous (<code>fetchSync</code>, <code>downloadSync</code>) APIs run on <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code> + <code>ureq</code> + <code>rustls</code>); not available on <code>wasm32</code>.</div>
+  <div class="vael-api-note">Both async (<code>fetch</code>, <code>download</code> with <code>AbortSignal</code> and progress) and synchronous (<code>fetchSync</code>, <code>downloadSync</code>) APIs run on <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code> + <code>ureq</code> + <code>rustls</code>); not available on <code>wasm32</code>. Unlike default global WHATWG <code>fetch</code>, <code>vael:fetch</code> retains SSRF-hardened defaults and extended atomic download/progress methods.</div>
 </div>
 
 ## Example

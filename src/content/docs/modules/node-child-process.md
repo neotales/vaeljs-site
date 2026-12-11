@@ -18,7 +18,7 @@ passing `shell: true` fails with `ERR_UNSUPPORTED`.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-  <div class="vael-api-note">Both async <code>execFile</code> and sync <code>spawnSync</code>/<code>execFileSync</code> run on <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code>); not available on <code>wasm32</code>.</div>
+  <div class="vael-api-note">Both async <code>execFile</code> and sync <code>spawnSync</code>/<code>execFileSync</code> run on <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code>); not available on <code>wasm32</code>. Shell-based <code>exec</code> / <code>execSync</code> fail closed with <code>ERR_UNSUPPORTED</code>; use argv-only APIs instead.</div>
 </div>
 
 ## Example
@@ -36,12 +36,14 @@ console.log(stdout.trim());
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (4)</div>
+<div class="vael-api-toc-cat">Functions (6)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#spawnsync"><div class="vael-api-toc-name"><code>spawnSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Synchronously spawn <code>command</code> when every stdio slot is <code>&quot;ignore&quot;</code> or <code>&quot;inherit&quot;</code>.</div></a>
 <a class="vael-api-toc-item" href="#execfilesync"><div class="vael-api-toc-name"><code>execFileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously execute <code>file</code> returning raw <code>Uint8Array</code> stdout.</div></a>
 <a class="vael-api-toc-item" href="#execfile"><div class="vael-api-toc-name"><code>execFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Executes <code>file</code> asynchronously without spawning a shell.</div></a>
 <a class="vael-api-toc-item" href="#spawn"><div class="vael-api-toc-name"><code>spawn</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Spawn <code>command</code> without a shell and return a streaming <code>ChildProcess</code>.</div></a>
+<a class="vael-api-toc-item" href="#execsync"><div class="vael-api-toc-name"><code>execSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Synchronously execute a shell command string (disabled by VaelJS security policy).</div></a>
+<a class="vael-api-toc-item" href="#exec"><div class="vael-api-toc-name"><code>exec</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Execute a shell command string (disabled by VaelJS security policy).</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (1)</div>
@@ -294,6 +296,68 @@ import { spawn } from "node:child_process";
 
 const child = spawn("echo", { stdio: "ignore" });
 child.on("exit", (code) => console.log(code));
+```
+
+### execSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> execSync(command: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#childprocessoptions">ChildProcessOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>;</code></pre>
+
+Synchronously execute a shell command string (disabled by VaelJS security policy).
+
+Validates `command` and `options` using the shared `node:child_process`
+policy checks (`cwd`, `env`, `timeout`, `maxBuffer <= 64 MiB`, `encoding`,
+`stdio`, and `shell`), then rejects shell execution with `ERR_UNSUPPORTED`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>command</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Command string.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#childprocessoptions">ChildProcessOptions</a></code></td><td>Execution options.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when arguments or options have invalid types.</li><li><code>RangeError</code> — when limits (<code>maxBuffer</code>, <code>timeout</code>, <code>env</code>) are exceeded.</li><li><code>Error</code> — with <code>code = &quot;ERR_UNSUPPORTED&quot;</code> because shell execution is disabled in VaelJS.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { execSync } from "node:child_process";
+
+try {
+  execSync("echo hi");
+} catch (err) {
+  console.log((err as { code?: string }).code); // "ERR_UNSUPPORTED"
+}
+```
+
+### exec
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> exec(
+  command: <span class="vael-tok-kw">string</span>,
+  optionsOrCallback?: <a class="vael-type-link" href="#childprocessoptions">ChildProcessOptions</a> | ((error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>, stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>),
+  callback?: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>, stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>,
+): <a class="vael-type-link" href="#childprocess">ChildProcess</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>; stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span> }&gt; | <span class="vael-tok-kw">undefined</span>;</code></pre>
+
+Execute a shell command string (disabled by VaelJS security policy).
+
+Validates `command`, `options`, and `callback` using the shared
+`node:child_process` policy checks, then rejects shell execution with
+`ERR_UNSUPPORTED`. Not available on `wasm32`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>command</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Command string.</td></tr><tr><td><code>optionsOrCallback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#childprocessoptions">ChildProcessOptions</a> | ((error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>, stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>)</code></td><td>Execution options object or completion callback.</td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>, stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Completion callback when <code>optionsOrCallback</code> is options.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#childprocess">ChildProcess</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>; stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span> }&gt; | <span class="vael-tok-kw">undefined</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when arguments or options have invalid types.</li><li><code>RangeError</code> — when limits (<code>maxBuffer</code>, <code>timeout</code>, <code>env</code>) are exceeded.</li><li><code>Error</code> — with <code>code = &quot;ERR_UNSUPPORTED&quot;</code> because shell execution is disabled in VaelJS.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { exec } from "node:child_process";
+
+try {
+  exec("echo hi");
+} catch (err) {
+  console.log((err as { code?: string }).code); // "ERR_UNSUPPORTED"
+}
 ```
 
 ## Classes
@@ -790,6 +854,10 @@ One slot of a 3-element `stdio` array. `null` and `undefined` mean `"pipe"`.
   spawnSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#spawnsync">spawnSync</a>;
   <span class="vael-tok-cmt">/** Synchronously execute a file and return stdout. @since 0.0.0-alpha.0 */</span>
   execFileSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#execfilesync">execFileSync</a>;
+  <span class="vael-tok-cmt">/** Synchronously execute a shell command (disabled with `ERR_UNSUPPORTED`). @since 0.0.0-alpha.14 */</span>
+  execSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#execsync">execSync</a>;
+  <span class="vael-tok-cmt">/** Execute a shell command (disabled with `ERR_UNSUPPORTED`). @since 0.0.0-alpha.14 */</span>
+  exec: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#exec">exec</a>;
   <span class="vael-tok-cmt">/** Asynchronously execute a file and return stdout/stderr. @since 0.0.0-alpha.0 */</span>
   execFile: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#execfile">execFile</a>;
   <span class="vael-tok-cmt">/** Streaming spawn. @since 0.0.0-alpha.12 */</span>

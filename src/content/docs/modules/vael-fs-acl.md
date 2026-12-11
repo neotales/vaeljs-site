@@ -32,7 +32,6 @@ on `globalThis` — import explicitly from `"vael:fs/acl"`.
 
 ## Example
 
-```ts
 Windows NTFS `chmod 600` equivalent (lock down a private key / service secret to SYSTEM + one user SID):
 ```ts
 import { setAclSync } from "vael:fs/acl";
@@ -47,9 +46,7 @@ setAclSync("C:\\secrets\\id_ed25519", [
   { principal: "S-1-5-21-3623811015-3361044348-30300820-1001", allow: true, read: true, write: false, execute: false },
 ], { scheme: "windows", replace: true });
 ```
-```
 
-```ts
 Cross-platform capability dispatch (Windows NTFS DACLs first, POSIX.1e ACLs fallback):
 ```ts
 import { capabilities, getAclSync, setAclSync } from "vael:fs/acl";
@@ -69,7 +66,6 @@ if (caps.windowsDacl) {
     { principal: "user:1000", read: true, write: false, execute: false },
   ], { scheme: "posix" });
 }
-```
 ```
 
 <div class="vael-api-toc">
@@ -156,7 +152,6 @@ itself without dereferencing.
 
 <div class="vael-api-sublabel">Examples</div>
 
-```ts
 Windows read-only attribute inspection (`owner`/`group` are `null`; use `getAclSync()` for NTFS DACLs):
 ```ts
 import { getModeSync } from "vael:fs/acl";
@@ -164,16 +159,13 @@ import { getModeSync } from "vael:fs/acl";
 const info = getModeSync("C:\\app\\config.json");
 console.log(info.readonly, info.permissions.toString(8), info.owner);
 ```
-```
 
-```ts
 POSIX mode and ownership inspection:
 ```ts
 import { getModeSync } from "vael:fs/acl";
 
 const info = getModeSync("./secret.txt");
 console.log(info.permissions.toString(8), info.owner, info.readonly);
-```
 ```
 
 ### setModeSync
@@ -196,7 +188,6 @@ Refuses symbolic links with `"VAEL_FS_ACL_SYMLINK_REFUSED"` when
 
 <div class="vael-api-sublabel">Examples</div>
 
-```ts
 Windows read-only attribute mapping (only toggles the NTFS read-only bit; use `setAclSync()` for NTFS DACLs):
 ```ts
 import { getModeSync, setModeSync } from "vael:fs/acl";
@@ -205,15 +196,12 @@ setModeSync("C:\\app\\config.json", 0o444); // sets readonly: true
 console.log(getModeSync("C:\\app\\config.json").readonly);
 setModeSync("C:\\app\\config.json", 0o644); // clears readonly
 ```
-```
 
-```ts
 POSIX mode bits (basic Unix permissions are also available via `node:fs` `chmodSync`):
 ```ts
 import { setModeSync } from "vael:fs/acl";
 
 setModeSync("./deploy.key", 0o600);
-```
 ```
 
 ### getAclSync
@@ -234,7 +222,6 @@ entries when present) or `"windows"` DACL entries on Windows.
 
 <div class="vael-api-sublabel">Examples</div>
 
-```ts
 Windows NTFS DACL inspection (SIDs, allow/deny ACEs, and Win32 `ACCESS_MASK`):
 ```ts
 import { getAclSync } from "vael:fs/acl";
@@ -251,16 +238,13 @@ if (acl.scheme === "windows") {
   }
 }
 ```
-```
 
-```ts
 POSIX.1e extended ACL inspection (`user:<uid>` / `group:<gid>` on Linux):
 ```ts
 import { getAclSync } from "vael:fs/acl";
 
 const acl = getAclSync("./shared.conf");
 console.log(acl.scheme, acl.entries.filter((e) => e.principal.includes(":")));
-```
 ```
 
 ### setAclSync
@@ -296,7 +280,6 @@ schemes, invalid SIDs, POSIX deny ACEs, or unsupported extended entries.
 
 <div class="vael-api-sublabel">Examples</div>
 
-```ts
 Windows — Protected DACL lockdown + explicit deny (`icacls /inheritance:r /grant:r` + `/deny`):
 ```ts
 import { setAclSync } from "vael:fs/acl";
@@ -311,9 +294,7 @@ setAclSync("C:\\secrets\\api.key", [
   { principal: "S-1-1-0", allow: false, read: false, write: true, execute: false }, // Deny Everyone Write
 ], { scheme: "windows", replace: true });
 ```
-```
 
-```ts
 Windows — User-account SID lockdown (`chmod 600` equivalent for OpenSSH keys / service secrets):
 ```ts
 import { setAclSync } from "vael:fs/acl";
@@ -324,9 +305,7 @@ setAclSync("C:\\Users\\alice\\.ssh\\id_ed25519", [
   { principal: "S-1-5-21-3623811015-3361044348-30300820-1001", allow: true, read: true, write: true, execute: true, rawMask: 0x001301bf },
 ], { scheme: "windows", replace: true });
 ```
-```
 
-```ts
 Windows — Merge into existing DACL (`icacls /grant`) with synthesized vs. explicit `rawMask`:
 ```ts
 import { setAclSync } from "vael:fs/acl";
@@ -340,9 +319,7 @@ setAclSync("C:\\app\\data.db", [
   { principal: "S-1-5-11", allow: true, read: true, write: false, execute: false, rawMask: 0x00120089 }, // Authenticated Users (R)
 ], { scheme: "windows", replace: false });
 ```
-```
 
-```ts
 POSIX.1e — Grant extended ACL access (`user:<uid>` / `group:<gid>` on Linux):
 ```ts
 import { setAclSync } from "vael:fs/acl";
@@ -354,7 +331,6 @@ setAclSync("./shared.conf", [
   { principal: "user:1000", read: true, write: true, execute: false },
   { principal: "group:42", read: true, write: false, execute: false },
 ], { scheme: "posix" });
-```
 ```
 
 ### listXattrsSync

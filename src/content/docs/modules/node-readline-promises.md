@@ -6,15 +6,14 @@ description: "Node-compatible promise-based readline interface and buffered curs
 Node-compatible promise-based readline interface and buffered cursor helper
 (`node:readline/promises`).
 
-Available in `vjs` only (not available in `vjs-lite`). Enabled by default
-unless `--no-node-compat` is passed.
+Available in `vjs` and `vjs-lite` when Node compatibility is enabled.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "node:readline/promises"</code></span>
-    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span></div>
+    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
-  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default in <code>vjs</code>; absent in <code>vjs-lite</code>; disable with <code>--no-node-compat</code>)</div>
+  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
 
 </div>
 
@@ -33,28 +32,28 @@ rl.close();
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#createinterface"><div class="vael-api-toc-name"><code>createInterface</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a new promise-based <code>readline/promises.Interface</code>.</div></a>
+<a class="vael-api-toc-item" href="#createinterface"><div class="vael-api-toc-name"><code>createInterface</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a new promise-based <code>readline/promises.Interface</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (2)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#interface"><div class="vael-api-toc-name"><code>Interface</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Promise-based line-reading interface returned by <code>readline/promises.createInterface()</code>.</div></a>
-<a class="vael-api-toc-item" href="#readline"><div class="vael-api-toc-name"><code>Readline</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Buffered ANSI cursor and screen-clearing helper whose operations flush on <code>commit()</code>.</div></a>
+<a class="vael-api-toc-item" href="#interface"><div class="vael-api-toc-name"><code>Interface</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Promise-based line-reading interface returned by <code>readline/promises.createInterface()</code>.</div></a>
+<a class="vael-api-toc-item" href="#readline"><div class="vael-api-toc-name"><code>Readline</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Buffered ANSI cursor and screen-clearing helper whose operations flush on <code>commit()</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#readlineoptions"><div class="vael-api-toc-name"><code>ReadLineOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>readline/promises.createInterface()</code>.</div></a>
+<a class="vael-api-toc-item" href="#readlineoptions"><div class="vael-api-toc-name"><code>ReadLineOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>readline/promises.createInterface()</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#asynccompleter"><div class="vael-api-toc-name"><code>AsyncCompleter</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Tab-completion callback returning <code>[completions, substring]</code> synchronously or via <code>Promise</code>.</div></a>
+<a class="vael-api-toc-item" href="#asynccompleter"><div class="vael-api-toc-name"><code>AsyncCompleter</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Tab-completion callback returning <code>[completions, substring]</code> synchronously or via <code>Promise</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default export object providing the <code>node:readline/promises</code> API.</div></a>
+<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default export object providing the <code>node:readline/promises</code> API.</div></a>
 </div></div>
 </div>
 
@@ -62,7 +61,7 @@ rl.close();
 
 ### createInterface
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createInterface(
   input: import(<span class="vael-tok-str">&quot;node:readline&quot;</span>).ReadlineInputStream,
   output?: import(<span class="vael-tok-str">&quot;node:readline&quot;</span>).ReadlineOutputStream,
@@ -104,7 +103,7 @@ rl.close();
 
 ### Interface
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Interface {
   <span class="vael-tok-kw">readonly</span> terminal: <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">readonly</span> line: <span class="vael-tok-kw">string</span>;
@@ -463,7 +462,7 @@ import { createInterface } from "node:readline/promises";
 
 ### Readline
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Readline {
   <span class="vael-tok-kw">constructor</span>(
       stream: import(<span class="vael-tok-str">&quot;node:readline&quot;</span>).ReadlineOutputStream,
@@ -627,7 +626,7 @@ rl.clearScreenDown().rollback();
 
 ### ReadLineOptions
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ReadLineOptions {
   input: import(<span class="vael-tok-str">&quot;node:readline&quot;</span>).ReadlineInputStream;
   output?: import(<span class="vael-tok-str">&quot;node:readline&quot;</span>).ReadlineOutputStream;
@@ -651,7 +650,7 @@ Options accepted by `readline/promises.createInterface()`.
 
 ### AsyncCompleter
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> AsyncCompleter = (
   line: <span class="vael-tok-kw">string</span>,
 ) =&gt; [<span class="vael-tok-kw">string</span>[], <span class="vael-tok-kw">string</span>] | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;[<span class="vael-tok-kw">string</span>[], <span class="vael-tok-kw">string</span>]&gt;;</code></pre>
@@ -663,7 +662,7 @@ or via `Promise`.
 
 ### default export
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">const</span> _default: {
   <span class="vael-tok-cmt">/** Promise-based `Interface` constructor. @since 0.0.0-alpha.2 */</span>
   Interface: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#interface">Interface</a>;

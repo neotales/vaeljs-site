@@ -14,7 +14,7 @@ Available in both `vjs` and `vjs-lite` runtimes. Enabled by default unless
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-
+  <div class="vael-api-note"><code>SlowBuffer</code> is available on both engines. Global <code>Buffer</code> remains opt-in via <code>--node-globals</code>.</div>
 </div>
 
 ## Example
@@ -43,12 +43,13 @@ console.log(buf.toString("base64url"));
 <a class="vael-api-toc-item" href="#blob"><div class="vael-api-toc-name"><code>Blob</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Immutable, raw-data <code>Blob</code> container exported by <code>node:buffer</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (4)</div>
+<div class="vael-api-toc-cat">Interfaces (5)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#buffer"><div class="vael-api-toc-name"><code>Buffer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Fixed-length sequence of bytes extending <code>Uint8Array</code>.</div></a>
 <a class="vael-api-toc-item" href="#bufferconstructor"><div class="vael-api-toc-name"><code>BufferConstructor</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Constructor and static helpers for Buffer.</div></a>
 <a class="vael-api-toc-item" href="#bloboptions"><div class="vael-api-toc-name"><code>BlobOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new Blob(sources, options)</code>.</div></a>
 <a class="vael-api-toc-item" href="#bufferconstants"><div class="vael-api-toc-name"><code>BufferConstants</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Buffer size limits exposed on <code>buffer.constants</code>.</div></a>
+<a class="vael-api-toc-item" href="#slowbufferconstructor"><div class="vael-api-toc-name"><code>SlowBufferConstructor</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Legacy constructor signature for deprecated <code>SlowBuffer</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (1)</div>
@@ -56,9 +57,10 @@ console.log(buf.toString("base64url"));
 <a class="vael-api-toc-item" href="#bufferencoding"><div class="vael-api-toc-name"><code>BufferEncoding</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Supported character encodings for <code>Buffer</code> string conversions.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Constants (2)</div>
+<div class="vael-api-toc-cat">Constants (3)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#buffer-1"><div class="vael-api-toc-name"><code>Buffer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Fixed-length byte buffer constructor extending <code>Uint8Array</code>.</div></a>
+<a class="vael-api-toc-item" href="#slowbuffer"><div class="vael-api-toc-name"><code>SlowBuffer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Deprecated unpooled buffer constructor sharing <code>Buffer.prototype</code>.</div></a>
 <a class="vael-api-toc-item" href="#constants-1"><div class="vael-api-toc-name"><code>constants</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Buffer size limit constants.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -164,6 +166,7 @@ console.log(isAscii(Buffer.from("café", "utf8"))); // false
   bytes(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
   text(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;;
   slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>, contentType?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#blob">Blob</a>;
+  stream(): import(<span class="vael-tok-str">&quot;node:stream/web&quot;</span>).ReadableStream&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
 }</code></pre>
 
 Immutable, raw-data `Blob` container exported by `node:buffer`.
@@ -266,6 +269,25 @@ import { Blob } from "node:buffer";
 const blob = new Blob(["hello world"], { type: "text/plain" });
 const sub = blob.slice(0, 5, "text/plain");
 console.log(await sub.text()); // "hello"
+```
+
+#### Blob.stream
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>stream(): import(<span class="vael-tok-str">&quot;node:stream/web&quot;</span>).ReadableStream&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;</code></pre>
+
+Stream the `Blob` contents as a `ReadableStream<Uint8Array>`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">import(<span class="vael-tok-str">&quot;node:stream/web&quot;</span>).ReadableStream&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Blob } from "node:buffer";
+
+const blob = new Blob(["hello"]);
+const reader = blob.stream().getReader();
+console.log((await reader.read()).done);
 ```
 
 ## Interfaces
@@ -1777,6 +1799,53 @@ Buffer size limits exposed on `buffer.constants`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>MAX_LENGTH</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum allowed <code>Buffer</code> byte length.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>MAX_STRING_LENGTH</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum allowed string length in characters.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
+### SlowBufferConstructor
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SlowBufferConstructor {
+  <span class="vael-tok-kw">new</span> (size: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#buffer">Buffer</a>;
+  (size: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#buffer">Buffer</a>;
+  <span class="vael-tok-kw">readonly</span> prototype: <a class="vael-type-link" href="#buffer">Buffer</a>;
+}</code></pre>
+
+Legacy constructor signature for deprecated `SlowBuffer`.
+
+<div class="vael-api-sublabel">Constructor</div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">new</span> (size: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#buffer">Buffer</a>;</code></pre>
+
+Construct a legacy `SlowBuffer` instance sharing `Buffer.prototype`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>size</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { SlowBuffer } from "node:buffer";
+
+const buf = new SlowBuffer(16);
+console.log(buf.length);
+```
+
+<div class="vael-api-sublabel">Call Signature</div>
+<pre class="vael-sig"><code>(size: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#buffer">Buffer</a>;</code></pre>
+
+Allocate a `Buffer` via `SlowBuffer(size)` without `new`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>size</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#buffer">Buffer</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { SlowBuffer } from "node:buffer";
+
+const buf = SlowBuffer(8);
+console.log(buf instanceof Buffer);
+```
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>prototype</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#buffer">Buffer</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
+
 ## Type Aliases
 
 ### BufferEncoding
@@ -1808,6 +1877,13 @@ Supports `"utf8"` / `"utf-8"`, `"utf16le"` / `"ucs2"`, `"hex"`, `"base64"`,
 
 Fixed-length byte buffer constructor extending `Uint8Array`.
 
+### SlowBuffer
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> SlowBuffer: <a class="vael-type-link" href="#slowbufferconstructor">SlowBufferConstructor</a>;</code></pre>
+
+Deprecated unpooled buffer constructor sharing `Buffer.prototype`.
+
 ### constants
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1823,6 +1899,8 @@ Buffer size limit constants.
 <pre class="vael-sig"><code><span class="vael-tok-kw">const</span> _default: {
   <span class="vael-tok-cmt">/** The `Buffer` class constructor. @since 0.0.0-alpha.0 */</span>
   Buffer: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#buffer">Buffer</a>;
+  <span class="vael-tok-cmt">/** Legacy `SlowBuffer` constructor sharing `Buffer.prototype`. @since 0.0.0-alpha.14 */</span>
+  SlowBuffer: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#slowbuffer">SlowBuffer</a>;
   <span class="vael-tok-cmt">/** Immutable `Blob` class. @since 0.0.0-alpha.2 */</span>
   Blob: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#blob">Blob</a>;
   <span class="vael-tok-cmt">/** Decode a base64-encoded string. @since 0.0.0-alpha.2 */</span>

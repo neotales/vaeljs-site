@@ -2,7 +2,7 @@
  * TypeScript AST-powered Node / JSR-style API Reference Generator for VaelJS.
  *
  * Parses `vaeljs-dts/types/**\/*.d.ts` via the TypeScript Compiler API and emits
- * one Starlight reference page per module (all 113 modules + globals + overview)
+ * one Starlight reference page per module (all 115 modules + globals + overview)
  * under `src/content/docs/modules/`.
  *
  * Usage:
@@ -240,7 +240,7 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "vael:fetch": {
     cargoFeature: "`vael-fetch` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
-    notes: "Both async (`fetch`, `download` with `AbortSignal` and progress) and synchronous (`fetchSync`, `downloadSync`) APIs run on `vjs` and native `vjs-lite` (`HostReactor` + `ureq` + `rustls`); not available on `wasm32`.",
+    notes: "Both async (`fetch`, `download` with `AbortSignal` and progress) and synchronous (`fetchSync`, `downloadSync`) APIs run on `vjs` and native `vjs-lite` (`HostReactor` + `ureq` + `rustls`); not available on `wasm32`. Unlike default global WHATWG `fetch`, `vael:fetch` retains SSRF-hardened defaults and extended atomic download/progress methods.",
   },
   "vael:fmt": {
     cargoFeature: "`vael-fmt` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
@@ -429,7 +429,7 @@ const MODULE_META: Record<string, ModuleMeta> = {
     cargoFeature: "`vael-win32` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
     notes: "Importable on all native OSes (`isAvailable()` returns `false` and operations throw `VAEL_UNSUPPORTED_PLATFORM` off Windows); not available on `wasm32`.",
   },
-  // node:* Compatibility Modules (41 modules on vjs, 32 on vjs-lite)
+  // node:* Compatibility Modules (43 modules on vjs, 36 on vjs-lite)
   "node:assert": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
@@ -437,25 +437,26 @@ const MODULE_META: Record<string, ModuleMeta> = {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
   "node:async_hooks": {
-    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
   "node:buffer": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+    notes: "`SlowBuffer` is available on both engines. Global `Buffer` remains opt-in via `--node-globals`.",
   },
   "node:child_process": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    notes: "Both async `execFile` and sync `spawnSync`/`execFileSync` run on `vjs` and native `vjs-lite` (`HostReactor`); not available on `wasm32`.",
+    notes: "Both async `execFile` and sync `spawnSync`/`execFileSync` run on `vjs` and native `vjs-lite` (`HostReactor`); not available on `wasm32`. Shell-based `exec` / `execSync` fail closed with `ERR_UNSUPPORTED`; use argv-only APIs instead.",
   },
   "node:console": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
   "node:constants": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    notes: "Flattens `os.constants`, `fs.constants`, and `crypto.constants` into one merged object, matching Node's deprecated `node:constants` module. Runs on both `vjs` and native `vjs-lite`; not available on `wasm32`.",
+    notes: "Flattens `os.constants`, `fs.constants`, and `crypto.constants` into one merged object, matching Node's deprecated `node:constants` module. The `node:constants` / `fs.constants` prototype is frozen. Runs on both `vjs` and native `vjs-lite`; not available on `wasm32`.",
   },
   "node:crypto": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
-    notes: "Full sync, `webcrypto`, and callback-async (`scrypt`, `hkdf`, `pbkdf2`, `randomFill`) surface runs on both `vjs` and native `vjs-lite` (`HostReactor`); not available on `wasm32`.",
+    notes: "Sync, `webcrypto` (`CryptoKey` / `SubtleCrypto`), and callback-async (`scrypt`, `hkdf`, `pbkdf2`, `randomFill`) APIs run on both `vjs` and native `vjs-lite` (`HostReactor`); not available on `wasm32`. WebCrypto globals are enabled by default with `node-compat`.",
   },
   "node:diagnostics_channel": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
@@ -481,11 +482,16 @@ const MODULE_META: Record<string, ModuleMeta> = {
   "node:http": {
     cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
   },
+  "node:http2": {
+    cargoFeature: "`node-http2` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+    notes: "HTTP/2 client only on `vjs`; `createServer` / `createSecureServer` are not implemented. Not available on `vjs-lite` or `wasm32`.",
+  },
   "node:https": {
     cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
   },
   "node:module": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+    notes: "`Module` is exported; `_extensions`, `require.extensions`, and `_findPath` are inert compatibility surfaces, not loader hooks.",
   },
   "node:net": {
     cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
@@ -508,15 +514,16 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "node:process": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+    notes: "`emitWarning`, `sourceMapsEnabled`, and `setSourceMapsEnabled` are available on both engines. Global `process` remains opt-in via `--node-globals`.",
   },
   "node:querystring": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
   "node:readline": {
-    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
   "node:readline/promises": {
-    cargoFeature: "`node-compat` (enabled by default in `vjs`; absent in `vjs-lite`; disable with `--no-node-compat`)",
+    cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
   },
   "node:stream": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
@@ -548,9 +555,11 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "node:url": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+    notes: "`domainToASCII` / `domainToUnicode` use pure-Rust `idna`; `urlToHttpOptions` is available on both engines.",
   },
   "node:util": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
+    notes: "`aborted(signal, resource)` uses `WeakRef` / `FinalizationRegistry`; `parseEnv` uses a linear parser on both engines.",
   },
   "node:util/types": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
@@ -558,6 +567,10 @@ const MODULE_META: Record<string, ModuleMeta> = {
   "node:v8": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
     notes: "`getHeapStatistics`, `getHeapSpaceStatistics`, `getHeapCodeStatistics`, and `getHeapSnapshot`-adjacent counters report this runtime's numbers. `Serializer`/`Deserializer` `writeValue`/`readValue` throw `ERR_NOT_IMPLEMENTED`, `setFlagsFromString` is a no-op, and `startupSnapshot.isBuildingSnapshot()` is always `false`. Runs on both `vjs` and native `vjs-lite`; not available on `wasm32`.",
+  },
+  "node:worker_threads": {
+    cargoFeature: "`node-compat` (enabled by default on native `vjs` and `vjs-lite`; disable with `--no-node-compat`)",
+    notes: "Real OS-thread workers on both engines with bounded queues and transfer caps. Includes `Worker`, `MessageChannel`, `MessagePort`, `BroadcastChannel`, `parentPort`, `workerData`, environment data, and `receiveMessageOnPort`. `Worker` is module-only; channel globals are enabled by default. Not available on `wasm32`.",
   },
   "node:zlib": {
     cargoFeature: "`node-compat` (enabled by default; disable with `--no-node-compat`)",
@@ -1896,7 +1909,10 @@ function pushExampleBlocks(lines: string[], examples: string[]): void {
   const label = examples.length === 1 ? "Example" : "Examples";
   lines.push("", `<div class="vael-api-sublabel">${label}</div>`);
   for (const ex of examples) {
-    lines.push("", "```ts", ex, "```");
+    // JSDoc examples may contain a fenced snippet followed by explanatory prose.
+    // Wrapping that again closes the outer fence early and hides later headings.
+    if (/^```/m.test(ex)) lines.push("", ex);
+    else lines.push("", "```ts", ex, "```");
   }
 }
 
@@ -2030,7 +2046,8 @@ function renderModulePage(mod: ParsedModule): string {
     slugger.slug("Example");
     lines.push("## Example", "");
     for (const ex of mod.examples) {
-      lines.push("```ts", ex, "```", "");
+      if (/^```/m.test(ex)) lines.push(ex, "");
+      else lines.push("```ts", ex, "```", "");
     }
   }
 
@@ -2124,6 +2141,12 @@ function renderGlobalsPage(v8GlobalsPath: string, liteGlobalsPath: string): stri
       localSymbols.set(name, `#${slugger.slug(name)}`);
     }
   }
+  slugger.slug("Functions and Type Aliases");
+  for (const stmt of v8Sf.statements) {
+    if ((ts.isFunctionDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt)) && stmt.name) {
+      localSymbols.set(stmt.name.text, `#${slugger.slug(stmt.name.text)}`);
+    }
+  }
   slugger.slug("Interfaces");
   for (const stmt of v8Sf.statements) {
     if (ts.isInterfaceDeclaration(stmt)) {
@@ -2152,11 +2175,15 @@ function renderGlobalsPage(v8GlobalsPath: string, liteGlobalsPath: string): stri
 
   const lines: string[] = [
     "---",
-    'title: "Globals (Vael & console)"',
-    'description: "Global Vael introspection object and console output interface across vjs (V8) and vjs-lite (QuickJS)."',
+    'title: "Globals (Web, Vael & console)"',
+    'description: "Default Web/WinterCG globals, opt-in Node globals, Vael introspection, and console across native vjs and vjs-lite."',
     "---",
     "",
-    "Both `vjs` (V8) and `vjs-lite` (QuickJS) install **only two ambient globals** — `Vael` and `console` — with no browser or legacy host globals.",
+    "Since `v0.0.0-alpha.14`, native `vjs` (V8) and `vjs-lite` (QuickJS) enable Web/WinterCG globals by default alongside `Vael` and `console`. Node-specific globals remain opt-in.",
+    "",
+    "Default Web globals include streaming WHATWG `fetch` / `Headers` / `Request` / `Response`, `crypto` / `Crypto` / `SubtleCrypto` / `CryptoKey`, Web Streams, `TextEncoder` / `TextDecoder`, `atob` / `btoa`, `URL` / `URLSearchParams`, `Blob` / `File` / `FormData`, events, abort signals, `DOMException`, `structuredClone`, `MessageChannel` / `MessagePort` / `BroadcastChannel`, `queueMicrotask`, timers, and `performance` / `Performance*`. Global `fetch` permits private/loopback endpoints; [`vael:fetch`](/modules/vael-fetch/) retains SSRF-hardened defaults and atomic download/progress extensions.",
+    "",
+    "`--node-globals` / `VAELJS_NODE_GLOBALS` adds only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate`. `--no-node-globals` overrides the environment without removing Web globals; `--no-node-compat` suppresses both layers. Lite timers require the `timers` feature. These native defaults do not change the existing Wasm playground artifact. See the [compatibility matrix](/architecture/node-compat-matrix/#opt-in-node-globals). The declarations below describe the default surface; opt-in Node globals are intentionally absent.",
     "",
     `<div class="vael-api-header-card">`,
     `  <div class="vael-api-header-row">`,
@@ -2186,6 +2213,31 @@ function renderGlobalsPage(v8GlobalsPath: string, liteGlobalsPath: string): stri
     }
   }
 
+  lines.push("## Functions and Type Aliases", "");
+  for (const stmt of v8Sf.statements) {
+    if (!(ts.isFunctionDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt)) || !stmt.name) continue;
+    const doc = extractJSDoc(stmt);
+    const kind = ts.isFunctionDeclaration(stmt) ? "function" : "type";
+    lines.push(`### ${stmt.name.text}`, "");
+    lines.push(
+      `<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">${kind}</span><span class="vael-pill vael-pill-since">Since v${escapeHtml(doc.since)}</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>`,
+      `<pre class="vael-sig"><code>${renderAstRangeWithLinks(v8Sf, stmt.getStart(v8Sf), stmt.getEnd(), stmt, ctx)}</code></pre>`,
+    );
+    if (doc.summary) lines.push("", doc.summary);
+    if (ts.isFunctionDeclaration(stmt)) {
+      const paramsHtml = renderParamsBlock(parseParamsFromSignature(v8Sf, stmt.parameters, doc.params, ctx));
+      if (paramsHtml) lines.push("", paramsHtml);
+      const returnsHtml = renderReturnsBlock([{
+        typeHtml: parseReturnTypeHtml(v8Sf, stmt.type, ctx),
+        description: doc.returns,
+      }]);
+      if (returnsHtml) lines.push("", returnsHtml);
+    }
+    const throwsHtml = renderThrowsBlock(doc.throws);
+    if (throwsHtml) lines.push("", throwsHtml);
+    pushExampleBlocks(lines, doc.examples);
+    lines.push("");
+  }
   lines.push("## Interfaces", "");
   const innerSlugger = new GithubSlugger();
   let isFirstIface = true;
@@ -2285,7 +2337,9 @@ VaelJS exposes a canonical, explicit module surface across both the full V8 runt
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.13\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} modules) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} modules) | Per-module features (enabled by default; \`--no-default-features\` to strip) |
+| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.14\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} total, 112 default) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} default) | Per-module features; 3 messaging modules opt-in on V8 |
+
+Default counts: **112** on V8 (69 \`vael:*\` + 43 \`node:*\`), **99** on native Lite (63 + 36; 97 without \`timers\`), and **32** \`vael:*\` modules in the Wasm playground. Lite database modules are opt-in.
 
 ## Canonical \`vael:*\` Specifier Rules
 
@@ -2302,7 +2356,7 @@ console.log(id, config.length);
 
 ## Ambient Globals (\`Vael\` & \`console\`)
 
-Both runtimes install only two ambient globals — \`Vael\` and \`console\` — with no browser or legacy host globals. See the full [Globals Reference](/modules/globals/) for exact TypeScript interfaces and \`Vael.getBuiltInModule()\` mappings.
+Native runtimes enable Web/WinterCG globals by default in \`v0.0.0-alpha.14\`; only \`global\`, \`process\`, \`Buffer\`, \`setImmediate\`, and \`clearImmediate\` require \`--node-globals\`. \`--no-node-compat\` suppresses both layers. See the [Globals Reference](/modules/globals/) for the default Web surface and \`Vael.getBuiltInModule()\` mappings. The Wasm playground artifact is unchanged.
 
 ## Generating TypeScript Declarations (\`types\`)
 

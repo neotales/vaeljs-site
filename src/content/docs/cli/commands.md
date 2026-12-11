@@ -35,7 +35,7 @@ import icon from "./icon.bin" with { type: "bytes" };
 
 #### Opt-in Node globals
 
-`--node-globals` installs 39 Node-compatible globals (`process`, `Buffer`, `URL`, `crypto`, the WHATWG stream classes, `structuredClone`, and more). It is off by default; see [Commands & Flags](#options-reference) and the [Node.js Compatibility Matrix](/architecture/node-compat-matrix/#opt-in-node-globals).
+Since `v0.0.0-alpha.14`, Web/WinterCG globals (including streaming WHATWG `fetch`, WebCrypto, Web Streams, URLs, text encoders, timers, and `structuredClone`) are enabled by default on both native engines. `--node-globals` adds only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate`; these five remain off by default. `--no-node-globals` leaves Web globals enabled; `--no-node-compat` suppresses both layers. See [Globals](/modules/globals/) and the [Node.js Compatibility Matrix](/architecture/node-compat-matrix/#opt-in-node-globals).
 
 ### Inline code (`-e` / `--eval`)
 
@@ -72,14 +72,14 @@ vjs-lite add [options] <specifier>...
 
 `add` edits one manifest and pins the result in `vael.lock` v2. It does not create `node_modules` and does not execute lifecycle scripts. `VAELJS_ALLOW_REMOTE` is ignored. Network is allowed unless `--offline` is set.
 
-| `add` option | Behavior |
-| --- | --- |
-| `--config <path>` | Edit this `vael.jsonc`, `vael.json`, or `package.json`. Any other file name is a usage error. |
-| `--name <key>` | Import-map key. `vael.jsonc` only. |
-| `--package-name <n>` | Package name when creating `vael.jsonc`. Usage error on an existing manifest. |
-| `--dev`, `-D` | Write `package.json` `devDependencies`. Rejected when the write target is `vael.jsonc`. |
-| `--offline` | Resolve only from `vael.lock` and the CAS. |
-| `-h`, `--help` | Print `add` help. |
+| `add` option         | Behavior                                                                                      |
+|----------------------|-----------------------------------------------------------------------------------------------|
+| `--config <path>`    | Edit this `vael.jsonc`, `vael.json`, or `package.json`. Any other file name is a usage error. |
+| `--name <key>`       | Import-map key. `vael.jsonc` only.                                                            |
+| `--package-name <n>` | Package name when creating `vael.jsonc`. Usage error on an existing manifest.                 |
+| `--dev`, `-D`        | Write `package.json` `devDependencies`. Rejected when the write target is `vael.jsonc`.       |
+| `--offline`          | Resolve only from `vael.lock` and the CAS.                                                    |
+| `-h`, `--help`       | Print `add` help.                                                                             |
 
 Accepted specifiers are `npm:<pkg>[@<range-or-tag>]`, `jsr:@scope/pkg[@<range>]`, and package-form `github:<owner>/<repo>[@<ref>]` / `gh:<owner>/<repo>[@<ref>]` (stored as `github:`). Since `v0.0.0-alpha.13`, a bare name is shorthand for `npm:`: `vjs add zod`, `vjs add zod@^3`, and `vjs add @scope/pkg@2` all work. A subpath, `node:`, `https:`, and `file:` are still rejected. `github:` / `gh:` packages must have a root `vael.jsonc` `exports` map or `package.json` `engines.vaeljs` / `engines.vjs`. Arbitrary Node repositories are not installed. The pin is a 40-character commit SHA. Redirects stay on `codeload.github.com`.
 
@@ -114,12 +114,12 @@ To cache what the manifest already declares, use `vjs-lite install`.
 
 Help lines for both subcommands also use the running binary's name.
 
-| `install` option | Behavior |
-| --- | --- |
-| `--config <path>` | Read this `vael.jsonc`, `vael.json`, or `package.json`. |
+| `install` option    | Behavior                                                                                                             |
+|---------------------|----------------------------------------------------------------------------------------------------------------------|
+| `--config <path>`   | Read this `vael.jsonc`, `vael.json`, or `package.json`.                                                              |
 | `--frozen-lockfile` | Fail if `vael.lock` does not already pin every dependency. Does not write the lockfile and does not use the network. |
-| `--offline` | Use only `vael.lock` and the CAS. Does not write the lockfile. |
-| `-h`, `--help` | Print `install` help. |
+| `--offline`         | Use only `vael.lock` and the CAS. Does not write the lockfile.                                                       |
+| `-h`, `--help`      | Print `install` help.                                                                                                |
 
 `VAELJS_ALLOW_REMOTE` is ignored. Network is allowed unless `--offline` or `--frozen-lockfile` is set. A `vael.jsonc` workspace uses one `vael.lock` beside the workspace root manifest. `package.json` `workspaces` are not installed. Lifecycle scripts are never executed. Nothing creates `node_modules`.
 
@@ -138,11 +138,11 @@ vjs-lite tasks
 
 Top-level shorthand (`vjs build`, `vjs test:all`) runs the task only when no regular file of that name exists. A reserved subcommand name runs only as `vjs tasks <name>`. `vjs tasks build` runs the task even if a file named `build` exists.
 
-| `tasks` option | Behavior |
-| --- | --- |
-| `--config <path>` | Use this `vael.jsonc` or `vael.json`. `package.json` is not accepted here. |
-| `--no-config` | Disable discovery. A following token is a file, not a task. `vjs tasks --no-config` exits `2` (`` `--no-config` disables vael.jsonc discovery ``). |
-| `-h`, `--help` | Print `tasks` help. Does not load a manifest. |
+| `tasks` option    | Behavior                                                                                                                                           |
+|-------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| `--config <path>` | Use this `vael.jsonc` or `vael.json`. `package.json` is not accepted here.                                                                         |
+| `--no-config`     | Disable discovery. A following token is a file, not a task. `vjs tasks --no-config` exits `2` (`` `--no-config` disables vael.jsonc discovery ``). |
+| `-h`, `--help`    | Print `tasks` help. Does not load a manifest.                                                                                                      |
 
 `tasks` rejects `--allow-remote`, `--no-allow-remote`, `--no-node-compat`, `--node-globals`, `--no-node-globals`, `--no-npm`, `--no-npm-cjs`, `--frozen-lockfile`, and `--offline`. A task named in `vael.jsonc` / `vael.json` always wins over a same-named `package.json` script. Scripts are read as strict JSON (comments and trailing commas are not scripts), a `package.json` over 1 MiB is rejected, and no lifecycle hook is ever executed. There is no task `env` field. Use a `KEY=VALUE` prefix. A missing manifest on list or run exits `2` (`no vael.jsonc found`). A missing task name exits `2` (`no task '<name>'`). Schema, `cwd` containment, and the dependency schedule are in [vael.jsonc & Workspaces](/cli/vael-jsonc/).
 
@@ -183,15 +183,15 @@ vjs lsp [options]
 
 Starts the pure-Rust JSON-RPC 2.0 Language Server Protocol server over standard I/O without booting V8 or running guest JavaScript. Syntax parsing and AST extraction run in an isolated child worker (`vjs lsp --parse-worker`) so malformed or deeply nested edits cannot crash the long-lived LSP server.
 
-| `lsp` Option | Behavior |
-| --- | --- |
-| `--stdio` | Communicate over stdin/stdout (default transport). |
+| `lsp` Option           | Behavior                                                                                                            |
+|------------------------|---------------------------------------------------------------------------------------------------------------------|
+| `--stdio`              | Communicate over stdin/stdout (default transport).                                                                  |
 | `--profile <v8\|lite>` | Select runtime profile (`v8` or `lite`, default `v8`) for embedded `vaeljs-dts` completions and module diagnostics. |
-| `--project <dir>` | Set an explicit project or workspace root directory (must exist; exits `2` otherwise). |
-| `--config <path>` | Use an explicit `vael.jsonc` manifest instead of upward discovery. |
-| `--no-config` | Disable `vael.jsonc` manifest discovery. |
-| `--no-node-compat` | Disable built-in `node:*` compatibility module resolution in diagnostics/completions. |
-| `-h`, `--help` | Print `lsp`-specific help. |
+| `--project <dir>`      | Set an explicit project or workspace root directory (must exist; exits `2` otherwise).                              |
+| `--config <path>`      | Use an explicit `vael.jsonc` manifest instead of upward discovery.                                                  |
+| `--no-config`          | Disable `vael.jsonc` manifest discovery.                                                                            |
+| `--no-node-compat`     | Disable built-in `node:*` compatibility module resolution in diagnostics/completions.                               |
+| `-h`, `--help`         | Print `lsp`-specific help.                                                                                          |
 
 `lsp` rejects `--allow-remote`, `--no-allow-remote`, and any non-default npm flag (`--no-npm`, `--no-npm-cjs`, `--frozen-lockfile`, `--offline`). The npm-flag diagnostic names `--no-npm`, `--frozen-lockfile`, and `--offline`.
 
@@ -205,33 +205,33 @@ Starts the pure-Rust JSON-RPC 2.0 Language Server Protocol server over standard 
 vjs db migrate <subcommand> [options]
 ```
 
-| `db migrate` Subcommand | Behavior & Specific Flags |
-| --- | --- |
-| `new <name>` | Create the next sequential migration files (`0001_name.up.sql` and `.down.sql`). Options: `--dir <path>`, `--single-file` (`NNNN_name.sql` with `-- migrate:up` / `-- migrate:down`), `--no-down`, `--config`, `--no-config`, `--json`. |
-| `status` | Read-only inspection of applied, pending, drift, and dirty state without creating ledger tables. Supports `--json`. |
-| `plan` | Validate checksums and preview planned steps without executing SQL writes. Options: `--direction <up\|down>` (default `up`), `--step <n>`, `--to <version>`, `--show-sql`, `--json`. |
-| `verify` | Verify local migration files and optionally validate consistency with the database ledger. Options: `--offline`, `--json`. |
-| `up` | Apply pending migrations. Options: `--step <n>`, `--to <version>`, `--dry-run`, `--json`. |
-| `down` | Roll back applied migrations (defaults to `--step 1`; never rolls back all implicitly). Options: `--step <n>`, `--to <version>` (`0` reverts all non-baseline migrations), `--dry-run`, `--json`. |
-| `reset` | Roll back all applied migrations down to baseline (no-op on empty/uninitialized databases). Requires `--yes`; supports `--dry-run`, `--json`. |
-| `flatten` | Compact applied legacy migrations into an irreversible baseline (SQLite and PostgreSQL only). Requires `--baseline <file>` and `--yes`; optional `--legacy-max <ver>`, `--json`. |
-| `reconcile` | Clear a dirty migration marker on MySQL or MariaDB after manual operator inspection. Requires `--outcome <applied\|reverted>` and `--yes`; supports `--json`. |
+| `db migrate` Subcommand | Behavior & Specific Flags                                                                                                                                                                                                               |
+|-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `new <name>`            | Create the next sequential migration files (`0001_name.up.sql` and `.down.sql`). Options: `--dir <path>`, `--single-file` (`NNNN_name.sql` with `-- migrate:up` / `-- migrate:down`), `--no-down`, `--config`, `--no-config`, `--json`. |
+| `status`                | Read-only inspection of applied, pending, drift, and dirty state without creating ledger tables. Supports `--json`.                                                                                                                     |
+| `plan`                  | Validate checksums and preview planned steps without executing SQL writes. Options: `--direction <up\|down>` (default `up`), `--step <n>`, `--to <version>`, `--show-sql`, `--json`.                                                    |
+| `verify`                | Verify local migration files and optionally validate consistency with the database ledger. Options: `--offline`, `--json`.                                                                                                              |
+| `up`                    | Apply pending migrations. Options: `--step <n>`, `--to <version>`, `--dry-run`, `--json`.                                                                                                                                               |
+| `down`                  | Roll back applied migrations (defaults to `--step 1`; never rolls back all implicitly). Options: `--step <n>`, `--to <version>` (`0` reverts all non-baseline migrations), `--dry-run`, `--json`.                                       |
+| `reset`                 | Roll back all applied migrations down to baseline (no-op on empty/uninitialized databases). Requires `--yes`; supports `--dry-run`, `--json`.                                                                                           |
+| `flatten`               | Compact applied legacy migrations into an irreversible baseline (SQLite and PostgreSQL only). Requires `--baseline <file>` and `--yes`; optional `--legacy-max <ver>`, `--json`.                                                        |
+| `reconcile`             | Clear a dirty migration marker on MySQL or MariaDB after manual operator inspection. Requires `--outcome <applied\|reverted>` and `--yes`; supports `--json`.                                                                           |
 
 #### Common `db migrate` Options
 
-| Option | Behavior |
-| --- | --- |
-| `--config <path>` / `--no-config` | Use an explicit `vael.jsonc` manifest or disable upward discovery. |
-| `--url <dsn>` / `--url-env <VAR>` | Database DSN (`sqlite:`, `postgres://`, `mysql://`, `mariadb://`, `mssql://`) or env var holding the DSN. Cannot combine `--url`/`--url-env` with `--driver`, `--host`, `--port`, `--database`, or `--user`. |
-| `--driver <name>` | `sqlite \| postgres \| mysql \| mariadb \| mssql`. |
-| `--host <host>`, `--port <port>`, `--database <name>`, `--user <user>` | Individual connection overrides (or SQLite file path / `":memory:"` via `--database`). |
-| `--password-env <VAR>`, `--password-file <path>` | Read database password from an environment variable or regular non-symlink UTF-8 file (`<= 64 KiB`). Cannot be combined or repeated. |
-| `--tls` / `--no-tls`, `--tls-mode <mode>`, `--ca-file <path>` | TLS mode (`verifyFull \| insecure \| plaintext`, defaults to `verifyFull`). `--ca-file` requires `verifyFull`. |
-| `--dir <path>` | Migrations directory (default `./migrations`). |
-| `--table <name>`, `--schema <name>`, `--module <name>` | Ledger table name (default `_vael_migrations`), schema (`public` / `dbo`), and logical module identity (default `app`). |
-| `--baseline-version <n>`, `--lock-timeout-ms <ms>` | Flatten baseline version (`>= 1`) and lock wait timeout in ms (default `30000`). |
-| `--managed-objects <csv>`, `--bind <key=ident>` | Comma-separated `table` or `schema.table` list checked on first registration; repeatable `{{key}}` identifier bindings. |
-| `--json` | Emit structured JSON on stdout (and JSON errors on stderr). |
+| Option                                                                 | Behavior                                                                                                                                                                                                     |
+|------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `--config <path>` / `--no-config`                                      | Use an explicit `vael.jsonc` manifest or disable upward discovery.                                                                                                                                           |
+| `--url <dsn>` / `--url-env <VAR>`                                      | Database DSN (`sqlite:`, `postgres://`, `mysql://`, `mariadb://`, `mssql://`) or env var holding the DSN. Cannot combine `--url`/`--url-env` with `--driver`, `--host`, `--port`, `--database`, or `--user`. |
+| `--driver <name>`                                                      | `sqlite \| postgres \| mysql \| mariadb \| mssql`.                                                                                                                                                           |
+| `--host <host>`, `--port <port>`, `--database <name>`, `--user <user>` | Individual connection overrides (or SQLite file path / `":memory:"` via `--database`).                                                                                                                       |
+| `--password-env <VAR>`, `--password-file <path>`                       | Read database password from an environment variable or regular non-symlink UTF-8 file (`<= 64 KiB`). Cannot be combined or repeated.                                                                         |
+| `--tls` / `--no-tls`, `--tls-mode <mode>`, `--ca-file <path>`          | TLS mode (`verifyFull \| insecure \| plaintext`, defaults to `verifyFull`). `--ca-file` requires `verifyFull`.                                                                                               |
+| `--dir <path>`                                                         | Migrations directory (default `./migrations`).                                                                                                                                                               |
+| `--table <name>`, `--schema <name>`, `--module <name>`                 | Ledger table name (default `_vael_migrations`), schema (`public` / `dbo`), and logical module identity (default `app`).                                                                                      |
+| `--baseline-version <n>`, `--lock-timeout-ms <ms>`                     | Flatten baseline version (`>= 1`) and lock wait timeout in ms (default `30000`).                                                                                                                             |
+| `--managed-objects <csv>`, `--bind <key=ident>`                        | Comma-separated `table` or `schema.table` list checked on first registration; repeatable `{{key}}` identifier bindings.                                                                                      |
+| `--json`                                                               | Emit structured JSON on stdout (and JSON errors on stderr).                                                                                                                                                  |
 
 #### Secret Hygiene & Configuration Precedence
 
@@ -244,46 +244,46 @@ vjs db migrate <subcommand> [options]
 
 ## Options Reference
 
-| Option | Runtimes | Behavior |
-| --- | --- | --- |
-| `--config <path>` / `--config=<path>` | Both | Load an explicit `vael.jsonc` or `vael.json` instead of upward discovery. `add` and `install` also accept `package.json`. Cannot combine with `--no-config`. |
-| `--no-config` | Both | Disable automatic upward `vael.jsonc` / `vael.json` discovery. |
-| `--no-node-compat` | Both | Disable built-in `node:*` compatibility modules at runtime. Also suppresses `--node-globals`. |
-| `--node-globals` | Both | Install 39 Node.js globals on `globalThis`, including `process`, `Buffer`, `URL`, `crypto`, the WHATWG streams, and `structuredClone`. Default `off`. Cannot be combined with `--no-node-compat`. |
-| `--no-node-globals` | Both | Force Node globals off, overriding `VAELJS_NODE_GLOBALS`. Cannot be combined with `--node-globals`. |
-| `--allow-remote` | Both | Enable `https:`, `gh:`, `github:`, `jsr:`, and network `npm:` fetches. |
-| `--no-allow-remote` | Both | Force remote loading off, overriding `VAELJS_ALLOW_REMOTE`. |
-| `--frozen-lockfile` | Both | Refuse any `npm:` or `package.json` resolution not pinned in `vael.lock`. |
-| `--offline` | Both | Refuse network fetches for npm packages; resolve strictly from the verified CAS cache. |
-| `--no-npm` | Both | Disable `npm:` specifiers and `package.json` dependency/`#imports` resolution. |
-| `--no-npm-cjs` | Both | Keep `npm:` ESM loading and reject CommonJS package files. Does not unlock user-script `.cjs`. User entrypoints stay strict ESM either way. |
-| `-e`, `--eval <code>` | Both | Evaluate code instead of a file. See [Inline code](#inline-code--e---eval). |
-| `-h`, `--help` | Both | Print concise help (alone, after `test`, `types`, `tasks`, `add`, `install`, after `lsp` in `vjs`, or after `--allow-remote`). The text links here. |
-| `-V`, `--version` | Both | Print `<name> <version>` (e.g., `vjs 0.0.0-alpha.13`). |
-| `--` | Both | End option parsing so a file or glob starting with `-` can be passed. |
+| Option                                | Runtimes | Behavior                                                                                                                                                             |
+|---------------------------------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `--config <path>` / `--config=<path>` | Both     | Load an explicit `vael.jsonc` or `vael.json` instead of upward discovery. `add` and `install` also accept `package.json`. Cannot combine with `--no-config`.         |
+| `--no-config`                         | Both     | Disable automatic upward `vael.jsonc` / `vael.json` discovery.                                                                                                       |
+| `--no-node-compat`                    | Both     | Disable built-in `node:*` modules and suppress both default Web globals and opt-in Node globals.                                                                     |
+| `--node-globals`                      | Both     | Add `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate`. Default `off`; Web globals are already enabled. Cannot be combined with `--no-node-compat`. |
+| `--no-node-globals`                   | Both     | Force the five Node-specific globals off, overriding `VAELJS_NODE_GLOBALS`; Web globals remain enabled. Cannot be combined with `--node-globals`.                    |
+| `--allow-remote`                      | Both     | Enable `https:`, `gh:`, `github:`, `jsr:`, and network `npm:` fetches.                                                                                               |
+| `--no-allow-remote`                   | Both     | Force remote loading off, overriding `VAELJS_ALLOW_REMOTE`.                                                                                                          |
+| `--frozen-lockfile`                   | Both     | Refuse any `npm:` or `package.json` resolution not pinned in `vael.lock`.                                                                                            |
+| `--offline`                           | Both     | Refuse network fetches for npm packages; resolve strictly from the verified CAS cache.                                                                               |
+| `--no-npm`                            | Both     | Disable `npm:` specifiers and `package.json` dependency/`#imports` resolution.                                                                                       |
+| `--no-npm-cjs`                        | Both     | Keep `npm:` ESM loading and reject CommonJS package files. Does not unlock user-script `.cjs`. User entrypoints stay strict ESM either way.                          |
+| `-e`, `--eval <code>`                 | Both     | Evaluate code instead of a file. See [Inline code](#inline-code--e----eval).                                                                                         |
+| `-h`, `--help`                        | Both     | Print concise help (alone, after `test`, `types`, `tasks`, `add`, `install`, after `lsp` in `vjs`, or after `--allow-remote`). The text links here.                  |
+| `-V`, `--version`                     | Both     | Print `<name> <version>` (e.g., `vjs 0.0.0-alpha.14`).                                                                                                               |
+| `--`                                  | Both     | End option parsing so a file or glob starting with `-` can be passed.                                                                                                |
 
 ## Environment Variables
 
 Both `vjs` and `vjs-lite` check `VAELJS_ALLOW_REMOTE` and `VAELJS_NODE_GLOBALS`, and `vjs db migrate` checks `VAELJS_DB_*` / `DATABASE_URL`:
 
-| Variable | Accepted Values | Behavior |
-| --- | --- | --- |
-| `VAELJS_ALLOW_REMOTE` | `1`, `0`, `true`, `false` (case-insensitive) | Enables or disables remote loading when neither `--allow-remote` nor `--no-allow-remote` is passed. Any invalid value is rejected at startup (exit code `2`), even when an explicit flag overrides it. |
-| `VAELJS_NODE_GLOBALS` | `1`, `0`, `true`, `false` (case-insensitive) | Enables or disables the opt-in Node globals when neither `--node-globals` nor `--no-node-globals` is passed. An explicit flag wins; `--no-node-compat` wins over the environment. An invalid value is rejected at startup (exit code `2`). |
-| `VAELJS_DB_URL`, `DATABASE_URL` | Non-empty DSN string | Connection URL for `vjs db migrate` (`VAELJS_DB_URL` takes precedence over `DATABASE_URL`). |
-| `VAELJS_DB_DRIVER`, `VAELJS_DB_HOST`, `VAELJS_DB_PORT`, `VAELJS_DB_NAME`, `VAELJS_DB_USER`, `VAELJS_DB_PASSWORD` | Driver / connection overrides | Override `vael.jsonc` `"db"` connection fields for `vjs db migrate` (`VAELJS_DB_PASSWORD` supplies the password without argv exposure). |
-| `VAELJS_DB_TLS`, `VAELJS_DB_TLS_MODE`, `VAELJS_DB_CA_FILE` | Boolean / `verifyFull \| insecure \| plaintext` / path | Override TLS settings for `vjs db migrate`. |
-| `VAELJS_DB_DIR`, `VAELJS_DB_TABLE`, `VAELJS_DB_SCHEMA`, `VAELJS_DB_MODULE`, `VAELJS_DB_LOCK_TIMEOUT_MS`, `VAELJS_DB_BASELINE_VERSION` | Path / identifiers / integers | Override migration directory and ledger options for `vjs db migrate`. |
+| Variable                                                                                                                              | Accepted Values                                        | Behavior                                                                                                                                                                                                                                   |
+|---------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `VAELJS_ALLOW_REMOTE`                                                                                                                 | `1`, `0`, `true`, `false` (case-insensitive)           | Enables or disables remote loading when neither `--allow-remote` nor `--no-allow-remote` is passed. Any invalid value is rejected at startup (exit code `2`), even when an explicit flag overrides it.                                     |
+| `VAELJS_NODE_GLOBALS`                                                                                                                 | `1`, `0`, `true`, `false` (case-insensitive)           | Enables or disables the opt-in Node globals when neither `--node-globals` nor `--no-node-globals` is passed. An explicit flag wins; `--no-node-compat` wins over the environment. An invalid value is rejected at startup (exit code `2`). |
+| `VAELJS_DB_URL`, `DATABASE_URL`                                                                                                       | Non-empty DSN string                                   | Connection URL for `vjs db migrate` (`VAELJS_DB_URL` takes precedence over `DATABASE_URL`).                                                                                                                                                |
+| `VAELJS_DB_DRIVER`, `VAELJS_DB_HOST`, `VAELJS_DB_PORT`, `VAELJS_DB_NAME`, `VAELJS_DB_USER`, `VAELJS_DB_PASSWORD`                      | Driver / connection overrides                          | Override `vael.jsonc` `"db"` connection fields for `vjs db migrate` (`VAELJS_DB_PASSWORD` supplies the password without argv exposure).                                                                                                    |
+| `VAELJS_DB_TLS`, `VAELJS_DB_TLS_MODE`, `VAELJS_DB_CA_FILE`                                                                            | Boolean / `verifyFull \| insecure \| plaintext` / path | Override TLS settings for `vjs db migrate`.                                                                                                                                                                                                |
+| `VAELJS_DB_DIR`, `VAELJS_DB_TABLE`, `VAELJS_DB_SCHEMA`, `VAELJS_DB_MODULE`, `VAELJS_DB_LOCK_TIMEOUT_MS`, `VAELJS_DB_BASELINE_VERSION` | Path / identifiers / integers                          | Override migration directory and ledger options for `vjs db migrate`.                                                                                                                                                                      |
 
 ## Exit Codes
 
 Both `vjs` and `vjs-lite` use the same exit code contract:
 
-| Code | Meaning |
-| --- | --- |
-| `0` | The entry module finished cleanly, every selected test file passed, or `db migrate` succeeded. |
-| `1` | Runtime failure: module compile/load/strip error, uncaught exception, unhandled rejection, non-converging job queue, failing/pending test, a test file registering zero tests, or a migration/ledger/drift/database error in `vjs db migrate`. |
-| `2` | Startup failure: invalid CLI flags or `VAELJS_ALLOW_REMOTE`, missing/invalid explicit `--config`, missing `--project` directory on `lsp`, unreadable or unsupported entry file, a test glob that failed to expand, or invalid `db migrate` usage / secret-hygiene rejection / missing `--yes` confirmation. |
+| Code | Meaning                                                                                                                                                                                                                                                                                                     |
+|------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `0`  | The entry module finished cleanly, every selected test file passed, or `db migrate` succeeded.                                                                                                                                                                                                              |
+| `1`  | Runtime failure: module compile/load/strip error, uncaught exception, unhandled rejection, non-converging job queue, failing/pending test, a test file registering zero tests, or a migration/ledger/drift/database error in `vjs db migrate`.                                                              |
+| `2`  | Startup failure: invalid CLI flags or `VAELJS_ALLOW_REMOTE`, missing/invalid explicit `--config`, missing `--project` directory on `lsp`, unreadable or unsupported entry file, a test glob that failed to expand, or invalid `db migrate` usage / secret-hygiene rejection / missing `--yes` confirmation. |
 
 If the entry module exits via `node:process` (`process.exit(code)` or `process.exitCode`), the process exits with `code & 0xff`.
 

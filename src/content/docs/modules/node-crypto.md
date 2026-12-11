@@ -18,7 +18,7 @@ rejected with `ERR_CRYPTO_HASH_UNKNOWN` / `ERR_CRYPTO_INVALID_DIGEST`.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-  <div class="vael-api-note">Full sync, <code>webcrypto</code>, and callback-async (<code>scrypt</code>, <code>hkdf</code>, <code>pbkdf2</code>, <code>randomFill</code>) surface runs on both <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code>); not available on <code>wasm32</code>.</div>
+  <div class="vael-api-note">Sync, <code>webcrypto</code> (<code>CryptoKey</code> / <code>SubtleCrypto</code>), and callback-async (<code>scrypt</code>, <code>hkdf</code>, <code>pbkdf2</code>, <code>randomFill</code>) APIs run on both <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code>); not available on <code>wasm32</code>. WebCrypto globals are enabled by default with <code>node-compat</code>.</div>
 </div>
 
 ## Example

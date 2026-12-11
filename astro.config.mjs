@@ -189,7 +189,7 @@ export default defineConfig({
           label: "Module Reference",
           items: [
             { label: "Overview", slug: "modules/overview" },
-            { label: "Globals (Vael & console)", slug: "modules/globals" },
+            { label: "Globals (Web, Vael & console)", slug: "modules/globals" },
             {
               label: "vael:* Standard Library (72)",
               collapsed: false,
@@ -269,7 +269,7 @@ export default defineConfig({
               ],
             },
             {
-              label: "node:* Compatibility (41)",
+              label: "node:* Compatibility (43)",
               collapsed: true,
               items: [
                 { label: "node:assert", slug: "modules/node-assert" },
@@ -287,6 +287,7 @@ export default defineConfig({
                 { label: "node:fs", slug: "modules/node-fs" },
                 { label: "node:fs/promises", slug: "modules/node-fs-promises" },
                 { label: "node:http", slug: "modules/node-http" },
+                { label: "node:http2", slug: "modules/node-http2" },
                 { label: "node:https", slug: "modules/node-https" },
                 { label: "node:module", slug: "modules/node-module" },
                 { label: "node:net", slug: "modules/node-net" },
@@ -312,6 +313,7 @@ export default defineConfig({
                 { label: "node:util", slug: "modules/node-util" },
                 { label: "node:util/types", slug: "modules/node-util-types" },
                 { label: "node:v8", slug: "modules/node-v8" },
+                { label: "node:worker_threads", slug: "modules/node-worker-threads" },
                 { label: "node:zlib", slug: "modules/node-zlib" },
               ],
             },

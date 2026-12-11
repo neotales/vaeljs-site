@@ -14,7 +14,7 @@ Core zero-`node_modules` ESM `npm:` loading, SHA-256/512 CAS caching, `vael.lock
 Three capabilities are kept strictly separate so enabling one does not silently pull in the others:
 
 1. **ESM `npm:` packages (`vaeljs-npm`):** Resolution, verified CAS extraction, and execution of strict ESM package graphs.
-2. **`node:*` compatibility (`vaeljs-node-core`):** Separately opt-outable (`--no-node-compat`) Node.js compatibility modules (**41** modules in `vjs` / **32** native modules in `vjs-lite` in `v0.0.0-alpha.13`, alongside **72** `vael:*` modules [69 default + 3 opt-in] in `vjs` and **63** default in `vjs-lite`, including `node:fs`, `node:fs/promises`, `node:timers`, `node:timers/promises`, `node:child_process`, `node:crypto`, `node:zlib`, `node:buffer`, `node:os`, `node:path`, `node:process`, `node:url`, and more; omitted on `wasm32`; see [Node Compatibility Matrix](/architecture/node-compat-matrix/)).
+2. **`node:*` compatibility (`vaeljs-node-core`):** Separately opt-outable (`--no-node-compat`), **43** modules on `vjs` / **36** on native `vjs-lite` in `v0.0.0-alpha.14`. Native Web globals are enabled by default; only five Node-specific globals require `--node-globals`. Compatibility modules are omitted on `wasm32`; see [Node Compatibility Matrix](/architecture/node-compat-matrix/).
 3. **Project `package.json` & `vael.jsonc`:** Local projects can consume `package.json` `dependencies` and `#imports` alongside `vael.jsonc` `imports` and `workspaces`, without creating a `node_modules` tree.
 
 **Deliberate non-goals (fail closed):**
@@ -24,6 +24,8 @@ Three capabilities are kept strictly separate so enabling one does not silently 
 - **No `node_modules` directory:** Packages live exclusively in the verified content-addressed store.
 
 ## Resolution Contract
+
+In `v0.0.0-alpha.14`, source-SCC cycle breaking precedes Kahn topological peer resolution. Transitive `npm:` alias peers are retried; diamond memoization is budgeted; `../..` roots are probed; oversized packuments can fall back to single-version metadata. CJS export discovery and pre-parse JS/TS structural preflight are bounded. The CJS wrapper uses engine-native zero-argument default parameters. These changes preserve confinement rather than widening filesystem or loader access.
 
 1. **Canonical scheme separation:**
    - Bare names (`"fs"`, `"lodash"`) belong to `vael.jsonc` `imports`, `package.json` `dependencies`/`#imports`, or workspace packages — never to `vael:*` or `node:*` built-ins.

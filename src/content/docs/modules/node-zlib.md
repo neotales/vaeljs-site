@@ -69,10 +69,13 @@ console.log(gunzipSync(compressed).toString());
 <a class="vael-api-toc-item" href="#createzstddecompress"><div class="vael-api-toc-name"><code>createZstdDecompress</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a Zstandard decompress transform.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (4)</div>
+<div class="vael-api-toc-cat">Interfaces (7)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#zliboptions"><div class="vael-api-toc-name"><code>ZlibOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Compression and decompression options accepted by <code>node:zlib</code> functions.</div></a>
 <a class="vael-api-toc-item" href="#zlibstream"><div class="vael-api-toc-name"><code>ZlibStream</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Incremental transform returned by <code>createGzip</code>, <code>createGunzip</code>, <code>createBrotliCompress</code>, and siblings.</div></a>
+<a class="vael-api-toc-item" href="#zliblegacyhandle"><div class="vael-api-toc-name"><code>ZlibLegacyHandle</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Low-level synchronous handle exposed by legacy zlib streams.</div></a>
+<a class="vael-api-toc-item" href="#zliblegacystream"><div class="vael-api-toc-name"><code>ZlibLegacyStream</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Incremental transform returned by the legacy <code>zlib.Deflate</code>, <code>zlib.Inflate</code>, and sibling constructors.</div></a>
+<a class="vael-api-toc-item" href="#zliblegacyconstructor"><div class="vael-api-toc-name"><code>ZlibLegacyConstructor</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Legacy zlib constructor that is both callable and newable.</div></a>
 <a class="vael-api-toc-item" href="#zlibconstants"><div class="vael-api-toc-name"><code>ZlibConstants</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Numeric constants exposed on <code>zlib.constants</code>.</div></a>
 <a class="vael-api-toc-item" href="#brotlioptions"><div class="vael-api-toc-name"><code>BrotliOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Options for Brotli compress and decompress helpers.</div></a>
 </div></div>
@@ -83,9 +86,21 @@ console.log(gunzipSync(compressed).toString());
 <a class="vael-api-toc-item" href="#compresscallback"><div class="vael-api-toc-name"><code>CompressCallback</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Callback signature for asynchronous <code>node:zlib</code> functions.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Constants (2)</div>
+<div class="vael-api-toc-cat">Constants (14)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#constants-1"><div class="vael-api-toc-name"><code>constants</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Zlib numeric constants.</div></a>
+<a class="vael-api-toc-item" href="#deflate-1"><div class="vael-api-toc-name"><code>Deflate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Legacy deflate constructor (callable and newable).</div></a>
+<a class="vael-api-toc-item" href="#inflate-1"><div class="vael-api-toc-name"><code>Inflate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Legacy inflate constructor (callable and newable).</div></a>
+<a class="vael-api-toc-item" href="#gzip-1"><div class="vael-api-toc-name"><code>Gzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Legacy gzip constructor (callable and newable).</div></a>
+<a class="vael-api-toc-item" href="#gunzip-1"><div class="vael-api-toc-name"><code>Gunzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Legacy gunzip constructor (callable and newable).</div></a>
+<a class="vael-api-toc-item" href="#deflateraw-1"><div class="vael-api-toc-name"><code>DeflateRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Legacy raw-deflate constructor (callable and newable).</div></a>
+<a class="vael-api-toc-item" href="#inflateraw-1"><div class="vael-api-toc-name"><code>InflateRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Legacy raw-inflate constructor (callable and newable).</div></a>
+<a class="vael-api-toc-item" href="#unzip-1"><div class="vael-api-toc-name"><code>Unzip</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Legacy unzip constructor (callable and newable).</div></a>
+<a class="vael-api-toc-item" href="#brotlicompress-1"><div class="vael-api-toc-name"><code>BrotliCompress</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Legacy Brotli-compress constructor (callable and newable).</div></a>
+<a class="vael-api-toc-item" href="#brotlidecompress-1"><div class="vael-api-toc-name"><code>BrotliDecompress</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Legacy Brotli-decompress constructor (callable and newable).</div></a>
+<a class="vael-api-toc-item" href="#zstdcompress-1"><div class="vael-api-toc-name"><code>ZstdCompress</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Legacy Zstd-compress constructor (callable and newable).</div></a>
+<a class="vael-api-toc-item" href="#zstddecompress-1"><div class="vael-api-toc-name"><code>ZstdDecompress</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Legacy Zstd-decompress constructor (callable and newable).</div></a>
+<a class="vael-api-toc-item" href="#z_min_chunk"><div class="vael-api-toc-name"><code>Z_MIN_CHUNK</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Minimum chunk size accepted by legacy zlib streams (<code>64</code>).</div></a>
 <a class="vael-api-toc-item" href="#codes"><div class="vael-api-toc-name"><code>codes</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Bidirectional zlib status code map (<code>Z_OK</code> -&gt; <code>0</code>, <code>&quot;0&quot;</code> -&gt; <code>&quot;Z_OK&quot;</code>, etc.).</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -1242,6 +1257,9 @@ gzip.close(() => console.log("closed"));
 
 Destroy the stream.
 
+Releases the underlying codec handle. Legacy streams release the same
+handle through `close()` or `_handle.close()`.
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>error</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
@@ -1254,6 +1272,209 @@ import { createGzip } from "node:zlib";
 const gzip = createGzip();
 gzip.destroy();
 ```
+
+### ZlibLegacyHandle
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ZlibLegacyHandle {
+  writeSync(
+      flushFlag: <span class="vael-tok-kw">number</span>,
+      chunk: <a class="vael-type-link" href="#inputtype">InputType</a>,
+      inOff: <span class="vael-tok-kw">number</span>,
+      inLen: <span class="vael-tok-kw">number</span>,
+      out: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>,
+      outOff: <span class="vael-tok-kw">number</span>,
+      outLen: <span class="vael-tok-kw">number</span>,
+    ): [<span class="vael-tok-kw">number</span>, <span class="vael-tok-kw">number</span>];
+  close(): <span class="vael-tok-kw">void</span>;
+}</code></pre>
+
+Low-level synchronous handle exposed by legacy zlib streams.
+
+This is the `pngjs` `sync-inflate` escape hatch, not part of the
+`create*` factory surface. Close it with `close()` when finished.
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### ZlibLegacyHandle.writeSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>writeSync(
+  flushFlag: <span class="vael-tok-kw">number</span>,
+  chunk: <a class="vael-type-link" href="#inputtype">InputType</a>,
+  inOff: <span class="vael-tok-kw">number</span>,
+  inLen: <span class="vael-tok-kw">number</span>,
+  out: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>,
+  outOff: <span class="vael-tok-kw">number</span>,
+  outLen: <span class="vael-tok-kw">number</span>,
+): [<span class="vael-tok-kw">number</span>, <span class="vael-tok-kw">number</span>];</code></pre>
+
+Write a bounded input slice synchronously, copying decoded output into
+`out`.
+
+Codec failures — including the legacy 16 MiB decoded-output ceiling or a
+smaller caller `maxOutputLength` — are reported by emitting `"error"` on
+the owning stream and returning `[0, outLen]`; they are not thrown. An
+unhandled `"error"` (no listener) surfaces as a throw from `emit`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>flushFlag</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>inOff</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>inLen</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>out</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>outOff</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>outLen</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">[<span class="vael-tok-kw">number</span>, <span class="vael-tok-kw">number</span>]</code> — A <code>[status, remaining]</code> pair. <code>remaining</code> is unused room in <code>out</code>; it is <code>0</code> when the internal output buffer filled the slice.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>chunk</code> is not a supported byte source.</li><li><code>RangeError</code> — when the bytes copied into <code>out</code> starting at <code>outOff</code> exceed <code>out.length</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Inflate, deflateSync, constants } from "node:zlib";
+
+const inflate = new Inflate({ chunkSize: 64 });
+const compressed = deflateSync("hello");
+const [, remaining] = inflate._handle.writeSync(
+  constants.Z_FINISH, compressed, 0, compressed.length,
+  inflate._buffer, 0, inflate._chunkSize,
+);
+console.log(remaining);
+inflate._handle.close();
+```
+
+#### ZlibLegacyHandle.close
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>close(): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Release the underlying codec handle. Safe to call more than once.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Inflate } from "node:zlib";
+
+const inflate = new Inflate();
+inflate._handle.close();
+```
+
+### ZlibLegacyStream
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ZlibLegacyStream <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#zlibstream">ZlibStream</a> {
+  _processChunk(
+      chunk: <a class="vael-type-link" href="#inputtype">InputType</a>,
+      flushFlag?: <span class="vael-tok-kw">number</span> | ((error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, result?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span>),
+      callback?: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, result?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span>,
+    ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">undefined</span>;
+  _handle: <a class="vael-type-link" href="#zliblegacyhandle">ZlibLegacyHandle</a>;
+}</code></pre>
+
+Incremental transform returned by the legacy `zlib.Deflate`,
+`zlib.Inflate`, and sibling constructors.
+
+Adds the `_processChunk` and `_handle` escape hatches used by packages
+such as `pngjs` on top of the normal ZlibStream write/end/flush/
+destroy lifecycle. Legacy decompressors bound output to 16 MiB.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>_handle</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliblegacyhandle">ZlibLegacyHandle</a></code></td><td>Low-level handle used by <code>pngjs</code>'s synchronous inflate path.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### ZlibLegacyStream._processChunk
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>_processChunk(
+  chunk: <a class="vael-type-link" href="#inputtype">InputType</a>,
+  flushFlag?: <span class="vael-tok-kw">number</span> | ((error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, result?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span>),
+  callback?: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, result?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span>,
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">undefined</span>;</code></pre>
+
+Internal synchronous one-shot entry point used by legacy callers such as
+`pngjs`'s sync inflate.
+
+With a callback, the result is delivered asynchronously exactly once and
+the method returns `undefined`. Without one, the compressed or
+decompressed bytes are returned synchronously.
+
+Legacy decompression uses the constructor's `maxOutputLength` when it is
+smaller than 16 MiB, and otherwise caps decoded output at 16 MiB. A
+declared limit above 16 MiB is rejected when the stream is constructed.
+There is no separate legacy input bound on this one-shot path; 16 MiB is
+the decoded-output ceiling, not an input limit.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>chunk</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputtype">InputType</a></code></td><td>Input bytes.</td></tr><tr><td><code>flushFlag</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | ((error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, result?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span>)</code></td><td>Optional flush constant; omitted when the second argument is the callback.</td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, result?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional asynchronous completion callback.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">undefined</span></code> — Synchronous result bytes, or <code>undefined</code> when <code>callback</code> is given.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> in the synchronous form when decoded output exceeds the 16 MiB ceiling or caller limit. The callback form delivers the same error as its first argument.</li><li><code>TypeError</code> — when the input is not a supported byte source.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Inflate, deflateSync, constants } from "node:zlib";
+
+const inflate = new Inflate();
+const out = inflate._processChunk(deflateSync("hello"), constants.Z_FINISH);
+console.log(out.length);
+inflate.destroy();
+```
+
+### ZlibLegacyConstructor
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ZlibLegacyConstructor {
+  <span class="vael-tok-kw">new</span> (options?: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>): <a class="vael-type-link" href="#zliblegacystream">ZlibLegacyStream</a>;
+  (options?: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>): <a class="vael-type-link" href="#zliblegacystream">ZlibLegacyStream</a>;
+  <span class="vael-tok-kw">readonly</span> prototype: <a class="vael-type-link" href="#zliblegacystream">ZlibLegacyStream</a>;
+}</code></pre>
+
+Legacy zlib constructor that is both callable and newable.
+
+Supports `new zlib.Inflate(options)`, `zlib.Inflate(options)`, and the
+`zlib.Inflate.call(this, options)` pattern used by `pngjs`.
+
+Every instance owns a codec handle. Destroy it with `destroy()`/`close()`,
+or with `_handle.close()` when using only the synchronous path, so the
+256-handle isolate limit is not exhausted.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — with <code>code</code> <code>&quot;ERR_OUT_OF_RANGE&quot;</code> when a decompression <code>maxOutputLength</code> exceeds 16 MiB or is invalid.</li><li><code>TypeError</code> — when options have an invalid shape.</li></ul></div>
+
+<div class="vael-api-sublabel">Constructor</div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">new</span> (options?: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>): <a class="vael-type-link" href="#zliblegacystream">ZlibLegacyStream</a>;</code></pre>
+
+Construct with `new`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Inflate } from "node:zlib";
+
+const inflate = new Inflate({ chunkSize: 64 });
+inflate.end();
+inflate.destroy();
+```
+
+<div class="vael-api-sublabel">Call Signature</div>
+<pre class="vael-sig"><code>(options?: <a class="vael-type-link" href="#zliboptions">ZlibOptions</a>): <a class="vael-type-link" href="#zliblegacystream">ZlibLegacyStream</a>;</code></pre>
+
+Construct without `new`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliboptions">ZlibOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#zliblegacystream">ZlibLegacyStream</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Inflate } from "node:zlib";
+
+const inflate = Inflate({ chunkSize: 64 });
+inflate.end();
+inflate.destroy();
+```
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>prototype</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#zliblegacystream">ZlibLegacyStream</a></code></td><td>Shared prototype.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
 
 ### ZlibConstants
 
@@ -1413,6 +1634,90 @@ Callback signature for asynchronous `node:zlib` functions.
 
 Zlib numeric constants.
 
+### Deflate
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> Deflate: <a class="vael-type-link" href="#zliblegacyconstructor">ZlibLegacyConstructor</a>;</code></pre>
+
+Legacy deflate constructor (callable and newable).
+
+### Inflate
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> Inflate: <a class="vael-type-link" href="#zliblegacyconstructor">ZlibLegacyConstructor</a>;</code></pre>
+
+Legacy inflate constructor (callable and newable).
+
+### Gzip
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> Gzip: <a class="vael-type-link" href="#zliblegacyconstructor">ZlibLegacyConstructor</a>;</code></pre>
+
+Legacy gzip constructor (callable and newable).
+
+### Gunzip
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> Gunzip: <a class="vael-type-link" href="#zliblegacyconstructor">ZlibLegacyConstructor</a>;</code></pre>
+
+Legacy gunzip constructor (callable and newable).
+
+### DeflateRaw
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> DeflateRaw: <a class="vael-type-link" href="#zliblegacyconstructor">ZlibLegacyConstructor</a>;</code></pre>
+
+Legacy raw-deflate constructor (callable and newable).
+
+### InflateRaw
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> InflateRaw: <a class="vael-type-link" href="#zliblegacyconstructor">ZlibLegacyConstructor</a>;</code></pre>
+
+Legacy raw-inflate constructor (callable and newable).
+
+### Unzip
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> Unzip: <a class="vael-type-link" href="#zliblegacyconstructor">ZlibLegacyConstructor</a>;</code></pre>
+
+Legacy unzip constructor (callable and newable).
+
+### BrotliCompress
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> BrotliCompress: <a class="vael-type-link" href="#zliblegacyconstructor">ZlibLegacyConstructor</a>;</code></pre>
+
+Legacy Brotli-compress constructor (callable and newable).
+
+### BrotliDecompress
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> BrotliDecompress: <a class="vael-type-link" href="#zliblegacyconstructor">ZlibLegacyConstructor</a>;</code></pre>
+
+Legacy Brotli-decompress constructor (callable and newable).
+
+### ZstdCompress
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> ZstdCompress: <a class="vael-type-link" href="#zliblegacyconstructor">ZlibLegacyConstructor</a>;</code></pre>
+
+Legacy Zstd-compress constructor (callable and newable).
+
+### ZstdDecompress
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> ZstdDecompress: <a class="vael-type-link" href="#zliblegacyconstructor">ZlibLegacyConstructor</a>;</code></pre>
+
+Legacy Zstd-decompress constructor (callable and newable).
+
+### Z_MIN_CHUNK
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> Z_MIN_CHUNK: <span class="vael-tok-kw">number</span>;</code></pre>
+
+Minimum chunk size accepted by legacy zlib streams (`64`).
+
 ### codes
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1498,6 +1803,30 @@ Bidirectional zlib status code map (`Z_OK` -> `0`, `"0"` -> `"Z_OK"`, etc.).
   createZstdCompress: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createzstdcompress">createZstdCompress</a>;
   <span class="vael-tok-cmt">/** Create a Zstd decompress transform. */</span>
   createZstdDecompress: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createzstddecompress">createZstdDecompress</a>;
+  <span class="vael-tok-cmt">/** Legacy deflate constructor. @since 0.0.0-alpha.14 */</span>
+  Deflate: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#deflate-1">Deflate</a>;
+  <span class="vael-tok-cmt">/** Legacy inflate constructor. @since 0.0.0-alpha.14 */</span>
+  Inflate: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#inflate-1">Inflate</a>;
+  <span class="vael-tok-cmt">/** Legacy gzip constructor. @since 0.0.0-alpha.14 */</span>
+  Gzip: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#gzip-1">Gzip</a>;
+  <span class="vael-tok-cmt">/** Legacy gunzip constructor. @since 0.0.0-alpha.14 */</span>
+  Gunzip: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#gunzip-1">Gunzip</a>;
+  <span class="vael-tok-cmt">/** Legacy raw-deflate constructor. @since 0.0.0-alpha.14 */</span>
+  DeflateRaw: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#deflateraw-1">DeflateRaw</a>;
+  <span class="vael-tok-cmt">/** Legacy raw-inflate constructor. @since 0.0.0-alpha.14 */</span>
+  InflateRaw: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#inflateraw-1">InflateRaw</a>;
+  <span class="vael-tok-cmt">/** Legacy unzip constructor. @since 0.0.0-alpha.14 */</span>
+  Unzip: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#unzip-1">Unzip</a>;
+  <span class="vael-tok-cmt">/** Legacy Brotli-compress constructor. @since 0.0.0-alpha.14 */</span>
+  BrotliCompress: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#brotlicompress-1">BrotliCompress</a>;
+  <span class="vael-tok-cmt">/** Legacy Brotli-decompress constructor. @since 0.0.0-alpha.14 */</span>
+  BrotliDecompress: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#brotlidecompress-1">BrotliDecompress</a>;
+  <span class="vael-tok-cmt">/** Legacy Zstd-compress constructor. @since 0.0.0-alpha.14 */</span>
+  ZstdCompress: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#zstdcompress-1">ZstdCompress</a>;
+  <span class="vael-tok-cmt">/** Legacy Zstd-decompress constructor. @since 0.0.0-alpha.14 */</span>
+  ZstdDecompress: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#zstddecompress-1">ZstdDecompress</a>;
+  <span class="vael-tok-cmt">/** Minimum legacy zlib chunk size (`64`). @since 0.0.0-alpha.14 */</span>
+  <span class="vael-tok-kw">readonly</span> Z_MIN_CHUNK: <span class="vael-tok-kw">number</span>;
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
 
