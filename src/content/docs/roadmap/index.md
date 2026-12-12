@@ -1,6 +1,6 @@
 ---
 title: Public Roadmap
-description: Transparent release status for VaelJS v0.0.0-alpha.14, earlier alpha milestones, and gated future work.
+description: Release status for VaelJS v0.0.0-alpha.15, earlier alpha milestones, and gated future work.
 ---
 
 VaelJS is developed openly with an explicit contract: ship verified features cleanly, document limits honestly, and avoid promising unbuilt integrations before their foundations exist.
@@ -9,9 +9,11 @@ VaelJS is developed openly with an explicit contract: ship verified features cle
 VaelJS is **MIT-licensed and open source**. No paid support tiers are offered right now; community sponsorships and Bitcoin funding options will be considered after a few releases.
 :::
 
-## Shipped in `v0.0.0-alpha.14`
+## Shipped in `v0.0.0-alpha.15`
 
-The latest published release is [`v0.0.0-alpha.14`](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.14) (`2026-12-11`): **24 assets**, SLSA build provenance, SPDX / CycloneDX attestations, and all **15/15 crates** at `0.0.0-alpha.14`. Hosted [`latest.txt`](https://vaeljs.com/latest.txt) names this tag.
+The latest release, [`v0.0.0-alpha.15`](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.15), changes `vael:fs` to async-first I/O on both native engines and in the rebuilt Wasm playground. See the [release notes and migration guide](/blog/release-v0-0-0-alpha-15/). Hosted [`latest.txt`](/latest.txt) names this tag.
+
+## Shipped in `v0.0.0-alpha.14` (Historical)
 
 | Area                      | What shipped                                                                                                                                                                                        |
 |---------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -129,7 +131,7 @@ See the [release notes](/blog/release-v0-0-0-alpha-14/) for behaviour changes an
 
 - **M10 — `vaeljs.com` Docs Sync & Interactive Playground (`/playground/`):**
   - **Docs & Scorecard Sync (Done):** Complete 115-module API reference (with `@throws` + `VAEL_*` Exceptions blocks), upstream Node conformance and npm scorecards, and practical How-To guides.
-  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` compiled to `wasm32` (**32 `vael:*` modules** across **8 curated presets**, plus an in-page docs viewer whose index is regenerated from `v0.0.0-alpha.14` declarations) against a virtual in-memory filesystem at **$0/mo** on Cloudflare Static Assets. The Wasm artifact itself is unchanged from `v0.0.0-alpha.11`. `.vjs` / `.vts` run; `vael:keepass` does not. See the [Interactive Playground Design](/architecture/playground/).
+  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` compiled to `wasm32` (**32 `vael:*` modules**, **8 curated presets**, and an in-page docs viewer). The alpha.15 rebuild supports the async-first in-memory filesystem. `.vjs` / `.vts` run; `vael:keepass` does not. See the [Interactive Playground Design](/architecture/playground/).
 
 ## Deferred & Gated Future Milestones
 

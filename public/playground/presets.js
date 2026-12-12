@@ -41,7 +41,7 @@ export function formatBanner(cfg: GreetingConfig): string {
     entry: "/main.ts",
     mode: "run",
     files: {
-      "/main.ts": `import { readTextFile } from "vael:fs";
+      "/main.ts": `import { readTextFileSync } from "vael:fs";
 import { render } from "vael:template";
 
 interface ReportData {
@@ -51,8 +51,8 @@ interface ReportData {
   checks: Array<{ name: string; ok: boolean }>;
 }
 
-const tmpl = readTextFile("/report.tmpl");
-const data: ReportData = JSON.parse(readTextFile("/data.json"));
+const tmpl = readTextFileSync("/report.tmpl");
+const data: ReportData = JSON.parse(readTextFileSync("/data.json"));
 
 console.log(render(tmpl, data));
 `,
@@ -119,26 +119,40 @@ console.log("Decrypted match:", opened === payload);
     entry: "/main.ts",
     mode: "run",
     files: {
-      "/main.ts": `import { mkdir, readDir, readTextFile, realpath, stat, writeTextFile } from "vael:fs";
+      "/main.ts": `import {
+  isNotFoundError, mkdir, readdir, readTextFileSync,
+  realpathSync, rm, stat, writeTextFileSync,
+} from "vael:fs";
 import * as path from "vael:path";
 
 const outDir = "/workspace/notes";
-mkdir(outDir, { recursive: true });
+await mkdir(outDir, { recursive: true });
 
 const notePath = path.join(outDir, "manifest.json");
 const summaryPath = path.join(outDir, "summary.txt");
 
-writeTextFile(notePath, JSON.stringify({ runtime: "vael-lite", vfs: true }, null, 2));
-writeTextFile(summaryPath, "Generated inside isolated in-memory VFS.\\n");
+writeTextFileSync(notePath, JSON.stringify({ runtime: "vael-lite", vfs: true }, null, 2));
+writeTextFileSync(summaryPath, "Generated inside isolated in-memory VFS.\\n");
 
-const info = stat(notePath);
-console.log("Canonical path:", realpath(notePath));
+const scratchPath = path.join(outDir, "scratch.txt");
+writeTextFileSync(scratchPath, "Temporary notes");
+await rm(scratchPath);
+try {
+  await stat(scratchPath);
+  throw new Error("Scratch file should be gone");
+} catch (error) {
+  if (!isNotFoundError(error)) throw error;
+  console.log("Scratch file removed");
+}
+
+const info = await stat(notePath);
+console.log("Canonical path:", realpathSync(notePath));
 console.log("Size (bytes):", info.size, "isFile:", info.isFile);
 console.log("Directory entries in", outDir + ":");
-for (const entry of readDir(outDir)) {
+for await (const entry of readdir(outDir)) {
   console.log(\` - \${entry.name} (file=\${entry.isFile})\`);
 }
-console.log("Contents:\\n" + readTextFile(notePath));
+console.log("Contents:\\n" + readTextFileSync(notePath));
 `,
     },
   },
@@ -321,7 +335,7 @@ try {
     entry: "/main.ts",
     mode: "run",
     files: {
-      "/main.ts": `import { readTextFile } from "vael:fs";
+      "/main.ts": `import { readTextFileSync } from "vael:fs";
 import { arch, DARWIN, DIR_SEP, LINUX, PATH_SEP, platform, WINDOWS } from "vael:os";
 import { expand as expandDotenv, parse as parseDotenv } from "vael:dotenv";
 import { expand as expandEnv, get as getEnv, set as setEnv } from "vael:env";
@@ -331,7 +345,7 @@ console.log(
   \`Target: \${platform}/\${arch} (win=\${WINDOWS}, linux=\${LINUX}, darwin=\${DARWIN}, dirSep=\${DIR_SEP}, pathSep=\${PATH_SEP})\`,
 );
 
-const rawDotenv = parseDotenv(readTextFile("/.env"));
+const rawDotenv = parseDotenv(readTextFileSync("/.env"));
 const expandedDotenv = expandDotenv(rawDotenv);
 console.log("Dotenv parsed DOCS_URL:", rawDotenv.DOCS_URL);
 console.log("Dotenv expanded DOCS_URL:", expandedDotenv.DOCS_URL);

@@ -72,6 +72,8 @@ const expectedChecks = {
   },
   "virtual-fs": (res) => {
     assert.ok(res.stdout.includes("/workspace/notes/manifest.json"));
+    assert.ok(res.stdout.includes("Scratch file removed"));
+    assert.equal(Object.hasOwn(res.files, "/workspace/notes/scratch.txt"), false);
     assert.ok(typeof res.files["/workspace/notes/manifest.json"] === "string");
     assert.ok(typeof res.files["/workspace/notes/summary.txt"] === "string");
   },
@@ -372,7 +374,8 @@ const docsIndexPath = path.join(rootDir, "public/playground/docs-index.json");
 assert.ok(fs.existsSync(docsIndexPath), `Missing ${docsIndexPath}`);
 const docsIndexRaw = fs.readFileSync(docsIndexPath, "utf8");
 const docsIndexBytes = Buffer.byteLength(docsIndexRaw, "utf8");
-assert.ok(docsIndexBytes < 768 * 1024, `docs-index.json too large: ${docsIndexBytes} bytes`);
+// Keep the uncompressed index bounded while retaining the alpha.15 filesystem reference and examples.
+assert.ok(docsIndexBytes < 1024 * 1024, `docs-index.json too large: ${docsIndexBytes} bytes`);
 
 const docsIndex = JSON.parse(docsIndexRaw);
 assert.equal(typeof docsIndex, "object");

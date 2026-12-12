@@ -10,28 +10,26 @@ VaelJS is built for deterministic, shell-free operational scripting. Core automa
 Use `writeFileAtomic` to replace configuration or state files via a sibling `0o600` temporary file and `sync_all` + atomic rename, and use `maxBytes` on `readTextFile` to bound reads:
 
 ```ts
-import { exists, mkdir, readDir, readTextFile, writeFileAtomic } from "vael:fs";
+import { mkdir, readdir, readTextFile, writeFileAtomic } from "vael:fs";
 import { join } from "vael:path";
 import { Buffer } from "node:buffer";
 
 const outDir = "./build-state";
-if (!exists(outDir)) {
-  mkdir(outDir, { recursive: true });
-}
+await mkdir(outDir, { recursive: true });
 
 const configPath = join(outDir, "manifest.json");
 const payload = Buffer.from(JSON.stringify({ updatedAt: new Date().toISOString() }, null, 2), "utf8");
-writeFileAtomic(configPath, payload, { sync: true, overwrite: true });
+await writeFileAtomic(configPath, payload, { sync: true, overwrite: true });
 
-const raw = readTextFile(configPath, { maxBytes: 1024 * 1024 });
+const raw = await readTextFile(configPath, { maxBytes: 1024 * 1024 });
 console.log("Wrote:", raw);
 
-for (const entry of readDir(outDir)) {
+for await (const entry of readdir(outDir)) {
   console.log(entry.name, entry.isFile ? "file" : "other");
 }
 ```
 
-`vael:fs` is synchronous and runs on both `vjs` and `vjs-lite`.
+`vael:fs` is async-first on both `vjs` and `vjs-lite`. Use the explicit `*Sync` variants for blocking I/O. The `sync` option on `writeFileAtomic` flushes file data; it does not make the call blocking.
 
 ## Shell-Free Subprocesses (`node:child_process`)
 
@@ -73,7 +71,7 @@ await using conn = await connect({
   port: 22,
   username: "deploy",
   knownHosts: "app-01.internal ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI...",
-  privateKey: readFile(env.DEPLOY_KEY_PATH ?? "/run/secrets/deploy_ed25519"),
+  privateKey: await readFile(env.DEPLOY_KEY_PATH ?? "/run/secrets/deploy_ed25519"),
   connectTimeoutMs: 10_000,
   execTimeoutMs: 30_000,
 });
@@ -85,7 +83,7 @@ if (res.status !== 0) {
 console.log(Buffer.from(res.stdout).toString("utf8").trim());
 ```
 
-For synchronous scripts on either `vjs` or `vjs-lite`, swap in `using conn = connectSync(...)` and `conn.execSync("uptime")`. Auth requires exactly one of `password`, `privateKey` (in-memory PKCS#8 or OpenSSH key bytes), or SSH agent (`agent: true` / `agentSocket`). Output is bounded to `MAX_OUTPUT_BYTES` (`8 MiB`), remote `stderr` is discarded, and concurrent calls on the same connection fail closed with `VAEL_SSH_BUSY` (while `conn.closed` remains `false`).
+For synchronous scripts on either `vjs` or `vjs-lite`, use `readFileSync`, `using conn = connectSync(...)`, and `conn.execSync("uptime")`. Auth requires exactly one of `password`, `privateKey` (in-memory PKCS#8 or OpenSSH key bytes), or SSH agent (`agent: true` / `agentSocket`). Output is bounded to `MAX_OUTPUT_BYTES` (`8 MiB`), remote `stderr` is discarded, and concurrent calls on the same connection fail closed with `VAEL_SSH_BUSY` (while `conn.closed` remains `false`).
 
 ## Age-Encrypted Secrets (`vael:age`, `vjs` only)
 

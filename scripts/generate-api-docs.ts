@@ -86,6 +86,8 @@ interface ModuleMeta {
   notes?: string;
   /** Replaces the generated frontmatter description and the summary's first sentence. */
   description?: string;
+  /** Replaces the frontmatter and overview blurb without dropping declaration details. */
+  shortDescription?: string;
 }
 
 interface ModuleSpec {
@@ -270,6 +272,7 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "vael:fs": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-fs` (default) in `vaeljs-lite-core`",
+    shortDescription: "Async-first filesystem operations with explicit Sync variants and an in-memory Wasm backend.",
   },
   "vael:fs/acl": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-fs` (default) in `vaeljs-lite-core`",
@@ -2007,7 +2010,8 @@ function renderMemberSection(
 function renderModulePage(mod: ParsedModule): string {
   const { spec, summary, since, symbols } = mod;
   const meta = MODULE_META[spec.specifier] ?? { cargoFeature: "Default" };
-  const descText = summarizeFirstSentence(summary) || `${spec.specifier} API reference`;
+  const descText = (MODULE_META[spec.specifier]?.shortDescription ?? summarizeFirstSentence(summary)) ||
+    `${spec.specifier} API reference`;
 
   // Ensure slugger tracks category headings + symbol headings identically to Starlight
   const slugger = new GithubSlugger();
@@ -2314,7 +2318,7 @@ function renderOverviewPage(modules: ParsedModule[]): string {
         : LITE_OPT_IN_MODULES.has(m.spec.specifier)
           ? "Opt-in"
           : "No";
-      const summary = summarizeFirstSentence(m.summary);
+      const summary = MODULE_META[m.spec.specifier]?.shortDescription ?? summarizeFirstSentence(m.summary);
       return `| [\`${m.spec.specifier}\`](/modules/${m.spec.slug}/) | ${v8} | ${lite} | ${summary} | \`${m.since}\` |`;
     })
     .join("\n");
@@ -2337,7 +2341,7 @@ VaelJS exposes a canonical, explicit module surface across both the full V8 runt
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.14\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} total, 112 default) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} default) | Per-module features; 3 messaging modules opt-in on V8 |
+| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.15\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} total, 112 default) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} default) | Per-module features; 3 messaging modules opt-in on V8 |
 
 Default counts: **112** on V8 (69 \`vael:*\` + 43 \`node:*\`), **99** on native Lite (63 + 36; 97 without \`timers\`), and **32** \`vael:*\` modules in the Wasm playground. Lite database modules are opt-in.
 
@@ -2350,13 +2354,13 @@ import { readTextFile } from "vael:fs";
 import { v7 } from "vael:uuid/v7";
 
 const id = v7();
-const config = readTextFile("./vael.jsonc");
+const config = await readTextFile("./vael.jsonc");
 console.log(id, config.length);
 \`\`\`
 
 ## Ambient Globals (\`Vael\` & \`console\`)
 
-Native runtimes enable Web/WinterCG globals by default in \`v0.0.0-alpha.14\`; only \`global\`, \`process\`, \`Buffer\`, \`setImmediate\`, and \`clearImmediate\` require \`--node-globals\`. \`--no-node-compat\` suppresses both layers. See the [Globals Reference](/modules/globals/) for the default Web surface and \`Vael.getBuiltInModule()\` mappings. The Wasm playground artifact is unchanged.
+Since \`v0.0.0-alpha.14\`, native runtimes enable Web/WinterCG globals by default; only \`global\`, \`process\`, \`Buffer\`, \`setImmediate\`, and \`clearImmediate\` require \`--node-globals\`. \`--no-node-compat\` suppresses both layers. See the [Globals Reference](/modules/globals/) for the default Web surface and \`Vael.getBuiltInModule()\` mappings. The \`v0.0.0-alpha.15\` Wasm playground includes the async-first [virtual filesystem API](/modules/vael-fs/).
 
 ## Generating TypeScript Declarations (\`types\`)
 

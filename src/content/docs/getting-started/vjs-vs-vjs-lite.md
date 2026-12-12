@@ -5,8 +5,8 @@ description: Complete technical comparison of vjs (V8) and vjs-lite (QuickJS), i
 
 VaelJS provides two compatible runtimes built on shared module policy, TypeScript stripping, the shared `HostModule` Embedder Host Plugin API, and core Rust crates: **`vjs`** (V8) and **`vjs-lite`** (QuickJS).
 
-:::note[Release Scope (`v0.0.0-alpha.14`)]
-`vjs` has **115 total modules** (`112` default: 69 `vael:*` + 43 `node:*`, plus 3 opt-in messaging). `vjs-lite` has **99 default modules** (63 `vael:*` + 36 `node:*`; 97 without `timers`). `wasm32` stays at 32 `vael:*` modules with its existing artifact unchanged. Alpha.14 adds [`node:http2`](/modules/node-http2/) clients on V8, [`node:worker_threads`](/modules/node-worker-threads/) on both engines, and QuickJS `Intl.Segmenter`, `WeakRef`, `FinalizationRegistry`, WebCrypto, and Top-Level Await. Native Web/WinterCG globals are enabled by default; only five Node-specific globals require `--node-globals`. See [Globals](/modules/globals/).
+:::note[Release Scope (`v0.0.0-alpha.15`)]
+`vjs` has **115 total modules** (`112` default: 69 `vael:*` + 43 `node:*`, plus 3 opt-in messaging). `vjs-lite` has **99 default modules** (63 `vael:*` + 36 `node:*`; 97 without `timers`). The rebuilt Wasm playground stays at **32 `vael:*` modules**. Both native engines and the playground now use the async-first [`vael:fs`](/modules/vael-fs/) API. Native Web/WinterCG globals are enabled by default; only five Node-specific globals require `--node-globals`. See [Globals](/modules/globals/).
 :::
 
 ## Runtime Comparison

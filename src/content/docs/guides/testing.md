@@ -132,33 +132,30 @@ test("GET /items/{id} returns route param and request ID", async () => {
 });
 ```
 
-## 5. Temporary Directory Fixtures (`vael:fs` + `vael:os/dirs`)
+## 5. Temporary Directory Fixtures (`vael:fs`)
 
-Build isolated per-test temp directories using [`tempDir`](/modules/vael-os-dirs/#tempdir) (`vael:os/dirs`), [`v7`](/modules/vael-uuid-v7/) (`vael:uuid/v7`), [`join`](/modules/vael-path/#join) (`vael:path`), and [`mkdir` / `remove`](/modules/vael-fs/) (`vael:fs`). This pattern works identically in both `vjs` and `vjs-lite`:
+Create an isolated directory for each test with [`mkdtempSync`](/modules/vael-fs/#mkdtempsync) and remove it in `finally` with [`rmSync`](/modules/vael-fs/#rmsync), so failed assertions do not leave fixtures behind. This pattern works in both `vjs` and `vjs-lite`:
 
 ```ts
 import assert from "vael:assert";
-import { mkdir, readTextFile, remove, writeTextFile } from "vael:fs";
-import { tempDir } from "vael:os/dirs";
+import { mkdtempSync, readTextFileSync, rmSync, writeTextFileSync } from "vael:fs";
 import { join } from "vael:path";
 import test from "vael:test";
-import { v7 } from "vael:uuid/v7";
 
 function withTempDir(fn: (dir: string) => void): void {
-  const dir = join(tempDir(), `vael-test-${v7()}`);
-  mkdir(dir, { recursive: true });
+  const dir = mkdtempSync({ prefix: "vael-test-" });
   try {
     fn(dir);
   } finally {
-    remove(dir, { recursive: true });
+    rmSync(dir, { recursive: true });
   }
 }
 
 test("writes and reads config inside isolated temp dir", () => {
   withTempDir((dir) => {
     const file = join(dir, "config.json");
-    writeTextFile(file, '{"ok":true}');
-    assert.strictEquals(readTextFile(file), '{"ok":true}');
+    writeTextFileSync(file, '{"ok":true}');
+    assert.strictEquals(readTextFileSync(file), '{"ok":true}');
   });
 });
 ```

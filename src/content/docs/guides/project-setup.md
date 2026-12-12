@@ -5,8 +5,8 @@ description: How to configure vael.jsonc manifests and workspaces, emit .d.ts de
 
 This guide walks through setting up a new VaelJS TypeScript project from scratch — covering `vael.jsonc` manifests, monorepo workspaces, `.d.ts` declaration emission, `tsconfig.json`, `vjs lsp` editor integration, `vael.lock` + `.npmrc`, and test directory layout.
 
-:::note[Release Scope (`v0.0.0-alpha.14`)]
-`vjs` has **115 modules** (`112` default: 69 `vael:*` + 43 `node:*`, plus 3 opt-in messaging) and `vjs-lite` has **99 default modules** (63 `vael:*` + 36 `node:*`; 97 without `timers`). Web/WinterCG globals are now enabled by default; only five Node-specific globals require `--node-globals`. This release adds HTTP/2 clients on V8 and real worker threads on both engines. Emit declarations with `vjs types`. The tag-triggered npm publish of `@neotales/types-vaeljs` remains removed until npm setup exists.
+:::note[Release Scope (`v0.0.0-alpha.15`)]
+`vjs` has **115 modules** (`112` default: 69 `vael:*` + 43 `node:*`, plus 3 opt-in messaging) and `vjs-lite` has **99 default modules** (63 `vael:*` + 36 `node:*`; 97 without `timers`). Web/WinterCG globals are enabled by default; only five Node-specific globals require `--node-globals`. This release changes [`vael:fs`](/modules/vael-fs/) to async-first. Regenerate declarations with `vjs types` after upgrading; the tag-triggered npm publish of `@neotales/types-vaeljs` remains removed until npm setup exists.
 :::
 
 ## 1. Recommended Project Layout

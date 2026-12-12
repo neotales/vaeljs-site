@@ -29,7 +29,7 @@ await using conn = await connect({
   host: "app-01.internal",
   port: 22,
   username: "deploy",
-  knownHosts: readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
+  knownHosts: await readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
   agent: true,
 });
 
@@ -40,14 +40,14 @@ console.log("Exit status:", res.status);
 ### Synchronous (`*Sync` with `using`)
 
 ```ts
-import { readTextFile } from "vael:fs";
+import { readTextFileSync } from "vael:fs";
 import { connectSync } from "vael:ssh";
 
 using conn = connectSync({
   host: "app-01.internal",
   port: 22,
   username: "deploy",
-  knownHosts: readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
+  knownHosts: readTextFileSync("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
   agent: true,
 });
 
@@ -79,7 +79,7 @@ import { connect } from "vael:ssh";
 await using conn = await connect({
   host: "app-01.internal",
   username: "deploy",
-  knownHosts: readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
+  knownHosts: await readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
   // Explicit Unix socket or Windows named pipe (e.g. "\\\\.\\pipe\\openssh-ssh-agent")
   agent: true,
   agentSocket: "/run/user/1000/openssh_agent",
@@ -104,13 +104,13 @@ if (!ageIdentity) {
 
 const privateKey = decrypt(
   ageIdentity,
-  readFile("./ops/secrets/deploy_ed25519.age", { maxBytes: 65_536 }),
+  await readFile("./ops/secrets/deploy_ed25519.age", { maxBytes: 65_536 }),
 );
 
 await using conn = await connect({
   host: "app-01.internal",
   username: "deploy",
-  knownHosts: readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
+  knownHosts: await readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
   privateKey,
 });
 
@@ -128,7 +128,7 @@ import { readTextFile } from "vael:fs";
 import { connect } from "vael:ssh";
 import { Buffer } from "node:buffer";
 
-const knownHosts = readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 });
+const knownHosts = await readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 });
 const hosts = ["app-01.internal", "app-02.internal", "app-03.internal"];
 
 const results = await Promise.all(
@@ -173,7 +173,7 @@ import { connect } from "vael:ssh";
 await using conn = await connect({
   host: "app-01.internal",
   username: "deploy",
-  knownHosts: readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
+  knownHosts: await readTextFile("./ops/ssh/known_hosts", { maxBytes: 65_536 }),
   agent: true,
   sftpTimeoutMs: 120_000,
 });

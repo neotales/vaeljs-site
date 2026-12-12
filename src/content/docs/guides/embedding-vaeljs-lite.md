@@ -27,13 +27,13 @@ Host plugins written against `HostModule`, `HostValue`, `HostError`, `HostMarsha
 
 ## 2. Basic Single-Shot Embedding
 
-Add `vaeljs-lite-core` or `vaeljs-core` from [crates.io](https://crates.io/crates/vaeljs-lite-core). `0.0.0-alpha.14` is published for all 15 workspace crates:
+Add `vaeljs-lite-core` or `vaeljs-core` from [crates.io](https://crates.io/crates/vaeljs-lite-core). `0.0.0-alpha.15` is published for all 15 workspace crates:
 
 ```toml
 [dependencies]
-vaeljs-lite-core = "0.0.0-alpha.14"
+vaeljs-lite-core = "0.0.0-alpha.15"
 # Or, for the V8 runtime:
-# vaeljs-core = "0.0.0-alpha.14"
+# vaeljs-core = "0.0.0-alpha.15"
 ```
 
 ```rust
@@ -281,7 +281,7 @@ Embedders that already run on Tokio or want `vael:db` / `vael:db/migrate` on Qui
 ```toml
 [dependencies]
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
-vaeljs-lite-core = { version = "0.0.0-alpha.14", features = ["vael-db-all"] }
+vaeljs-lite-core = { version = "0.0.0-alpha.15", features = ["vael-db-all"] }
 ```
 
 ```rust
@@ -355,7 +355,7 @@ With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`,
 | `vael-fetch`               | Yes                           | `vael:fetch` SSRF-guarded sync + async `fetch`/`download` with `AbortSignal` & progress (`vaeljs-std/fetch`)                                                                                                |
 | `vael-fmt`                 | Yes                           | `vael:fmt` (`vael:fmt`, `vael:fmt/bytes`, `vael:fmt/duration`, `vael:fmt/inspect`, `vael:fmt/printf`, `vael:fmt/strip-ansi-code`)                                                                           |
 | `vael-freebsd`             | Yes                           | Both `vael:freebsd/*` modules (`jails`, `rc`; `vaeljs-std/freebsd`)                                                                                                                                         |
-| `vael-fs`                  | Yes                           | `vael:fs` & `vael:fs/acl` synchronous filesystem/ACL ops (`vaeljs-std/fs`)                                                                                                                                  |
+| `vael-fs`                  | Yes                           | Async-first `vael:fs` with `*Sync` variants, plus native `vael:fs/acl` (`vaeljs-std/fs`) |
 | `vael-html`                | Yes                           | `vael:html` synchronous pure-Rust `dom_query` HTML5 parser, CSS selectors, and DOM mutations (`vaeljs-std/html`; `wasm32`-safe)                                                                             |
 | `vael-keepass`             | Yes                           | `vael:keepass` headless KDBX 3/4 vaults (`vaeljs-std/keepass`, `neotales-keepass`). Native only; absent on `wasm32`.                                                                                        |
 | `vael-linux`               | Yes                           | All 4 `vael:linux/*` modules (`keyring`, `libsecret`, `mounts`, `systemd`; `vaeljs-std/linux`)                                                                                                              |
@@ -378,7 +378,7 @@ With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`,
 | `remote`                   | Yes                           | `https:`, `gh:`/`github:`, `jsr:` loading via `vaeljs-remote` (`ureq` + `rustls`, zero Tokio/hyper), `RemoteOptions`, `Runtime::with_remote`, `Runtime::run_url`                                            |
 | `npm`                      | Yes                           | `npm:`, `package.json`, `vael.lock`, `.npmrc` CAS resolution (`vaeljs-npm`, implies `remote`), `NpmOptions`, `RuntimeOptions::with_npm`                                                                     |
 | `manifest`                 | No                            | `vaeljs-manifest` `ImportResolver` + `Runtime::with_import_resolver`                                                                                                                                        |
-| `virtual-fs`               | No                            | Bounded in-memory virtual filesystem for module loading and (when configured on `RuntimeOptions`) a safe synchronous `vael:fs` virtual surface                                                              |
+| `virtual-fs`               | No                            | Bounded in-memory module loading and async/sync `vael:fs` I/O when configured on `RuntimeOptions`; native-only operations such as advisory locks are unsupported |
 | `tokio-reactor`            | No                            | Opt-in Tokio async host reactor (`RuntimeOptions::with_tokio_handle`) on non-`wasm32` targets                                                                                                               |
 | `vael-db` .. `vael-db-all` | No                            | Opt-in `vael:db` & `vael:db/migrate` (`sqlite` via `vael-db`, plus `postgres`/`mysql`/`mariadb`/`mssql` or `vael-db-all`; implies `tokio-reactor`; compiled out on `wasm32`)                                |
 
@@ -386,7 +386,7 @@ With `default-features = false`, `vaeljs-lite-core` omits all `vaeljs-builtins`,
 # Minimal footprint: pure ES module evaluation + only vael:fs and vael:template
 # (omits vaeljs-remote, vaeljs-npm, node-compat, timers, and typescript)
 [dependencies]
-vaeljs-lite-core = { version = "0.0.0-alpha.14", default-features = false, features = ["vael-fs", "vael-template"] }
+vaeljs-lite-core = { version = "0.0.0-alpha.15", default-features = false, features = ["vael-fs", "vael-template"] }
 ```
 
 :::caution[Compile-Time Surface Selection, Not a Sandbox]

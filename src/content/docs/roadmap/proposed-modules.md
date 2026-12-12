@@ -1,15 +1,15 @@
 ---
 title: "Module Contracts & Roadmap Status"
-description: Live shipping status through v0.0.0-alpha.14, including default Web globals, HTTP/2 clients, workers, QuickJS parity, and Rust embedding.
+description: Module shipping status through VaelJS v0.0.0-alpha.15, including the async-first filesystem API and Wasm support.
 ---
 
-This page tracks VaelJS standard-library contracts and ecosystem tooling through **`v0.0.0-alpha.14`**. Earlier rollout milestones stay on the [Public Roadmap](/roadmap/). Links below point to the current generated API reference.
+This page tracks VaelJS standard-library contracts and ecosystem tooling through **`v0.0.0-alpha.15`**. Earlier rollout milestones stay on the [Public Roadmap](/roadmap/). Links below point to the current generated API reference.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>Roadmap Status Key</code></span>
     <div class="vael-api-pills">
-      <span class="vael-pill vael-pill-both">Shipped (v0.0.0-alpha.14)</span>
+      <span class="vael-pill vael-pill-both">Shipped as of v0.0.0-alpha.15</span>
       <span class="vael-pill vael-pill-since">Opt-in Cargo feature</span>
       <span class="vael-pill vael-pill-kind">Gated / Deferred</span>
     </div>
@@ -17,7 +17,11 @@ This page tracks VaelJS standard-library contracts and ecosystem tooling through
   <div class="vael-api-feature">Every heavier module remains compile-time opt-outable via Cargo features so minimal <code>vjs</code> and <code>vjs-lite</code> embeddings stay lean.</div>
 </div>
 
-## Shipped (`v0.0.0-alpha.14`) — Web Defaults, HTTP/2 Clients, Workers & QuickJS Parity
+## Shipped (`v0.0.0-alpha.15`) — Async-First Filesystem
+
+[`vael:fs`](/modules/vael-fs/) now offers async I/O with explicit `*Sync` variants on both native engines and in the Wasm playground with `virtual-fs`. See the [migration guide](/blog/release-v0-0-0-alpha-15/#breaking-changes-and-migration-guide) for removed APIs and replacements.
+
+## Shipped (`v0.0.0-alpha.14`, Historical) — Web Defaults, HTTP/2 Clients, Workers & QuickJS Parity
 
 | Module / Tool                | Profile support                                                                  | Reference                                              |
 |------------------------------|----------------------------------------------------------------------------------|--------------------------------------------------------|

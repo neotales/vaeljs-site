@@ -144,5 +144,5 @@ const safePath = sanitizeLogText("/items\x1b[31mFAKE\r\nINFO forged");
 info("GET", safePath, 404);
 
 const line = JSON.stringify({ event: "not_found", path: safePath }) + "\n";
-writeFileAtomic("./audit.jsonl", Buffer.from(line, "utf8"), { sync: true });
+await writeFileAtomic("./audit.jsonl", Buffer.from(line, "utf8"), { sync: true });
 ```

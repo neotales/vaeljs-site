@@ -7,7 +7,7 @@ VaelJS exposes a canonical, explicit module surface across both the full V8 runt
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0`–`v0.0.0-alpha.14` | `vjs` (V8: 115 total, 112 default) & `vjs-lite` (QuickJS: 99 default) | Per-module features; 3 messaging modules opt-in on V8 |
+| `v0.0.0-alpha.0`–`v0.0.0-alpha.15` | `vjs` (V8: 115 total, 112 default) & `vjs-lite` (QuickJS: 99 default) | Per-module features; 3 messaging modules opt-in on V8 |
 
 Default counts: **112** on V8 (69 `vael:*` + 43 `node:*`), **99** on native Lite (63 + 36; 97 without `timers`), and **32** `vael:*` modules in the Wasm playground. Lite database modules are opt-in.
 
@@ -20,13 +20,13 @@ import { readTextFile } from "vael:fs";
 import { v7 } from "vael:uuid/v7";
 
 const id = v7();
-const config = readTextFile("./vael.jsonc");
+const config = await readTextFile("./vael.jsonc");
 console.log(id, config.length);
 ```
 
 ## Ambient Globals (`Vael` & `console`)
 
-Native runtimes enable Web/WinterCG globals by default in `v0.0.0-alpha.14`; only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate` require `--node-globals`. `--no-node-compat` suppresses both layers. See the [Globals Reference](/modules/globals/) for the default Web surface and `Vael.getBuiltInModule()` mappings. The Wasm playground artifact is unchanged.
+Since `v0.0.0-alpha.14`, native runtimes enable Web/WinterCG globals by default; only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate` require `--node-globals`. `--no-node-compat` suppresses both layers. See the [Globals Reference](/modules/globals/) for the default Web surface and `Vael.getBuiltInModule()` mappings. The `v0.0.0-alpha.15` Wasm playground includes the async-first [virtual filesystem API](/modules/vael-fs/).
 
 ## Generating TypeScript Declarations (`types`)
 
@@ -77,7 +77,7 @@ vjs types --out-dir ./types
 | [`vael:fmt/strip-ansi-code`](/modules/vael-fmt-strip-ansi-code/) | Yes | Yes | Strip ANSI escape sequences from strings. | `0.0.0-alpha.2` |
 | [`vael:freebsd/jails`](/modules/vael-freebsd-jails/) | Yes | Yes | FreeBSD jail introspection (`sysctlbyname` + `jls --libxo=json`). | `0.0.0-alpha.8` |
 | [`vael:freebsd/rc`](/modules/vael-freebsd-rc/) | Yes | Yes | FreeBSD `rc.d` (`service(8)`) and `sysrc(8)` service management. | `0.0.0-alpha.8` |
-| [`vael:fs`](/modules/vael-fs/) | Yes | Yes | Bounded synchronous filesystem operations and atomic file writes. | `0.0.0-alpha.0` |
+| [`vael:fs`](/modules/vael-fs/) | Yes | Yes | Async-first filesystem operations with explicit Sync variants and an in-memory Wasm backend. | `0.0.0-alpha.0` |
 | [`vael:fs/acl`](/modules/vael-fs-acl/) | Yes | Yes | Windows NTFS DACLs, extended POSIX.1e ACLs, extended attributes (`xattr`), and basic mode metadata. | `0.0.0-alpha.2` |
 | [`vael:html`](/modules/vael-html/) | Yes | Yes | Synchronous HTML5 parsing, CSS selector querying, DOM traversal, attribute and `dataset` helpers, URL resolution, and safe tree manipulat... | `0.0.0-alpha.8` |
 | [`vael:http`](/modules/vael-http/) | Yes | No | Go-style HTTP/1.1 server, ServeMux router, middleware, and immutable request/response types. | `0.0.0-alpha.0` |

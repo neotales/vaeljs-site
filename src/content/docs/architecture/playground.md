@@ -3,7 +3,7 @@ title: Interactive Playground
 description: Architecture for the live vaeljs.com/playground — client-side Track A Wasm (vael-lite / QuickJS-NG) on Cloudflare $0/mo Static Assets, plus optional server-side V8 upgrade path.
 ---
 
-`vaeljs.com/playground` is **live at [`/playground/`](/playground/)**, letting developers write, strip, run, and test erasable TypeScript (`.ts`, `.mts`, `.vts`) and ECMAScript (`.js`, `.mjs`, `.vjs`) against **32 `vael:*` standard library modules** directly in the browser from **8 curated presets**, shareable `#code=` snippets, and an in-page API documentation viewer. The docs index is regenerated from the `v0.0.0-alpha.14` declarations. The Wasm runtime artifact itself is unchanged from `v0.0.0-alpha.11` (still 32 `vael:*` modules, no `node:*`, no `vael:keepass`). Native default Web globals in alpha.14 do not change this artifact.
+The [playground](/playground/) lets you write, strip, run, and test erasable TypeScript (`.ts`, `.mts`, `.vts`) and ECMAScript (`.js`, `.mjs`, `.vjs`) against **32 `vael:*` standard library modules** in the browser. It includes **8 curated presets**, shareable `#code=` snippets, and an API documentation viewer. The Wasm runtime and API index are updated for `v0.0.0-alpha.15`, including the async-first [`vael:fs`](/modules/vael-fs/) API. `node:*` and `vael:keepass` are still native-only.
 
 ## Shipped Architecture: Track A (100% Client-Side Wasm)
 
