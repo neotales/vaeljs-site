@@ -11,10 +11,10 @@ unless `--no-node-compat` is passed.
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "node:net"</code></span>
-    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span></div>
+    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
-  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default in <code>vjs</code>; absent in <code>vjs-lite</code>; disable with <code>--no-node-compat</code>)</div>
-
+  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default in <code>vjs</code> and native <code>vjs-lite</code>; disable with <code>--no-node-compat</code>)</div>
+  <div class="vael-api-note">TCP and socket networking across <code>vjs</code> and zero-Tokio native <code>vjs-lite</code> (<code>HostReactor</code>); not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example
@@ -33,49 +33,49 @@ server.listen(0, "127.0.0.1");
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (10)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#createserver"><div class="vael-api-toc-name"><code>createServer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a new TCP or IPC <code>Server</code>.</div></a>
-<a class="vael-api-toc-item" href="#createconnection"><div class="vael-api-toc-name"><code>createConnection</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Open a TCP or IPC socket connection using <code>options</code>.</div></a>
-<a class="vael-api-toc-item" href="#connect"><div class="vael-api-toc-name"><code>connect</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Alias for <code>createConnection(options, connectionListener)</code>.</div></a>
-<a class="vael-api-toc-item" href="#isip"><div class="vael-api-toc-name"><code>isIP</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Test whether <code>input</code> is an IPv4 (<code>4</code>), IPv6 (<code>6</code>), or invalid (<code>0</code>) IP address.</div></a>
-<a class="vael-api-toc-item" href="#isipv4"><div class="vael-api-toc-name"><code>isIPv4</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>input</code> is a valid IPv4 address.</div></a>
-<a class="vael-api-toc-item" href="#isipv6"><div class="vael-api-toc-name"><code>isIPv6</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>input</code> is a valid IPv6 address.</div></a>
-<a class="vael-api-toc-item" href="#getdefaultautoselectfamily"><div class="vael-api-toc-name"><code>getDefaultAutoSelectFamily</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the process-wide default for the <code>autoSelectFamily</code> socket option.</div></a>
-<a class="vael-api-toc-item" href="#setdefaultautoselectfamily"><div class="vael-api-toc-name"><code>setDefaultAutoSelectFamily</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Set the process-wide default for the <code>autoSelectFamily</code> socket option.</div></a>
-<a class="vael-api-toc-item" href="#getdefaultautoselectfamilyattempttimeout"><div class="vael-api-toc-name"><code>getDefaultAutoSelectFamilyAttemptTimeout</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the process-wide default <code>autoSelectFamilyAttemptTimeout</code> in milliseconds.</div></a>
-<a class="vael-api-toc-item" href="#setdefaultautoselectfamilyattempttimeout"><div class="vael-api-toc-name"><code>setDefaultAutoSelectFamilyAttemptTimeout</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Set the process-wide default <code>autoSelectFamilyAttemptTimeout</code> in milliseconds.</div></a>
+<a class="vael-api-toc-item" href="#createserver"><div class="vael-api-toc-name"><code>createServer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a new TCP or IPC <code>Server</code>.</div></a>
+<a class="vael-api-toc-item" href="#createconnection"><div class="vael-api-toc-name"><code>createConnection</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Open a TCP or IPC socket connection using <code>options</code>.</div></a>
+<a class="vael-api-toc-item" href="#connect"><div class="vael-api-toc-name"><code>connect</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Alias for <code>createConnection(options, connectionListener)</code>.</div></a>
+<a class="vael-api-toc-item" href="#isip"><div class="vael-api-toc-name"><code>isIP</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Test whether <code>input</code> is an IPv4 (<code>4</code>), IPv6 (<code>6</code>), or invalid (<code>0</code>) IP address.</div></a>
+<a class="vael-api-toc-item" href="#isipv4"><div class="vael-api-toc-name"><code>isIPv4</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>input</code> is a valid IPv4 address.</div></a>
+<a class="vael-api-toc-item" href="#isipv6"><div class="vael-api-toc-name"><code>isIPv6</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>input</code> is a valid IPv6 address.</div></a>
+<a class="vael-api-toc-item" href="#getdefaultautoselectfamily"><div class="vael-api-toc-name"><code>getDefaultAutoSelectFamily</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the process-wide default for the <code>autoSelectFamily</code> socket option.</div></a>
+<a class="vael-api-toc-item" href="#setdefaultautoselectfamily"><div class="vael-api-toc-name"><code>setDefaultAutoSelectFamily</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Set the process-wide default for the <code>autoSelectFamily</code> socket option.</div></a>
+<a class="vael-api-toc-item" href="#getdefaultautoselectfamilyattempttimeout"><div class="vael-api-toc-name"><code>getDefaultAutoSelectFamilyAttemptTimeout</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the process-wide default <code>autoSelectFamilyAttemptTimeout</code> in milliseconds.</div></a>
+<a class="vael-api-toc-item" href="#setdefaultautoselectfamilyattempttimeout"><div class="vael-api-toc-name"><code>setDefaultAutoSelectFamilyAttemptTimeout</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Set the process-wide default <code>autoSelectFamilyAttemptTimeout</code> in milliseconds.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (4)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#socketaddress"><div class="vael-api-toc-name"><code>SocketAddress</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Immutable representation of an IPv4 or IPv6 socket endpoint.</div></a>
-<a class="vael-api-toc-item" href="#blocklist"><div class="vael-api-toc-name"><code>BlockList</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Rule set for matching IPv4 and IPv6 addresses, ranges, and CIDR subnets.</div></a>
-<a class="vael-api-toc-item" href="#socket"><div class="vael-api-toc-name"><code>Socket</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Bidirectional TCP or IPC stream socket.</div></a>
-<a class="vael-api-toc-item" href="#server"><div class="vael-api-toc-name"><code>Server</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">TCP or IPC listening server accepting inbound <code>Socket</code> connections.</div></a>
+<a class="vael-api-toc-item" href="#socketaddress"><div class="vael-api-toc-name"><code>SocketAddress</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Immutable representation of an IPv4 or IPv6 socket endpoint.</div></a>
+<a class="vael-api-toc-item" href="#blocklist"><div class="vael-api-toc-name"><code>BlockList</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Rule set for matching IPv4 and IPv6 addresses, ranges, and CIDR subnets.</div></a>
+<a class="vael-api-toc-item" href="#socket"><div class="vael-api-toc-name"><code>Socket</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Bidirectional TCP or IPC stream socket.</div></a>
+<a class="vael-api-toc-item" href="#server"><div class="vael-api-toc-name"><code>Server</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">TCP or IPC listening server accepting inbound <code>Socket</code> connections.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (8)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#abortsignallike"><div class="vael-api-toc-name"><code>AbortSignalLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Minimal abort-signal contract accepted by <code>net</code> listen and socket options.</div></a>
-<a class="vael-api-toc-item" href="#addressinfo"><div class="vael-api-toc-name"><code>AddressInfo</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Bound socket or server address metadata returned by <code>.address()</code>.</div></a>
-<a class="vael-api-toc-item" href="#socketaddressinitoptions"><div class="vael-api-toc-name"><code>SocketAddressInitOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new SocketAddress(options)</code>.</div></a>
-<a class="vael-api-toc-item" href="#socketconstructoropts"><div class="vael-api-toc-name"><code>SocketConstructorOpts</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new Socket(options)</code>.</div></a>
-<a class="vael-api-toc-item" href="#tcpsocketconnectopts"><div class="vael-api-toc-name"><code>TcpSocketConnectOpts</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">TCP connection options accepted by <code>connect()</code>, <code>createConnection()</code>, and <code>socket.connect()</code>.</div></a>
-<a class="vael-api-toc-item" href="#ipcsocketconnectopts"><div class="vael-api-toc-name"><code>IpcSocketConnectOpts</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Unix domain socket or Windows named-pipe connection options.</div></a>
-<a class="vael-api-toc-item" href="#listenoptions"><div class="vael-api-toc-name"><code>ListenOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>server.listen(options)</code>.</div></a>
-<a class="vael-api-toc-item" href="#serveropts"><div class="vael-api-toc-name"><code>ServerOpts</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>createServer()</code> and <code>new Server()</code>.</div></a>
+<a class="vael-api-toc-item" href="#abortsignallike"><div class="vael-api-toc-name"><code>AbortSignalLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Minimal abort-signal contract accepted by <code>net</code> listen and socket options.</div></a>
+<a class="vael-api-toc-item" href="#addressinfo"><div class="vael-api-toc-name"><code>AddressInfo</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Bound socket or server address metadata returned by <code>.address()</code>.</div></a>
+<a class="vael-api-toc-item" href="#socketaddressinitoptions"><div class="vael-api-toc-name"><code>SocketAddressInitOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new SocketAddress(options)</code>.</div></a>
+<a class="vael-api-toc-item" href="#socketconstructoropts"><div class="vael-api-toc-name"><code>SocketConstructorOpts</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new Socket(options)</code>.</div></a>
+<a class="vael-api-toc-item" href="#tcpsocketconnectopts"><div class="vael-api-toc-name"><code>TcpSocketConnectOpts</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">TCP connection options accepted by <code>connect()</code>, <code>createConnection()</code>, and <code>socket.connect()</code>.</div></a>
+<a class="vael-api-toc-item" href="#ipcsocketconnectopts"><div class="vael-api-toc-name"><code>IpcSocketConnectOpts</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Unix domain socket or Windows named-pipe connection options.</div></a>
+<a class="vael-api-toc-item" href="#listenoptions"><div class="vael-api-toc-name"><code>ListenOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>server.listen(options)</code>.</div></a>
+<a class="vael-api-toc-item" href="#serveropts"><div class="vael-api-toc-name"><code>ServerOpts</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>createServer()</code> and <code>new Server()</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (4)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#ipversion"><div class="vael-api-toc-name"><code>IPVersion</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">IP address family string.</div></a>
-<a class="vael-api-toc-item" href="#lookupfunction"><div class="vael-api-toc-name"><code>LookupFunction</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Custom DNS lookup callback signature accepted by <code>connect()</code>.</div></a>
-<a class="vael-api-toc-item" href="#socketconnectopts"><div class="vael-api-toc-name"><code>SocketConnectOpts</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Union of TCP and IPC connection options accepted by <code>connect()</code> and <code>createConnection()</code>.</div></a>
-<a class="vael-api-toc-item" href="#netconnectopts"><div class="vael-api-toc-name"><code>NetConnectOpts</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Alias for <code>SocketConnectOpts</code>.</div></a>
+<a class="vael-api-toc-item" href="#ipversion"><div class="vael-api-toc-name"><code>IPVersion</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">IP address family string.</div></a>
+<a class="vael-api-toc-item" href="#lookupfunction"><div class="vael-api-toc-name"><code>LookupFunction</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Custom DNS lookup callback signature accepted by <code>connect()</code>.</div></a>
+<a class="vael-api-toc-item" href="#socketconnectopts"><div class="vael-api-toc-name"><code>SocketConnectOpts</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Union of TCP and IPC connection options accepted by <code>connect()</code> and <code>createConnection()</code>.</div></a>
+<a class="vael-api-toc-item" href="#netconnectopts"><div class="vael-api-toc-name"><code>NetConnectOpts</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Alias for <code>SocketConnectOpts</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default export object providing the <code>node:net</code> API.</div></a>
+<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default export object providing the <code>node:net</code> API.</div></a>
 </div></div>
 </div>
 
@@ -83,7 +83,7 @@ server.listen(0, "127.0.0.1");
 
 ### createServer
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createServer(connectionListener?: (socket: <a class="vael-type-link" href="#socket">Socket</a>) =&gt; <span class="vael-tok-kw">void</span>): <a class="vael-type-link" href="#server">Server</a>;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createServer(
   options?: <a class="vael-type-link" href="#serveropts">ServerOpts</a>,
@@ -119,7 +119,7 @@ server.listen(0, "127.0.0.1");
 
 ### createConnection
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createConnection(
   options: <a class="vael-type-link" href="#socketconnectopts">SocketConnectOpts</a>,
   connectionListener?: () =&gt; <span class="vael-tok-kw">void</span>,
@@ -167,7 +167,7 @@ const ipc = createConnection("/tmp/service.sock", () => {
 
 ### connect
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> connect(options: <a class="vael-type-link" href="#socketconnectopts">SocketConnectOpts</a>, connectionListener?: () =&gt; <span class="vael-tok-kw">void</span>): <a class="vael-type-link" href="#socket">Socket</a>;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> connect(port: <span class="vael-tok-kw">number</span>, host?: <span class="vael-tok-kw">string</span>, connectionListener?: () =&gt; <span class="vael-tok-kw">void</span>): <a class="vael-type-link" href="#socket">Socket</a>;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> connect(path: <span class="vael-tok-kw">string</span>, connectionListener?: () =&gt; <span class="vael-tok-kw">void</span>): <a class="vael-type-link" href="#socket">Socket</a>;</code></pre>
@@ -204,7 +204,7 @@ const ipc = connect("/tmp/vael.sock", () => ipc.end("ping\n"));
 
 ### isIP
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isIP(input: <span class="vael-tok-kw">string</span>): <span class="vael-tok-num">0</span> | <span class="vael-tok-num">4</span> | <span class="vael-tok-num">6</span>;</code></pre>
 
 Test whether `input` is an IPv4 (`4`), IPv6 (`6`), or invalid (`0`) IP address.
@@ -225,7 +225,7 @@ console.log(isIP("localhost")); // 0
 
 ### isIPv4
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isIPv4(input: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
 Return `true` if `input` is a valid IPv4 address.
@@ -245,7 +245,7 @@ console.log(isIPv4("::1"));         // false
 
 ### isIPv6
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isIPv6(input: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
 Return `true` if `input` is a valid IPv6 address.
@@ -265,7 +265,7 @@ console.log(isIPv6("127.0.0.1")); // false
 
 ### getDefaultAutoSelectFamily
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getDefaultAutoSelectFamily(): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
 Return the process-wide default for the `autoSelectFamily` socket option.
@@ -282,7 +282,7 @@ console.log(getDefaultAutoSelectFamily());
 
 ### setDefaultAutoSelectFamily
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> setDefaultAutoSelectFamily(value: <span class="vael-tok-kw">boolean</span>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Set the process-wide default for the `autoSelectFamily` socket option.
@@ -301,7 +301,7 @@ setDefaultAutoSelectFamily(true);
 
 ### getDefaultAutoSelectFamilyAttemptTimeout
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getDefaultAutoSelectFamilyAttemptTimeout(): <span class="vael-tok-kw">number</span>;</code></pre>
 
 Return the process-wide default `autoSelectFamilyAttemptTimeout` in milliseconds.
@@ -318,7 +318,7 @@ console.log(getDefaultAutoSelectFamilyAttemptTimeout());
 
 ### setDefaultAutoSelectFamilyAttemptTimeout
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> setDefaultAutoSelectFamilyAttemptTimeout(value: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Set the process-wide default `autoSelectFamilyAttemptTimeout` in milliseconds.
@@ -339,7 +339,7 @@ setDefaultAutoSelectFamilyAttemptTimeout(250);
 
 ### SocketAddress
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> SocketAddress {
   <span class="vael-tok-kw">readonly</span> address: <span class="vael-tok-kw">string</span>;
   <span class="vael-tok-kw">readonly</span> family: <a class="vael-type-link" href="#ipversion">IPVersion</a>;
@@ -412,7 +412,7 @@ console.log(JSON.stringify(addr.toJSON()));
 
 ### BlockList
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> BlockList {
   <span class="vael-tok-kw">readonly</span> rules: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[];
   <span class="vael-tok-kw">constructor</span>();
@@ -549,7 +549,7 @@ console.log(BlockList.isBlockList(list)); // true
 
 ### Socket
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Socket {
   <span class="vael-tok-kw">readonly</span> connecting: <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">readonly</span> pending: <span class="vael-tok-kw">boolean</span>;
@@ -1239,7 +1239,7 @@ for await (const chunk of socket) {
 
 ### Server
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Server {
   <span class="vael-tok-kw">readonly</span> listening: <span class="vael-tok-kw">boolean</span>;
   maxConnections: <span class="vael-tok-kw">number</span>;
@@ -1694,7 +1694,7 @@ import { createServer } from "node:net";
 
 ### AbortSignalLike
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> AbortSignalLike {
   <span class="vael-tok-kw">readonly</span> aborted: <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">readonly</span> reason?: <span class="vael-tok-kw">unknown</span>;
@@ -1754,7 +1754,7 @@ signal.removeEventListener?.("abort", onAbort);
 
 ### AddressInfo
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> AddressInfo {
   address: <span class="vael-tok-kw">string</span>;
   family: <span class="vael-tok-kw">string</span>;
@@ -1767,7 +1767,7 @@ Bound socket or server address metadata returned by `.address()`.
 
 ### SocketAddressInitOptions
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SocketAddressInitOptions {
   address?: <span class="vael-tok-kw">string</span>;
   family?: <a class="vael-type-link" href="#ipversion">IPVersion</a>;
@@ -1781,7 +1781,7 @@ Options accepted by `new SocketAddress(options)`.
 
 ### SocketConstructorOpts
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SocketConstructorOpts {
   fd?: <span class="vael-tok-kw">number</span>;
   allowHalfOpen?: <span class="vael-tok-kw">boolean</span>;
@@ -1796,7 +1796,7 @@ Options accepted by `new Socket(options)`.
 
 ### TcpSocketConnectOpts
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> TcpSocketConnectOpts {
   port: <span class="vael-tok-kw">number</span>;
   host?: <span class="vael-tok-kw">string</span>;
@@ -1819,7 +1819,7 @@ TCP connection options accepted by `connect()`, `createConnection()`, and `socke
 
 ### IpcSocketConnectOpts
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> IpcSocketConnectOpts {
   path: <span class="vael-tok-kw">string</span>;
   signal?: <a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a>;
@@ -1831,7 +1831,7 @@ Unix domain socket or Windows named-pipe connection options.
 
 ### ListenOptions
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ListenOptions {
   port?: <span class="vael-tok-kw">number</span>;
   host?: <span class="vael-tok-kw">string</span>;
@@ -1850,7 +1850,7 @@ Options accepted by `server.listen(options)`.
 
 ### ServerOpts
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ServerOpts {
   allowHalfOpen?: <span class="vael-tok-kw">boolean</span>;
   pauseOnConnect?: <span class="vael-tok-kw">boolean</span>;
@@ -1868,14 +1868,14 @@ Options accepted by `createServer()` and `new Server()`.
 
 ### IPVersion
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> IPVersion = <span class="vael-tok-str">&quot;ipv4&quot;</span> | <span class="vael-tok-str">&quot;ipv6&quot;</span>;</code></pre>
 
 IP address family string.
 
 ### LookupFunction
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> LookupFunction = (
   hostname: <span class="vael-tok-kw">string</span>,
   options: { family?: <span class="vael-tok-kw">number</span>; hints?: <span class="vael-tok-kw">number</span>; all?: <span class="vael-tok-kw">boolean</span> },
@@ -1886,14 +1886,14 @@ Custom DNS lookup callback signature accepted by `connect()`.
 
 ### SocketConnectOpts
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> SocketConnectOpts = <a class="vael-type-link" href="#tcpsocketconnectopts">TcpSocketConnectOpts</a> | <a class="vael-type-link" href="#ipcsocketconnectopts">IpcSocketConnectOpts</a>;</code></pre>
 
 Union of TCP and IPC connection options accepted by `connect()` and `createConnection()`.
 
 ### NetConnectOpts
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> NetConnectOpts = <a class="vael-type-link" href="#socketconnectopts">SocketConnectOpts</a>;</code></pre>
 
 Alias for `SocketConnectOpts`.
@@ -1902,7 +1902,7 @@ Alias for `SocketConnectOpts`.
 
 ### default export
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">const</span> _default: {
   <span class="vael-tok-cmt">/** `BlockList` constructor. @since 0.0.0-alpha.2 */</span>
   BlockList: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#blocklist">BlockList</a>;

@@ -14,7 +14,7 @@ Available in both `vjs` and `vjs-lite` runtimes. Enabled by default unless
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-  <div class="vael-api-note"><code>Module</code> is exported; <code>_extensions</code>, <code>require.extensions</code>, and <code>_findPath</code> are inert compatibility surfaces, not loader hooks.</div>
+  <div class="vael-api-note"><code>Module</code> is exported; <code>_extensions</code>, <code>require.extensions</code>, and <code>_findPath</code> are inert compatibility surfaces, not loader hooks. <code>createRequire()</code> is confined to <code>npm://</code> graphs unless <code>--local-cjs-root &lt;dir&gt;</code> (or <code>RuntimeOptions::with_local_cjs_root</code>) opts in.</div>
 </div>
 
 ## Example
@@ -165,11 +165,13 @@ Confined CommonJS loader factory.
 
 User scripts stay strict ESM. `createRequire(filename)` returns a confined
 loader only when `filename` is an `npm://` URL already in the resolved
-npm graph (unless `--no-npm-cjs`) or a `file://` URL / path inside an
-embedder's opted-in `local_cjs_root`. Every other filename throws.
+npm graph (unless `--no-npm-cjs`) or when both the local caller and the
+`file://` URL or path are inside the opted-in root. Every other filename
+throws.
 
-- `vjs` and `vjs-lite`: works for in-graph `npm://` URLs and opted-in local
-  roots. A normal user `file:` script throws `ERR_UNSUPPORTED`.
+- `vjs` and `vjs-lite`: pass `--local-cjs-root <dir>` before the entry
+  script to opt in, or set `local_cjs_root` when embedding. Local files
+  are denied by default.
 - `wasm32`: throws `ERR_UNSUPPORTED`. Wasm does not enable `node-compat`
   or CommonJS.
 - `--no-npm-cjs` with no `local_cjs_root`: throws `ERR_UNSUPPORTED`.
@@ -182,11 +184,20 @@ timers on `globalThis`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#noderequire">NodeRequire</a></code> — A confined CommonJS loader.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — <code>ERR_UNSUPPORTED</code> when <code>filename</code> is a normal user script, a path outside <code>local_cjs_root</code>, an unshipped builtin, or CommonJS is unavailable (<code>wasm32</code>, <code>--no-npm-cjs</code>, or no <code>node-compat</code>).<br><br><code>ERR_REQUIRE_ESM</code> when the confined loader targets an ECMAScript module.<br><br><code>ERR_INVALID_ARG_TYPE</code> when <code>filename</code> is not a string or URL.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — <code>ERR_UNSUPPORTED</code> for ungranted local files, paths outside the grant, or unavailable CommonJS support.<br><br><code>ERR_REQUIRE_ESM</code> when the confined loader targets an ECMAScript module.<br><br><code>ERR_INVALID_ARG_TYPE</code> when <code>filename</code> is not a string or URL.</li></ul></div>
 
-<div class="vael-api-sublabel">Example</div>
+<div class="vael-api-sublabel">Examples</div>
 
 ```ts
+// main.mjs: run with `vjs --local-cjs-root . main.mjs` (also works with vjs-lite).
+import { createRequire } from "node:module";
+
+const load = createRequire(import.meta.url);
+console.log(load("node:path").join("dir", "file"));
+```
+
+```ts
+// The same local entry without --local-cjs-root is denied.
 import { createRequire } from "node:module";
 
 try {
@@ -475,7 +486,7 @@ Resolution function attached as `.resolve` on the loader returned by `createRequ
 
 Resolve a module specifier relative to the base path of `createRequire()`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>request</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Module specifier or relative path.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ paths?: <span class="vael-tok-kw">string</span>[] }</code></td><td>Optional search path overrides.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>request</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Module specifier or relative path.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ paths?: <span class="vael-tok-kw">string</span>[] }</code></td><td>Omit <code>paths</code> or pass an empty array. Nonempty <code>paths</code> overrides throw <code>ERR_UNSUPPORTED</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Resolved filesystem path or built-in specifier.</div></div>
 
@@ -484,14 +495,9 @@ Resolve a module specifier relative to the base path of `createRequire()`.
 ```ts
 import { createRequire } from "node:module";
 
-const req = createRequire("npm://registry.npmjs.org/left-pad/1.3.0/0/index.js");
-console.log(req.resolve("./index.js"));
-
-try {
-  createRequire(import.meta.url);
-} catch (err) {
-  console.error((err as { code?: string }).code); // "ERR_UNSUPPORTED"
-}
+// Run with: vjs --local-cjs-root . main.mjs
+const req = createRequire(import.meta.url);
+console.log(req.resolve("node:path", { paths: [] }));
 ```
 
 <div class="vael-api-sublabel">Methods</div>
@@ -501,12 +507,11 @@ try {
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
 <pre class="vael-sig"><code>paths(request: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>[] | <span class="vael-tok-kw">null</span>;</code></pre>
 
-Return candidate search directories for resolving `request`, or `null`
-when `request` is a core module.
+Confined loaders do not expose search directories.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>request</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Module specifier.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[] | <span class="vael-tok-kw">null</span></code> — Array of lookup paths, or <code>null</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[] | <span class="vael-tok-kw">null</span></code> — Always <code>[]</code> on VaelJS, including for built-ins.</div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -531,10 +536,10 @@ function inspectPaths(resolve: RequireResolve, id: string): string[] | null {
 
 Confined CommonJS loader returned by `createRequire()`.
 
-On `vjs` and `vjs-lite` the function resolves only inside the `npm://`
-package or opted-in `local_cjs_root` that `createRequire` was anchored to.
-A user script never receives this object: `createRequire` throws first.
-`wasm32` does not return it.
+On `vjs` and `vjs-lite`, the loader uses the resolved `npm://` graph or
+the local directory granted by `--local-cjs-root <dir>` (or the embedder's
+`local_cjs_root`). Local scripts without that opt-in and `wasm32` do not
+receive this loader.
 
 <div class="vael-api-sublabel">Call Signature</div>
 <pre class="vael-sig"><code>(id: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">any</span>;</code></pre>

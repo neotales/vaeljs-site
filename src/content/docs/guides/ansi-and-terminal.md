@@ -6,7 +6,7 @@ description: Practical guide to vael:ansi SGR styling, 256/TrueColor RGB, cursor
 VaelJS ships zero-dependency terminal styling and formatting in both **`vjs`** and **`vjs-lite`** through [`vael:ansi`](/modules/vael-ansi/) and [`vael:fmt`](/modules/vael-fmt/) (plus focused subpaths `vael:fmt/printf`, `vael:fmt/inspect`, `vael:fmt/strip-ansi-code`, `vael:fmt/bytes`, and `vael:fmt/duration`).
 
 :::note[Release Scope]
-`vael:ansi` and `vael:fmt` (and its 5 subpaths) are live in `v0.0.0-alpha.8`, gated by the default `vael-ansi` and `vael-fmt` Cargo features across `vjs`, `vjs-lite`, and `wasm32` (`vael:stdio` remains `vjs`-only).
+`vael:ansi` and `vael:fmt` (and its 5 subpaths) are gated by the default `vael-ansi` and `vael-fmt` Cargo features across `vjs`, `vjs-lite`, and `wasm32`. Since `v0.0.0-alpha.16`, [`vael:stdio`](/modules/vael-stdio/) is enabled by default on both native `vjs` and native `vjs-lite` (absent on `wasm32`).
 :::
 
 ## 1. Respecting Color Environment & `detectColorLevel()`
@@ -52,7 +52,7 @@ console.log(style("Deploy Gate", { bold: true, underline: true, fg: "brightWhite
 
 ## 3. Cursor Control, Screen Erase, Alt-Screen, OSC 8 & DEC 2026
 
-Use `vael:ansi` control sequences with [`vael:stdio`](/modules/vael-stdio/) (`stdout.writeSync` in `vjs`) or `vael:fmt`'s `printf` (both `vjs` and `vjs-lite`) to render progress bars, TUIs, and clickable terminal links without tearing:
+Use `vael:ansi` control sequences with [`vael:stdio`](/modules/vael-stdio/) (`stdout.writeSync` on native `vjs` and `vjs-lite`) or `vael:fmt`'s `printf` (all targets including `wasm32`) to render progress bars, TUIs, and clickable terminal links without tearing:
 
 - **Cursor movement & shape:** `cursorUp`, `cursorDown`, `cursorForward`, `cursorBack`, `cursorNextLine`, `cursorPrevLine`, `cursorHorizontalAbsolute`, `cursorTo(col, row?)`, `cursorMove(dx, dy?)`, `cursorHome()`, `cursorSave()`, `cursorRestore()`, `cursorHide()`, `cursorShow()`, `cursorShape(CursorShape.BAR)`.
 - **Erasing & alternate screen:** `eraseLine()`, `eraseLineToEnd()`, `eraseLineToStart()`, `eraseLines(n)`, `eraseScreen()`, `eraseScreenToEnd()`, `eraseScreenToStart()`, `eraseScrollback()`, `clearScreen()`, `scrollUp(n?)`, `scrollDown(n?)`, `enterAltScreen()`, `exitAltScreen()`, `enableLineWrap()`, `disableLineWrap()`.

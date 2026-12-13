@@ -28,7 +28,7 @@ console.log(constants.ENOENT, constants.SIGHUP, constants.F_OK);
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Constants (87)</div>
+<div class="vael-api-toc-cat">Constants (90)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#uv_udp_reuseaddr"><div class="vael-api-toc-name"><code>UV_UDP_REUSEADDR</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.13</span></span></div><div class="vael-api-toc-desc"></div></a>
 <a class="vael-api-toc-item" href="#sighup"><div class="vael-api-toc-name"><code>SIGHUP</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.13</span></span></div><div class="vael-api-toc-desc"></div></a>
@@ -113,6 +113,9 @@ console.log(constants.ENOENT, constants.SIGHUP, constants.F_OK);
 <a class="vael-api-toc-item" href="#rsa_pkcs1_padding"><div class="vael-api-toc-name"><code>RSA_PKCS1_PADDING</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.13</span></span></div><div class="vael-api-toc-desc"></div></a>
 <a class="vael-api-toc-item" href="#rsa_pkcs1_oaep_padding"><div class="vael-api-toc-name"><code>RSA_PKCS1_OAEP_PADDING</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.13</span></span></div><div class="vael-api-toc-desc"></div></a>
 <a class="vael-api-toc-item" href="#rsa_pkcs1_pss_padding"><div class="vael-api-toc-name"><code>RSA_PKCS1_PSS_PADDING</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.13</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#rsa_pss_saltlen_digest"><div class="vael-api-toc-name"><code>RSA_PSS_SALTLEN_DIGEST</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.13</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#rsa_pss_saltlen_max_sign"><div class="vael-api-toc-name"><code>RSA_PSS_SALTLEN_MAX_SIGN</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.13</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#rsa_pss_saltlen_auto"><div class="vael-api-toc-name"><code>RSA_PSS_SALTLEN_AUTO</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.13</span></span></div><div class="vael-api-toc-desc"></div></a>
 <a class="vael-api-toc-item" href="#point_conversion_compressed"><div class="vael-api-toc-name"><code>POINT_CONVERSION_COMPRESSED</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.13</span></span></div><div class="vael-api-toc-desc"></div></a>
 <a class="vael-api-toc-item" href="#point_conversion_uncompressed"><div class="vael-api-toc-name"><code>POINT_CONVERSION_UNCOMPRESSED</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.13</span></span></div><div class="vael-api-toc-desc"></div></a>
 <a class="vael-api-toc-item" href="#defaultcorecipherlist"><div class="vael-api-toc-name"><code>defaultCoreCipherList</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.13</span></span></div><div class="vael-api-toc-desc"></div></a>
@@ -542,6 +545,21 @@ console.log(constants.ENOENT, constants.SIGHUP, constants.F_OK);
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.13</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> RSA_PKCS1_PSS_PADDING: <span class="vael-tok-kw">number</span>;</code></pre>
 
+### RSA_PSS_SALTLEN_DIGEST
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.13</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> RSA_PSS_SALTLEN_DIGEST: <span class="vael-tok-kw">number</span>;</code></pre>
+
+### RSA_PSS_SALTLEN_MAX_SIGN
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.13</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> RSA_PSS_SALTLEN_MAX_SIGN: <span class="vael-tok-kw">number</span>;</code></pre>
+
+### RSA_PSS_SALTLEN_AUTO
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.13</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> RSA_PSS_SALTLEN_AUTO: <span class="vael-tok-kw">number</span>;</code></pre>
+
 ### POINT_CONVERSION_COMPRESSED
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.13</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -651,6 +669,9 @@ console.log(constants.ENOENT, constants.SIGHUP, constants.F_OK);
   RSA_PKCS1_PADDING: <span class="vael-tok-kw">number</span>;
   RSA_PKCS1_OAEP_PADDING: <span class="vael-tok-kw">number</span>;
   RSA_PKCS1_PSS_PADDING: <span class="vael-tok-kw">number</span>;
+  RSA_PSS_SALTLEN_DIGEST: <span class="vael-tok-kw">number</span>;
+  RSA_PSS_SALTLEN_MAX_SIGN: <span class="vael-tok-kw">number</span>;
+  RSA_PSS_SALTLEN_AUTO: <span class="vael-tok-kw">number</span>;
   POINT_CONVERSION_COMPRESSED: <span class="vael-tok-kw">number</span>;
   POINT_CONVERSION_UNCOMPRESSED: <span class="vael-tok-kw">number</span>;
   defaultCoreCipherList: <span class="vael-tok-kw">string</span>;

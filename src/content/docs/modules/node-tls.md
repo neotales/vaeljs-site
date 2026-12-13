@@ -12,10 +12,10 @@ unless `--no-node-compat` is passed.
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "node:tls"</code></span>
-    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span></div>
+    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
-  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default in <code>vjs</code>; absent in <code>vjs-lite</code>; disable with <code>--no-node-compat</code>)</div>
-
+  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default in <code>vjs</code> and native <code>vjs-lite</code>; disable with <code>--no-node-compat</code>)</div>
+  <div class="vael-api-note">TLS sockets (<code>rustls</code>) across <code>vjs</code> and zero-Tokio native <code>vjs-lite</code> (<code>HostReactor</code>); not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example
@@ -31,48 +31,48 @@ console.log(DEFAULT_MIN_VERSION, getCiphers().length);
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (5)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#checkserveridentity"><div class="vael-api-toc-name"><code>checkServerIdentity</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Verify that <code>cert</code> is valid for <code>hostname</code> according to RFC 6125 / SAN rules.</div></a>
-<a class="vael-api-toc-item" href="#connect"><div class="vael-api-toc-name"><code>connect</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Open an encrypted TLS client connection using <code>options</code>.</div></a>
-<a class="vael-api-toc-item" href="#createsecurecontext"><div class="vael-api-toc-name"><code>createSecureContext</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a reusable <code>SecureContext</code> from PEM certificates, keys, and TLS policy.</div></a>
-<a class="vael-api-toc-item" href="#createserver"><div class="vael-api-toc-name"><code>createServer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a new TLS <code>Server</code>.</div></a>
-<a class="vael-api-toc-item" href="#getciphers"><div class="vael-api-toc-name"><code>getCiphers</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the list of supported TLS cipher suite names in lowercase.</div></a>
+<a class="vael-api-toc-item" href="#checkserveridentity"><div class="vael-api-toc-name"><code>checkServerIdentity</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Verify that <code>cert</code> is valid for <code>hostname</code> according to RFC 6125 / SAN rules.</div></a>
+<a class="vael-api-toc-item" href="#connect"><div class="vael-api-toc-name"><code>connect</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Open an encrypted TLS client connection using <code>options</code>.</div></a>
+<a class="vael-api-toc-item" href="#createsecurecontext"><div class="vael-api-toc-name"><code>createSecureContext</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a reusable <code>SecureContext</code> from PEM certificates, keys, and TLS policy.</div></a>
+<a class="vael-api-toc-item" href="#createserver"><div class="vael-api-toc-name"><code>createServer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a new TLS <code>Server</code>.</div></a>
+<a class="vael-api-toc-item" href="#getciphers"><div class="vael-api-toc-name"><code>getCiphers</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the list of supported TLS cipher suite names in lowercase.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (2)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#tlssocket"><div class="vael-api-toc-name"><code>TLSSocket</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Encrypted duplex TLS socket wrapping a TCP or duplex stream.</div></a>
-<a class="vael-api-toc-item" href="#server"><div class="vael-api-toc-name"><code>Server</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">TLS-enabled TCP server accepting inbound <code>TLSSocket</code> connections.</div></a>
+<a class="vael-api-toc-item" href="#tlssocket"><div class="vael-api-toc-name"><code>TLSSocket</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Encrypted duplex TLS socket wrapping a TCP or duplex stream.</div></a>
+<a class="vael-api-toc-item" href="#server"><div class="vael-api-toc-name"><code>Server</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">TLS-enabled TCP server accepting inbound <code>TLSSocket</code> connections.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (8)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#peercertificate"><div class="vael-api-toc-name"><code>PeerCertificate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Decoded X.509 certificate metadata returned by <code>TLSSocket.getPeerCertificate()</code>.</div></a>
-<a class="vael-api-toc-item" href="#detailedpeercertificate"><div class="vael-api-toc-name"><code>DetailedPeerCertificate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Peer certificate including the issuing certificate chain when <code>detailed: true</code>.</div></a>
-<a class="vael-api-toc-item" href="#ciphernameandprotocol"><div class="vael-api-toc-name"><code>CipherNameAndProtocol</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Negotiated TLS cipher suite and protocol details.</div></a>
-<a class="vael-api-toc-item" href="#securecontext"><div class="vael-api-toc-name"><code>SecureContext</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Opaque secure context object created by <code>createSecureContext()</code>.</div></a>
-<a class="vael-api-toc-item" href="#securecontextoptions"><div class="vael-api-toc-name"><code>SecureContextOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>createSecureContext()</code>.</div></a>
-<a class="vael-api-toc-item" href="#tlssocketoptions"><div class="vael-api-toc-name"><code>TLSSocketOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new TLSSocket(socket, options)</code>.</div></a>
-<a class="vael-api-toc-item" href="#tlsoptions"><div class="vael-api-toc-name"><code>TlsOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>createServer()</code> and <code>new Server()</code>.</div></a>
-<a class="vael-api-toc-item" href="#connectionoptions"><div class="vael-api-toc-name"><code>ConnectionOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>tls.connect()</code>.</div></a>
+<a class="vael-api-toc-item" href="#peercertificate"><div class="vael-api-toc-name"><code>PeerCertificate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Decoded X.509 certificate metadata returned by <code>TLSSocket.getPeerCertificate()</code>.</div></a>
+<a class="vael-api-toc-item" href="#detailedpeercertificate"><div class="vael-api-toc-name"><code>DetailedPeerCertificate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Peer certificate including the issuing certificate chain when <code>detailed: true</code>.</div></a>
+<a class="vael-api-toc-item" href="#ciphernameandprotocol"><div class="vael-api-toc-name"><code>CipherNameAndProtocol</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Negotiated TLS cipher suite and protocol details.</div></a>
+<a class="vael-api-toc-item" href="#securecontext"><div class="vael-api-toc-name"><code>SecureContext</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Opaque secure context object created by <code>createSecureContext()</code>.</div></a>
+<a class="vael-api-toc-item" href="#securecontextoptions"><div class="vael-api-toc-name"><code>SecureContextOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>createSecureContext()</code>.</div></a>
+<a class="vael-api-toc-item" href="#tlssocketoptions"><div class="vael-api-toc-name"><code>TLSSocketOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new TLSSocket(socket, options)</code>.</div></a>
+<a class="vael-api-toc-item" href="#tlsoptions"><div class="vael-api-toc-name"><code>TlsOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>createServer()</code> and <code>new Server()</code>.</div></a>
+<a class="vael-api-toc-item" href="#connectionoptions"><div class="vael-api-toc-name"><code>ConnectionOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>tls.connect()</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#secureversion"><div class="vael-api-toc-name"><code>SecureVersion</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Supported TLS protocol version identifiers.</div></a>
+<a class="vael-api-toc-item" href="#secureversion"><div class="vael-api-toc-name"><code>SecureVersion</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Supported TLS protocol version identifiers.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Constants (5)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#default_ciphers"><div class="vael-api-toc-name"><code>DEFAULT_CIPHERS</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default cipher suite specification string.</div></a>
-<a class="vael-api-toc-item" href="#default_ecdh_curve"><div class="vael-api-toc-name"><code>DEFAULT_ECDH_CURVE</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default ECDH curve name.</div></a>
-<a class="vael-api-toc-item" href="#default_max_version"><div class="vael-api-toc-name"><code>DEFAULT_MAX_VERSION</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default maximum supported TLS version.</div></a>
-<a class="vael-api-toc-item" href="#default_min_version"><div class="vael-api-toc-name"><code>DEFAULT_MIN_VERSION</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default minimum supported TLS version.</div></a>
-<a class="vael-api-toc-item" href="#rootcertificates"><div class="vael-api-toc-name"><code>rootCertificates</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Bundled PEM-encoded root CA certificates trusted by default.</div></a>
+<a class="vael-api-toc-item" href="#default_ciphers"><div class="vael-api-toc-name"><code>DEFAULT_CIPHERS</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default cipher suite specification string.</div></a>
+<a class="vael-api-toc-item" href="#default_ecdh_curve"><div class="vael-api-toc-name"><code>DEFAULT_ECDH_CURVE</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default ECDH curve name.</div></a>
+<a class="vael-api-toc-item" href="#default_max_version"><div class="vael-api-toc-name"><code>DEFAULT_MAX_VERSION</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default maximum supported TLS version.</div></a>
+<a class="vael-api-toc-item" href="#default_min_version"><div class="vael-api-toc-name"><code>DEFAULT_MIN_VERSION</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default minimum supported TLS version.</div></a>
+<a class="vael-api-toc-item" href="#rootcertificates"><div class="vael-api-toc-name"><code>rootCertificates</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Bundled PEM-encoded root CA certificates trusted by default.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default export object providing the <code>node:tls</code> API.</div></a>
+<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default export object providing the <code>node:tls</code> API.</div></a>
 </div></div>
 </div>
 
@@ -80,7 +80,7 @@ console.log(DEFAULT_MIN_VERSION, getCiphers().length);
 
 ### checkServerIdentity
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> checkServerIdentity(hostname: <span class="vael-tok-kw">string</span>, cert: <a class="vael-type-link" href="#peercertificate">PeerCertificate</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">undefined</span>;</code></pre>
 
 Verify that `cert` is valid for `hostname` according to RFC 6125 / SAN rules.
@@ -102,7 +102,7 @@ const socket = connect(443, "example.com", () => {
 
 ### connect
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> connect(
   options: <a class="vael-type-link" href="#connectionoptions">ConnectionOptions</a>,
   secureConnectListener?: () =&gt; <span class="vael-tok-kw">void</span>,
@@ -156,7 +156,7 @@ const socket = connect(8443, { rejectUnauthorized: false }, () => {
 
 ### createSecureContext
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createSecureContext(options?: <a class="vael-type-link" href="#securecontextoptions">SecureContextOptions</a>): <a class="vael-type-link" href="#securecontext">SecureContext</a>;</code></pre>
 
 Create a reusable `SecureContext` from PEM certificates, keys, and TLS policy.
@@ -176,7 +176,7 @@ console.log(ctx.context !== undefined);
 
 ### createServer
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createServer(secureConnectionListener?: (socket: <a class="vael-type-link" href="#tlssocket">TLSSocket</a>) =&gt; <span class="vael-tok-kw">void</span>): <a class="vael-type-link" href="#server">Server</a>;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createServer(
   options: <a class="vael-type-link" href="#tlsoptions">TlsOptions</a>,
@@ -210,7 +210,7 @@ server.listen(0, "127.0.0.1");
 
 ### getCiphers
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getCiphers(): <span class="vael-tok-kw">string</span>[];</code></pre>
 
 Return the list of supported TLS cipher suite names in lowercase.
@@ -229,7 +229,7 @@ console.log(getCiphers().slice(0, 5));
 
 ### TLSSocket
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> TLSSocket {
   <span class="vael-tok-kw">readonly</span> encrypted: <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">readonly</span> authorized: <span class="vael-tok-kw">boolean</span>;
@@ -694,7 +694,7 @@ for await (const chunk of socket) {
 
 ### Server
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Server {
   <span class="vael-tok-kw">readonly</span> listening: <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">constructor</span>(secureConnectionListener?: (socket: <a class="vael-type-link" href="#tlssocket">TLSSocket</a>) =&gt; <span class="vael-tok-kw">void</span>);
@@ -1049,7 +1049,7 @@ import { createServer } from "node:tls";
 
 ### PeerCertificate
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> PeerCertificate {
   subject: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">string</span>[]&gt;;
   issuer: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">string</span>[]&gt;;
@@ -1070,7 +1070,7 @@ Decoded X.509 certificate metadata returned by `TLSSocket.getPeerCertificate()`.
 
 ### DetailedPeerCertificate
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> DetailedPeerCertificate <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#peercertificate">PeerCertificate</a> {
   issuerCertificate: <a class="vael-type-link" href="#detailedpeercertificate">DetailedPeerCertificate</a>;
 }</code></pre>
@@ -1081,7 +1081,7 @@ Peer certificate including the issuing certificate chain when `detailed: true`.
 
 ### CipherNameAndProtocol
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> CipherNameAndProtocol {
   name: <span class="vael-tok-kw">string</span>;
   standardName: <span class="vael-tok-kw">string</span>;
@@ -1094,7 +1094,7 @@ Negotiated TLS cipher suite and protocol details.
 
 ### SecureContext
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SecureContext {
   context: <span class="vael-tok-kw">unknown</span>;
 }</code></pre>
@@ -1105,7 +1105,7 @@ Opaque secure context object created by `createSecureContext()`.
 
 ### SecureContextOptions
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SecureContextOptions {
   ca?: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
   cert?: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
@@ -1142,7 +1142,7 @@ Options accepted by `createSecureContext()`.
 
 ### TLSSocketOptions
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> TLSSocketOptions <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#securecontextoptions">SecureContextOptions</a> {
   isServer?: <span class="vael-tok-kw">boolean</span>;
   server?: <a class="vael-type-link" href="#server">Server</a>;
@@ -1166,7 +1166,7 @@ Options accepted by `new TLSSocket(socket, options)`.
 
 ### TlsOptions
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> TlsOptions <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#securecontextoptions">SecureContextOptions</a> {
   handshakeTimeout?: <span class="vael-tok-kw">number</span>;
   requestCert?: <span class="vael-tok-kw">boolean</span>;
@@ -1191,7 +1191,7 @@ Options accepted by `createServer()` and `new Server()`.
 
 ### ConnectionOptions
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ConnectionOptions <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#securecontextoptions">SecureContextOptions</a> {
   host?: <span class="vael-tok-kw">string</span>;
   port?: <span class="vael-tok-kw">number</span>;
@@ -1213,7 +1213,7 @@ Options accepted by `tls.connect()`.
 
 ### SecureVersion
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> SecureVersion = <span class="vael-tok-str">&quot;TLSv1.3&quot;</span> | <span class="vael-tok-str">&quot;TLSv1.2&quot;</span> | <span class="vael-tok-str">&quot;TLSv1.1&quot;</span> | <span class="vael-tok-str">&quot;TLSv1&quot;</span>;</code></pre>
 
 Supported TLS protocol version identifiers.
@@ -1222,35 +1222,35 @@ Supported TLS protocol version identifiers.
 
 ### DEFAULT_CIPHERS
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> DEFAULT_CIPHERS: <span class="vael-tok-kw">string</span>;</code></pre>
 
 Default cipher suite specification string.
 
 ### DEFAULT_ECDH_CURVE
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> DEFAULT_ECDH_CURVE: <span class="vael-tok-kw">string</span>;</code></pre>
 
 Default ECDH curve name.
 
 ### DEFAULT_MAX_VERSION
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> DEFAULT_MAX_VERSION: <a class="vael-type-link" href="#secureversion">SecureVersion</a>;</code></pre>
 
 Default maximum supported TLS version.
 
 ### DEFAULT_MIN_VERSION
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> DEFAULT_MIN_VERSION: <a class="vael-type-link" href="#secureversion">SecureVersion</a>;</code></pre>
 
 Default minimum supported TLS version.
 
 ### rootCertificates
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> rootCertificates: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[];</code></pre>
 
 Bundled PEM-encoded root CA certificates trusted by default.
@@ -1259,7 +1259,7 @@ Bundled PEM-encoded root CA certificates trusted by default.
 
 ### default export
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">const</span> _default: {
   <span class="vael-tok-cmt">/** Default cipher string. @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> DEFAULT_CIPHERS: <span class="vael-tok-kw">string</span>;

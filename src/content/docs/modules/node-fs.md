@@ -15,7 +15,7 @@ default unless `--no-node-compat` is passed.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-  <div class="vael-api-note">Both synchronous <code>*Sync</code> APIs and <code>fs.promises</code> (<code>FsPromises</code>) work on <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code>); not available on <code>wasm32</code>.</div>
+  <div class="vael-api-note">Synchronous <code>*Sync</code> APIs, descriptor and file callbacks (<code>read</code>, <code>write</code>, <code>close</code>, <code>fstat</code>, <code>fsync</code>, <code>ftruncate</code>, <code>truncate</code>, <code>symlink</code>, <code>readlink</code>, <code>chmod</code>, <code>cp</code>), and <code>fs.promises</code> (<code>FsPromises</code>) work on <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code>), including read-only VFS access to verified <code>npm:</code> packages; not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example
@@ -32,7 +32,7 @@ rmSync("/tmp/vael-fs-demo", { recursive: true, force: true });
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (48)</div>
+<div class="vael-api-toc-cat">Functions (60)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#readfilesync"><div class="vael-api-toc-name"><code>readFileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously read the entire contents of <code>path</code> as bytes.</div></a>
 <a class="vael-api-toc-item" href="#writefilesync"><div class="vael-api-toc-name"><code>writeFileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously write <code>data</code> to <code>path</code>, replacing the file if it already exists.</div></a>
@@ -72,6 +72,18 @@ rmSync("/tmp/vael-fs-demo", { recursive: true, force: true });
 <a class="vael-api-toc-item" href="#stat"><div class="vael-api-toc-name"><code>stat</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Asynchronously stat <code>path</code> and invoke <code>callback(err, stats)</code>.</div></a>
 <a class="vael-api-toc-item" href="#lstat"><div class="vael-api-toc-name"><code>lstat</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Asynchronously lstat <code>path</code> and invoke <code>callback(err, stats)</code>.</div></a>
 <a class="vael-api-toc-item" href="#mkdir"><div class="vael-api-toc-name"><code>mkdir</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Asynchronously create a directory and invoke <code>callback(err)</code>.</div></a>
+<a class="vael-api-toc-item" href="#open"><div class="vael-api-toc-name"><code>open</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Open <code>path</code> and pass its numeric descriptor to the callback. The caller must close the descriptor. Mode affects only Unix file creation....</div></a>
+<a class="vael-api-toc-item" href="#read"><div class="vael-api-toc-name"><code>read</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Read at most <code>length</code> bytes into <code>buffer</code>, starting at the given byte <code>offset</code>. An explicit non-negative file position leaves the descrip...</div></a>
+<a class="vael-api-toc-item" href="#write"><div class="vael-api-toc-name"><code>write</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Write bytes from a view. The callback receives the count and the original view. A non-negative file position leaves the descriptor cursor...</div></a>
+<a class="vael-api-toc-item" href="#close"><div class="vael-api-toc-name"><code>close</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Close an open descriptor. Do not reuse the descriptor after requesting close. Without a callback, an I/O error is thrown asynchronously.</div></a>
+<a class="vael-api-toc-item" href="#fstat"><div class="vael-api-toc-name"><code>fstat</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Report metadata for an open descriptor.</div></a>
+<a class="vael-api-toc-item" href="#fsync"><div class="vael-api-toc-name"><code>fsync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Flush a descriptor's pending writes to storage.</div></a>
+<a class="vael-api-toc-item" href="#ftruncate"><div class="vael-api-toc-name"><code>ftruncate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Resize an open writable file, defaulting to zero bytes.</div></a>
+<a class="vael-api-toc-item" href="#truncate"><div class="vael-api-toc-name"><code>truncate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Truncate a file to zero bytes.</div></a>
+<a class="vael-api-toc-item" href="#symlink"><div class="vael-api-toc-name"><code>symlink</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a symbolic link at <code>path</code>.</div></a>
+<a class="vael-api-toc-item" href="#readlink"><div class="vael-api-toc-name"><code>readlink</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Read a symbolic link target as a UTF-8 string.</div></a>
+<a class="vael-api-toc-item" href="#chmod"><div class="vael-api-toc-name"><code>chmod</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Change file permissions using a number or octal string.</div></a>
+<a class="vael-api-toc-item" href="#cp"><div class="vael-api-toc-name"><code>cp</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Copy a file, replacing an existing destination by default.</div></a>
 <a class="vael-api-toc-item" href="#readdir"><div class="vael-api-toc-name"><code>readdir</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Asynchronously read a directory and invoke <code>callback(err, names)</code>.</div></a>
 <a class="vael-api-toc-item" href="#access"><div class="vael-api-toc-name"><code>access</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Asynchronously test access and invoke <code>callback(err)</code>.</div></a>
 <a class="vael-api-toc-item" href="#mkdtemp"><div class="vael-api-toc-name"><code>mkdtemp</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Asynchronously create a unique temporary directory and invoke <code>callback(err, dir)</code>.</div></a>
@@ -89,13 +101,19 @@ rmSync("/tmp/vael-fs-demo", { recursive: true, force: true });
 <a class="vael-api-toc-item" href="#dirent"><div class="vael-api-toc-name"><code>Dirent</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Directory entry returned by <code>readdirSync</code> / <code>readdir</code> with <code>withFileTypes: true</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (14)</div>
+<div class="vael-api-toc-cat">Interfaces (20)</div>
 <div class="vael-api-toc-grid">
+<a class="vael-api-toc-item" href="#writefileoptions"><div class="vael-api-toc-name"><code>WriteFileOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">File write options. Mode applies only on Unix when a file is created and is filtered by the process umask.</div></a>
+<a class="vael-api-toc-item" href="#mkdiroptions"><div class="vael-api-toc-name"><code>MkdirOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Directory creation options. Mode applies to each newly created directory. Inherited options are ignored; own option reads can invoke gett...</div></a>
 <a class="vael-api-toc-item" href="#stats"><div class="vael-api-toc-name"><code>Stats</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">File metadata returned by <code>statSync</code>, <code>lstatSync</code>, <code>stat</code>, and <code>lstat</code>.</div></a>
 <a class="vael-api-toc-item" href="#fsconstants"><div class="vael-api-toc-name"><code>FsConstants</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Filesystem access and copy mode constants.</div></a>
 <a class="vael-api-toc-item" href="#abortsignallike"><div class="vael-api-toc-name"><code>AbortSignalLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Minimal abort-signal contract accepted by <code>watch()</code>.</div></a>
 <a class="vael-api-toc-item" href="#readsyncoptions"><div class="vael-api-toc-name"><code>ReadSyncOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>readSync()</code>.</div></a>
-<a class="vael-api-toc-item" href="#cpoptions"><div class="vael-api-toc-name"><code>CpOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>cpSync()</code> and <code>promises.cp()</code>.</div></a>
+<a class="vael-api-toc-item" href="#cpoptions"><div class="vael-api-toc-name"><code>CpOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>cpSync()</code>, <code>cp()</code>, and <code>promises.cp()</code>.</div></a>
+<a class="vael-api-toc-item" href="#readoptions"><div class="vael-api-toc-name"><code>ReadOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Byte range and file position for a callback-based descriptor read.</div></a>
+<a class="vael-api-toc-item" href="#writeoptions"><div class="vael-api-toc-name"><code>WriteOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Write a byte range from an existing view. Inherited options are ignored.</div></a>
+<a class="vael-api-toc-item" href="#promisifiedread"><div class="vael-api-toc-name"><code>PromisifiedRead</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Overloads returned by <code>promisify(read)</code>.</div></a>
+<a class="vael-api-toc-item" href="#promisifiedwrite"><div class="vael-api-toc-name"><code>PromisifiedWrite</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Overloads returned by <code>promisify(write)</code>.</div></a>
 <a class="vael-api-toc-item" href="#readstreamoptions"><div class="vael-api-toc-name"><code>ReadStreamOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>createReadStream()</code>.</div></a>
 <a class="vael-api-toc-item" href="#writestreamoptions"><div class="vael-api-toc-name"><code>WriteStreamOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>createWriteStream()</code>.</div></a>
 <a class="vael-api-toc-item" href="#readstream"><div class="vael-api-toc-name"><code>ReadStream</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Readable file stream returned by <code>createReadStream()</code>.</div></a>
@@ -107,13 +125,14 @@ rmSync("/tmp/vael-fs-demo", { recursive: true, force: true });
 <a class="vael-api-toc-item" href="#fspromises"><div class="vael-api-toc-name"><code>FsPromises</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Promise-based filesystem API exposed as <code>fs.promises</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Type Aliases (6)</div>
+<div class="vael-api-toc-cat">Type Aliases (7)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#textencoding"><div class="vael-api-toc-name"><code>TextEncoding</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Supported text encodings for filesystem string operations.</div></a>
 <a class="vael-api-toc-item" href="#pathinput"><div class="vael-api-toc-name"><code>PathInput</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Filesystem path string, UTF-8 <code>Uint8Array</code> / <code>Buffer</code>, or <code>file://</code> URL-like object.</div></a>
 <a class="vael-api-toc-item" href="#pathlike"><div class="vael-api-toc-name"><code>PathLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Alias of PathInput. Accepts a string, <code>Uint8Array</code> / <code>Buffer</code>, or <code>file://</code> URL.</div></a>
 <a class="vael-api-toc-item" href="#timelike"><div class="vael-api-toc-name"><code>TimeLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Timestamp accepted by <code>utimes</code> / <code>utimesSync</code>: a <code>Date</code>, a finite Unix-seconds number (fractional seconds allowed), or a numeric string.</div></a>
 <a class="vael-api-toc-item" href="#fscallback"><div class="vael-api-toc-name"><code>FsCallback</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Node-style callback invoked with an error or a result.</div></a>
+<a class="vael-api-toc-item" href="#transfercallback"><div class="vael-api-toc-name"><code>TransferCallback</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Transfer completion; I/O failure reports an error, zero bytes, and the original input.</div></a>
 <a class="vael-api-toc-item" href="#watchlistener"><div class="vael-api-toc-name"><code>WatchListener</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Listener callback invoked by <code>fs.watch()</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -166,11 +185,11 @@ console.log(text.length);
 ### writeFileSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> writeFileSync(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>, options?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> }): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> writeFileSync(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>, options?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously write `data` to `path`, replacing the file if it already exists.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination filesystem path or <code>file://</code> URL.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code></td><td>String or byte view to write.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> }</code></td><td>Encoding for string <code>data</code> (default <code>&quot;utf8&quot;</code>) or options object.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination filesystem path or <code>file://</code> URL.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code></td><td>String or byte view to write.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a></code></td><td>Encoding for string <code>data</code> (default <code>&quot;utf8&quot;</code>) or options object.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -188,11 +207,11 @@ console.log(readFileSync("/tmp/vael-note.txt", "utf8"));
 ### appendFileSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> appendFileSync(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>, options?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> }): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> appendFileSync(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>, options?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously append `data` to `path`, creating the file if it does not exist.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination filesystem path or <code>file://</code> URL.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code></td><td>String or byte view to append.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> }</code></td><td>Encoding for string <code>data</code> (default <code>&quot;utf8&quot;</code>) or options object.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination filesystem path or <code>file://</code> URL.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code></td><td>String or byte view to append.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a></code></td><td>Encoding for string <code>data</code> (default <code>&quot;utf8&quot;</code>) or options object.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -314,11 +333,11 @@ console.log(file && file.name, file && file.parentPath);
 ### mkdirSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> mkdirSync(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: { recursive?: <span class="vael-tok-kw">boolean</span> }): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> mkdirSync(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#mkdiroptions">MkdirOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously create a directory at `path`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Directory path or <code>file://</code> URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ recursive?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Set <code>recursive: true</code> to create missing parent directories and succeed if already present.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Directory path or <code>file://</code> URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#mkdiroptions">MkdirOptions</a></code></td><td>Set <code>recursive: true</code> to create missing parent directories and succeed if already present.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -618,11 +637,11 @@ closeSync(fd);
 ### fstatSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> fstatSync(fd: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#stats">Stats</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> fstatSync(fd: <span class="vael-tok-kw">number</span>, options?: { <span class="vael-tok-kw">bigint</span>?: <span class="vael-tok-kw">false</span> } | <span class="vael-tok-kw">null</span>): <a class="vael-type-link" href="#stats">Stats</a>;</code></pre>
 
 Synchronously return `Stats` for open file descriptor `fd`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Open file descriptor returned by <code>openSync</code>.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Open file descriptor returned by <code>openSync</code>.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">bigint</span>?: <span class="vael-tok-kw">false</span> } | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#stats">Stats</a></code> — <code>Stats</code> metadata for <code>fd</code>.</div></div>
 
@@ -799,11 +818,15 @@ chmodSync("/tmp/vael-cli.sh", 0o755);
 ### cpSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> cpSync(src: <a class="vael-type-link" href="#pathinput">PathInput</a>, dest: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: <a class="vael-type-link" href="#cpoptions">CpOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> cpSync(src: <a class="vael-type-link" href="#pathinput">PathInput</a>, dest: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" target="_blank" rel="noopener">Omit</a>&lt;<a class="vael-type-link" href="#cpoptions">CpOptions</a>, <span class="vael-tok-str">&quot;filter&quot;</span>&gt; &amp; {
+  filter?: (source: <span class="vael-tok-kw">string</span>, destination: <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">boolean</span>;
+}): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously copy files or directories from `src` to `dest`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>src</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Source file or directory path.</td></tr><tr><td><code>dest</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination path.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#cpoptions">CpOptions</a></code></td><td>Optional copy behavior (<code>recursive</code>, <code>force</code>, <code>filter</code>, etc.).</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>src</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Source file or directory path.</td></tr><tr><td><code>dest</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination path.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" target="_blank" rel="noopener">Omit</a>&lt;<a class="vael-type-link" href="#cpoptions">CpOptions</a>, <span class="vael-tok-str">&quot;filter&quot;</span>&gt; &amp; {
+    filter?: (source: <span class="vael-tok-kw">string</span>, destination: <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">boolean</span>;
+  }</code></td><td>Optional copy behavior (<code>recursive</code>, <code>force</code>, <code>filter</code>, etc.).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -965,13 +988,13 @@ readFile("/tmp/vael-cb.txt", { encoding: "utf8" }, (err, text) => {
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> writeFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;
-<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> writeFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, options: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> }, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> writeFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, options: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Asynchronously write a file and invoke `callback(err)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>writeFile(path, data, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination path, <code>Uint8Array</code> / <code>Buffer</code>, or <code>file://</code> URL.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>String or byte view to write.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td>Node-style callback. Called as <code>callback(null)</code> on success.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>writeFile(path, data, options, callback)</code></div><p>Asynchronously write a file with options and invoke <code>callback(err)</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination path, <code>Uint8Array</code> / <code>Buffer</code>, or <code>file://</code> URL.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>String or byte view to write.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> }</code></td><td>Encoding or options object.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td>Node-style callback.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>writeFile(path, data, options, callback)</code></div><p>Asynchronously write a file with options and invoke <code>callback(err)</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination path, <code>Uint8Array</code> / <code>Buffer</code>, or <code>file://</code> URL.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>String or byte view to write.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a></code></td><td>Encoding or options object.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td>Node-style callback.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code</code> <code>&quot;ERR_INVALID_ARG_TYPE&quot;</code> when <code>callback</code> is not a function.</li><li><code>Error</code> — asynchronously via <code>callback</code> with <code>code</code> <code>&quot;ENOENT&quot;</code>, <code>&quot;EACCES&quot;</code>, <code>&quot;EISDIR&quot;</code>, <code>&quot;EINVAL&quot;</code>, or <code>&quot;EIO&quot;</code>. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.<br><br>asynchronously via <code>callback</code> with <code>code</code> <code>&quot;ENOENT&quot;</code>, <code>&quot;EACCES&quot;</code>, <code>&quot;EINVAL&quot;</code>, or <code>&quot;EIO&quot;</code>. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li></ul></div>
 
@@ -997,13 +1020,13 @@ writeFile("/tmp/vael-out.txt", "hello", "utf8", (err) => {
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> appendFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;
-<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> appendFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, options: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> }, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> appendFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, options: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Asynchronously append to a file and invoke `callback(err)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>appendFile(path, data, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination path, <code>Uint8Array</code> / <code>Buffer</code>, or <code>file://</code> URL.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>String or byte view to append.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td>Node-style callback. Called as <code>callback(null)</code> on success.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>appendFile(path, data, options, callback)</code></div><p>Asynchronously append to a file with options and invoke <code>callback(err)</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination path, <code>Uint8Array</code> / <code>Buffer</code>, or <code>file://</code> URL.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>String or byte view to append.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> }</code></td><td>Encoding or options object.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td>Node-style callback.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>appendFile(path, data, options, callback)</code></div><p>Asynchronously append to a file with options and invoke <code>callback(err)</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination path, <code>Uint8Array</code> / <code>Buffer</code>, or <code>file://</code> URL.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>String or byte view to append.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a></code></td><td>Encoding or options object.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td>Node-style callback.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code</code> <code>&quot;ERR_INVALID_ARG_TYPE&quot;</code> when <code>callback</code> is not a function.</li><li><code>Error</code> — asynchronously via <code>callback</code> with <code>code</code> <code>&quot;ENOENT&quot;</code>, <code>&quot;EACCES&quot;</code>, <code>&quot;EISDIR&quot;</code>, <code>&quot;EINVAL&quot;</code>, or <code>&quot;EIO&quot;</code>. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.<br><br>asynchronously via <code>callback</code> with <code>code</code> <code>&quot;ENOENT&quot;</code>, <code>&quot;EACCES&quot;</code>, <code>&quot;EINVAL&quot;</code>, or <code>&quot;EIO&quot;</code>. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li></ul></div>
 
@@ -1093,7 +1116,7 @@ lstat("/tmp", {}, (err, info) => {
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> mkdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, callback: (err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
-<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> mkdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options: { recursive?: <span class="vael-tok-kw">boolean</span> }, callback: (err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> mkdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#mkdiroptions">MkdirOptions</a>, callback: (err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Asynchronously create a directory and invoke `callback(err)`.
 
@@ -1101,7 +1124,7 @@ Success calls `callback(null)` with `arguments.length === 1`. No created path is
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>mkdir(path, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Directory path, <code>Uint8Array</code> / <code>Buffer</code>, or <code>file://</code> URL.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Node-style callback. Invoked as <code>(err: Error | null) =&gt; void</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>mkdir(path, options, callback)</code></div><p>Asynchronously create a directory with options and invoke <code>callback(err)</code>.<br><br>Success calls <code>callback(null)</code> with <code>arguments.length === 1</code>, including when <code>recursive</code> is true. Unlike Node, a created path is not passed, because <code>mkdirSync</code> returns <code>undefined</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Directory path, <code>Uint8Array</code> / <code>Buffer</code>, or <code>file://</code> URL.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline">{ recursive?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Set <code>recursive: true</code> to create parents.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Node-style callback. Invoked as <code>(err: Error | null) =&gt; void</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>mkdir(path, options, callback)</code></div><p>Asynchronously create a directory with options and invoke <code>callback(err)</code>.<br><br>Success calls <code>callback(null)</code> with <code>arguments.length === 1</code>, including when <code>recursive</code> is true. Unlike Node, a created path is not passed, because <code>mkdirSync</code> returns <code>undefined</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Directory path, <code>Uint8Array</code> / <code>Buffer</code>, or <code>file://</code> URL.</td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#mkdiroptions">MkdirOptions</a></code></td><td>Set <code>recursive: true</code> to create parents.</td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Node-style callback. Invoked as <code>(err: Error | null) =&gt; void</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code</code> <code>&quot;ERR_INVALID_ARG_TYPE&quot;</code> when <code>callback</code> is not a function, or when <code>path</code> has an invalid type. Path type errors throw synchronously.<br><br>with <code>code</code> <code>&quot;ERR_INVALID_ARG_VALUE&quot;</code> when a buffer path is not valid UTF-8 or contains a NUL byte. Throws synchronously.</li><li><code>Error</code> — asynchronously via <code>callback</code> with <code>code</code> <code>&quot;EEXIST&quot;</code>, <code>&quot;ENOENT&quot;</code>, <code>&quot;EACCES&quot;</code>, <code>&quot;EINVAL&quot;</code>, or <code>&quot;EIO&quot;</code>. Available on <code>vjs</code> and native <code>vjs-lite</code>. Not available on <code>wasm32</code>.</li></ul></div>
 
@@ -1121,6 +1144,415 @@ import { mkdir } from "node:fs";
 mkdir("/tmp/vael-cb-dir/nested", { recursive: true }, (err) => {
   console.log(err);
 });
+```
+
+### open
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> open(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, flags: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span>, mode: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span>, callback: (err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, fd: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> open(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, flags: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span>, callback: (err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, fd: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> open(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, callback: (err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, fd: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Open `path` and pass its numeric descriptor to the callback. The caller
+must close the descriptor. Mode affects only Unix file creation.
+Invalid argument types and invalid modes throw synchronously without
+invoking the callback; filesystem I/O errors are delivered to the callback.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>open(path, flags, mode, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>flags</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>mode</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, fd: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>open(path, flags, callback)</code></div><p>Open with the default creation mode and report the descriptor by callback. Invalid argument types throw synchronously without invoking the callback; I/O errors are delivered to the callback. The caller must close a returned descriptor.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>flags</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, fd: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>open(path, callback)</code></div><p>Open for reading and report the descriptor by callback. Invalid argument types throw synchronously without invoking the callback; I/O errors are delivered to the callback. The caller must close a returned descriptor.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, fd: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for an invalid callback, path type, flags type, or mode type or octal string.<br><br>for an invalid callback, path type, or flags type.<br><br>for an invalid callback or path type.</li><li><code>RangeError</code> — if <code>mode</code> is not an unsigned 32-bit integer.</li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { closeSync, open } from "node:fs";
+open("note.txt", "wx", 0o600, (error, fd) => {
+  if (error) throw error;
+  closeSync(fd);
+});
+```
+
+```ts
+import { closeSync, open } from "node:fs";
+open("note.txt", "r", (error, fd) => {
+  if (!error) closeSync(fd);
+});
+```
+
+```ts
+import { closeSync, open } from "node:fs";
+open("note.txt", (error, fd) => {
+  if (!error) closeSync(fd);
+});
+```
+
+### read
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> read&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, offset: <span class="vael-tok-kw">number</span>, length: <span class="vael-tok-kw">number</span>, position: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>, callback: <a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> read&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, callback: <a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> read&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, options: <a class="vael-type-link" href="#readoptions">ReadOptions</a> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>, callback: <a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> read&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, options: <a class="vael-type-link" href="#readoptions">ReadOptions</a> &amp; { buffer: T }, callback: <a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> read(fd: <span class="vael-tok-kw">number</span>, options: (<a class="vael-type-link" href="#readoptions">ReadOptions</a> &amp; { buffer?: <span class="vael-tok-kw">undefined</span> }) | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>, callback: <a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;<a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a>&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> read(fd: <span class="vael-tok-kw">number</span>, callback: <a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;<a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a>&gt;): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Read at most `length` bytes into `buffer`, starting at the given byte `offset`.
+An explicit non-negative file position leaves the descriptor cursor unchanged.
+The callback receives the original view and the byte count (zero at EOF).
+Invalid arguments throw synchronously; I/O errors are reported asynchronously.
+`util.promisify(read)` resolves to `{ bytesRead, buffer }`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>read(fd, buffer, offset, length, position, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>length</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>position</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>read(fd, buffer, callback)</code></div><p>Read into the supplied view from the current file cursor.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>read(fd, buffer, options, callback)</code></div><p>Read into the supplied view with optional byte range and file position.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readoptions">ReadOptions</a> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 4 — <code>read(fd, options, callback)</code></div><p>Read into the view specified by the options. Inherited options are ignored.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readoptions">ReadOptions</a> &amp; { buffer: T }</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 5 — <code>read(fd, options, callback)</code></div><p>Read into a newly allocated 16 KiB <code>Buffer</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline">(<a class="vael-type-link" href="#readoptions">ReadOptions</a> &amp; { buffer?: <span class="vael-tok-kw">undefined</span> }) | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;<a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 6 — <code>read(fd, callback)</code></div><p>Read from the current cursor into a newly allocated 16 KiB <code>Buffer</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;<a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { close, openSync, read } from "node:fs";
+const fd = openSync("note.txt", "r");
+read(fd, new Uint8Array(16), 0, 16, null, (error, count) => {
+  close(fd);
+  if (error) throw error;
+  console.log(count);
+});
+```
+
+```ts
+import { close, openSync, read } from "node:fs";
+const fd = openSync("note.txt", "r");
+read(fd, new Uint8Array(8), () => close(fd));
+```
+
+```ts
+import { close, openSync, read } from "node:fs";
+const fd = openSync("note.txt", "r");
+read(fd, new Uint8Array(8), { position: 4n }, () => close(fd));
+```
+
+```ts
+import { close, openSync, read } from "node:fs";
+const fd = openSync("note.txt", "r");
+read(fd, { buffer: new Uint8Array(8), length: 2 }, () => close(fd));
+```
+
+```ts
+import { close, openSync, read } from "node:fs";
+const fd = openSync("note.txt", "r");
+read(fd, { length: 2, position: 0 }, () => close(fd));
+```
+
+```ts
+import { close, openSync, read } from "node:fs";
+const fd = openSync("note.txt", "r");
+read(fd, () => close(fd));
+```
+
+### write
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> write&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, offset: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span>, length: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span>, position: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>, callback: <a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> write&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, offset: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span>, length: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span>, callback: <a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> write&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, offset: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span>, callback: <a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> write&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, options: <a class="vael-type-link" href="#writeoptions">WriteOptions</a> | <span class="vael-tok-kw">null</span>, callback: <a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> write&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, callback: <a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> write(fd: <span class="vael-tok-kw">number</span>, text: <span class="vael-tok-kw">string</span>, position: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>, encoding: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>, callback: <a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;<span class="vael-tok-kw">string</span>&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> write(fd: <span class="vael-tok-kw">number</span>, text: <span class="vael-tok-kw">string</span>, position: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>, callback: <a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;<span class="vael-tok-kw">string</span>&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> write(fd: <span class="vael-tok-kw">number</span>, text: <span class="vael-tok-kw">string</span>, callback: <a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;<span class="vael-tok-kw">string</span>&gt;): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Write bytes from a view. The callback receives the count and the original view.
+A non-negative file position leaves the descriptor cursor unchanged except
+in append mode. `util.promisify(write)` resolves to `{ bytesWritten, buffer }`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>write(fd, buffer, offset, length, position, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>length</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>position</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>write(fd, buffer, offset, length, callback)</code></div><p>Write from a byte range in a view at the current file cursor.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>length</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>write(fd, buffer, offset, callback)</code></div><p>Write from a byte offset in a view to the current file cursor.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 4 — <code>write(fd, buffer, options, callback)</code></div><p>Write from a view with optional byte range and file position.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#writeoptions">WriteOptions</a> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 5 — <code>write(fd, buffer, callback)</code></div><p>Write the entire view at the current file cursor.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;T&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 6 — <code>write(fd, text, position, encoding, callback)</code></div><p>Encode and write a string. The callback receives the count and the original string.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>position</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 7 — <code>write(fd, text, position, callback)</code></div><p>Write a UTF-8 string at the specified file position.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>position</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 8 — <code>write(fd, text, callback)</code></div><p>Write a UTF-8 string at the current file cursor.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transfercallback">TransferCallback</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { close, openSync, write } from "node:fs";
+const fd = openSync("note.txt", "r+");
+write(fd, Uint8Array.of(65, 66), 0, 1, 0, () => close(fd));
+```
+
+```ts
+import { close, openSync, write } from "node:fs";
+const fd = openSync("note.txt", "r+");
+write(fd, Uint8Array.of(65, 66), 1, 1, () => close(fd));
+```
+
+```ts
+import { close, openSync, write } from "node:fs";
+const fd = openSync("note.txt", "r+");
+write(fd, Uint8Array.of(65, 66), 1, () => close(fd));
+```
+
+```ts
+import { close, openSync, write } from "node:fs";
+const fd = openSync("note.txt", "r+");
+write(fd, Uint8Array.of(65), { position: 0 }, () => close(fd));
+```
+
+```ts
+import { close, openSync, write } from "node:fs";
+const fd = openSync("note.txt", "r+");
+write(fd, Uint8Array.of(65), () => close(fd));
+```
+
+```ts
+import { close, openSync, write } from "node:fs";
+const fd = openSync("note.txt", "r+");
+write(fd, "41", 0, "hex", () => close(fd));
+```
+
+```ts
+import { close, openSync, write } from "node:fs";
+const fd = openSync("note.txt", "r+");
+write(fd, "A", 0, () => close(fd));
+```
+
+```ts
+import { close, openSync, write } from "node:fs";
+const fd = openSync("note.txt", "r+");
+write(fd, "A", () => close(fd));
+```
+
+### close
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> close(fd: <span class="vael-tok-kw">number</span>, callback?: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Close an open descriptor. Do not reuse the descriptor after requesting close.
+Without a callback, an I/O error is thrown asynchronously.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { close, openSync } from "node:fs";
+close(openSync("note.txt", "r"), (error) => { if (error) throw error; });
+```
+
+### fstat
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> fstat(fd: <span class="vael-tok-kw">number</span>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>&lt;<a class="vael-type-link" href="#stats">Stats</a>&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> fstat(fd: <span class="vael-tok-kw">number</span>, options: { <span class="vael-tok-kw">bigint</span>?: <span class="vael-tok-kw">false</span> } | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>&lt;<a class="vael-type-link" href="#stats">Stats</a>&gt;): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Report metadata for an open descriptor.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>fstat(fd, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a>&lt;<a class="vael-type-link" href="#stats">Stats</a>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>fstat(fd, options, callback)</code></div><p>Report numeric metadata for an open descriptor. <code>bigint: true</code> is unsupported.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">bigint</span>?: <span class="vael-tok-kw">false</span> } | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a>&lt;<a class="vael-type-link" href="#stats">Stats</a>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { close, fstat, openSync } from "node:fs";
+const fd = openSync("note.txt", "r");
+fstat(fd, (error, info) => { close(fd); if (!error) console.log(info?.size); });
+```
+
+```ts
+import { close, fstat, openSync } from "node:fs";
+const fd = openSync("note.txt", "r");
+fstat(fd, {}, (error, info) => { close(fd); if (!error) console.log(info?.size); });
+```
+
+### fsync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> fsync(fd: <span class="vael-tok-kw">number</span>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Flush a descriptor's pending writes to storage.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { close, fsync, openSync } from "node:fs";
+const fd = openSync("note.txt", "r+");
+fsync(fd, (error) => { close(fd); if (error) throw error; });
+```
+
+### ftruncate
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> ftruncate(fd: <span class="vael-tok-kw">number</span>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> ftruncate(fd: <span class="vael-tok-kw">number</span>, length: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Resize an open writable file, defaulting to zero bytes.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>ftruncate(fd, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>ftruncate(fd, length, callback)</code></div><p>Resize an open writable file. Negative lengths are treated as zero.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>length</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { close, ftruncate, openSync } from "node:fs";
+const fd = openSync("note.txt", "r+");
+ftruncate(fd, (error) => { close(fd); if (error) throw error; });
+```
+
+```ts
+import { close, ftruncate, openSync } from "node:fs";
+const fd = openSync("note.txt", "r+");
+ftruncate(fd, 12, (error) => { close(fd); if (error) throw error; });
+```
+
+### truncate
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> truncate(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> truncate(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, length: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Truncate a file to zero bytes.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>truncate(path, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>truncate(path, length, callback)</code></div><p>Resize a file. Negative lengths are treated as zero.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>length</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { truncate } from "node:fs";
+truncate("note.txt", (error) => { if (error) throw error; });
+```
+
+```ts
+import { truncate } from "node:fs";
+truncate("note.txt", 12, (error) => { if (error) throw error; });
+```
+
+### symlink
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> symlink(target: <a class="vael-type-link" href="#pathinput">PathInput</a>, path: <a class="vael-type-link" href="#pathinput">PathInput</a>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> symlink(target: <a class="vael-type-link" href="#pathinput">PathInput</a>, path: <a class="vael-type-link" href="#pathinput">PathInput</a>, <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;dir&quot;</span> | <span class="vael-tok-str">&quot;file&quot;</span> | <span class="vael-tok-str">&quot;junction&quot;</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Create a symbolic link at `path`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>symlink(target, path, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>target</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>symlink(target, path, type, callback)</code></div><p>Create a symbolic link with a platform-specific link type.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>target</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;dir&quot;</span> | <span class="vael-tok-str">&quot;file&quot;</span> | <span class="vael-tok-str">&quot;junction&quot;</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { symlink } from "node:fs";
+symlink("note.txt", "note-link", (error) => { if (error) throw error; });
+```
+
+```ts
+import { symlink } from "node:fs";
+symlink("note.txt", "note-link", "file", (error) => { if (error) throw error; });
+```
+
+### readlink
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> readlink(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>&lt;<span class="vael-tok-kw">string</span>&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> readlink(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> } | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>&lt;<span class="vael-tok-kw">string</span>&gt;): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> readlink(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options: <span class="vael-tok-str">&quot;buffer&quot;</span> | { encoding: <span class="vael-tok-str">&quot;buffer&quot;</span> }, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>&lt;<a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a>&gt;): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Read a symbolic link target as a UTF-8 string.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>readlink(path, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>readlink(path, options, callback)</code></div><p>Read a symbolic link target as a string using the requested encoding.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> } | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>readlink(path, options, callback)</code></div><p>Read a symbolic link target into a <code>Buffer</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;buffer&quot;</span> | { encoding: <span class="vael-tok-str">&quot;buffer&quot;</span> }</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a>&lt;<a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { readlink } from "node:fs";
+readlink("note-link", (error, target) => { if (!error) console.log(target); });
+```
+
+```ts
+import { readlink } from "node:fs";
+readlink("note-link", "utf8", (error, target) => { if (!error) console.log(target); });
+```
+
+```ts
+import { readlink } from "node:fs";
+readlink("note-link", "buffer", (error, target) => { if (!error) console.log(target?.length); });
+```
+
+### chmod
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> chmod(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, mode: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Change file permissions using a number or octal string.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>mode</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { chmod } from "node:fs";
+chmod("note.txt", 0o600, (error) => { if (error) throw error; });
+```
+
+### cp
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> cp(src: <a class="vael-type-link" href="#pathinput">PathInput</a>, dest: <a class="vael-type-link" href="#pathinput">PathInput</a>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> cp(src: <a class="vael-type-link" href="#pathinput">PathInput</a>, dest: <a class="vael-type-link" href="#pathinput">PathInput</a>, options: <a class="vael-type-link" href="#cpoptions">CpOptions</a> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>, callback: <a class="vael-type-link" href="#fscallback">FsCallback</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Copy a file, replacing an existing destination by default.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>cp(src, dest, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>src</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>dest</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>cp(src, dest, options, callback)</code></div><p>Copy with options, including recursive copying and an optional filter. On runtimes without native async filesystem support the filter must return a boolean.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>src</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>dest</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#cpoptions">CpOptions</a> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#fscallback">FsCallback</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { cp } from "node:fs";
+cp("note.txt", "copy.txt", (error) => { if (error) throw error; });
+```
+
+```ts
+import { cp } from "node:fs";
+cp("notes", "archive", { recursive: true, force: false },
+  (error) => { if (error) throw error; });
 ```
 
 ### readdir
@@ -1517,6 +1949,32 @@ console.log(links.length);
 
 ## Interfaces
 
+### WriteFileOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> WriteFileOptions {
+  encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span>;
+  mode?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span>;
+}</code></pre>
+
+File write options. Mode applies only on Unix when a file is created and
+is filtered by the process umask.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span></code></td><td>Encoding for string data (default UTF-8).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></td></tr><tr><td><code>mode</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span></code></td><td>Creation mode as a number or octal string (default <code>0o666</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></td></tr></tbody></table></div>
+
+### MkdirOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> MkdirOptions {
+  recursive?: <span class="vael-tok-kw">boolean</span>;
+  mode?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span>;
+}</code></pre>
+
+Directory creation options. Mode applies to each newly created directory.
+Inherited options are ignored; own option reads can invoke getters or proxy traps.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>recursive</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Also create missing parents (default <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></td></tr><tr><td><code>mode</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span></code></td><td>Unix creation mode, filtered by the process umask (default <code>0o777</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></td></tr></tbody></table></div>
+
 ### Stats
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1768,9 +2226,170 @@ Options accepted by `readSync()`.
   verbatimSymlinks?: <span class="vael-tok-kw">boolean</span>;
 }</code></pre>
 
-Options accepted by `cpSync()` and `promises.cp()`.
+Options accepted by `cpSync()`, `cp()`, and `promises.cp()`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>dereference</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Dereference symbolic links during copy.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>errorOnExist</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Throw <code>ERR_FS_CP_EEXIST</code> when <code>force</code> is <code>false</code> and target exists.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>filter</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(source: <span class="vael-tok-kw">string</span>, destination: <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">boolean</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></td><td>Filter predicate <code>(src, dest) =&gt; boolean | Promise&lt;boolean&gt;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>force</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Overwrite existing files (default <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>recursive</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Copy directories recursively (default <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>preserveTimestamps</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Preserve file timestamps when <code>true</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>verbatimSymlinks</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Preserve symlink behavior without following links.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+
+### ReadOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ReadOptions {
+  offset?: <span class="vael-tok-kw">number</span>;
+  length?: <span class="vael-tok-kw">number</span>;
+  position?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">null</span>;
+}</code></pre>
+
+Byte range and file position for a callback-based descriptor read.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Byte offset within the view (default <code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>length</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum bytes to read (default <code>buffer.byteLength - offset</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>position</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">null</span></code></td><td><code>null</code>, <code>undefined</code>, or <code>-1</code> uses and advances the current file cursor.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+
+### WriteOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> WriteOptions {
+  offset?: <span class="vael-tok-kw">number</span>;
+  length?: <span class="vael-tok-kw">number</span>;
+  position?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>;
+}</code></pre>
+
+Write a byte range from an existing view. Inherited options are ignored.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Byte offset within the view (default <code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>length</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum bytes to write (default <code>buffer.byteLength - offset</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>position</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span></code></td><td><code>null</code>, <code>undefined</code>, or <code>-1</code> uses and advances the current file cursor.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+
+### PromisifiedRead
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> PromisifiedRead {
+  &lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, offset: <span class="vael-tok-kw">number</span>, length: <span class="vael-tok-kw">number</span>, position: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesRead: <span class="vael-tok-kw">number</span>; buffer: T }&gt;;
+  &lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, options?: <a class="vael-type-link" href="#readoptions">ReadOptions</a> | <span class="vael-tok-kw">null</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesRead: <span class="vael-tok-kw">number</span>; buffer: T }&gt;;
+  &lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, options: <a class="vael-type-link" href="#readoptions">ReadOptions</a> &amp; { buffer: T }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesRead: <span class="vael-tok-kw">number</span>; buffer: T }&gt;;
+  (fd: <span class="vael-tok-kw">number</span>, options?: (<a class="vael-type-link" href="#readoptions">ReadOptions</a> &amp; { buffer?: <span class="vael-tok-kw">undefined</span> }) | <span class="vael-tok-kw">null</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesRead: <span class="vael-tok-kw">number</span>; buffer: <a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a> }&gt;;
+}</code></pre>
+
+Overloads returned by `promisify(read)`.
+
+<div class="vael-api-sublabel">Call Signature</div>
+<pre class="vael-sig"><code>&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, offset: <span class="vael-tok-kw">number</span>, length: <span class="vael-tok-kw">number</span>, position: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesRead: <span class="vael-tok-kw">number</span>; buffer: T }&gt;;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>length</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>position</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesRead: <span class="vael-tok-kw">number</span>; buffer: T }&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { close, openSync, read } from "node:fs";
+import { promisify } from "node:util";
+const fd = openSync("note.txt", "r");
+try { await promisify(read)(fd, new Uint8Array(8), 0, 8, 0n); } finally { close(fd); }
+```
+
+<div class="vael-api-sublabel">Call Signature</div>
+<pre class="vael-sig"><code>&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, options?: <a class="vael-type-link" href="#readoptions">ReadOptions</a> | <span class="vael-tok-kw">null</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesRead: <span class="vael-tok-kw">number</span>; buffer: T }&gt;;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readoptions">ReadOptions</a> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesRead: <span class="vael-tok-kw">number</span>; buffer: T }&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { close, openSync, read } from "node:fs";
+import { promisify } from "node:util";
+const fd = openSync("note.txt", "r");
+try { await promisify(read)(fd, new Uint8Array(8), { position: 1 }); } finally { close(fd); }
+```
+
+<div class="vael-api-sublabel">Call Signature</div>
+<pre class="vael-sig"><code>&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, options: <a class="vael-type-link" href="#readoptions">ReadOptions</a> &amp; { buffer: T }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesRead: <span class="vael-tok-kw">number</span>; buffer: T }&gt;;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readoptions">ReadOptions</a> &amp; { buffer: T }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesRead: <span class="vael-tok-kw">number</span>; buffer: T }&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { close, openSync, read } from "node:fs";
+import { promisify } from "node:util";
+const fd = openSync("note.txt", "r");
+try { await promisify(read)(fd, { buffer: new Uint8Array(8) }); } finally { close(fd); }
+```
+
+<div class="vael-api-sublabel">Call Signature</div>
+<pre class="vael-sig"><code>(fd: <span class="vael-tok-kw">number</span>, options?: (<a class="vael-type-link" href="#readoptions">ReadOptions</a> &amp; { buffer?: <span class="vael-tok-kw">undefined</span> }) | <span class="vael-tok-kw">null</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesRead: <span class="vael-tok-kw">number</span>; buffer: <a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a> }&gt;;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(<a class="vael-type-link" href="#readoptions">ReadOptions</a> &amp; { buffer?: <span class="vael-tok-kw">undefined</span> }) | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesRead: <span class="vael-tok-kw">number</span>; buffer: <a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a> }&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { close, openSync, read } from "node:fs";
+import { promisify } from "node:util";
+const fd = openSync("note.txt", "r");
+try { await promisify(read)(fd); } finally { close(fd); }
+```
+
+### PromisifiedWrite
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> PromisifiedWrite {
+  &lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, offset?: <span class="vael-tok-kw">number</span>, length?: <span class="vael-tok-kw">number</span>, position?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesWritten: <span class="vael-tok-kw">number</span>; buffer: T }&gt;;
+  &lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, options: <a class="vael-type-link" href="#writeoptions">WriteOptions</a> | <span class="vael-tok-kw">null</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesWritten: <span class="vael-tok-kw">number</span>; buffer: T }&gt;;
+  (fd: <span class="vael-tok-kw">number</span>, text: <span class="vael-tok-kw">string</span>, position?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>, encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesWritten: <span class="vael-tok-kw">number</span>; buffer: <span class="vael-tok-kw">string</span> }&gt;;
+}</code></pre>
+
+Overloads returned by `promisify(write)`.
+
+<div class="vael-api-sublabel">Call Signature</div>
+<pre class="vael-sig"><code>&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, offset?: <span class="vael-tok-kw">number</span>, length?: <span class="vael-tok-kw">number</span>, position?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesWritten: <span class="vael-tok-kw">number</span>; buffer: T }&gt;;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>length</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>position</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesWritten: <span class="vael-tok-kw">number</span>; buffer: T }&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { close, openSync, write } from "node:fs";
+import { promisify } from "node:util";
+const fd = openSync("note.txt", "r+");
+try { await promisify(write)(fd, Uint8Array.of(65), 0, 1, 0); } finally { close(fd); }
+```
+
+<div class="vael-api-sublabel">Call Signature</div>
+<pre class="vael-sig"><code>&lt;T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>&gt;(fd: <span class="vael-tok-kw">number</span>, buffer: T, options: <a class="vael-type-link" href="#writeoptions">WriteOptions</a> | <span class="vael-tok-kw">null</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesWritten: <span class="vael-tok-kw">number</span>; buffer: T }&gt;;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#writeoptions">WriteOptions</a> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesWritten: <span class="vael-tok-kw">number</span>; buffer: T }&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { close, openSync, write } from "node:fs";
+import { promisify } from "node:util";
+const fd = openSync("note.txt", "r+");
+try { await promisify(write)(fd, Uint8Array.of(65), { position: 0 }); } finally { close(fd); }
+```
+
+<div class="vael-api-sublabel">Call Signature</div>
+<pre class="vael-sig"><code>(fd: <span class="vael-tok-kw">number</span>, text: <span class="vael-tok-kw">string</span>, position?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>, encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesWritten: <span class="vael-tok-kw">number</span>; buffer: <span class="vael-tok-kw">string</span> }&gt;;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>position</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ bytesWritten: <span class="vael-tok-kw">number</span>; buffer: <span class="vael-tok-kw">string</span> }&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { close, openSync, write } from "node:fs";
+import { promisify } from "node:util";
+const fd = openSync("note.txt", "r+");
+try { await promisify(write)(fd, "41", 0, "hex"); } finally { close(fd); }
+```
 
 ### ReadStreamOptions
 
@@ -2691,13 +3310,13 @@ import { promises } from "node:fs";
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> FsPromises {
   readFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: { encoding?: <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span> } | <span class="vael-tok-kw">null</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
   readFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding: <a class="vael-type-link" href="#textencoding">TextEncoding</a> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;;
-  writeFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>, options?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
-  appendFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>, options?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  writeFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>, options?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  appendFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>, options?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
   stat(path: <a class="vael-type-link" href="#pathinput">PathInput</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#stats">Stats</a>&gt;;
   lstat(path: <a class="vael-type-link" href="#pathinput">PathInput</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#stats">Stats</a>&gt;;
   readdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: { withFileTypes?: <span class="vael-tok-kw">false</span>; recursive?: <span class="vael-tok-kw">boolean</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>[]&gt;;
   readdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options: { withFileTypes: <span class="vael-tok-kw">true</span>; recursive?: <span class="vael-tok-kw">boolean</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dirent">Dirent</a>[]&gt;;
-  mkdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: { recursive?: <span class="vael-tok-kw">boolean</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  mkdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#mkdiroptions">MkdirOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
   rm(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: { recursive?: <span class="vael-tok-kw">boolean</span>; force?: <span class="vael-tok-kw">boolean</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
   unlink(path: <a class="vael-type-link" href="#pathinput">PathInput</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
   rename(oldPath: <a class="vael-type-link" href="#pathinput">PathInput</a>, newPath: <a class="vael-type-link" href="#pathinput">PathInput</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
@@ -2758,11 +3377,11 @@ console.log(text.length);
 #### FsPromises.writeFile
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code>writeFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>, options?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+<pre class="vael-sig"><code>writeFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>, options?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Asynchronously write `data` to `path`, replacing the file if it already exists.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination filesystem path or <code>file://</code> URL.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code></td><td>String or byte view to write.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> }</code></td><td>Encoding for string <code>data</code> (default <code>&quot;utf8&quot;</code>) or options object.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination filesystem path or <code>file://</code> URL.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code></td><td>String or byte view to write.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a></code></td><td>Encoding for string <code>data</code> (default <code>&quot;utf8&quot;</code>) or options object.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise resolving when the write completes.</div></div>
 
@@ -2779,11 +3398,11 @@ await promises.writeFile("/tmp/vael-out.txt", "hello", "utf8");
 #### FsPromises.appendFile
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code>appendFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>, options?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+<pre class="vael-sig"><code>appendFile(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, data: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a>, options?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Asynchronously append `data` to `path`, creating the file if it does not exist.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination filesystem path or <code>file://</code> URL.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code></td><td>String or byte view to append.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | { encoding?: <a class="vael-type-link" href="#textencoding">TextEncoding</a> | <span class="vael-tok-kw">null</span> }</code></td><td>Encoding for string <code>data</code> (default <code>&quot;utf8&quot;</code>) or options object.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Destination filesystem path or <code>file://</code> URL.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a></code></td><td>String or byte view to append.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#textencoding">TextEncoding</a> | <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a></code></td><td>Encoding for string <code>data</code> (default <code>&quot;utf8&quot;</code>) or options object.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise resolving when the append completes.</div></div>
 
@@ -2876,11 +3495,11 @@ console.log(entries.map((e) => e.name));
 #### FsPromises.mkdir
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code>mkdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: { recursive?: <span class="vael-tok-kw">boolean</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+<pre class="vael-sig"><code>mkdir(path: <a class="vael-type-link" href="#pathinput">PathInput</a>, options?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#mkdiroptions">MkdirOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Asynchronously create a directory at `path`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Directory path or <code>file://</code> URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ recursive?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Set <code>recursive: true</code> to create missing parent directories and ignore existing directories.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#pathinput">PathInput</a></code></td><td>Directory path or <code>file://</code> URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#mkdiroptions">MkdirOptions</a></code></td><td>Set <code>recursive: true</code> to create missing parent directories and ignore existing directories.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Promise resolving when the directory exists.</div></div>
 
@@ -3270,6 +3889,13 @@ Available on `vjs` and native `vjs-lite`. Not available on `wasm32`.
 
 Node-style callback invoked with an error or a result.
 
+### TransferCallback
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> TransferCallback&lt;T&gt; = (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, bytes: <span class="vael-tok-kw">number</span>, buffer: T) =&gt; <span class="vael-tok-kw">void</span>;</code></pre>
+
+Transfer completion; I/O failure reports an error, zero bytes, and the original input.
+
 ### WatchListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -3329,30 +3955,54 @@ Promise-based filesystem API (`node:fs/promises`).
   mkdtempSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#mkdtempsync">mkdtempSync</a>;
   <span class="vael-tok-cmt">/** Synchronously open a file descriptor. @since 0.0.0-alpha.2 */</span>
   openSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#opensync">openSync</a>;
+  <span class="vael-tok-cmt">/** Open a file descriptor and report it by callback. @since 0.0.0-alpha.16 */</span>
+  open: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#open">open</a>;
   <span class="vael-tok-cmt">/** Synchronously read from a file descriptor. @since 0.0.0-alpha.2 */</span>
   readSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#readsync">readSync</a>;
+  <span class="vael-tok-cmt">/** Callback-based descriptor read. */</span>
+  read: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#read">read</a>;
   <span class="vael-tok-cmt">/** Synchronously write to a file descriptor. @since 0.0.0-alpha.2 */</span>
   writeSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#writesync">writeSync</a>;
+  <span class="vael-tok-cmt">/** Callback-based descriptor write. */</span>
+  write: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#write">write</a>;
   <span class="vael-tok-cmt">/** Synchronously close a file descriptor. @since 0.0.0-alpha.2 */</span>
   closeSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#closesync">closeSync</a>;
+  <span class="vael-tok-cmt">/** Asynchronously close a descriptor. */</span>
+  close: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#close">close</a>;
   <span class="vael-tok-cmt">/** Synchronously stat an open file descriptor. @since 0.0.0-alpha.2 */</span>
   fstatSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#fstatsync">fstatSync</a>;
+  <span class="vael-tok-cmt">/** Asynchronously stat a descriptor. */</span>
+  fstat: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#fstat">fstat</a>;
   <span class="vael-tok-cmt">/** Synchronously flush a file descriptor to disk. @since 0.0.0-alpha.2 */</span>
   fsyncSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#fsyncsync">fsyncSync</a>;
+  <span class="vael-tok-cmt">/** Asynchronously flush a descriptor. */</span>
+  fsync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#fsync">fsync</a>;
   <span class="vael-tok-cmt">/** Synchronously truncate an open file descriptor. @since 0.0.0-alpha.2 */</span>
   ftruncateSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#ftruncatesync">ftruncateSync</a>;
+  <span class="vael-tok-cmt">/** Asynchronously resize a descriptor's file. */</span>
+  ftruncate: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#ftruncate">ftruncate</a>;
   <span class="vael-tok-cmt">/** Synchronously truncate a file path. @since 0.0.0-alpha.2 */</span>
   truncateSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#truncatesync">truncateSync</a>;
+  <span class="vael-tok-cmt">/** Asynchronously resize a file. */</span>
+  truncate: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#truncate">truncate</a>;
   <span class="vael-tok-cmt">/** Synchronously test file accessibility. @since 0.0.0-alpha.2 */</span>
   accessSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#accesssync">accessSync</a>;
   <span class="vael-tok-cmt">/** Synchronously create a symbolic link. @since 0.0.0-alpha.2 */</span>
   symlinkSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#symlinksync">symlinkSync</a>;
+  <span class="vael-tok-cmt">/** Asynchronously create a symbolic link. */</span>
+  symlink: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#symlink">symlink</a>;
   <span class="vael-tok-cmt">/** Synchronously read a symbolic link target. @since 0.0.0-alpha.2 */</span>
   readlinkSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#readlinksync">readlinkSync</a>;
+  <span class="vael-tok-cmt">/** Asynchronously read a symbolic link target. */</span>
+  readlink: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#readlink">readlink</a>;
   <span class="vael-tok-cmt">/** Synchronously change file permissions. @since 0.0.0-alpha.2 */</span>
   chmodSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#chmodsync">chmodSync</a>;
+  <span class="vael-tok-cmt">/** Asynchronously change file permissions. */</span>
+  chmod: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#chmod">chmod</a>;
   <span class="vael-tok-cmt">/** Synchronously copy files or directories. @since 0.0.0-alpha.2 */</span>
   cpSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#cpsync">cpSync</a>;
+  <span class="vael-tok-cmt">/** Asynchronously copy a file or tree. */</span>
+  cp: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#cp">cp</a>;
   <span class="vael-tok-cmt">/** Open a readable file stream. @since 0.0.0-alpha.2 */</span>
   createReadStream: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createreadstream">createReadStream</a>;
   <span class="vael-tok-cmt">/** Open a writable file stream. @since 0.0.0-alpha.2 */</span>

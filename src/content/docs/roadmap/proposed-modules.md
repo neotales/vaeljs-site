@@ -1,15 +1,15 @@
 ---
 title: "Module Contracts & Roadmap Status"
-description: Module shipping status through VaelJS v0.0.0-alpha.15, including the async-first filesystem API and Wasm support.
+description: Module shipping status through VaelJS v0.0.0-alpha.16, including 50 V8 / 49 Lite node:* modules, cross-engine vael:stdio, and Wasm support.
 ---
 
-This page tracks VaelJS standard-library contracts and ecosystem tooling through **`v0.0.0-alpha.15`**. Earlier rollout milestones stay on the [Public Roadmap](/roadmap/). Links below point to the current generated API reference.
+This page tracks VaelJS standard-library contracts and ecosystem tooling through **`v0.0.0-alpha.16`**. Earlier rollout milestones stay on the [Public Roadmap](/roadmap/). Links below point to the current generated API reference.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>Roadmap Status Key</code></span>
     <div class="vael-api-pills">
-      <span class="vael-pill vael-pill-both">Shipped as of v0.0.0-alpha.15</span>
+      <span class="vael-pill vael-pill-both">Shipped as of v0.0.0-alpha.16</span>
       <span class="vael-pill vael-pill-since">Opt-in Cargo feature</span>
       <span class="vael-pill vael-pill-kind">Gated / Deferred</span>
     </div>
@@ -17,7 +17,12 @@ This page tracks VaelJS standard-library contracts and ecosystem tooling through
   <div class="vael-api-feature">Every heavier module remains compile-time opt-outable via Cargo features so minimal <code>vjs</code> and <code>vjs-lite</code> embeddings stay lean.</div>
 </div>
 
-## Shipped (`v0.0.0-alpha.15`) — Async-First Filesystem
+## Shipped (`v0.0.0-alpha.16`) — Expanded `node:*`, Lite Networking, `vael:stdio` & Tooling
+
+- **50 V8 / 49 Lite `node:*` modules:** V8 [`node:http2`](/modules/node-http2/) server (`allowHTTP1`), Lite zero-Tokio [`node:net`](/modules/node-net/)/[`tls`](/modules/node-tls/)/[`dns`](/modules/node-dns/)/[`http`](/modules/node-http/)/[`https`](/modules/node-https/)/[`dgram`](/modules/node-dgram/), confined [`node:vm`](/modules/node-vm/), [`node:test`](/modules/node-test/) + [`reporters`](/modules/node-test-reporters/), [`node:sys`](/modules/node-sys/), [`node:punycode`](/modules/node-punycode/), V8 [`node:sqlite`](/modules/node-sqlite/), [`node:v8`](/modules/node-v8/) serialization, asymmetric WebCrypto, and `node:fs` descriptor callbacks.
+- **Cross-engine [`vael:stdio`](/modules/vael-stdio/), `vael:ssh` in-memory SFTP & `stderr`, `--local-cjs-root`, and JSR guide:** Default `vael:stdio` on `vjs-lite`, `Vael.getBuiltInModule("node:*")` + [Publishing JSR Packages](/guides/jsr-publishing/), `vael.jsonc` `compat`, and `vaeljs-rquickjs-core@0.0.0-alpha.0` TLA & RegExp `/v` fixes. See the [alpha.16 release notes](/blog/release-v0-0-0-alpha-16/).
+
+## Shipped (`v0.0.0-alpha.15`, Historical) — Async-First Filesystem
 
 [`vael:fs`](/modules/vael-fs/) now offers async I/O with explicit `*Sync` variants on both native engines and in the Wasm playground with `virtual-fs`. See the [migration guide](/blog/release-v0-0-0-alpha-15/#breaking-changes-and-migration-guide) for removed APIs and replacements.
 

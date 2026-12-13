@@ -32,6 +32,13 @@ In each directory `vael.jsonc` is checked first, then `vael.json`. A nearer `vae
   // Expand workspace member directories deterministically
   "workspaces": ["packages/*"],
 
+  // Optional per-project compatibility defaults (v0.0.0-alpha.16)
+  "compat": {
+    "nodeCompat": true,
+    "nodeGlobals": false,
+    "npmCjs": true
+  },
+
   // Deno-style tasks (v0.0.0-alpha.12). No env field.
   "tasks": {
     "build": "vjs build.vts",
@@ -57,6 +64,7 @@ In each directory `vael.jsonc` is checked first, then `vael.json`. A nearer `vae
 | `imports` | No | Object mapping exact keys or trailing-`/` prefixes to local paths or canonical schemes, max 1,024 entries. Bare targets are rejected. |
 | `workspaces` | No | Array of member directory patterns expanded deterministically by `Workspace::load`. Members do not inherit root `tasks`. |
 | `tasks` | No | Object of up to 256 tasks (`v0.0.0-alpha.12`). String shorthand or `{ command, description?, dependencies?, cwd? }`. Unknown keys, including `env` and `dotenv`, are rejected. |
+| `compat` | No | Optional runtime compatibility defaults (`v0.0.0-alpha.16`): boolean `nodeCompat`, `nodeGlobals`, and `npmCjs`. Workspace members overlay individual keys; overridden by `VAELJS_NODE_GLOBALS` and CLI flags (`--no-config` skips discovery). |
 | `include` / `exclude` | No | Arrays of up to 256 relative glob strings (syntax-checked only; not applied at runtime). |
 | `db` | No | Non-secret database and migration metadata (`driver`, `host`, `port`, `database`, `user`, `passwordEnv`, `tls`, `tlsMode`, `caFile`, `migrationsDir`, `table`, `schema`, `module`, `managedObjects`, `lockTimeoutMs`, `baselineVersion`, `bindings`). Plaintext `password`, `url`, and inline URL credentials are rejected (`SecretInManifest`). |
 
@@ -82,7 +90,7 @@ When running a local file, `vjs` and `vjs-lite` search upward from the entry fil
 
 ## Tasks (`v0.0.0-alpha.12`+)
 
-`vjs tasks` lists tasks from `vael.jsonc` / `vael.json` plus the nearest `package.json` `"scripts"` map. `vjs tasks <name>` and top-level shorthand (`vjs build`) run. A regular file of that name wins over shorthand. Reserved names run only as `vjs tasks <name>`. A `vael` task wins over a same-named `package.json` script, and a script never shadows a built-in subcommand or a file. Scripts are read as strict JSON (comments and trailing commas are not scripts), a `package.json` over 1 MiB is rejected, and no lifecycle hook is executed. See [Commands & Flags](/cli/commands/#tasks-tasks).
+`vjs tasks` lists tasks from `vael.jsonc` / `vael.json` plus the nearest `package.json` `"scripts"` map. `vjs tasks <name>` (or the optional `vjs tasks run <name>` alias when no file or task named `run` exists) and top-level shorthand (`vjs build`) run. A regular file of that name wins over shorthand. Reserved names run only as `vjs tasks <name>`. A `vael` task wins over a same-named `package.json` script, and a script never shadows a built-in subcommand or a file. Scripts are read as strict JSON (comments and trailing commas are not scripts), a `package.json` over 1 MiB is rejected, and no lifecycle hook is executed. See [Commands & Flags](/cli/commands/#tasks-tasks).
 
 | Rule | Limit |
 | --- | --- |

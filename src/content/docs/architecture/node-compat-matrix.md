@@ -1,13 +1,13 @@
 ---
 title: "Node.js Compatibility Matrix"
-description: VaelJS alpha.14 ships 43 node:* modules on vjs and 36 on native vjs-lite, default Web globals, opt-in Node globals, and measured Top-100/500/1000 npm scorecards.
+description: VaelJS alpha.16 ships 50 node:* modules on vjs and 49 on native vjs-lite, default Web globals, opt-in Node globals, and measured Top-100/500/1000 npm scorecards.
 ---
 
-VaelJS provides an **opt-outable automation and npm interoperability layer**, not a drop-in Node.js clone. This reference describes **`v0.0.0-alpha.14`**. All `node:*` modules are native-only; none ship in the browser Wasm playground.
+VaelJS provides an **opt-outable automation and npm interoperability layer**, not a drop-in Node.js clone. This reference describes **`v0.0.0-alpha.16`**. All `node:*` modules are native-only; none ship in the browser Wasm playground.
 
 ## Opt-In Node Globals
 
-**Web/WinterCG globals are enabled by default on both native engines.** `--node-globals`, `VAELJS_NODE_GLOBALS=1`, or `RuntimeOptions::with_node_globals(true)` adds only **`global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate`**. Those five are off by default. `--no-node-globals` overrides the environment without removing Web globals. `--no-node-compat` suppresses both layers and all `node:*` modules; combining it with `--node-globals` is a startup error.
+**Web/WinterCG globals are enabled by default on both native engines.** `--node-globals`, `VAELJS_NODE_GLOBALS=1`, or `RuntimeOptions::with_node_globals(true)` adds only **`global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate`**. Those five are off by default. `--no-node-globals` overrides the environment without removing Web globals. `--no-node-compat` disables `node:*` modules, Node globals, npm CommonJS, and the additional WinterCG globals while keeping native `TextEncoder`, `TextDecoder`, and the WebCrypto subset (random values, UUIDs, SHA-2 digests, and raw HMAC import, sign, and verify; QuickJS requires `vael-crypto` or `node-compat` for WebCrypto). Combining `--no-node-compat` with `--node-globals` is a startup error.
 
 | Default Web group           | Names                                                                                                         |
 |-----------------------------|---------------------------------------------------------------------------------------------------------------|
@@ -24,7 +24,7 @@ Lite timers require the `timers` feature. **Global `fetch` permits loopback/priv
 
 ## `wasm32` and engine internals
 
-The existing Wasm playground artifact stays at **32 `vael:*` modules**, with no `node:*` modules. Its global surface is not expanded by this native release.
+The Wasm playground artifact (rebuilt at `v0.0.0-alpha.16` with `vaeljs-rquickjs-core@0.0.0-alpha.0`) stays at **32 `vael:*` modules**, with no `node:*` modules or Web global expansion.
 
 `globalThis.Deno` and `globalThis.__bootstrap` remain hidden on V8; private engine ops are not public APIs.
 
@@ -34,123 +34,95 @@ The audit universe is the 72 Node.js 22/24 built-in specifiers used by the proje
 
 | Classification                 | Count |      `vjs` | Native `vjs-lite` | `wasm32` |
 |--------------------------------|------:|-----------:|------------------:|---------:|
-| Shipped                        |    43 |         43 |                36 |        0 |
-| Not planned, public            |    15 |          0 |                 0 |        0 |
+| Shipped                        |    50 |         50 |                49 |        0 |
+| Not planned, public            |     8 |          0 |                 0 |        0 |
 | Not planned, private internals |    14 |          0 |                 0 |        0 |
-| Total audited                  |    72 | 43 shipped |        36 shipped |        0 |
+| Total audited                  |    72 | 50 shipped |        49 shipped |        0 |
 
 ## Architectural Invariants
 
-1. **Canonical specifiers:** User ESM imports use exact `node:*` specifiers unless explicitly mapped. Confined npm CommonJS has its own builtin resolution. `node:*` modules are not part of `Vael.getBuiltInModulesList()`.
+1. **Canonical specifiers:** User ESM imports use exact `node:*` specifiers unless explicitly mapped. Confined npm CommonJS has its own builtin resolution. When Node compatibility is enabled, `Vael.getBuiltInModulesList()` includes registered `node:*` specifiers and `Vael.getBuiltInModule("node:*")` returns the module object on both native engines.
 2. **Web defaults, Node opt-in:** Web globals are default; only the five Node-specific globals above need `--node-globals`. It never installs global `require`.
-3. **Strict user ESM, confined npm CommonJS:** Entry scripts stay ESM-only. CommonJS inside resolved `npm:` graphs is enabled by default; `--no-npm-cjs` rejects it. `createRequire()` is confined to the package graph or an embedder-authorized local root, not arbitrary filesystem loading. Synchronous `require(esm)` cannot synchronously execute an asynchronous module graph.
-4. **Native addons and loader hooks are excluded:** `.node`, `node:vm`, and arbitrary `module.register()` hooks are not supported.
-5. **Lite profile boundaries remain:** Default QuickJS uses a zero-Tokio `HostReactor`, worker pool, and timer queue. It does not ship the V8 networking modules; worker threads are real OS threads on both engines.
-6. **Opt-outable compatibility:** `node-compat` is default-on on native builds; `--no-node-compat` disables it per invocation. HTTP/2 additionally uses the default-on `node-http2` feature on `vjs`.
+3. **Strict user ESM, confined npm CommonJS:** Entry scripts stay ESM-only. CommonJS inside resolved `npm:` graphs is enabled by default; `--no-npm-cjs` rejects it. `createRequire()` is confined to the package graph or an opt-in `--local-cjs-root <dir>` (`RuntimeOptions::with_local_cjs_root`), not arbitrary filesystem loading. Synchronous `require(esm)` cannot synchronously execute an asynchronous module graph.
+4. **Native addons and loader hooks are excluded:** `.node` native addons and arbitrary `module.register()` hooks are not supported. `node:vm` provides main-realm compilation on both engines and bounded QuickJS guest realms, and is explicitly **not** a hostile-code security boundary.
+5. **Lite profile boundaries remain:** Default QuickJS uses a zero-Tokio `HostReactor`, worker pool, and timer queue—now powering zero-Tokio `node:net`, `node:tls`, `node:dns`, `node:dns/promises`, `node:http`, `node:https`, and `node:dgram` (`node:http2` exposes settings/exports only without wire transport; `node:sqlite` is V8-only). Worker threads are real OS threads on both engines.
+6. **Opt-outable compatibility:** `node-compat` is default-on on native builds; `--no-node-compat` disables `node:*` modules, Node globals, npm CJS, and extra WinterCG globals while keeping native `TextEncoder`, `TextDecoder`, and the WebCrypto subset. HTTP/2 wire transport additionally uses the default-on `node-http2` feature on `vjs`.
 
-## Top-100 npm Compatibility Scorecard (`v0.0.0-alpha.14`)
+## Top-1000 npm Compatibility Scorecard (`v0.0.0-alpha.16`)
 
-The Wave-2 sweep ran on Linux with `--release` binaries at source commit `1a32552` before the release tag. The curated Top-100 suite uses behavioural smokes. The objective Top-500/1000 suites use import-and-use checks. These are manual measurements, **not push or release gates**, and do not imply complete application compatibility.
+Release-binary measurements with `--node-globals` (manual sweep, **not a push or release gate**, and not a claim of complete application compatibility beyond the tested entrypoints):
 
-| Mode                |                `vjs` |         `vjs-lite` |
-|---------------------|---------------------:|-------------------:|
-| Default Web globals |       89/100 (89.0%) |     79/100 (79.0%) |
-| `--node-globals`    | **100/100 (100.0%)** | **90/100 (90.0%)** |
+| Suite | `vjs` (`--node-globals`) | `vjs-lite` (`--node-globals`) |
+| --- | ---: | ---: |
+| **Top 100** | **100/100 (100.0%)** | **97/100 (97.0%)** |
+| **Top 500** | **444/500 (88.8%)** | **444/500 (88.8%)** |
+| **Top 1000** | **851/1000 (85.1%)** | **849/1000 (84.9%)** |
 
-## Top-500 npm Compatibility Scorecard (`v0.0.0-alpha.14`)
-
-| Mode                                                    |               `vjs` |          `vjs-lite` |
-|---------------------------------------------------------|--------------------:|--------------------:|
-| Default Web globals                                     |     414/500 (82.8%) |     398/500 (79.6%) |
-| `--node-globals`                                        | **441/500 (88.2%)** | **425/500 (85.0%)** |
-| 27-package peer probe, peers declared, `--node-globals` |               22/27 |               22/27 |
-
-The five remaining peer-probe misses are three graphs exceeding the 64 MiB remote graph budget, one native addon, and one TypeScript-preview API mismatch (passing with TypeScript pinned to `^5.7.0`).
-
-## Top-1000 npm Compatibility Scorecard (`v0.0.0-alpha.14`)
-
-| Mode                |                `vjs` |           `vjs-lite` |
-|---------------------|---------------------:|---------------------:|
-| Default Web globals |     811/1000 (81.1%) |     783/1000 (78.3%) |
-| `--node-globals`    | **846/1000 (84.6%)** | **820/1000 (82.0%)** |
-
-All **154** non-passing entries on `vjs --node-globals` were classified:
-
-| Boundary / policy / packaging category                                           |   Count |
-|----------------------------------------------------------------------------------|--------:|
-| Undeclared peers in the single-package workspace                                 |      92 |
-| Types-only, no root export, empty exports, or intentional root throw             |      27 |
-| Native `.node` addons                                                            |      13 |
-| Wrong-libc (`musl`) binaries on the glibc host                                   |       5 |
-| Confined virtual `npm://` filesystem joins (`__dirname` / `import.meta.dirname`) |       5 |
-| `node:vm` / `module.register()` (not planned)                                    |       4 |
-| Upstream undeclared dependencies                                                 |       3 |
-| MD5 / SHA-1 security policy                                                      |       2 |
-| 16 MiB tarball cap                                                               |       2 |
-| Root JSON requiring `with { type: "json" }`                                      |       1 |
-| **Total non-passing**                                                            | **154** |
-| **Actionable runtime / resolver bugs in this measured set**                      |   **0** |
-
-Excluding those 154 entries gives **846/846 applicable packages passing**, but **846/1000 (84.6%) raw** is the comparable headline. This classification is not a claim of bug-free runtime behaviour beyond the sweep.
-
-Lite has **26** additional misses: **23** depend on V8-only networking, **1** probes TTY/stdout differently, and **2** probe `WebAssembly` / engine intrinsics. No package in this sweep passed on Lite and failed on V8.
+Compared with `v0.0.0-alpha.14` (`100/100` / `90/100`, `441/500` / `425/500`, `846/1000` / `820/1000`), adding zero-Tokio Node networking, `node:dgram`, `node:vm`, `node:test`, `node:v8` serialization, asymmetric WebCrypto, and descriptor `node:fs` callbacks brings `vjs-lite` to **97/100**, **444/500**, and **849/1000**.
 
 ## Live Node.js & WPT Conformance Scorecard
 
-The upstream Node adapter (`eng/node-compat/adapt.mjs`, `tests/node_compat/`) records **32/32 passing and zero stale skips on both engines** after the Wave-2 promotions. This replaces the older 16-pass/23-skip snapshot; it is a selected upstream corpus, not the entire Node test suite. Pinned sources and policy divergences live in [`tests/node_compat/`](https://github.com/neotales/vaeljs/tree/v0.0.0-alpha.14/tests/node_compat).
+The upstream Node adapter (`eng/node-compat/adapt.mjs`, `tests/node_compat/`) records passing checks across both engines; it is a selected upstream corpus, not the entire Node test suite. Pinned sources and policy divergences live in [`tests/node_compat/`](https://github.com/neotales/vaeljs/tree/v0.0.0-alpha.16/tests/node_compat).
 
-## Shipped `node:*` Modules in `v0.0.0-alpha.14` (43 `vjs` / 36 `vjs-lite`; 0 `wasm32`)
+## Shipped `node:*` Modules in `v0.0.0-alpha.16` (50 `vjs` / 49 `vjs-lite`; 0 `wasm32`)
 
-| Module                                                           | `vjs`  | Native `vjs-lite` | Scope / limits                                                                |
-|------------------------------------------------------------------|--------|-------------------|-------------------------------------------------------------------------------|
-| [`node:assert`](/modules/node-assert/)                           | Yes    | Yes               | Assertions                                                                    |
-| [`node:assert/strict`](/modules/node-assert-strict/)             | Yes    | Yes               | Strict assertions                                                             |
-| [`node:async_hooks`](/modules/node-async-hooks/)                 | Yes    | Yes               | Async context; hook callbacks are validated no-ops                            |
-| [`node:buffer`](/modules/node-buffer/)                           | Yes    | Yes               | `Buffer`, `SlowBuffer`; global `Buffer` opt-in                                |
-| [`node:child_process`](/modules/node-child-process/)             | Yes    | Yes               | Argv-only process APIs; `exec` / `execSync` throw `ERR_UNSUPPORTED`           |
-| [`node:console`](/modules/node-console/)                         | Yes    | Yes               | Console adapter                                                               |
-| [`node:constants`](/modules/node-constants/)                     | Yes    | Yes               | Merged constants; frozen prototype                                            |
-| [`node:crypto`](/modules/node-crypto/)                           | Yes    | Yes               | Sync, callback async, WebCrypto; weak hashes rejected                         |
-| [`node:diagnostics_channel`](/modules/node-diagnostics-channel/) | Yes    | Yes               | Diagnostics pub/sub                                                           |
-| [`node:dns`](/modules/node-dns/)                                 | Yes    | No                | DNS                                                                           |
-| [`node:dns/promises`](/modules/node-dns-promises/)               | Yes    | No                | Promise DNS                                                                   |
-| [`node:events`](/modules/node-events/)                           | Yes    | Yes               | EventEmitter                                                                  |
-| [`node:fs`](/modules/node-fs/)                                   | Yes    | Yes               | Sync, callback, promises; frozen constants prototype                          |
-| [`node:fs/promises`](/modules/node-fs-promises/)                 | Yes    | Yes               | Promise filesystem                                                            |
-| [`node:http`](/modules/node-http/)                               | Yes    | No                | HTTP/1.1 client/server                                                        |
-| [`node:http2`](/modules/node-http2/)                             | Client | No                | Default-on `node-http2`; no HTTP/2 server                                     |
-| [`node:https`](/modules/node-https/)                             | Yes    | No                | HTTPS client/server                                                           |
-| [`node:module`](/modules/node-module/)                           | Yes    | Yes               | `Module`, confined `createRequire`; inert extensions/find-path compatibility  |
-| [`node:net`](/modules/node-net/)                                 | Yes    | No                | TCP / Unix sockets                                                            |
-| [`node:os`](/modules/node-os/)                                   | Yes    | Yes               | OS probes                                                                     |
-| [`node:path`](/modules/node-path/)                               | Yes    | Yes               | Host path dialect                                                             |
-| [`node:path/posix`](/modules/node-path-posix/)                   | Yes    | Yes               | POSIX paths                                                                   |
-| [`node:path/win32`](/modules/node-path-win32/)                   | Yes    | Yes               | Win32 paths                                                                   |
-| [`node:perf_hooks`](/modules/node-perf-hooks/)                   | Yes    | Subset            | Event-loop-delay monitoring V8-only                                           |
-| [`node:process`](/modules/node-process/)                         | Yes    | Yes               | Warnings, source-map state; global `process` opt-in                           |
-| [`node:querystring`](/modules/node-querystring/)                 | Yes    | Yes               | Query strings                                                                 |
-| [`node:readline`](/modules/node-readline/)                       | Yes    | Yes               | Line input                                                                    |
-| [`node:readline/promises`](/modules/node-readline-promises/)     | Yes    | Yes               | Promise line input                                                            |
-| [`node:stream`](/modules/node-stream/)                           | Yes    | Yes               | Node streams                                                                  |
-| [`node:stream/consumers`](/modules/node-stream-consumers/)       | Yes    | Yes               | Body consumers                                                                |
-| [`node:stream/promises`](/modules/node-stream-promises/)         | Yes    | Yes               | Promise streams                                                               |
-| [`node:stream/web`](/modules/node-stream-web/)                   | Yes    | Yes               | WHATWG streams                                                                |
-| [`node:string_decoder`](/modules/node-string-decoder/)           | Yes    | Yes               | String decoding                                                               |
-| [`node:timers`](/modules/node-timers/)                           | Yes    | Yes               | Lite requires `timers`                                                        |
-| [`node:timers/promises`](/modules/node-timers-promises/)         | Yes    | Yes               | Lite requires `timers`                                                        |
-| [`node:tls`](/modules/node-tls/)                                 | Yes    | No                | TLS sockets                                                                   |
-| [`node:tty`](/modules/node-tty/)                                 | Yes    | `isatty`          | Stream classes V8-only                                                        |
-| [`node:url`](/modules/node-url/)                                 | Yes    | Yes               | URLs, Rust `idna` domain conversion, `urlToHttpOptions`                       |
-| [`node:util`](/modules/node-util/)                               | Yes    | Yes               | `aborted(signal, resource)`, linear `parseEnv`, formatting and helpers        |
-| [`node:util/types`](/modules/node-util-types/)                   | Yes    | Yes               | Type predicates                                                               |
-| [`node:v8`](/modules/node-v8/)                                   | Subset | Subset            | Runtime heap counters; serialization `writeValue` / `readValue` unimplemented |
-| [`node:worker_threads`](/modules/node-worker-threads/)           | Yes    | Yes               | OS-thread workers, bounded queues, messaging and port transfer                |
-| [`node:zlib`](/modules/node-zlib/)                               | Yes    | Yes               | Sync, async, streams; gzip/Brotli/Zstd                                        |
+| Module                                                           | `vjs`           | Native `vjs-lite` | Scope / limits                                                                |
+|------------------------------------------------------------------|-----------------|-------------------|-------------------------------------------------------------------------------|
+| [`node:assert`](/modules/node-assert/)                           | Yes             | Yes               | Assertions                                                                    |
+| [`node:assert/strict`](/modules/node-assert-strict/)             | Yes             | Yes               | Strict assertions                                                             |
+| [`node:async_hooks`](/modules/node-async-hooks/)                 | Yes             | Yes               | Async context; hook callbacks are validated no-ops                            |
+| [`node:buffer`](/modules/node-buffer/)                           | Yes             | Yes               | `Buffer`, `SlowBuffer`; global `Buffer` opt-in                                |
+| [`node:child_process`](/modules/node-child-process/)             | Yes             | Yes               | Argv-only process APIs; `exec` / `execSync` throw `ERR_UNSUPPORTED`           |
+| [`node:console`](/modules/node-console/)                         | Yes             | Yes               | Console adapter                                                               |
+| [`node:constants`](/modules/node-constants/)                     | Yes             | Yes               | Merged constants; frozen prototype                                            |
+| [`node:crypto`](/modules/node-crypto/)                           | Yes             | Yes               | Sync, asymmetric WebCrypto, `KeyObject`, callback async, HMAC-SHA1 HOTP/TOTP  |
+| [`node:dgram`](/modules/node-dgram/)                             | Yes             | Yes               | IPv4/IPv6 UDP sockets (Tokio on `vjs`, `HostReactor` on `vjs-lite`)           |
+| [`node:diagnostics_channel`](/modules/node-diagnostics-channel/) | Yes             | Yes               | Diagnostics pub/sub                                                           |
+| [`node:dns`](/modules/node-dns/)                                 | Yes             | Yes               | Async DNS (Tokio on `vjs`, `HostReactor` on `vjs-lite`)                       |
+| [`node:dns/promises`](/modules/node-dns-promises/)               | Yes             | Yes               | Promise DNS (Tokio on `vjs`, `HostReactor` on `vjs-lite`)                     |
+| [`node:events`](/modules/node-events/)                           | Yes             | Yes               | EventEmitter                                                                  |
+| [`node:fs`](/modules/node-fs/)                                   | Yes             | Yes               | Sync, descriptor/file callbacks, promises, read-only `npm:` VFS               |
+| [`node:fs/promises`](/modules/node-fs-promises/)                 | Yes             | Yes               | Promise filesystem                                                            |
+| [`node:http`](/modules/node-http/)                               | Yes             | Yes               | HTTP/1.1 client/server including `upgrade`                                    |
+| [`node:http2`](/modules/node-http2/)                             | Client + Server | Exports only      | Default-on `node-http2` on `vjs` (h2c/TLS ALPN + `allowHTTP1`); no wire transport on Lite |
+| [`node:https`](/modules/node-https/)                             | Yes             | Yes               | HTTPS client/server (`rustls`)                                                |
+| [`node:module`](/modules/node-module/)                           | Yes             | Yes               | `Module`, confined `createRequire` (`npm://` or `--local-cjs-root`)           |
+| [`node:net`](/modules/node-net/)                                 | Yes             | Yes               | TCP / Unix sockets (Tokio on `vjs`, `HostReactor` on `vjs-lite`)              |
+| [`node:os`](/modules/node-os/)                                   | Yes             | Yes               | OS probes                                                                     |
+| [`node:path`](/modules/node-path/)                               | Yes             | Yes               | Host path dialect                                                             |
+| [`node:path/posix`](/modules/node-path-posix/)                   | Yes             | Yes               | POSIX paths                                                                   |
+| [`node:path/win32`](/modules/node-path-win32/)                   | Yes             | Yes               | Win32 paths                                                                   |
+| [`node:perf_hooks`](/modules/node-perf-hooks/)                   | Yes             | Subset            | Event-loop-delay monitoring V8-only                                           |
+| [`node:process`](/modules/node-process/)                         | Yes             | Yes               | Warnings, source-map state, branding; global `process` opt-in                 |
+| [`node:punycode`](/modules/node-punycode/)                       | Yes             | Yes               | RFC 3492 Punycode conversion (4,096 UTF-16 code-unit cap)                     |
+| [`node:querystring`](/modules/node-querystring/)                 | Yes             | Yes               | Query strings                                                                 |
+| [`node:readline`](/modules/node-readline/)                       | Yes             | Yes               | Line input                                                                    |
+| [`node:readline/promises`](/modules/node-readline-promises/)     | Yes             | Yes               | Promise line input                                                            |
+| [`node:sqlite`](/modules/node-sqlite/)                           | Yes             | No                | Synchronous SQLite (`DatabaseSync`, `StatementSync`; `vael-db` + `node-compat`) |
+| [`node:stream`](/modules/node-stream/)                           | Yes             | Yes               | Node streams                                                                  |
+| [`node:stream/consumers`](/modules/node-stream-consumers/)       | Yes             | Yes               | Body consumers                                                                |
+| [`node:stream/promises`](/modules/node-stream-promises/)         | Yes             | Yes               | Promise streams                                                               |
+| [`node:stream/web`](/modules/node-stream-web/)                   | Yes             | Yes               | WHATWG streams                                                                |
+| [`node:string_decoder`](/modules/node-string-decoder/)           | Yes             | Yes               | String decoding                                                               |
+| [`node:sys`](/modules/node-sys/)                                 | Yes             | Yes               | Deprecated alias for `node:util`                                              |
+| [`node:test`](/modules/node-test/)                               | Yes             | Yes               | Test registration, hooks, subtests, and mocking (integrated into CLI `test`)  |
+| [`node:test/reporters`](/modules/node-test-reporters/)           | Yes             | Yes               | Async-generator `tap`, `spec`, `dot`, `junit`, `lcov` reporters               |
+| [`node:timers`](/modules/node-timers/)                           | Yes             | Yes               | Lite requires `timers`                                                        |
+| [`node:timers/promises`](/modules/node-timers-promises/)         | Yes             | Yes               | Lite requires `timers`                                                        |
+| [`node:tls`](/modules/node-tls/)                                 | Yes             | Yes               | TLS sockets (`rustls` on both native engines)                                 |
+| [`node:tty`](/modules/node-tty/)                                 | Yes             | `isatty` + `WriteStream` | `ReadStream` V8-only                                                   |
+| [`node:url`](/modules/node-url/)                                 | Yes             | Yes               | URLs, Rust `idna` domain conversion, `urlToHttpOptions`                       |
+| [`node:util`](/modules/node-util/)                               | Yes             | Yes               | `aborted(signal, resource)`, linear `parseEnv`, formatting and helpers        |
+| [`node:util/types`](/modules/node-util-types/)                   | Yes             | Yes               | Type predicates                                                               |
+| [`node:v8`](/modules/node-v8/)                                   | Yes             | Yes               | `serialize`/`deserialize`, `Serializer`/`Deserializer`, heap statistics       |
+| [`node:vm`](/modules/node-vm/)                                   | Main-realm      | Main + Guest      | Bounded QuickJS guest realms (32 max); V8 guest realms throw `ERR_NOT_IMPLEMENTED` |
+| [`node:worker_threads`](/modules/node-worker-threads/)           | Yes             | Yes               | OS-thread workers, bounded queues, heap guards, messaging and Lite port transfer |
+| [`node:zlib`](/modules/node-zlib/)                               | Yes             | Yes               | Sync, async, streams; gzip/Brotli/Zstd                                        |
 
 Module presence does not mean every Node API is implemented. Follow each reference for supported signatures and errors.
 
 ## Not Planned (Out of Scope + VaelJS Alternatives)
 
-Public exclusions are `node:sqlite`, `node:test`, `node:test/reporters`, `node:sea`, `node:wasi`, `node:inspector`, `node:inspector/promises`, `node:vm`, `node:repl`, `node:cluster`, `node:dgram`, `node:domain`, `node:punycode`, `node:sys`, and `node:trace_events`. Use [`vael:db`](/modules/vael-db/), [`vael:test`](/modules/vael-test/), static modules, Rust embedding, or diagnostics modules as appropriate.
+Remaining public exclusions are `node:sea`, `node:wasi`, `node:inspector`, `node:inspector/promises`, `node:repl`, `node:cluster`, `node:domain`, and `node:trace_events`. Use Rust embedding or static diagnostics modules as appropriate.
 
-The 14 private `node:_*` modules remain excluded. Experimental post-Node-24 `node:quic` / `node:ffi` are not planned. **`node:http2` clients and `node:worker_threads` are shipped**, not future work.
+The 14 private `node:_*` modules remain excluded. Experimental post-Node-24 `node:quic` / `node:ffi` are not planned.

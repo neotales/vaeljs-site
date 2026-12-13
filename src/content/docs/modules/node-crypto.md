@@ -18,7 +18,7 @@ rejected with `ERR_CRYPTO_HASH_UNKNOWN` / `ERR_CRYPTO_INVALID_DIGEST`.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-  <div class="vael-api-note">Sync, <code>webcrypto</code> (<code>CryptoKey</code> / <code>SubtleCrypto</code>), and callback-async (<code>scrypt</code>, <code>hkdf</code>, <code>pbkdf2</code>, <code>randomFill</code>) APIs run on both <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code>); not available on <code>wasm32</code>. WebCrypto globals are enabled by default with <code>node-compat</code>.</div>
+  <div class="vael-api-note">Sync, asymmetric WebCrypto (<code>ECDSA</code>, <code>Ed25519</code>, <code>RSA-PSS</code>, <code>RSASSA-PKCS1-v1_5</code>, <code>ECDH</code>, <code>X25519</code>), <code>KeyObject</code> / <code>generateKeyPair</code> / <code>sign</code> / <code>verify</code>, and callback-async (<code>scrypt</code>, <code>hkdf</code>, <code>pbkdf2</code>, <code>randomFill</code>) APIs run on both <code>vjs</code> and native <code>vjs-lite</code> (<code>HostReactor</code>); not available on <code>wasm32</code>. A native WebCrypto subset stays enabled with <code>--no-node-compat</code> (requires <code>vael-crypto</code> or <code>node-compat</code> on Lite). HMAC accepts SHA-1 for RFC 4226/6238 HOTP/TOTP interoperability.</div>
 </div>
 
 ## Example
@@ -36,7 +36,7 @@ console.log(timingSafeEqual(mac, mac));
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (27)</div>
+<div class="vael-api-toc-cat">Functions (30)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#randombytes"><div class="vael-api-toc-name"><code>randomBytes</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Generate <code>size</code> cryptographically strong pseudo-random bytes.</div></a>
 <a class="vael-api-toc-item" href="#randomuuid"><div class="vael-api-toc-name"><code>randomUUID</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Generate a random RFC 4122/9562 version 4 UUID string.</div></a>
@@ -57,14 +57,17 @@ console.log(timingSafeEqual(mac, mac));
 <a class="vael-api-toc-item" href="#randomfill"><div class="vael-api-toc-name"><code>randomFill</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously fill <code>buffer</code> with cryptographically strong random bytes.</div></a>
 <a class="vael-api-toc-item" href="#gethashes"><div class="vael-api-toc-name"><code>getHashes</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return an array of supported hash algorithm names.</div></a>
 <a class="vael-api-toc-item" href="#createsecretkey"><div class="vael-api-toc-name"><code>createSecretKey</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a secret <code>KeyObject</code>.</div></a>
-<a class="vael-api-toc-item" href="#createprivatekey"><div class="vael-api-toc-name"><code>createPrivateKey</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a private <code>KeyObject</code> from PEM.</div></a>
-<a class="vael-api-toc-item" href="#createpublickey"><div class="vael-api-toc-name"><code>createPublicKey</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a public <code>KeyObject</code> from a public PEM or public <code>KeyObject</code>.</div></a>
-<a class="vael-api-toc-item" href="#createsign"><div class="vael-api-toc-name"><code>createSign</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a signer. Asymmetric <code>sign()</code> throws <code>ERR_NOT_IMPLEMENTED</code> after accepting a <code>KeyObject</code>.</div></a>
-<a class="vael-api-toc-item" href="#createverify"><div class="vael-api-toc-name"><code>createVerify</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a verifier. Asymmetric <code>verify()</code> throws <code>ERR_NOT_IMPLEMENTED</code> after accepting a <code>KeyObject</code>.</div></a>
-<a class="vael-api-toc-item" href="#sign"><div class="vael-api-toc-name"><code>sign</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">One-shot sign. Throws <code>ERR_NOT_IMPLEMENTED</code> after accepting <code>key</code>.</div></a>
-<a class="vael-api-toc-item" href="#verify"><div class="vael-api-toc-name"><code>verify</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">One-shot verify. Throws <code>ERR_NOT_IMPLEMENTED</code> after accepting <code>key</code>.</div></a>
-<a class="vael-api-toc-item" href="#publicencrypt"><div class="vael-api-toc-name"><code>publicEncrypt</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Public-key encrypt. Throws <code>ERR_NOT_IMPLEMENTED</code> after accepting <code>key</code>.</div></a>
-<a class="vael-api-toc-item" href="#privatedecrypt"><div class="vael-api-toc-name"><code>privateDecrypt</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Private-key decrypt. Throws <code>ERR_NOT_IMPLEMENTED</code> after accepting <code>key</code>.</div></a>
+<a class="vael-api-toc-item" href="#createprivatekey"><div class="vael-api-toc-name"><code>createPrivateKey</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a private key from unencrypted PEM, DER or JWK.</div></a>
+<a class="vael-api-toc-item" href="#createpublickey"><div class="vael-api-toc-name"><code>createPublicKey</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Import a public key or derive one from private key material.</div></a>
+<a class="vael-api-toc-item" href="#createsign"><div class="vael-api-toc-name"><code>createSign</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create an incremental RSA or ECDSA signer.</div></a>
+<a class="vael-api-toc-item" href="#createverify"><div class="vael-api-toc-name"><code>createVerify</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create an incremental RSA or ECDSA verifier.</div></a>
+<a class="vael-api-toc-item" href="#sign"><div class="vael-api-toc-name"><code>sign</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Sign a message. Pass <code>null</code> for Ed25519, or a digest name for RSA/ECDSA.</div></a>
+<a class="vael-api-toc-item" href="#verify"><div class="vael-api-toc-name"><code>verify</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Verify a message signature. Pass <code>null</code> for Ed25519.</div></a>
+<a class="vael-api-toc-item" href="#publicencrypt"><div class="vael-api-toc-name"><code>publicEncrypt</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Encrypt with RSA-OAEP (default) or RSA PKCS#1 v1.5.</div></a>
+<a class="vael-api-toc-item" href="#privatedecrypt"><div class="vael-api-toc-name"><code>privateDecrypt</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Decrypt RSA ciphertext. PKCS#1 v1.5 implicit rejection can return synthetic plaintext.</div></a>
+<a class="vael-api-toc-item" href="#generatekeypairsync"><div class="vael-api-toc-name"><code>generateKeyPairSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Generate a key pair, returning handles unless an encoding is requested.</div></a>
+<a class="vael-api-toc-item" href="#generatekeypair"><div class="vael-api-toc-name"><code>generateKeyPair</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Generate an Ed25519 or X25519 key pair with default options.</div></a>
+<a class="vael-api-toc-item" href="#diffiehellman"><div class="vael-api-toc-name"><code>diffieHellman</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Derive an EC or X25519 shared secret from compatible keys.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (1)</div>
@@ -72,7 +75,7 @@ console.log(timingSafeEqual(mac, mac));
 <a class="vael-api-toc-item" href="#keyobject"><div class="vael-api-toc-name"><code>KeyObject</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Node <code>KeyObject</code> (<code>secret</code>, <code>private</code>, or <code>public</code>).</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (10)</div>
+<div class="vael-api-toc-cat">Interfaces (14)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#hash-1"><div class="vael-api-toc-name"><code>Hash</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Incremental cryptographic hash object returned by <code>createHash</code>.</div></a>
 <a class="vael-api-toc-item" href="#hmac"><div class="vael-api-toc-name"><code>Hmac</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Incremental cryptographic HMAC object returned by <code>createHmac</code>.</div></a>
@@ -84,13 +87,27 @@ console.log(timingSafeEqual(mac, mac));
 <a class="vael-api-toc-item" href="#webcryptokeypair"><div class="vael-api-toc-name"><code>WebCryptoKeyPair</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Key pair returned by <code>webcrypto.subtle.generateKey</code> for asymmetric algorithms.</div></a>
 <a class="vael-api-toc-item" href="#websubtlecrypto"><div class="vael-api-toc-name"><code>WebSubtleCrypto</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">WebCrypto <code>SubtleCrypto</code> interface exposed on <code>webcrypto.subtle</code>.</div></a>
 <a class="vael-api-toc-item" href="#webcrypto"><div class="vael-api-toc-name"><code>WebCrypto</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Web Cryptography API object exposed as <code>crypto.webcrypto</code>.</div></a>
+<a class="vael-api-toc-item" href="#keyexportoptions"><div class="vael-api-toc-name"><code>KeyExportOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Unencrypted key export options.</div></a>
+<a class="vael-api-toc-item" href="#sign-1"><div class="vael-api-toc-name"><code>Sign</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Incremental signer; <code>sign()</code> finalizes the instance.</div></a>
+<a class="vael-api-toc-item" href="#verify-1"><div class="vael-api-toc-name"><code>Verify</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Incremental verifier; <code>verify()</code> finalizes the instance.</div></a>
+<a class="vael-api-toc-item" href="#keypairoptions"><div class="vael-api-toc-name"><code>KeyPairOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">RSA generation accepts 2048–4096 bits; EC generation requires a named curve.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Type Aliases (3)</div>
+<div class="vael-api-toc-cat">Type Aliases (13)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#digestencoding"><div class="vael-api-toc-name"><code>DigestEncoding</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Supported digest output encodings.</div></a>
+<a class="vael-api-toc-item" href="#hmacalgorithm"><div class="vael-api-toc-name"><code>HmacAlgorithm</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">HMAC algorithms. SHA-1 is available only for legacy MAC interoperability.</div></a>
+<a class="vael-api-toc-item" href="#webcryptohmachash"><div class="vael-api-toc-name"><code>WebCryptoHmacHash</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">WebCrypto HMAC hashes. SHA-1 HMAC keys have no supported JWK representation.</div></a>
 <a class="vael-api-toc-item" href="#binarylike"><div class="vael-api-toc-name"><code>BinaryLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Binary or string input accepted by <code>Hash</code>, <code>Hmac</code>, and <code>pbkdf2Sync</code>.</div></a>
+<a class="vael-api-toc-item" href="#webkeyformat"><div class="vael-api-toc-name"><code>WebKeyFormat</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Key encodings understood by SubtleCrypto.</div></a>
 <a class="vael-api-toc-item" href="#cryptoconstants"><div class="vael-api-toc-name"><code>CryptoConstants</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Cryptographic constants exposed on <code>crypto.constants</code>.</div></a>
+<a class="vael-api-toc-item" href="#jsonwebkey"><div class="vael-api-toc-name"><code>JsonWebKey</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">JWK object with RFC 7517 member names.</div></a>
+<a class="vael-api-toc-item" href="#asymmetrickeyencoding"><div class="vael-api-toc-name"><code>AsymmetricKeyEncoding</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">ASN.1 schema used for PEM or DER.</div></a>
+<a class="vael-api-toc-item" href="#asymmetrickeyinput"><div class="vael-api-toc-name"><code>AsymmetricKeyInput</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Key handles and unencrypted PEM, DER or JWK options. DER requires <code>type</code>.</div></a>
+<a class="vael-api-toc-item" href="#signaturekey"><div class="vael-api-toc-name"><code>SignatureKey</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Signature padding, PSS salt length, and ECDSA signature encoding.</div></a>
+<a class="vael-api-toc-item" href="#rsaencryptionkey"><div class="vael-api-toc-name"><code>RsaEncryptionKey</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">RSA encryption padding and OAEP digest/label.</div></a>
+<a class="vael-api-toc-item" href="#keypairtype"><div class="vael-api-toc-name"><code>KeyPairType</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Algorithms supported for generating key pairs.</div></a>
+<a class="vael-api-toc-item" href="#generatedkey"><div class="vael-api-toc-name"><code>GeneratedKey</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Generated key or encoded output when an encoding is requested.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Constants (2)</div>
@@ -180,14 +197,14 @@ console.log(hex);
 ### createHmac
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createHmac(algorithm: <span class="vael-tok-kw">string</span>, key: <a class="vael-type-link" href="#binarylike">BinaryLike</a> | <a class="vael-type-link" href="#keyobject">KeyObject</a>): <a class="vael-type-link" href="#hmac">Hmac</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createHmac(algorithm: <a class="vael-type-link" href="#hmacalgorithm">HmacAlgorithm</a>, key: <a class="vael-type-link" href="#binarylike">BinaryLike</a> | <a class="vael-type-link" href="#keyobject">KeyObject</a>): <a class="vael-type-link" href="#hmac">Hmac</a>;</code></pre>
 
 Create an incremental `Hmac` instance for `algorithm` and `key`.
 
-Supports `"sha256"`, `"sha384"`, and `"sha512"` (case-insensitive), with
+Supports `"sha1"`, `"sha256"`, `"sha384"`, and `"sha512"` (case-insensitive), with
 keys up to 1 MiB. Up to 1024 digest handles may be open simultaneously.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Hash algorithm name (<code>&quot;sha256&quot;</code>, <code>&quot;sha384&quot;</code>, or <code>&quot;sha512&quot;</code>).</td></tr><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a> | <a class="vael-type-link" href="#keyobject">KeyObject</a></code></td><td>Secret HMAC key (UTF-8 string or byte view, max 1 MiB).</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#hmacalgorithm">HmacAlgorithm</a></code></td><td>HMAC algorithm name; use <code>&quot;sha1&quot;</code> only for legacy interoperability.</td></tr><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a> | <a class="vael-type-link" href="#keyobject">KeyObject</a></code></td><td>Secret HMAC key (UTF-8 string or byte view, max 1 MiB).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#hmac">Hmac</a></code> — Incremental <code>Hmac</code> instance.</div></div>
 
@@ -643,163 +660,261 @@ console.log(createHmac("sha256", key).update("payload").digest("hex"));
 ### createPrivateKey
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createPrivateKey(key: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | { key: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> }): <a class="vael-type-link" href="#keyobject">KeyObject</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createPrivateKey(key: <a class="vael-type-link" href="#asymmetrickeyinput">AsymmetricKeyInput</a>): <a class="vael-type-link" href="#keyobject">KeyObject</a>;</code></pre>
 
-Create a private `KeyObject` from PEM.
+Create a private key from unencrypted PEM, DER or JWK.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | { key: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> }</code></td><td>PEM string, bytes, or <code>{ key }</code>.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#asymmetrickeyinput">AsymmetricKeyInput</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#keyobject">KeyObject</a></code> — Private key.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#keyobject">KeyObject</a></code></div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { createPrivateKey } from "node:crypto";
-
-const pem = "-----BEGIN PRIVATE KEY-----\nMIIB\n-----END PRIVATE KEY-----\n";
-console.log(createPrivateKey(pem).type);
+import { createPrivateKey, generateKeyPairSync } from "node:crypto";
+const { privateKey } = generateKeyPairSync("ed25519");
+const pem = privateKey.export({ format: "pem", type: "pkcs8" });
+const restored = createPrivateKey(pem);
 ```
 
 ### createPublicKey
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createPublicKey(key: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link" href="#keyobject">KeyObject</a> | { key: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> }): <a class="vael-type-link" href="#keyobject">KeyObject</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createPublicKey(key: <a class="vael-type-link" href="#asymmetrickeyinput">AsymmetricKeyInput</a>): <a class="vael-type-link" href="#keyobject">KeyObject</a>;</code></pre>
 
-Create a public `KeyObject` from a public PEM or public `KeyObject`.
+Import a public key or derive one from private key material.
 
-Deriving a public key from a private `KeyObject` or a private PEM throws
-`ERR_NOT_IMPLEMENTED`. The private bytes are not relabeled as public and
-are not included in the error message.
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#asymmetrickeyinput">AsymmetricKeyInput</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link" href="#keyobject">KeyObject</a> | { key: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> }</code></td><td>Public PEM string, bytes, <code>{ key }</code>, or a public <code>KeyObject</code>.</td></tr></tbody></table></div>
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#keyobject">KeyObject</a></code> — Public key.</div></div>
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code</code> <code>&quot;ERR_NOT_IMPLEMENTED&quot;</code> when <code>key</code> is private.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#keyobject">KeyObject</a></code></div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { createPublicKey } from "node:crypto";
-
-const pem = "-----BEGIN PUBLIC KEY-----\nMIIB\n-----END PUBLIC KEY-----\n";
-console.log(createPublicKey(pem).type);
+import { createPublicKey, generateKeyPairSync } from "node:crypto";
+const { privateKey } = generateKeyPairSync("ed25519");
+console.log(createPublicKey(privateKey).type); // public
 ```
 
 ### createSign
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createSign(algorithm: <span class="vael-tok-kw">string</span>): { update(data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, encoding?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">unknown</span>; sign(key: <span class="vael-tok-kw">unknown</span>, encoding?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> };</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createSign(algorithm: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#sign-1">Sign</a>;</code></pre>
 
-Create a signer. Asymmetric `sign()` throws `ERR_NOT_IMPLEMENTED` after accepting a `KeyObject`.
+Create an incremental RSA or ECDSA signer.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Digest name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">{ update(data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, encoding?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">unknown</span>; sign(key: <span class="vael-tok-kw">unknown</span>, encoding?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> }</code> — Signer with <code>update</code> and <code>sign</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sign-1">Sign</a></code></div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { createSign } from "node:crypto";
-
-const signer = createSign("SHA256");
-signer.update("payload");
+import { createSign, generateKeyPairSync } from "node:crypto";
+const { privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+const signature = createSign("sha256").update("hello").sign(privateKey);
 ```
 
 ### createVerify
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createVerify(algorithm: <span class="vael-tok-kw">string</span>): { update(data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, encoding?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">unknown</span>; verify(key: <span class="vael-tok-kw">unknown</span>, signature: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, encoding?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span> };</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createVerify(algorithm: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#verify-1">Verify</a>;</code></pre>
 
-Create a verifier. Asymmetric `verify()` throws `ERR_NOT_IMPLEMENTED` after accepting a `KeyObject`.
+Create an incremental RSA or ECDSA verifier.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Digest name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">{ update(data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, encoding?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">unknown</span>; verify(key: <span class="vael-tok-kw">unknown</span>, signature: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, encoding?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span> }</code> — Verifier with <code>update</code> and <code>verify</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#verify-1">Verify</a></code></div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { createVerify } from "node:crypto";
-
-const verifier = createVerify("SHA256");
-verifier.update("payload");
+import { createVerify, generateKeyPairSync, sign } from "node:crypto";
+const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+const verified = createVerify("sha256").update("hello").verify(publicKey, sign("sha256", "hello", privateKey));
 ```
 
 ### sign
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> sign(algorithm: <span class="vael-tok-kw">string</span>, data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, key: <span class="vael-tok-kw">unknown</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> sign(algorithm: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>, data: <a class="vael-type-link" href="#binarylike">BinaryLike</a>, key: <a class="vael-type-link" href="#signaturekey">SignatureKey</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> sign(algorithm: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>, data: <a class="vael-type-link" href="#binarylike">BinaryLike</a>, key: <a class="vael-type-link" href="#signaturekey">SignatureKey</a>, callback: (err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, signature: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;</code></pre>
 
-One-shot sign. Throws `ERR_NOT_IMPLEMENTED` after accepting `key`.
+Sign a message. Pass `null` for Ed25519, or a digest name for RSA/ECDSA.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Digest name.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td>Payload.</td></tr><tr><td><code>key</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Key material or <code>KeyObject</code>.</td></tr></tbody></table></div>
+Sign and deliver the result to a callback.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#signaturekey">SignatureKey</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, signature: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-sublabel">Example</div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></li><li><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
 
 ```ts
-import { createSecretKey } from "node:crypto";
+import { generateKeyPairSync, sign } from "node:crypto";
+const { privateKey } = generateKeyPairSync("ed25519");
+const signature = sign(null, "hello", privateKey);
+```
 
-console.log(createSecretKey(new Uint8Array([1, 2, 3, 4])).type);
+```ts
+import { generateKeyPairSync, sign } from "node:crypto";
+const { privateKey } = generateKeyPairSync("ed25519");
+sign(null, "hello", privateKey, (err, signature) => {
+  if (err) throw err;
+  console.log(signature.byteLength);
+});
 ```
 
 ### verify
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> verify(algorithm: <span class="vael-tok-kw">string</span>, data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, key: <span class="vael-tok-kw">unknown</span>, signature: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> verify(algorithm: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>, data: <a class="vael-type-link" href="#binarylike">BinaryLike</a>, key: <a class="vael-type-link" href="#signaturekey">SignatureKey</a>, signature: <a class="vael-type-link" href="#binarylike">BinaryLike</a>): <span class="vael-tok-kw">boolean</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> verify(algorithm: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>, data: <a class="vael-type-link" href="#binarylike">BinaryLike</a>, key: <a class="vael-type-link" href="#signaturekey">SignatureKey</a>, signature: <a class="vael-type-link" href="#binarylike">BinaryLike</a>, callback: (err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, valid: <span class="vael-tok-kw">boolean</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;</code></pre>
 
-One-shot verify. Throws `ERR_NOT_IMPLEMENTED` after accepting `key`.
+Verify a message signature. Pass `null` for Ed25519.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Digest name.</td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td>Payload.</td></tr><tr><td><code>key</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Key material or <code>KeyObject</code>.</td></tr><tr><td><code>signature</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td>Signature bytes.</td></tr></tbody></table></div>
+Verify and deliver the result to a callback.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#signaturekey">SignatureKey</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>signature</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, valid: <span class="vael-tok-kw">boolean</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-sublabel">Example</div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></li><li><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
 
 ```ts
-import { createSecretKey } from "node:crypto";
+import { generateKeyPairSync, sign, verify } from "node:crypto";
+const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+console.log(verify(null, "hello", publicKey, sign(null, "hello", privateKey)));
+```
 
-console.log(createSecretKey(new Uint8Array([1, 2, 3, 4])).symmetricKeySize);
+```ts
+import { generateKeyPairSync, sign, verify } from "node:crypto";
+const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+verify(null, "hello", publicKey, sign(null, "hello", privateKey), (err, valid) => {
+  if (err) throw err;
+  console.log(valid);
+});
 ```
 
 ### publicEncrypt
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> publicEncrypt(key: <span class="vael-tok-kw">unknown</span>, buffer: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> publicEncrypt(key: <a class="vael-type-link" href="#rsaencryptionkey">RsaEncryptionKey</a>, buffer: <a class="vael-type-link" href="#binarylike">BinaryLike</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
 
-Public-key encrypt. Throws `ERR_NOT_IMPLEMENTED` after accepting `key`.
+Encrypt with RSA-OAEP (default) or RSA PKCS#1 v1.5.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Public key.</td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Plaintext.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#rsaencryptionkey">RsaEncryptionKey</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { createSecretKey } from "node:crypto";
-
-console.log(createSecretKey(new Uint8Array([9])).type === "secret");
+import { generateKeyPairSync, publicEncrypt } from "node:crypto";
+const { publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const ciphertext = publicEncrypt({ key: publicKey, oaepHash: "sha256" }, "hello");
 ```
 
 ### privateDecrypt
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> privateDecrypt(key: <span class="vael-tok-kw">unknown</span>, buffer: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> privateDecrypt(key: <a class="vael-type-link" href="#rsaencryptionkey">RsaEncryptionKey</a>, buffer: <a class="vael-type-link" href="#binarylike">BinaryLike</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
 
-Private-key decrypt. Throws `ERR_NOT_IMPLEMENTED` after accepting `key`.
+Decrypt RSA ciphertext. PKCS#1 v1.5 implicit rejection can return synthetic plaintext.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Private key.</td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Ciphertext.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#rsaencryptionkey">RsaEncryptionKey</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>buffer</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { createSecretKey } from "node:crypto";
+import { generateKeyPairSync, publicEncrypt, privateDecrypt } from "node:crypto";
+const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const ciphertext = publicEncrypt({ key: publicKey, oaepHash: "sha256" }, "hello");
+const plaintext = privateDecrypt({ key: privateKey, oaepHash: "sha256" }, ciphertext);
+```
 
-console.log(createSecretKey(new Uint8Array([9])).equals(createSecretKey(new Uint8Array([9]))));
+### generateKeyPairSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> generateKeyPairSync(<span class="vael-tok-kw">type</span>: <a class="vael-type-link" href="#keypairtype">KeyPairType</a>, options?: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" target="_blank" rel="noopener">Omit</a>&lt;<a class="vael-type-link" href="#keypairoptions">KeyPairOptions</a>, <span class="vael-tok-str">&quot;publicKeyEncoding&quot;</span> | <span class="vael-tok-str">&quot;privateKeyEncoding&quot;</span>&gt; &amp; {
+  publicKeyEncoding?: <span class="vael-tok-kw">never</span>;
+  privateKeyEncoding?: <span class="vael-tok-kw">never</span>;
+}): { publicKey: <a class="vael-type-link" href="#keyobject">KeyObject</a>; privateKey: <a class="vael-type-link" href="#keyobject">KeyObject</a> };
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> generateKeyPairSync(<span class="vael-tok-kw">type</span>: <a class="vael-type-link" href="#keypairtype">KeyPairType</a>, options: <a class="vael-type-link" href="#keypairoptions">KeyPairOptions</a>): { publicKey: <a class="vael-type-link" href="#generatedkey">GeneratedKey</a>; privateKey: <a class="vael-type-link" href="#generatedkey">GeneratedKey</a> };</code></pre>
+
+Generate a key pair, returning handles unless an encoding is requested.
+
+Generate a key pair and apply the requested export encodings.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keypairtype">KeyPairType</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" target="_blank" rel="noopener">Omit</a>&lt;<a class="vael-type-link" href="#keypairoptions">KeyPairOptions</a>, <span class="vael-tok-str">&quot;publicKeyEncoding&quot;</span> | <span class="vael-tok-str">&quot;privateKeyEncoding&quot;</span>&gt; &amp; {
+    publicKeyEncoding?: <span class="vael-tok-kw">never</span>;
+    privateKeyEncoding?: <span class="vael-tok-kw">never</span>;
+  } | <a class="vael-type-link" href="#keypairoptions">KeyPairOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline">{ publicKey: <a class="vael-type-link" href="#keyobject">KeyObject</a>; privateKey: <a class="vael-type-link" href="#keyobject">KeyObject</a> }</code></li><li><code class="vael-type-inline">{ publicKey: <a class="vael-type-link" href="#generatedkey">GeneratedKey</a>; privateKey: <a class="vael-type-link" href="#generatedkey">GeneratedKey</a> }</code></li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { generateKeyPairSync } from "node:crypto";
+const { publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+```
+
+```ts
+import { generateKeyPairSync } from "node:crypto";
+const { publicKey } = generateKeyPairSync("ed25519", { publicKeyEncoding: { format: "pem", type: "spki" } });
+```
+
+### generateKeyPair
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> generateKeyPair(<span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;ed25519&quot;</span> | <span class="vael-tok-str">&quot;x25519&quot;</span>, callback: (err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, publicKey: <a class="vael-type-link" href="#keyobject">KeyObject</a>, privateKey: <a class="vael-type-link" href="#keyobject">KeyObject</a>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> generateKeyPair(<span class="vael-tok-kw">type</span>: <a class="vael-type-link" href="#keypairtype">KeyPairType</a>, options: <a class="vael-type-link" href="#keypairoptions">KeyPairOptions</a>, callback: (err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, publicKey: <a class="vael-type-link" href="#generatedkey">GeneratedKey</a>, privateKey: <a class="vael-type-link" href="#generatedkey">GeneratedKey</a>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Generate an Ed25519 or X25519 key pair with default options.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>generateKeyPair(type, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;ed25519&quot;</span> | <span class="vael-tok-str">&quot;x25519&quot;</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, publicKey: <a class="vael-type-link" href="#keyobject">KeyObject</a>, privateKey: <a class="vael-type-link" href="#keyobject">KeyObject</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>generateKeyPair(type, options, callback)</code></div><p>Generate a key pair and deliver the result to a callback.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keypairtype">KeyPairType</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keypairoptions">KeyPairOptions</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(err: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, publicKey: <a class="vael-type-link" href="#generatedkey">GeneratedKey</a>, privateKey: <a class="vael-type-link" href="#generatedkey">GeneratedKey</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { generateKeyPair } from "node:crypto";
+generateKeyPair("x25519", (err, publicKey) => {
+  if (err) throw err;
+  console.log(publicKey.asymmetricKeyType);
+});
+```
+
+```ts
+import { generateKeyPair } from "node:crypto";
+generateKeyPair("ec", { namedCurve: "P-256" }, (err, publicKey) => {
+  if (err) throw err;
+  console.log(publicKey);
+});
+```
+
+### diffieHellman
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> diffieHellman(options: { privateKey: <a class="vael-type-link" href="#keyobject">KeyObject</a>; publicKey: <a class="vael-type-link" href="#keyobject">KeyObject</a> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+
+Derive an EC or X25519 shared secret from compatible keys.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline">{ privateKey: <a class="vael-type-link" href="#keyobject">KeyObject</a>; publicKey: <a class="vael-type-link" href="#keyobject">KeyObject</a> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { diffieHellman, generateKeyPairSync } from "node:crypto";
+const alice = generateKeyPairSync("x25519");
+const bob = generateKeyPairSync("x25519");
+const shared = diffieHellman({ privateKey: alice.privateKey, publicKey: bob.publicKey });
 ```
 
 ## Classes
@@ -808,30 +923,99 @@ console.log(createSecretKey(new Uint8Array([9])).equals(createSecretKey(new Uint
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> KeyObject {
+  private <span class="vael-tok-kw">constructor</span>();
+  <span class="vael-tok-kw">static</span> from(key: <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>): <a class="vael-type-link" href="#keyobject">KeyObject</a>;
+  toCryptoKey(algorithm: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;, extractable: <span class="vael-tok-kw">boolean</span>, keyUsages: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]): <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>;
   <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;secret&quot;</span> | <span class="vael-tok-str">&quot;private&quot;</span> | <span class="vael-tok-str">&quot;public&quot;</span>;
   <span class="vael-tok-kw">readonly</span> asymmetricKeyType?: <span class="vael-tok-kw">string</span>;
-  <span class="vael-tok-kw">readonly</span> asymmetricKeyDetails?: object;
+  <span class="vael-tok-kw">readonly</span> asymmetricKeyDetails?: {
+      modulusLength?: <span class="vael-tok-kw">number</span>;
+      publicExponent?: <span class="vael-tok-kw">bigint</span>;
+      namedCurve?: <span class="vael-tok-kw">string</span>;
+      hashAlgorithm?: <span class="vael-tok-kw">string</span>;
+      mgf1HashAlgorithm?: <span class="vael-tok-kw">string</span>;
+      saltLength?: <span class="vael-tok-kw">number</span>;
+    };
   <span class="vael-tok-kw">readonly</span> symmetricKeySize?: <span class="vael-tok-kw">number</span>;
-  <span class="vael-tok-kw">export</span>(options?: { encoding?: <span class="vael-tok-kw">string</span>; format?: <span class="vael-tok-kw">string</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">export</span>(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">export</span>(options: { format: <span class="vael-tok-str">&quot;jwk&quot;</span> }): <a class="vael-type-link" href="#jsonwebkey">JsonWebKey</a>;
+  <span class="vael-tok-kw">export</span>(options: { format: <span class="vael-tok-str">&quot;der&quot;</span>; <span class="vael-tok-kw">type</span>: <a class="vael-type-link" href="#asymmetrickeyencoding">AsymmetricKeyEncoding</a> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+  <span class="vael-tok-kw">export</span>(options: { format: <span class="vael-tok-str">&quot;pem&quot;</span>; <span class="vael-tok-kw">type</span>?: <a class="vael-type-link" href="#asymmetrickeyencoding">AsymmetricKeyEncoding</a> }): <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">export</span>(options: <a class="vael-type-link" href="#keyexportoptions">KeyExportOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#jsonwebkey">JsonWebKey</a>;
   equals(other: <a class="vael-type-link" href="#keyobject">KeyObject</a>): <span class="vael-tok-kw">boolean</span>;
 }</code></pre>
 
 Node `KeyObject` (`secret`, `private`, or `public`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>type</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;secret&quot;</span> | <span class="vael-tok-str">&quot;private&quot;</span> | <span class="vael-tok-str">&quot;public&quot;</span></code></td><td><code>&quot;secret&quot;</code>, <code>&quot;private&quot;</code>, or <code>&quot;public&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>asymmetricKeyType</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Asymmetric algorithm name, or <code>undefined</code> for secret keys.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>asymmetricKeyDetails</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">object</code></td><td>Asymmetric details when known.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>symmetricKeySize</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Secret key size in bytes, or <code>undefined</code> for asymmetric keys.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-sublabel">Constructor</div>
+<pre class="vael-sig"><code>private <span class="vael-tok-kw">constructor</span>();</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>type</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;secret&quot;</span> | <span class="vael-tok-str">&quot;private&quot;</span> | <span class="vael-tok-str">&quot;public&quot;</span></code></td><td><code>&quot;secret&quot;</code>, <code>&quot;private&quot;</code>, or <code>&quot;public&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>asymmetricKeyType</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Asymmetric algorithm name, or <code>undefined</code> for secret keys.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>asymmetricKeyDetails</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{
+      modulusLength?: <span class="vael-tok-kw">number</span>;
+      publicExponent?: <span class="vael-tok-kw">bigint</span>;
+      namedCurve?: <span class="vael-tok-kw">string</span>;
+      hashAlgorithm?: <span class="vael-tok-kw">string</span>;
+      mgf1HashAlgorithm?: <span class="vael-tok-kw">string</span>;
+      saltLength?: <span class="vael-tok-kw">number</span>;
+    }</code></td><td>Asymmetric details when known.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>symmetricKeySize</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Secret key size in bytes, or <code>undefined</code> for asymmetric keys.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
+
+#### KeyObject.from
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">static</span> from(key: <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>): <a class="vael-type-link" href="#keyobject">KeyObject</a>;</code></pre>
+
+Convert an extractable, engine-owned Web Crypto key to a Node KeyObject.
+Throws `ERR_CRYPTO_INVALID_KEY_OBJECT` if the key is non-extractable.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#keyobject">KeyObject</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { KeyObject, webcrypto, type WebCryptoKeyPair } from "node:crypto";
+const pair = await webcrypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]) as WebCryptoKeyPair;
+const key = KeyObject.from(pair.publicKey);
+```
+
+#### KeyObject.toCryptoKey
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
+<pre class="vael-sig"><code>toCryptoKey(algorithm: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;, extractable: <span class="vael-tok-kw">boolean</span>, keyUsages: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]): <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>;</code></pre>
+
+Bind this key material to a Web Crypto algorithm and usage policy.
+Symmetric keys from `KeyObject.from()` keep their original algorithm
+binding and can only narrow their Web Crypto usages.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>extractable</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>keyUsages</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { generateKeyPairSync } from "node:crypto";
+const { publicKey } = generateKeyPairSync("ed25519");
+const key = publicKey.toCryptoKey("Ed25519", true, ["verify"]);
+```
 
 #### KeyObject.export
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span>(options?: { encoding?: <span class="vael-tok-kw">string</span>; format?: <span class="vael-tok-kw">string</span> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span>(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>;
+<span class="vael-tok-kw">export</span>(options: { format: <span class="vael-tok-str">&quot;jwk&quot;</span> }): <a class="vael-type-link" href="#jsonwebkey">JsonWebKey</a>;
+<span class="vael-tok-kw">export</span>(options: { format: <span class="vael-tok-str">&quot;der&quot;</span>; <span class="vael-tok-kw">type</span>: <a class="vael-type-link" href="#asymmetrickeyencoding">AsymmetricKeyEncoding</a> }): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+<span class="vael-tok-kw">export</span>(options: { format: <span class="vael-tok-str">&quot;pem&quot;</span>; <span class="vael-tok-kw">type</span>?: <a class="vael-type-link" href="#asymmetrickeyencoding">AsymmetricKeyEncoding</a> }): <span class="vael-tok-kw">string</span>;
+<span class="vael-tok-kw">export</span>(options: <a class="vael-type-link" href="#keyexportoptions">KeyExportOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#jsonwebkey">JsonWebKey</a>;</code></pre>
 
 Export key material.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ encoding?: <span class="vael-tok-kw">string</span>; format?: <span class="vael-tok-kw">string</span> }</code></td><td>Optional encoding or format.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ format: <span class="vael-tok-str">&quot;jwk&quot;</span> } | { format: <span class="vael-tok-str">&quot;der&quot;</span>; <span class="vael-tok-kw">type</span>: <a class="vael-type-link" href="#asymmetrickeyencoding">AsymmetricKeyEncoding</a> } | { format: <span class="vael-tok-str">&quot;pem&quot;</span>; <span class="vael-tok-kw">type</span>?: <a class="vael-type-link" href="#asymmetrickeyencoding">AsymmetricKeyEncoding</a> } | <a class="vael-type-link" href="#keyexportoptions">KeyExportOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code> — Secret bytes, or PEM text for asymmetric keys.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code> — Secret bytes, or PEM text for asymmetric keys.</li><li><code class="vael-type-inline"><a class="vael-type-link" href="#jsonwebkey">JsonWebKey</a></code></li><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></li><li><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></li><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#jsonwebkey">JsonWebKey</a></code></li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1419,7 +1603,7 @@ Key pair returned by `webcrypto.subtle.generateKey` for asymmetric algorithms.
   deriveBits(
       algorithm: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;,
       baseKey: <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>,
-      length: <span class="vael-tok-kw">number</span>,
+      length?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>,
     ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;;
   deriveKey(
       algorithm: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;,
@@ -1442,6 +1626,10 @@ Key pair returned by `webcrypto.subtle.generateKey` for asymmetric algorithms.
     ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>&gt;;
   exportKey(format: <span class="vael-tok-str">&quot;raw&quot;</span> | <span class="vael-tok-str">&quot;pkcs8&quot;</span> | <span class="vael-tok-str">&quot;spki&quot;</span>, key: <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;;
   exportKey(format: <span class="vael-tok-str">&quot;jwk&quot;</span>, key: <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;;
+  wrapKey(format: <a class="vael-type-link" href="#webkeyformat">WebKeyFormat</a>, key: <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>, wrappingKey: <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>, algorithm: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;;
+  unwrapKey(format: <a class="vael-type-link" href="#webkeyformat">WebKeyFormat</a>, wrappedKey: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>, unwrappingKey: <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>,
+      algorithm: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;, unwrappedKeyAlgorithm: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;,
+      extractable: <span class="vael-tok-kw">boolean</span>, keyUsages: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>&gt;;
 }</code></pre>
 
 WebCrypto `SubtleCrypto` interface exposed on `webcrypto.subtle`.
@@ -1453,7 +1641,7 @@ WebCrypto `SubtleCrypto` interface exposed on `webcrypto.subtle`.
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
 <pre class="vael-sig"><code>digest(algorithm: <span class="vael-tok-kw">string</span> | { name: <span class="vael-tok-kw">string</span> }, data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;;</code></pre>
 
-Compute a cryptographic digest.
+Compute an unkeyed SHA-256, SHA-384, or SHA-512 digest.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | { name: <span class="vael-tok-kw">string</span> }</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
@@ -1580,12 +1768,12 @@ console.log(await webcrypto.subtle.verify("HMAC", key, sig, msg)); // true
 <pre class="vael-sig"><code>deriveBits(
   algorithm: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;,
   baseKey: <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>,
-  length: <span class="vael-tok-kw">number</span>,
+  length?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>,
 ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;;</code></pre>
 
 Derive raw bits from a base key.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>baseKey</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>length</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>baseKey</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>length</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;</code></div></div>
 
@@ -1662,6 +1850,7 @@ console.log(key.extractable); // true
 ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>&gt;;</code></pre>
 
 Import raw, PKCS#8, SPKI, or JWK key material.
+Raw HMAC imports accept SHA-1 for interoperability; SHA-1 HMAC JWK is not supported.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>format</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;raw&quot;</span> | <span class="vael-tok-str">&quot;pkcs8&quot;</span> | <span class="vael-tok-str">&quot;spki&quot;</span> | <span class="vael-tok-str">&quot;jwk&quot;</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>keyData</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>extractable</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>keyUsages</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
@@ -1706,6 +1895,51 @@ import { webcrypto, type WebCryptoKey } from "node:crypto";
 const key = (await webcrypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"])) as WebCryptoKey;
 const jwk = await webcrypto.subtle.exportKey("jwk", key);
 console.log(jwk.kty);
+```
+
+#### WebSubtleCrypto.wrapKey
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>wrapKey(format: <a class="vael-type-link" href="#webkeyformat">WebKeyFormat</a>, key: <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>, wrappingKey: <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>, algorithm: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;;</code></pre>
+
+Export and encrypt a key using a key with `wrapKey` usage.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>format</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#webkeyformat">WebKeyFormat</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>wrappingKey</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { webcrypto, type WebCryptoKey } from "node:crypto";
+const s = webcrypto.subtle;
+const kek = await s.generateKey({ name: "AES-KW", length: 128 }, false, ["wrapKey"]) as WebCryptoKey;
+const key = await s.generateKey({ name: "AES-GCM", length: 128 }, true, ["encrypt"]) as WebCryptoKey;
+const wrapped = await s.wrapKey("raw", key, kek, "AES-KW");
+```
+
+#### WebSubtleCrypto.unwrapKey
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>unwrapKey(format: <a class="vael-type-link" href="#webkeyformat">WebKeyFormat</a>, wrappedKey: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>, unwrappingKey: <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>,
+  algorithm: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;, unwrappedKeyAlgorithm: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;,
+  extractable: <span class="vael-tok-kw">boolean</span>, keyUsages: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>&gt;;</code></pre>
+
+Decrypt and import a key using a key with `unwrapKey` usage.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>format</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#webkeyformat">WebKeyFormat</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>wrappedKey</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>unwrappingKey</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>unwrappedKeyAlgorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>extractable</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>keyUsages</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { webcrypto, type WebCryptoKey } from "node:crypto";
+const s = webcrypto.subtle;
+const kek = await s.generateKey({ name: "AES-KW", length: 128 }, false, ["wrapKey", "unwrapKey"]) as WebCryptoKey;
+const key = await s.generateKey({ name: "AES-GCM", length: 128 }, true, ["encrypt"]) as WebCryptoKey;
+const wrapped = await s.wrapKey("raw", key, kek, "AES-KW");
+const restored = await s.unwrapKey("raw", wrapped, kek, "AES-KW", "AES-GCM", false, ["encrypt"]);
 ```
 
 ### WebCrypto
@@ -1760,6 +1994,145 @@ import { webcrypto } from "node:crypto";
 console.log(webcrypto.randomUUID());
 ```
 
+### KeyExportOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> KeyExportOptions {
+  format?: <span class="vael-tok-str">&quot;pem&quot;</span> | <span class="vael-tok-str">&quot;der&quot;</span> | <span class="vael-tok-str">&quot;jwk&quot;</span> | <span class="vael-tok-str">&quot;buffer&quot;</span>;
+  <span class="vael-tok-kw">type</span>?: <a class="vael-type-link" href="#asymmetrickeyencoding">AsymmetricKeyEncoding</a>;
+  encoding?: <span class="vael-tok-kw">string</span>;
+}</code></pre>
+
+Unencrypted key export options.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>format</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;pem&quot;</span> | <span class="vael-tok-str">&quot;der&quot;</span> | <span class="vael-tok-str">&quot;jwk&quot;</span> | <span class="vael-tok-str">&quot;buffer&quot;</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>type</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#asymmetrickeyencoding">AsymmetricKeyEncoding</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+
+### Sign
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> Sign {
+  update(data: <a class="vael-type-link" href="#binarylike">BinaryLike</a>, encoding?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">this</span>;
+  sign(key: <a class="vael-type-link" href="#signaturekey">SignatureKey</a>, encoding?: <span class="vael-tok-str">&quot;buffer&quot;</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+  sign(key: <a class="vael-type-link" href="#signaturekey">SignatureKey</a>, encoding: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;
+}</code></pre>
+
+Incremental signer; `sign()` finalizes the instance.
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### Sign.update
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
+<pre class="vael-sig"><code>update(data: <a class="vael-type-link" href="#binarylike">BinaryLike</a>, encoding?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">this</span>;</code></pre>
+
+Append message data.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createSign } from "node:crypto";
+const signer = createSign("sha256").update("first").update("second");
+```
+
+#### Sign.sign
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
+<pre class="vael-sig"><code>sign(key: <a class="vael-type-link" href="#signaturekey">SignatureKey</a>, encoding?: <span class="vael-tok-str">&quot;buffer&quot;</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+sign(key: <a class="vael-type-link" href="#signaturekey">SignatureKey</a>, encoding: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Return a signature as bytes.
+
+Return the signature as an encoded string.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#signaturekey">SignatureKey</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;buffer&quot;</span> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></li><li><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></li></ul></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { createSign, generateKeyPairSync } from "node:crypto";
+const { privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+const signature = createSign("sha256").update("hello").sign(privateKey);
+```
+
+```ts
+import { createSign, generateKeyPairSync } from "node:crypto";
+const { privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+const signature = createSign("sha256").update("hello").sign(privateKey, "base64");
+```
+
+### Verify
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> Verify {
+  update(data: <a class="vael-type-link" href="#binarylike">BinaryLike</a>, encoding?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">this</span>;
+  verify(key: <a class="vael-type-link" href="#signaturekey">SignatureKey</a>, signature: <a class="vael-type-link" href="#binarylike">BinaryLike</a>, encoding?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span>;
+}</code></pre>
+
+Incremental verifier; `verify()` finalizes the instance.
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### Verify.update
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
+<pre class="vael-sig"><code>update(data: <a class="vael-type-link" href="#binarylike">BinaryLike</a>, encoding?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">this</span>;</code></pre>
+
+Append message data.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createVerify } from "node:crypto";
+const verifier = createVerify("sha256").update("first").update("second");
+```
+
+#### Verify.verify
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
+<pre class="vael-sig"><code>verify(key: <a class="vael-type-link" href="#signaturekey">SignatureKey</a>, signature: <a class="vael-type-link" href="#binarylike">BinaryLike</a>, encoding?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Check the signature against message data appended so far.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#signaturekey">SignatureKey</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>signature</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#binarylike">BinaryLike</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createVerify, generateKeyPairSync, sign } from "node:crypto";
+const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+console.log(createVerify("sha256").update("hello").verify(publicKey, sign("sha256", "hello", privateKey)));
+```
+
+### KeyPairOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> KeyPairOptions {
+  modulusLength?: <span class="vael-tok-kw">number</span>;
+  publicExponent?: <span class="vael-tok-kw">number</span>;
+  namedCurve?: <span class="vael-tok-kw">string</span>;
+  hashAlgorithm?: <span class="vael-tok-kw">string</span>;
+  mgf1HashAlgorithm?: <span class="vael-tok-kw">string</span>;
+  saltLength?: <span class="vael-tok-kw">number</span>;
+  publicKeyEncoding?: <a class="vael-type-link" href="#keyexportoptions">KeyExportOptions</a>;
+  privateKeyEncoding?: <a class="vael-type-link" href="#keyexportoptions">KeyExportOptions</a>;
+}</code></pre>
+
+RSA generation accepts 2048–4096 bits; EC generation requires a named curve.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>modulusLength</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>publicExponent</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>namedCurve</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>hashAlgorithm</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>mgf1HashAlgorithm</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>saltLength</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>publicKeyEncoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keyexportoptions">KeyExportOptions</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>privateKeyEncoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keyexportoptions">KeyExportOptions</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+
 ## Type Aliases
 
 ### DigestEncoding
@@ -1769,6 +2142,20 @@ console.log(webcrypto.randomUUID());
 
 Supported digest output encodings.
 
+### HmacAlgorithm
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> HmacAlgorithm = <span class="vael-tok-str">&quot;sha1&quot;</span> | <span class="vael-tok-str">&quot;sha256&quot;</span> | <span class="vael-tok-str">&quot;sha384&quot;</span> | <span class="vael-tok-str">&quot;sha512&quot;</span> | (<span class="vael-tok-kw">string</span> &amp; {});</code></pre>
+
+HMAC algorithms. SHA-1 is available only for legacy MAC interoperability.
+
+### WebCryptoHmacHash
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> WebCryptoHmacHash = <span class="vael-tok-str">&quot;SHA-1&quot;</span> | <span class="vael-tok-str">&quot;SHA-256&quot;</span> | <span class="vael-tok-str">&quot;SHA-384&quot;</span> | <span class="vael-tok-str">&quot;SHA-512&quot;</span>;</code></pre>
+
+WebCrypto HMAC hashes. SHA-1 HMAC keys have no supported JWK representation.
+
 ### BinaryLike
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1776,12 +2163,80 @@ Supported digest output encodings.
 
 Binary or string input accepted by `Hash`, `Hmac`, and `pbkdf2Sync`.
 
+### WebKeyFormat
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> WebKeyFormat = <span class="vael-tok-str">&quot;raw&quot;</span> | <span class="vael-tok-str">&quot;pkcs8&quot;</span> | <span class="vael-tok-str">&quot;spki&quot;</span> | <span class="vael-tok-str">&quot;jwk&quot;</span>;</code></pre>
+
+Key encodings understood by SubtleCrypto.
+
 ### CryptoConstants
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> CryptoConstants = <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">string</span>&gt;&gt;;</code></pre>
 
 Cryptographic constants exposed on `crypto.constants`.
+
+### JsonWebKey
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> JsonWebKey = <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;;</code></pre>
+
+JWK object with RFC 7517 member names.
+
+### AsymmetricKeyEncoding
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> AsymmetricKeyEncoding = <span class="vael-tok-str">&quot;pkcs1&quot;</span> | <span class="vael-tok-str">&quot;pkcs8&quot;</span> | <span class="vael-tok-str">&quot;spki&quot;</span> | <span class="vael-tok-str">&quot;sec1&quot;</span>;</code></pre>
+
+ASN.1 schema used for PEM or DER.
+
+### AsymmetricKeyInput
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> AsymmetricKeyInput = <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a> | <a class="vael-type-link" href="#keyobject">KeyObject</a> | <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a> | {
+  key: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a> | <a class="vael-type-link" href="#keyobject">KeyObject</a> | <a class="vael-type-link" href="#webcryptokey">WebCryptoKey</a> | <a class="vael-type-link" href="#jsonwebkey">JsonWebKey</a>;
+  format?: <span class="vael-tok-str">&quot;pem&quot;</span> | <span class="vael-tok-str">&quot;der&quot;</span> | <span class="vael-tok-str">&quot;jwk&quot;</span>;
+  <span class="vael-tok-kw">type</span>?: <a class="vael-type-link" href="#asymmetrickeyencoding">AsymmetricKeyEncoding</a>;
+};</code></pre>
+
+Key handles and unencrypted PEM, DER or JWK options. DER requires `type`.
+
+### SignatureKey
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> SignatureKey = <a class="vael-type-link" href="#asymmetrickeyinput">AsymmetricKeyInput</a> | (Extract&lt;<a class="vael-type-link" href="#asymmetrickeyinput">AsymmetricKeyInput</a>, { key: <span class="vael-tok-kw">unknown</span> }&gt; &amp; {
+  padding?: <span class="vael-tok-kw">number</span>;
+  saltLength?: <span class="vael-tok-kw">number</span>;
+  dsaEncoding?: <span class="vael-tok-str">&quot;der&quot;</span> | <span class="vael-tok-str">&quot;ieee-p1363&quot;</span>;
+});</code></pre>
+
+Signature padding, PSS salt length, and ECDSA signature encoding.
+
+### RsaEncryptionKey
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> RsaEncryptionKey = <a class="vael-type-link" href="#asymmetrickeyinput">AsymmetricKeyInput</a> | (Extract&lt;<a class="vael-type-link" href="#asymmetrickeyinput">AsymmetricKeyInput</a>, { key: <span class="vael-tok-kw">unknown</span> }&gt; &amp; {
+  padding?: <span class="vael-tok-kw">number</span>;
+  oaepHash?: <span class="vael-tok-kw">string</span>;
+  oaepLabel?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/ArrayBufferView" target="_blank" rel="noopener">ArrayBufferView</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer" target="_blank" rel="noopener">ArrayBuffer</a>;
+});</code></pre>
+
+RSA encryption padding and OAEP digest/label.
+
+### KeyPairType
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> KeyPairType = <span class="vael-tok-str">&quot;rsa&quot;</span> | <span class="vael-tok-str">&quot;rsa-pss&quot;</span> | <span class="vael-tok-str">&quot;ec&quot;</span> | <span class="vael-tok-str">&quot;ed25519&quot;</span> | <span class="vael-tok-str">&quot;x25519&quot;</span>;</code></pre>
+
+Algorithms supported for generating key pairs.
+
+### GeneratedKey
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> GeneratedKey = <a class="vael-type-link" href="#keyobject">KeyObject</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#jsonwebkey">JsonWebKey</a>;</code></pre>
+
+Generated key or encoded output when an encoding is requested.
 
 ## Constants
 
@@ -1845,6 +2300,19 @@ Cryptographic constants map.
   <span class="vael-tok-kw">readonly</span> webcrypto: <a class="vael-type-link" href="#webcrypto">WebCrypto</a>;
   <span class="vael-tok-cmt">/** Cryptographic constants. @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> constants: <a class="vael-type-link" href="#cryptoconstants">CryptoConstants</a>;
+  KeyObject: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#keyobject">KeyObject</a>;
+  createSecretKey: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createsecretkey">createSecretKey</a>;
+  createPrivateKey: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createprivatekey">createPrivateKey</a>;
+  createPublicKey: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createpublickey">createPublicKey</a>;
+  createSign: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createsign">createSign</a>;
+  createVerify: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createverify">createVerify</a>;
+  sign: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#sign">sign</a>;
+  verify: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#verify">verify</a>;
+  generateKeyPairSync: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#generatekeypairsync">generateKeyPairSync</a>;
+  generateKeyPair: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#generatekeypair">generateKeyPair</a>;
+  diffieHellman: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#diffiehellman">diffieHellman</a>;
+  publicEncrypt: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#publicencrypt">publicEncrypt</a>;
+  privateDecrypt: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#privatedecrypt">privateDecrypt</a>;
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
 

@@ -51,7 +51,7 @@ console.log(entries.length);
 <a class="vael-api-toc-item" href="#connectsync"><div class="vael-api-toc-name"><code>connectSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.4</span></span></div><div class="vael-api-toc-desc">Synchronously dial, verify host identity, authenticate, and return an <code>SshConnection</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (10)</div>
+<div class="vael-api-toc-cat">Interfaces (12)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#sshexecresult"><div class="vael-api-toc-name"><code>SshExecResult</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Result returned by <code>SshConnection.exec(command)</code> and <code>SshConnection.execSync(command)</code>.</div></a>
 <a class="vael-api-toc-item" href="#sftpstat"><div class="vael-api-toc-name"><code>SftpStat</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Remote file or directory metadata returned by <code>SshSftp.stat</code> / <code>statSync</code> and <code>SshSftp.readDir</code> / <code>readDirSync</code>.</div></a>
@@ -61,6 +61,8 @@ console.log(entries.length);
 <a class="vael-api-toc-item" href="#sftpuploadoptions"><div class="vael-api-toc-name"><code>SftpUploadOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>SshSftp.upload</code> and <code>SshSftp.uploadSync</code>.</div></a>
 <a class="vael-api-toc-item" href="#sftpdownloadoptions"><div class="vael-api-toc-name"><code>SftpDownloadOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>SshSftp.download</code> and <code>SshSftp.downloadSync</code>.</div></a>
 <a class="vael-api-toc-item" href="#sftptransferresult"><div class="vael-api-toc-name"><code>SftpTransferResult</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Summary returned by <code>SshSftp.upload</code>, <code>SshSftp.uploadSync</code>, <code>SshSftp.download</code>, and <code>SshSftp.downloadSync</code>.</div></a>
+<a class="vael-api-toc-item" href="#sftpreadoptions"><div class="vael-api-toc-name"><code>SftpReadOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Options for in-memory SFTP reads.</div></a>
+<a class="vael-api-toc-item" href="#sftpwriteoptions"><div class="vael-api-toc-name"><code>SftpWriteOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Options for in-memory SFTP writes.</div></a>
 <a class="vael-api-toc-item" href="#sshsftp"><div class="vael-api-toc-name"><code>SshSftp</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">SFTP v3 client scoped to an authenticated <code>SshConnection</code>, providing async worker-pool methods and <code>*Sync</code> counterparts.</div></a>
 <a class="vael-api-toc-item" href="#sshconnection"><div class="vael-api-toc-name"><code>SshConnection</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Authenticated SSH command-execution and SFTP connection returned by <code>connect(options)</code> or <code>connectSync(options)</code>.</div></a>
 </div></div>
@@ -76,7 +78,7 @@ console.log(entries.length);
 <div class="vael-api-toc-cat">Constants (4)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#max_command_bytes"><div class="vael-api-toc-name"><code>MAX_COMMAND_BYTES</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Maximum command byte length accepted by <code>SshConnection.exec</code> and <code>SshConnection.execSync</code> (64 KiB).</div></a>
-<a class="vael-api-toc-item" href="#max_output_bytes"><div class="vael-api-toc-name"><code>MAX_OUTPUT_BYTES</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Maximum captured stdout byte length returned by <code>SshConnection.exec</code> and <code>SshConnection.execSync</code> (8 MiB).</div></a>
+<a class="vael-api-toc-item" href="#max_output_bytes"><div class="vael-api-toc-name"><code>MAX_OUTPUT_BYTES</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Maximum captured byte length per stream (8 MiB each for stdout and stderr). If either stream exceeds the limit, exec fails and closes the...</div></a>
 <a class="vael-api-toc-item" href="#default_connect_timeout_ms"><div class="vael-api-toc-name"><code>DEFAULT_CONNECT_TIMEOUT_MS</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Default TCP/handshake connect timeout in milliseconds (<code>15_000</code>).</div></a>
 <a class="vael-api-toc-item" href="#default_exec_timeout_ms"><div class="vael-api-toc-name"><code>DEFAULT_EXEC_TIMEOUT_MS</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Default per-command execution timeout in milliseconds (<code>30_000</code>).</div></a>
 </div></div>
@@ -179,12 +181,57 @@ console.log(conn.sftp.readDirSync("/tmp").length);
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SshExecResult {
   stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+  stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
   status: <span class="vael-tok-kw">number</span>;
+  text(): <span class="vael-tok-kw">string</span>;
+  stderrText(): <span class="vael-tok-kw">string</span>;
 }</code></pre>
 
 Result returned by `SshConnection.exec(command)` and `SshConnection.execSync(command)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>stdout</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Captured remote stdout bytes (at most <code>MAX_OUTPUT_BYTES</code>). Remote stderr is discarded.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>status</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Remote exit status code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>stdout</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Captured remote stdout bytes (at most <code>MAX_OUTPUT_BYTES</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>stderr</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Captured remote stderr bytes (at most <code>MAX_OUTPUT_BYTES</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></td></tr><tr><td><code>status</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Remote exit status code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### SshExecResult.text
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
+<pre class="vael-sig"><code>text(): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Decode stdout as UTF-8, replacing malformed sequences with U+FFFD.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — if stdout is not a live, unshared Uint8Array.</li><li><code>Error</code> — if stdout exceeds <code>MAX_OUTPUT_BYTES</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { SshExecResult } from "vael:ssh";
+function printOutput(result: SshExecResult) {
+  console.log(result.text());
+}
+```
+
+#### SshExecResult.stderrText
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
+<pre class="vael-sig"><code>stderrText(): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Decode stderr as UTF-8, replacing malformed sequences with U+FFFD.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — if stderr is not a live, unshared Uint8Array.</li><li><code>Error</code> — if stderr exceeds <code>MAX_OUTPUT_BYTES</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { SshExecResult } from "vael:ssh";
+function printDiagnostics(result: SshExecResult) {
+  console.error(result.stderrText());
+}
+```
 
 ### SftpStat
 
@@ -279,10 +326,42 @@ Summary returned by `SshSftp.upload`, `SshSftp.uploadSync`,
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>bytesTransferred</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Total number of payload bytes transferred.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
+### SftpReadOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SftpReadOptions {
+  maxBytes?: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Options for in-memory SFTP reads.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Payload byte limit in <code>1..=64 MiB</code> (default 64 MiB), not a bound on total memory.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></td></tr></tbody></table></div>
+
+### SftpWriteOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SftpWriteOptions {
+  maxBytes?: <span class="vael-tok-kw">number</span>;
+  overwrite?: <span class="vael-tok-kw">boolean</span>;
+  mode?: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Options for in-memory SFTP writes.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Payload byte limit in <code>1..=64 MiB</code> (default 64 MiB), not a bound on total memory.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></td></tr><tr><td><code>overwrite</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Replace existing contents (default <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></td></tr><tr><td><code>mode</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>POSIX creation permissions in <code>0..=0o7777</code>, subject to server policy.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></td></tr></tbody></table></div>
+
 ### SshSftp
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SshSftp {
+  readFile(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpreadoptions">SftpReadOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
+  readFileSync(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpreadoptions">SftpReadOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+  readTextFile(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpreadoptions">SftpReadOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;;
+  readTextFileSync(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpreadoptions">SftpReadOptions</a>): <span class="vael-tok-kw">string</span>;
+  writeFile(remotePath: <span class="vael-tok-kw">string</span>, data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, options?: <a class="vael-type-link" href="#sftpwriteoptions">SftpWriteOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  writeFileSync(remotePath: <span class="vael-tok-kw">string</span>, data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, options?: <a class="vael-type-link" href="#sftpwriteoptions">SftpWriteOptions</a>): <span class="vael-tok-kw">void</span>;
+  writeTextFile(remotePath: <span class="vael-tok-kw">string</span>, text: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpwriteoptions">SftpWriteOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  writeTextFileSync(remotePath: <span class="vael-tok-kw">string</span>, text: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpwriteoptions">SftpWriteOptions</a>): <span class="vael-tok-kw">void</span>;
   stat(remotePath: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#sftpstat">SftpStat</a>&gt;;
   statSync(remotePath: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#sftpstat">SftpStat</a>;
   readDir(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpreaddiroptions">SftpReadDirOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#sftpdirentry">SftpDirEntry</a>[]&gt;;
@@ -319,10 +398,192 @@ SFTP v3 client scoped to an authenticated `SshConnection`, providing
 async worker-pool methods and `*Sync` counterparts.
 
 Pre-flight validation errors, `"VAEL_SSH_BUSY"`, and SFTP protocol status
-errors (`"VAEL_SSH_SFTP"`) leave the parent `SshConnection` open. Fatal
+operation status errors (`"VAEL_SSH_SFTP"`) leave the parent `SshConnection`
+open if cleanup succeeds. Unconfirmed handle or channel close and fatal
 transport, session, or `sftpTimeoutMs` deadline errors close the connection.
+In-memory file methods resolve paths on the server, including symlinks.
 
 <div class="vael-api-sublabel">Methods</div>
+
+#### SshSftp.readFile
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
+<pre class="vael-sig"><code>readFile(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpreadoptions">SftpReadOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;</code></pre>
+
+Read a remote file into memory using the connection's SFTP deadline.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpreadoptions">SftpReadOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — rejection for wrong argument types or unsupported options.</li><li><code>RangeError</code> — rejection if <code>maxBytes</code> is not an integer in <code>1..=64 MiB</code>.</li><li><code>Error</code> — rejection (<code>name = &quot;SshError&quot;</code>) for an empty, NUL-containing, invalid Unicode, or over-4096-UTF-8-byte path (<code>VAEL_SSH_ARGUMENT</code>), an exceeded byte limit (<code>VAEL_SSH_LIMIT</code>), or an SFTP or connection failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { SshSftp } from "vael:ssh";
+async function readConfig(sftp: SshSftp) {
+  return await sftp.readFile("config.bin", { maxBytes: 4096 });
+}
+```
+
+#### SshSftp.readFileSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
+<pre class="vael-sig"><code>readFileSync(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpreadoptions">SftpReadOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+
+Block while reading a remote file into memory.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpreadoptions">SftpReadOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for wrong argument types or unsupported options.</li><li><code>RangeError</code> — if <code>maxBytes</code> is not an integer in <code>1..=64 MiB</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) for an empty, NUL-containing, invalid Unicode, or over-4096-UTF-8-byte path (<code>VAEL_SSH_ARGUMENT</code>), an exceeded byte limit (<code>VAEL_SSH_LIMIT</code>), or an SFTP or connection failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { SshSftp } from "vael:ssh";
+function readConfig(sftp: SshSftp) {
+  return sftp.readFileSync("config.bin", { maxBytes: 4096 });
+}
+```
+
+#### SshSftp.readTextFile
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
+<pre class="vael-sig"><code>readTextFile(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpreadoptions">SftpReadOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;;</code></pre>
+
+Read a remote UTF-8 file into memory without replacing invalid sequences.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpreadoptions">SftpReadOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — rejection for wrong argument types or unsupported options.</li><li><code>RangeError</code> — rejection if <code>maxBytes</code> is not an integer in <code>1..=64 MiB</code>.</li><li><code>Error</code> — rejection (<code>name = &quot;SshError&quot;</code>) for an empty, NUL-containing, invalid Unicode, or over-4096-UTF-8-byte path (<code>VAEL_SSH_ARGUMENT</code>), an exceeded byte limit (<code>VAEL_SSH_LIMIT</code>), invalid file UTF-8 (<code>VAEL_SSH_INVALID_UTF8</code>), or an SFTP or connection failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { SshSftp } from "vael:ssh";
+async function readConfig(sftp: SshSftp) {
+  return await sftp.readTextFile("config.toml");
+}
+```
+
+#### SshSftp.readTextFileSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
+<pre class="vael-sig"><code>readTextFileSync(remotePath: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpreadoptions">SftpReadOptions</a>): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Block while reading a remote file and decoding strict UTF-8.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpreadoptions">SftpReadOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for wrong argument types or unsupported options.</li><li><code>RangeError</code> — if <code>maxBytes</code> is not an integer in <code>1..=64 MiB</code>.</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) for an empty, NUL-containing, invalid Unicode, or over-4096-UTF-8-byte path (<code>VAEL_SSH_ARGUMENT</code>), an exceeded byte limit (<code>VAEL_SSH_LIMIT</code>), invalid file UTF-8 (<code>VAEL_SSH_INVALID_UTF8</code>), or an SFTP or connection failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { SshSftp } from "vael:ssh";
+function readConfig(sftp: SshSftp) {
+  return sftp.readTextFileSync("config.toml");
+}
+```
+
+#### SshSftp.writeFile
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
+<pre class="vael-sig"><code>writeFile(remotePath: <span class="vael-tok-kw">string</span>, data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, options?: <a class="vael-type-link" href="#sftpwriteoptions">SftpWriteOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Write a copy of `data` to the remote file without local staging. Not atomic:
+failure may leave partial data. Success confirms close, not fsync.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpwriteoptions">SftpWriteOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — rejection for wrong argument types, unsupported options, or a detached, out-of-bounds, or shared byte view.</li><li><code>RangeError</code> — rejection for non-integers or values outside <code>1..=64 MiB</code> (<code>maxBytes</code>) or <code>0..=0o7777</code> (<code>mode</code>).</li><li><code>Error</code> — rejection (<code>name = &quot;SshError&quot;</code>) for an empty, NUL-containing, invalid Unicode, or over-4096-UTF-8-byte path (<code>VAEL_SSH_ARGUMENT</code>), data exceeding <code>maxBytes</code> (<code>VAEL_SSH_LIMIT</code>), or an SFTP or connection failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { SshSftp } from "vael:ssh";
+async function writeConfig(sftp: SshSftp, data: Uint8Array) {
+  await sftp.writeFile("config.bin", data, { overwrite: false });
+}
+```
+
+#### SshSftp.writeFileSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
+<pre class="vael-sig"><code>writeFileSync(remotePath: <span class="vael-tok-kw">string</span>, data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, options?: <a class="vael-type-link" href="#sftpwriteoptions">SftpWriteOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Block while writing bytes to the remote file. Not atomic: failure may
+leave partial data. Success confirms close, not fsync.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpwriteoptions">SftpWriteOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for wrong argument types, unsupported options, or a detached, out-of-bounds, or shared byte view.</li><li><code>RangeError</code> — for non-integers or values outside <code>1..=64 MiB</code> (<code>maxBytes</code>) or <code>0..=0o7777</code> (<code>mode</code>).</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) for an empty, NUL-containing, invalid Unicode, or over-4096-UTF-8-byte path (<code>VAEL_SSH_ARGUMENT</code>), data exceeding <code>maxBytes</code> (<code>VAEL_SSH_LIMIT</code>), or an SFTP or connection failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { SshSftp } from "vael:ssh";
+function writeConfig(sftp: SshSftp, data: Uint8Array) {
+  sftp.writeFileSync("config.bin", data, { overwrite: false });
+}
+```
+
+#### SshSftp.writeTextFile
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
+<pre class="vael-sig"><code>writeTextFile(remotePath: <span class="vael-tok-kw">string</span>, text: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpwriteoptions">SftpWriteOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Encode UTF-8 and write text to the remote file. Not atomic: failure may
+leave partial data. Success confirms close, not fsync.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpwriteoptions">SftpWriteOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — rejection for wrong argument types or unsupported options.</li><li><code>RangeError</code> — rejection for non-integers or values outside <code>1..=64 MiB</code> (<code>maxBytes</code>) or <code>0..=0o7777</code> (<code>mode</code>).</li><li><code>Error</code> — rejection (<code>name = &quot;SshError&quot;</code>) for an empty, NUL-containing, invalid Unicode, or over-4096-UTF-8-byte path or invalid Unicode text (<code>VAEL_SSH_ARGUMENT</code>), encoded text exceeding <code>maxBytes</code> (<code>VAEL_SSH_LIMIT</code>), or an SFTP or connection failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { SshSftp } from "vael:ssh";
+async function writeConfig(sftp: SshSftp) {
+  await sftp.writeTextFile("config.toml", "enabled = true\n", { mode: 0o600 });
+}
+```
+
+#### SshSftp.writeTextFileSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
+<pre class="vael-sig"><code>writeTextFileSync(remotePath: <span class="vael-tok-kw">string</span>, text: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#sftpwriteoptions">SftpWriteOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Block while encoding UTF-8 and writing text to the remote file. Not atomic:
+failure may leave partial data. Success confirms close, not fsync.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>remotePath</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sftpwriteoptions">SftpWriteOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for wrong argument types or unsupported options.</li><li><code>RangeError</code> — for non-integers or values outside <code>1..=64 MiB</code> (<code>maxBytes</code>) or <code>0..=0o7777</code> (<code>mode</code>).</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) for an empty, NUL-containing, invalid Unicode, or over-4096-UTF-8-byte path or invalid Unicode text (<code>VAEL_SSH_ARGUMENT</code>), encoded text exceeding <code>maxBytes</code> (<code>VAEL_SSH_LIMIT</code>), or an SFTP or connection failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import type { SshSftp } from "vael:ssh";
+function writeConfig(sftp: SshSftp) {
+  sftp.writeTextFileSync("config.toml", "enabled = true\n", { mode: 0o600 });
+}
+```
 
 #### SshSftp.stat
 
@@ -764,11 +1025,11 @@ SFTP transport/session failure closes the connection automatically.
 <pre class="vael-sig"><code>exec(command: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#sshexecresult">SshExecResult</a>&gt;;</code></pre>
 
 Asynchronously execute a single command on the remote host without
-blocking the V8 event loop.
+blocking the JavaScript event loop.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>command</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>UTF-8 string or raw bytes (max <code>MAX_COMMAND_BYTES</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#sshexecresult">SshExecResult</a>&gt;</code> — Promise resolving to <code>{ stdout, status }</code> from the remote command.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#sshexecresult">SshExecResult</a>&gt;</code> — Promise resolving to separately captured stdout, stderr, and exit status.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or invalid <code>command</code> type (or detached <code>Uint8Array</code>).</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
 
@@ -784,7 +1045,8 @@ await using conn = await connect({
   agent: true,
 });
 const res = await conn.exec("id -un");
-console.log(res.status, new TextDecoder().decode(res.stdout).trim());
+console.log(res.status, res.text().trim());
+if (res.stderr.length) console.error(res.stderrText());
 ```
 
 #### SshConnection.execSync
@@ -796,7 +1058,7 @@ Synchronously execute a single command on the remote host.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>command</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>UTF-8 string or raw bytes (max <code>MAX_COMMAND_BYTES</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sshexecresult">SshExecResult</a></code> — <code>{ stdout, status }</code> result from the remote command.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sshexecresult">SshExecResult</a></code> — Separately captured stdout, stderr, and exit status.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong arity or invalid <code>command</code> type (or detached <code>Uint8Array</code>).</li><li><code>Error</code> — (<code>name = &quot;SshError&quot;</code>) with <code>code</code> <code>&quot;VAEL_SSH_CLOSED&quot;</code>, <code>&quot;VAEL_SSH_BUSY&quot;</code>, <code>&quot;VAEL_SSH_LIMIT&quot;</code>, <code>&quot;VAEL_SSH_TIMEOUT&quot;</code>, <code>&quot;VAEL_SSH_SESSION&quot;</code>, <code>&quot;VAEL_SSH_IO&quot;</code>, or <code>&quot;VAEL_SSH_INTERNAL&quot;</code>.</li></ul></div>
 
@@ -938,6 +1200,8 @@ console.log(conn.closed); // false
   | <span class="vael-tok-str">&quot;VAEL_SSH_IO&quot;</span>
   <span class="vael-tok-cmt">/** SFTP protocol or remote filesystem error. @since 0.0.0-alpha.2 */</span>
   | <span class="vael-tok-str">&quot;VAEL_SSH_SFTP&quot;</span>
+  <span class="vael-tok-cmt">/** In-memory SFTP text read rejected malformed UTF-8. @since 0.0.0-alpha.16 */</span>
+  | <span class="vael-tok-str">&quot;VAEL_SSH_INVALID_UTF8&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_SSH_INTERNAL&quot;</span>;</code></pre>
 
 Error codes reported on `SshError.code` (`name = "SshError"`).
@@ -1106,8 +1370,8 @@ Maximum command byte length accepted by `SshConnection.exec` and
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> MAX_OUTPUT_BYTES: <span class="vael-tok-num">8388608</span>;</code></pre>
 
-Maximum captured stdout byte length returned by `SshConnection.exec` and
-`SshConnection.execSync` (8 MiB).
+Maximum captured byte length per stream (8 MiB each for stdout and stderr).
+If either stream exceeds the limit, exec fails and closes the connection.
 
 ### DEFAULT_CONNECT_TIMEOUT_MS
 

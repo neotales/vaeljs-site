@@ -83,7 +83,7 @@ if (res.status !== 0) {
 console.log(Buffer.from(res.stdout).toString("utf8").trim());
 ```
 
-For synchronous scripts on either `vjs` or `vjs-lite`, use `readFileSync`, `using conn = connectSync(...)`, and `conn.execSync("uptime")`. Auth requires exactly one of `password`, `privateKey` (in-memory PKCS#8 or OpenSSH key bytes), or SSH agent (`agent: true` / `agentSocket`). Output is bounded to `MAX_OUTPUT_BYTES` (`8 MiB`), remote `stderr` is discarded, and concurrent calls on the same connection fail closed with `VAEL_SSH_BUSY` (while `conn.closed` remains `false`).
+For synchronous scripts on either `vjs` or `vjs-lite`, use `readFileSync`, `using conn = connectSync(...)`, and `conn.execSync("uptime")`. Auth requires exactly one of `password`, `privateKey` (in-memory PKCS#8 or OpenSSH key bytes), or SSH agent (`agent: true` / `agentSocket`). Output is bounded to `MAX_OUTPUT_BYTES` (`8 MiB` per stream, capturing `res.stdout` and `res.stderr` separately alongside `.text()` and `.stderrText()`), and concurrent calls on the same connection fail closed with `VAEL_SSH_BUSY` (while `conn.closed` remains `false`).
 
 ## Age-Encrypted Secrets (`vael:age`, `vjs` only)
 

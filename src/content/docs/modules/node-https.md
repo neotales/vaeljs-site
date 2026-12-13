@@ -11,10 +11,10 @@ unless `--no-node-compat` is passed.
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "node:https"</code></span>
-    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span></div>
+    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
-  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default in <code>vjs</code>; absent in <code>vjs-lite</code>; disable with <code>--no-node-compat</code>)</div>
-
+  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default in <code>vjs</code> and native <code>vjs-lite</code>; disable with <code>--no-node-compat</code>)</div>
+  <div class="vael-api-note">HTTPS client and server (<code>rustls</code>) across <code>vjs</code> and zero-Tokio native <code>vjs-lite</code> (<code>HostReactor</code>); not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example
@@ -33,38 +33,38 @@ server.listen(0, "127.0.0.1");
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (3)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#createserver"><div class="vael-api-toc-name"><code>createServer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a new HTTPS <code>Server</code>.</div></a>
-<a class="vael-api-toc-item" href="#request"><div class="vael-api-toc-name"><code>request</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Initiate an HTTPS request using <code>options</code>.</div></a>
-<a class="vael-api-toc-item" href="#get"><div class="vael-api-toc-name"><code>get</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Convenience wrapper around <code>request()</code> that forces method <code>&quot;GET&quot;</code> and automatically calls <code>.end()</code>.</div></a>
+<a class="vael-api-toc-item" href="#createserver"><div class="vael-api-toc-name"><code>createServer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a new HTTPS <code>Server</code>.</div></a>
+<a class="vael-api-toc-item" href="#request"><div class="vael-api-toc-name"><code>request</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Initiate an HTTPS request using <code>options</code>.</div></a>
+<a class="vael-api-toc-item" href="#get"><div class="vael-api-toc-name"><code>get</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Convenience wrapper around <code>request()</code> that forces method <code>&quot;GET&quot;</code> and automatically calls <code>.end()</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (2)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#agent"><div class="vael-api-toc-name"><code>Agent</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">HTTPS connection-pooling agent managing TLS sockets.</div></a>
-<a class="vael-api-toc-item" href="#server"><div class="vael-api-toc-name"><code>Server</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">HTTPS server accepting TLS connections and dispatching HTTP/1.1 requests.</div></a>
+<a class="vael-api-toc-item" href="#agent"><div class="vael-api-toc-name"><code>Agent</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">HTTPS connection-pooling agent managing TLS sockets.</div></a>
+<a class="vael-api-toc-item" href="#server"><div class="vael-api-toc-name"><code>Server</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">HTTPS server accepting TLS connections and dispatching HTTP/1.1 requests.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (2)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#abortsignallike"><div class="vael-api-toc-name"><code>AbortSignalLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Minimal abort-signal contract accepted by HTTPS request options.</div></a>
-<a class="vael-api-toc-item" href="#requestoptions"><div class="vael-api-toc-name"><code>RequestOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>https.request()</code>, <code>https.get()</code>, and <code>https.createServer()</code>.</div></a>
+<a class="vael-api-toc-item" href="#abortsignallike"><div class="vael-api-toc-name"><code>AbortSignalLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Minimal abort-signal contract accepted by HTTPS request options.</div></a>
+<a class="vael-api-toc-item" href="#requestoptions"><div class="vael-api-toc-name"><code>RequestOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>https.request()</code>, <code>https.get()</code>, and <code>https.createServer()</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (3)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#requestlistener"><div class="vael-api-toc-name"><code>RequestListener</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">HTTPS request listener callback signature.</div></a>
-<a class="vael-api-toc-item" href="#agentoptions"><div class="vael-api-toc-name"><code>AgentOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new https.Agent(options)</code>.</div></a>
-<a class="vael-api-toc-item" href="#serveroptions"><div class="vael-api-toc-name"><code>ServerOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>https.createServer()</code> and <code>new https.Server()</code>.</div></a>
+<a class="vael-api-toc-item" href="#requestlistener"><div class="vael-api-toc-name"><code>RequestListener</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">HTTPS request listener callback signature.</div></a>
+<a class="vael-api-toc-item" href="#agentoptions"><div class="vael-api-toc-name"><code>AgentOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new https.Agent(options)</code>.</div></a>
+<a class="vael-api-toc-item" href="#serveroptions"><div class="vael-api-toc-name"><code>ServerOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>https.createServer()</code> and <code>new https.Server()</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Constants (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#globalagent"><div class="vael-api-toc-name"><code>globalAgent</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default global HTTPS <code>Agent</code> used when no custom <code>agent</code> is supplied.</div></a>
+<a class="vael-api-toc-item" href="#globalagent"><div class="vael-api-toc-name"><code>globalAgent</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default global HTTPS <code>Agent</code> used when no custom <code>agent</code> is supplied.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default export object providing the <code>node:https</code> API.</div></a>
+<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default export object providing the <code>node:https</code> API.</div></a>
 </div></div>
 </div>
 
@@ -72,7 +72,7 @@ server.listen(0, "127.0.0.1");
 
 ### createServer
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createServer(
   options: <a class="vael-type-link" href="#serveroptions">ServerOptions</a>,
   requestListener?: <a class="vael-type-link" href="#requestlistener">RequestListener</a>,
@@ -105,7 +105,7 @@ const server = createServer((_req, res) => res.end("ok"));
 
 ### request
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> request(
   options: <a class="vael-type-link" href="#requestoptions">RequestOptions</a> | <span class="vael-tok-kw">string</span> | import(<span class="vael-tok-str">&quot;node:url&quot;</span>).URL,
   callback?: (res: import(<span class="vael-tok-str">&quot;node:http&quot;</span>).IncomingMessage) =&gt; <span class="vael-tok-kw">void</span>,
@@ -145,7 +145,7 @@ req.end();
 
 ### get
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> get(
   options: <a class="vael-type-link" href="#requestoptions">RequestOptions</a> | <span class="vael-tok-kw">string</span> | import(<span class="vael-tok-str">&quot;node:url&quot;</span>).URL,
   callback?: (res: import(<span class="vael-tok-str">&quot;node:http&quot;</span>).IncomingMessage) =&gt; <span class="vael-tok-kw">void</span>,
@@ -187,7 +187,7 @@ get("https://example.com/json", { rejectUnauthorized: true }, (res) => {
 
 ### Agent
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Agent {
   maxSockets: <span class="vael-tok-kw">number</span>;
   maxTotalSockets: <span class="vael-tok-kw">number</span>;
@@ -265,7 +265,7 @@ console.log(agent.getName({ host: "example.com", port: 443 }));
 
 ### Server
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Server {
   <span class="vael-tok-kw">readonly</span> listening: <span class="vael-tok-kw">boolean</span>;
   headersTimeout: <span class="vael-tok-kw">number</span>;
@@ -389,7 +389,7 @@ server.close(() => console.log("stopped"));
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
 <pre class="vael-sig"><code>closeAllConnections(): <span class="vael-tok-kw">void</span>;</code></pre>
 
-Immediately close all connected sockets.
+Immediately close all HTTP connections, leaving upgraded sockets open.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -642,7 +642,7 @@ import { createServer } from "node:https";
 
 ### AbortSignalLike
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> AbortSignalLike {
   <span class="vael-tok-kw">readonly</span> aborted: <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">readonly</span> reason?: <span class="vael-tok-kw">unknown</span>;
@@ -702,7 +702,7 @@ signal.removeEventListener?.("abort", onAbort);
 
 ### RequestOptions
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> RequestOptions {
   protocol?: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>;
   host?: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>;
@@ -738,7 +738,7 @@ Options accepted by `https.request()`, `https.get()`, and `https.createServer()`
 
 ### RequestListener
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> RequestListener = (
   req: import(<span class="vael-tok-str">&quot;node:http&quot;</span>).IncomingMessage,
   res: import(<span class="vael-tok-str">&quot;node:http&quot;</span>).ServerResponse,
@@ -748,7 +748,7 @@ HTTPS request listener callback signature.
 
 ### AgentOptions
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> AgentOptions = import(<span class="vael-tok-str">&quot;node:http&quot;</span>).AgentOptions &amp; {
   <span class="vael-tok-cmt">/** Trusted CA certificates (PEM string or bytes). @since 0.0.0-alpha.2 */</span>
   ca?: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
@@ -778,7 +778,7 @@ Options accepted by `new https.Agent(options)`.
 
 ### ServerOptions
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> ServerOptions = import(<span class="vael-tok-str">&quot;node:http&quot;</span>).ServerOptions &amp;
   import(<span class="vael-tok-str">&quot;node:tls&quot;</span>).TlsOptions;</code></pre>
 
@@ -788,7 +788,7 @@ Options accepted by `https.createServer()` and `new https.Server()`.
 
 ### globalAgent
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> globalAgent: <a class="vael-type-link" href="#agent">Agent</a>;</code></pre>
 
 Default global HTTPS `Agent` used when no custom `agent` is supplied.
@@ -797,7 +797,7 @@ Default global HTTPS `Agent` used when no custom `agent` is supplied.
 
 ### default export
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">const</span> _default: {
   <span class="vael-tok-cmt">/** `Agent` constructor. @since 0.0.0-alpha.2 */</span>
   Agent: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#agent">Agent</a>;

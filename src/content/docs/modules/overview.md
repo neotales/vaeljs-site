@@ -1,15 +1,15 @@
 ---
 title: Modules Overview
-description: Complete index of all 115 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
+description: Complete index of all 122 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
 ---
 
 VaelJS exposes a canonical, explicit module surface across both the full V8 runtime (`vjs`) and the QuickJS runtime (`vjs-lite`). Built-in modules use the `vael:*` scheme, and opt-outable Node.js automation compatibility modules use the `node:*` scheme.
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0`–`v0.0.0-alpha.15` | `vjs` (V8: 115 total, 112 default) & `vjs-lite` (QuickJS: 99 default) | Per-module features; 3 messaging modules opt-in on V8 |
+| `v0.0.0-alpha.0`–`v0.0.0-alpha.16` | `vjs` (V8: 122 total, 119 default) & `vjs-lite` (QuickJS: 113 default) | Per-module features; 3 messaging modules opt-in on V8 |
 
-Default counts: **112** on V8 (69 `vael:*` + 43 `node:*`), **99** on native Lite (63 + 36; 97 without `timers`), and **32** `vael:*` modules in the Wasm playground. Lite database modules are opt-in.
+Default counts: **119** on V8 (69 `vael:*` + 50 `node:*`), **113** on native Lite (64 + 49; 111 without `timers`), and **32** `vael:*` modules in the Wasm playground. Lite database modules are opt-in.
 
 ## Canonical `vael:*` Specifier Rules
 
@@ -26,7 +26,7 @@ console.log(id, config.length);
 
 ## Ambient Globals (`Vael` & `console`)
 
-Since `v0.0.0-alpha.14`, native runtimes enable Web/WinterCG globals by default; only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate` require `--node-globals`. `--no-node-compat` suppresses both layers. See the [Globals Reference](/modules/globals/) for the default Web surface and `Vael.getBuiltInModule()` mappings. The `v0.0.0-alpha.15` Wasm playground includes the async-first [virtual filesystem API](/modules/vael-fs/).
+Since `v0.0.0-alpha.14`, native runtimes enable Web/WinterCG globals by default; since `v0.0.0-alpha.16`, native `TextEncoder`, `TextDecoder`, and a WebCrypto subset remain available even under `--no-node-compat`. Only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate` require `--node-globals`. See the [Globals Reference](/modules/globals/) for the default Web surface and `Vael.getBuiltInModule()` mappings. The Wasm playground ships **32** `vael:*` modules including the async-first [virtual filesystem API](/modules/vael-fs/).
 
 ## Generating TypeScript Declarations (`types`)
 
@@ -103,7 +103,7 @@ vjs types --out-dir ./types
 | [`vael:results`](/modules/vael-results/) | Yes | Yes | Typed `Result` (`Ok | Fail`) values, error boundaries (`tryCatch`, `tryCatchSync`), deterministic generator short-circuiting (`gen`... | `0.0.0-alpha.5` |
 | [`vael:slices`](/modules/vael-slices/) | Yes | Yes | Mutable and read-only live views over arrays, typed arrays, and Unicode code-point slices. | `0.0.0-alpha.0` |
 | [`vael:ssh`](/modules/vael-ssh/) | Yes | Yes | Async-first and synchronous SSH command execution and native SFTP (`conn.sftp.*`) with mandatory host-key verification. | `0.0.0-alpha.0` |
-| [`vael:stdio`](/modules/vael-stdio/) | Yes | No | Bounded synchronous byte readers, writers, and standard output streams. | `0.0.0-alpha.0` |
+| [`vael:stdio`](/modules/vael-stdio/) | Yes | Yes | Bounded synchronous byte readers, writers, and standard streams. | `0.0.0-alpha.0` |
 | [`vael:strings`](/modules/vael-strings/) | Yes | Yes | Unicode 16.0 case-folding string comparisons and code-point trimming. | `0.0.0-alpha.0` |
 | [`vael:template`](/modules/vael-template/) | Yes | Yes | Go `text/template` engine with Sprig helpers, template sets, and HTML escaping. | `0.0.0-alpha.0` |
 | [`vael:test`](/modules/vael-test/) | Yes | Yes | Sequential registration-based test runner and reporting API. | `0.0.0-alpha.0` |
@@ -122,7 +122,7 @@ vjs types --out-dir ./types
 | [`vael:win32/service`](/modules/vael-win32-service/) | Yes | Yes | Windows Service Control Manager (SCM, `advapi32.dll`) management. | `0.0.0-alpha.8` |
 | [`vael:win32/shortcut`](/modules/vael-win32-shortcut/) | Yes | Yes | Windows `.lnk` shell shortcut creation and inspection via COM `IShellLinkW` and `IPersistFile`. | `0.0.0-alpha.8` |
 
-## `node:*` Compatibility Modules (43 Modules)
+## `node:*` Compatibility Modules (50 Modules)
 
 All `node:*` modules require the `node-compat` Cargo feature (enabled by default) and can be disabled at runtime with `--no-node-compat`.
 
@@ -136,17 +136,18 @@ All `node:*` modules require the `node-compat` Cargo feature (enabled by default
 | [`node:console`](/modules/node-console/) | Yes | Yes | Node-compatible `Console` class and formatted console logging utilities (`node:console`). | `0.0.0-alpha.2` |
 | [`node:constants`](/modules/node-constants/) | Yes | Yes | Node-compatible merged constants (`node:constants`). | `0.0.0-alpha.13` |
 | [`node:crypto`](/modules/node-crypto/) | Yes | Yes | Node-compatible cryptographic hashes, HMACs, CSPRNG, PBKDF2, and constant-time comparison. | `0.0.0-alpha.0` |
+| [`node:dgram`](/modules/node-dgram/) | Yes | Yes | UDP sockets on native `vjs` and `vjs-lite`. Not available in virtual-FS-only runtimes. | `0.0.0-alpha.15` |
 | [`node:diagnostics_channel`](/modules/node-diagnostics-channel/) | Yes | Yes | Node-compatible diagnostics channels for publishing and subscribing to named diagnostic message streams (`node:diagnostics_channel`). | `0.0.0-alpha.2` |
-| [`node:dns`](/modules/node-dns/) | Yes | No | Node-compatible DNS name resolution and `Resolver` APIs (`node:dns`). | `0.0.0-alpha.2` |
-| [`node:dns/promises`](/modules/node-dns-promises/) | Yes | No | Node-compatible promise-based DNS resolution and `Resolver` APIs (`node:dns/promises`). | `0.0.0-alpha.2` |
+| [`node:dns`](/modules/node-dns/) | Yes | Yes | Node-compatible DNS name resolution and `Resolver` APIs (`node:dns`). | `0.0.0-alpha.2` |
+| [`node:dns/promises`](/modules/node-dns-promises/) | Yes | Yes | Node-compatible promise-based DNS resolution and `Resolver` APIs (`node:dns/promises`). | `0.0.0-alpha.2` |
 | [`node:events`](/modules/node-events/) | Yes | Yes | Node-compatible event emitter, async event helpers, and abort listener utilities. | `0.0.0-alpha.2` |
 | [`node:fs`](/modules/node-fs/) | Yes | Yes | Node-compatible synchronous, callback, and promise-based filesystem operations. | `0.0.0-alpha.0` |
 | [`node:fs/promises`](/modules/node-fs-promises/) | Yes | Yes | Node-compatible promise-based filesystem operations. | `0.0.0-alpha.0` |
-| [`node:http`](/modules/node-http/) | Yes | No | Node-compatible HTTP/1.1 client and server APIs (`node:http`). | `0.0.0-alpha.2` |
-| [`node:http2`](/modules/node-http2/) | Yes | No | Node-compatible HTTP/2 client APIs (`node:http2`). | `0.0.0-alpha.14` |
-| [`node:https`](/modules/node-https/) | Yes | No | Node-compatible HTTPS (HTTP/1.1 over TLS) client and server APIs (`node:https`). | `0.0.0-alpha.2` |
+| [`node:http`](/modules/node-http/) | Yes | Yes | Node-compatible HTTP/1.1 client and server APIs (`node:http`). | `0.0.0-alpha.2` |
+| [`node:http2`](/modules/node-http2/) | Yes | Yes | Node-compatible HTTP/2 client and server APIs (`node:http2`). | `0.0.0-alpha.14` |
+| [`node:https`](/modules/node-https/) | Yes | Yes | Node-compatible HTTPS (HTTP/1.1 over TLS) client and server APIs (`node:https`). | `0.0.0-alpha.2` |
 | [`node:module`](/modules/node-module/) | Yes | Yes | Node-compatible module metadata and CommonJS loader helpers (`node:module`). | `0.0.0-alpha.2` |
-| [`node:net`](/modules/node-net/) | Yes | No | Node-compatible TCP/IPC servers, sockets, and IP address utilities (`node:net`). | `0.0.0-alpha.2` |
+| [`node:net`](/modules/node-net/) | Yes | Yes | Node-compatible TCP/IPC servers, sockets, and IP address utilities (`node:net`). | `0.0.0-alpha.2` |
 | [`node:os`](/modules/node-os/) | Yes | Yes | Node-compatible operating system metadata utilities. | `0.0.0-alpha.0` |
 | [`node:path`](/modules/node-path/) | Yes | Yes | Node-compatible filesystem path manipulation utilities. | `0.0.0-alpha.0` |
 | [`node:path/posix`](/modules/node-path-posix/) | Yes | Yes | Node-compatible POSIX path manipulation utilities (`node:path/posix`). | `0.0.0-alpha.0` |
@@ -163,11 +164,17 @@ All `node:*` modules require the `node-compat` Cargo feature (enabled by default
 | [`node:string_decoder`](/modules/node-string-decoder/) | Yes | Yes | Node-compatible incremental multi-byte character decoder (`node:string_decoder`). | `0.0.0-alpha.2` |
 | [`node:timers`](/modules/node-timers/) | Yes | Yes | Node-compatible callback and promise timer utilities (`node:timers`). | `0.0.0-alpha.2` |
 | [`node:timers/promises`](/modules/node-timers-promises/) | Yes | Yes | Node-compatible promise-based timer utilities (`node:timers/promises`). | `0.0.0-alpha.2` |
-| [`node:tls`](/modules/node-tls/) | Yes | No | Node-compatible TLS/SSL encrypted sockets, servers, and certificate utilities (`node:tls`). | `0.0.0-alpha.2` |
+| [`node:tls`](/modules/node-tls/) | Yes | Yes | Node-compatible TLS/SSL encrypted sockets, servers, and certificate utilities (`node:tls`). | `0.0.0-alpha.2` |
 | [`node:tty`](/modules/node-tty/) | Yes | Yes | Node-compatible TTY detection and terminal stream classes (`node:tty`). | `0.0.0-alpha.2` |
 | [`node:url`](/modules/node-url/) | Yes | Yes | Node-compatible WHATWG `URL`, `URLSearchParams`, and `file://` path conversion helpers. | `0.0.0-alpha.0` |
 | [`node:util`](/modules/node-util/) | Yes | Yes | Node-compatible formatting, inspection, promisification, CLI argument parsing, VT/ANSI helpers, and UTF-8 text encoding utilities. | `0.0.0-alpha.2` |
 | [`node:util/types`](/modules/node-util-types/) | Yes | Yes | Node-compatible runtime type-checking predicates (`node:util/types`). | `0.0.0-alpha.2` |
-| [`node:v8`](/modules/node-v8/) | Yes | Yes | Node-compatible `node:v8` surface. | `0.0.0-alpha.13` |
+| [`node:v8`](/modules/node-v8/) | Yes | Yes | Heap statistics and structured serialization for the current engine. | `0.0.0-alpha.13` |
+| [`node:vm`](/modules/node-vm/) | Yes | Yes | Synchronous JavaScript compilation and execution. QuickJS also supports fresh same-heap realms; V8 rejects cross-realm operations with... | `0.0.0-alpha.15` |
+| [`node:sys`](/modules/node-sys/) | Yes | Yes | Deprecated alias for `node:util` with the same runtime exports. | `0.0.0-alpha.16` |
+| [`node:punycode`](/modules/node-punycode/) | Yes | Yes | RFC 3492 Punycode conversion without WHATWG/IDNA normalization. Input exceeding 4,096 UTF-16 code units (or code points for `ucs2.encode`... | `0.0.0-alpha.16` |
+| [`node:test`](/modules/node-test/) | Yes | Yes | Node-compatible test registration, hooks, subtests, and function mocking. | `0.0.0-alpha.16` |
+| [`node:test/reporters`](/modules/node-test-reporters/) | Yes | Yes | Async-generator reporters for Node-style test event streams. | `0.0.0-alpha.16` |
+| [`node:sqlite`](/modules/node-sqlite/) | Yes | No | Synchronous SQLite on the V8 runtime with the `vael-db` feature. Extension loading is disabled. Close databases explicitly or use `using`... | `0.0.0-alpha.16` |
 | [`node:worker_threads`](/modules/node-worker-threads/) | Yes | Yes | Node-compatible `node:worker_threads`, including a live OS-thread `Worker`. | `0.0.0-alpha.14` |
 | [`node:zlib`](/modules/node-zlib/) | Yes | Yes | Node-compatible synchronous, callback, and streaming zlib compression (`node:zlib`). | `0.0.0-alpha.2` |

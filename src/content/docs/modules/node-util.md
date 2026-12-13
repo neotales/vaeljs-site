@@ -609,6 +609,8 @@ Format `object` into a human-readable diagnostic string using `options`.
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> PromisifyFunction {
+  (fn: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:fs&quot;</span>).read): import(<span class="vael-tok-str">&quot;node:fs&quot;</span>).PromisifiedRead;
+  (fn: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:fs&quot;</span>).write): import(<span class="vael-tok-str">&quot;node:fs&quot;</span>).PromisifiedWrite;
   &lt;TResult&gt;(fn: (callback: (err: <span class="vael-tok-kw">unknown</span>, result: TResult) =&gt; <span class="vael-tok-kw">void</span>) =&gt; <span class="vael-tok-kw">void</span>): () =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;TResult&gt;;
   &lt;TArgs <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">any</span>[], TResult&gt;(
       fn: (...args: [...TArgs, (err: <span class="vael-tok-kw">unknown</span>, result: TResult) =&gt; <span class="vael-tok-kw">void</span>]) =&gt; <span class="vael-tok-kw">void</span>,
@@ -618,6 +620,42 @@ Format `object` into a human-readable diagnostic string using `options`.
 }</code></pre>
 
 Callable `promisify` helper interface exposing `promisify.custom`.
+
+<div class="vael-api-sublabel">Call Signature</div>
+<pre class="vael-sig"><code>(fn: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:fs&quot;</span>).read): import(<span class="vael-tok-str">&quot;node:fs&quot;</span>).PromisifiedRead;</code></pre>
+
+Promisify a descriptor read, preserving both the count and the destination view.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:fs&quot;</span>).read</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">import(<span class="vael-tok-str">&quot;node:fs&quot;</span>).PromisifiedRead</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { close, openSync, read } from "node:fs";
+import { promisify } from "node:util";
+const fd = openSync("note.txt", "r");
+try { console.log((await promisify(read)(fd)).bytesRead); } finally { close(fd); }
+```
+
+<div class="vael-api-sublabel">Call Signature</div>
+<pre class="vael-sig"><code>(fn: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:fs&quot;</span>).write): import(<span class="vael-tok-str">&quot;node:fs&quot;</span>).PromisifiedWrite;</code></pre>
+
+Promisify a descriptor write, preserving both the count and the original input.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:fs&quot;</span>).write</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">import(<span class="vael-tok-str">&quot;node:fs&quot;</span>).PromisifiedWrite</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { close, openSync, write } from "node:fs";
+import { promisify } from "node:util";
+const fd = openSync("note.txt", "r+");
+try { console.log((await promisify(write)(fd, "A")).bytesWritten); } finally { close(fd); }
+```
 
 <div class="vael-api-sublabel">Call Signature</div>
 <pre class="vael-sig"><code>&lt;TResult&gt;(fn: (callback: (err: <span class="vael-tok-kw">unknown</span>, result: TResult) =&gt; <span class="vael-tok-kw">void</span>) =&gt; <span class="vael-tok-kw">void</span>): () =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;TResult&gt;;</code></pre>

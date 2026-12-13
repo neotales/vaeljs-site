@@ -32,7 +32,7 @@ console.log(get(me.pid)?.exe, findByName(me.name).length, list().length);
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (5)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#current"><div class="vael-api-toc-name"><code>current</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return metadata for the current running task.</div></a>
+<a class="vael-api-toc-item" href="#current"><div class="vael-api-toc-name"><code>current</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return metadata for the current running task. For a CLI script, <code>cmdline</code> contains the initial script argument vector, including the exec...</div></a>
 <a class="vael-api-toc-item" href="#list"><div class="vael-api-toc-name"><code>list</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return a frozen array of visible running processes (bounded at 65,536 entries).</div></a>
 <a class="vael-api-toc-item" href="#get"><div class="vael-api-toc-name"><code>get</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Look up metadata for <code>pid</code>, returning <code>null</code> if no matching task exists.</div></a>
 <a class="vael-api-toc-item" href="#findbyname"><div class="vael-api-toc-name"><code>findByName</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return a frozen array of visible processes whose <code>name</code> matches <code>name</code>.</div></a>
@@ -53,7 +53,8 @@ console.log(get(me.pid)?.exe, findByName(me.name).length, list().length);
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> current(): <a class="vael-type-link" href="#processinfo">ProcessInfo</a>;</code></pre>
 
-Return metadata for the current running task.
+Return metadata for the current running task. For a CLI script, `cmdline`
+contains the initial script argument vector, including the executable.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#processinfo">ProcessInfo</a></code> — Frozen ProcessInfo record for the caller.</div></div>
 

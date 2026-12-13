@@ -5,8 +5,7 @@ description: "Node-compatible TTY detection and terminal stream classes (`node:t
 
 Node-compatible TTY detection and terminal stream classes (`node:tty`).
 
-Available in `vjs` (`vjs-lite` exports `isatty` and `default` only, omitting
-`ReadStream` and `WriteStream`). Enabled by default unless `--no-node-compat`
+Available in `vjs` (`vjs-lite` omits `ReadStream`). Enabled by default unless `--no-node-compat`
 is passed.
 
 <div class="vael-api-header-card">
@@ -15,7 +14,7 @@ is passed.
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-  <div class="vael-api-note"><code>ReadStream</code> and <code>WriteStream</code> classes are V8-only (<code>vjs</code>). <code>isatty(fd)</code> runs on both <code>vjs</code> and <code>vjs-lite</code>.</div>
+  <div class="vael-api-note"><code>isatty(fd)</code> and <code>WriteStream</code> (including <code>getColorDepth</code> and <code>hasColors</code>) run on both <code>vjs</code> and native <code>vjs-lite</code>; <code>ReadStream</code> is V8-only (<code>vjs</code>). Not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example
@@ -37,7 +36,7 @@ console.log("stdout is TTY:", isatty(1));
 <div class="vael-api-toc-cat">Classes (2)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#readstream"><div class="vael-api-toc-name"><code>ReadStream</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Readable stream wrapping a TTY file descriptor (<code>vjs</code> only).</div></a>
-<a class="vael-api-toc-item" href="#writestream"><div class="vael-api-toc-name"><code>WriteStream</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Writable stream wrapping a TTY file descriptor (<code>vjs</code> only).</div></a>
+<a class="vael-api-toc-item" href="#writestream"><div class="vael-api-toc-name"><code>WriteStream</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Writable stream wrapping a TTY file descriptor.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (1)</div>
@@ -446,8 +445,9 @@ for await (const chunk of input) {
 
 ### WriteStream
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> WriteStream {
+  <span class="vael-tok-kw">readonly</span> fd: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> isTTY: <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">readonly</span> columns: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> rows: <span class="vael-tok-kw">number</span>;
@@ -480,7 +480,7 @@ for await (const chunk of input) {
   emit(eventName: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span>, ...args: <span class="vael-tok-kw">any</span>[]): <span class="vael-tok-kw">boolean</span>;
 }</code></pre>
 
-Writable stream wrapping a TTY file descriptor (`vjs` only).
+Writable stream wrapping a TTY file descriptor.
 
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(fd: <span class="vael-tok-kw">number</span>);</code></pre>
@@ -498,7 +498,7 @@ const stdout = new WriteStream(1);
 console.log(stdout.columns, stdout.rows);
 ```
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>isTTY</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Always <code>true</code> for a TTY <code>WriteStream</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>columns</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Current terminal column count.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>rows</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Current terminal row count.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writable</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the stream is currently writable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>destroyed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>destroy()</code> has been called.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>fd</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Numeric file descriptor backing this stream.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></td></tr><tr><td><code>isTTY</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Always <code>true</code> for a TTY <code>WriteStream</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>columns</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Current terminal column count.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>rows</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Current terminal row count.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>writable</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the stream is currently writable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>destroyed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>destroy()</code> has been called.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -899,6 +899,6 @@ Line-clearing direction argument for `WriteStream.clearLine()`:
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
 
-<div class="vael-api-note"><strong>vjs-lite parity:</strong> <code>ReadStream</code>, <code>WriteStream</code> are available in <code>vjs</code> (V8) only and omitted from the default export in <code>vjs-lite</code>.</div>
+<div class="vael-api-note"><strong>vjs-lite parity:</strong> <code>ReadStream</code> is available in <code>vjs</code> (V8) only and omitted from the default export in <code>vjs-lite</code>.</div>
 
 Default export object providing the `node:tty` API.

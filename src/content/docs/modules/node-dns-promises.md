@@ -12,10 +12,10 @@ unless `--no-node-compat` is passed.
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "node:dns/promises"</code></span>
-    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span></div>
+    <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
-  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default in <code>vjs</code>; absent in <code>vjs-lite</code>; disable with <code>--no-node-compat</code>)</div>
-
+  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default in <code>vjs</code> and native <code>vjs-lite</code>; disable with <code>--no-node-compat</code>)</div>
+  <div class="vael-api-note">Available on <code>vjs</code> and zero-Tokio native <code>vjs-lite</code> (<code>HostReactor</code>); not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example
@@ -32,67 +32,67 @@ console.log(entry.address, entry.family);
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (19)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#getdefaultresultorder"><div class="vael-api-toc-name"><code>getDefaultResultOrder</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the default result ordering used by <code>lookup()</code>.</div></a>
-<a class="vael-api-toc-item" href="#setdefaultresultorder"><div class="vael-api-toc-name"><code>setDefaultResultOrder</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Set the default result ordering used by <code>lookup()</code>.</div></a>
-<a class="vael-api-toc-item" href="#getservers"><div class="vael-api-toc-name"><code>getServers</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the array of configured DNS server IP strings.</div></a>
-<a class="vael-api-toc-item" href="#setservers"><div class="vael-api-toc-name"><code>setServers</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Replace the array of configured DNS server IP strings.</div></a>
-<a class="vael-api-toc-item" href="#lookup"><div class="vael-api-toc-name"><code>lookup</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>hostname</code> into all matching addresses via OS <code>getaddrinfo</code>.</div></a>
-<a class="vael-api-toc-item" href="#lookupservice"><div class="vael-api-toc-name"><code>lookupService</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Reverse-resolve <code>(address, port)</code> to <code>{ hostname, service }</code> via OS <code>getnameinfo</code>.</div></a>
-<a class="vael-api-toc-item" href="#resolve"><div class="vael-api-toc-name"><code>resolve</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve DNS records of <code>rrtype</code> (default <code>&quot;A&quot;</code>) for <code>hostname</code>.</div></a>
-<a class="vael-api-toc-item" href="#resolve4"><div class="vael-api-toc-name"><code>resolve4</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve IPv4 (<code>A</code>) records for <code>hostname</code>.</div></a>
-<a class="vael-api-toc-item" href="#resolve6"><div class="vael-api-toc-name"><code>resolve6</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve IPv6 (<code>AAAA</code>) records for <code>hostname</code>.</div></a>
-<a class="vael-api-toc-item" href="#resolveany"><div class="vael-api-toc-name"><code>resolveAny</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>ANY</code> records for <code>hostname</code>.</div></a>
-<a class="vael-api-toc-item" href="#resolvecname"><div class="vael-api-toc-name"><code>resolveCname</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>CNAME</code> records for <code>hostname</code>.</div></a>
-<a class="vael-api-toc-item" href="#resolvemx"><div class="vael-api-toc-name"><code>resolveMx</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>MX</code> records for <code>hostname</code>.</div></a>
-<a class="vael-api-toc-item" href="#resolvenaptr"><div class="vael-api-toc-name"><code>resolveNaptr</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>NAPTR</code> records for <code>hostname</code>.</div></a>
-<a class="vael-api-toc-item" href="#resolvens"><div class="vael-api-toc-name"><code>resolveNs</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>NS</code> records for <code>hostname</code>.</div></a>
-<a class="vael-api-toc-item" href="#resolveptr"><div class="vael-api-toc-name"><code>resolvePtr</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>PTR</code> records for <code>hostname</code>.</div></a>
-<a class="vael-api-toc-item" href="#resolvesoa"><div class="vael-api-toc-name"><code>resolveSoa</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>SOA</code> record for <code>hostname</code>.</div></a>
-<a class="vael-api-toc-item" href="#resolvesrv"><div class="vael-api-toc-name"><code>resolveSrv</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>SRV</code> records for <code>hostname</code>.</div></a>
-<a class="vael-api-toc-item" href="#resolvetxt"><div class="vael-api-toc-name"><code>resolveTxt</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>TXT</code> records for <code>hostname</code>.</div></a>
-<a class="vael-api-toc-item" href="#reverse"><div class="vael-api-toc-name"><code>reverse</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Reverse-resolve IP address <code>ip</code> to hostnames.</div></a>
+<a class="vael-api-toc-item" href="#getdefaultresultorder"><div class="vael-api-toc-name"><code>getDefaultResultOrder</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the default result ordering used by <code>lookup()</code>.</div></a>
+<a class="vael-api-toc-item" href="#setdefaultresultorder"><div class="vael-api-toc-name"><code>setDefaultResultOrder</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Set the default result ordering used by <code>lookup()</code>.</div></a>
+<a class="vael-api-toc-item" href="#getservers"><div class="vael-api-toc-name"><code>getServers</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the array of configured DNS server IP strings.</div></a>
+<a class="vael-api-toc-item" href="#setservers"><div class="vael-api-toc-name"><code>setServers</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Replace the array of configured DNS server IP strings.</div></a>
+<a class="vael-api-toc-item" href="#lookup"><div class="vael-api-toc-name"><code>lookup</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>hostname</code> into all matching addresses via OS <code>getaddrinfo</code>.</div></a>
+<a class="vael-api-toc-item" href="#lookupservice"><div class="vael-api-toc-name"><code>lookupService</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Reverse-resolve <code>(address, port)</code> to <code>{ hostname, service }</code> via OS <code>getnameinfo</code>.</div></a>
+<a class="vael-api-toc-item" href="#resolve"><div class="vael-api-toc-name"><code>resolve</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve DNS records of <code>rrtype</code> (default <code>&quot;A&quot;</code>) for <code>hostname</code>.</div></a>
+<a class="vael-api-toc-item" href="#resolve4"><div class="vael-api-toc-name"><code>resolve4</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve IPv4 (<code>A</code>) records for <code>hostname</code>.</div></a>
+<a class="vael-api-toc-item" href="#resolve6"><div class="vael-api-toc-name"><code>resolve6</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve IPv6 (<code>AAAA</code>) records for <code>hostname</code>.</div></a>
+<a class="vael-api-toc-item" href="#resolveany"><div class="vael-api-toc-name"><code>resolveAny</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>ANY</code> records for <code>hostname</code>.</div></a>
+<a class="vael-api-toc-item" href="#resolvecname"><div class="vael-api-toc-name"><code>resolveCname</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>CNAME</code> records for <code>hostname</code>.</div></a>
+<a class="vael-api-toc-item" href="#resolvemx"><div class="vael-api-toc-name"><code>resolveMx</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>MX</code> records for <code>hostname</code>.</div></a>
+<a class="vael-api-toc-item" href="#resolvenaptr"><div class="vael-api-toc-name"><code>resolveNaptr</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>NAPTR</code> records for <code>hostname</code>.</div></a>
+<a class="vael-api-toc-item" href="#resolvens"><div class="vael-api-toc-name"><code>resolveNs</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>NS</code> records for <code>hostname</code>.</div></a>
+<a class="vael-api-toc-item" href="#resolveptr"><div class="vael-api-toc-name"><code>resolvePtr</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>PTR</code> records for <code>hostname</code>.</div></a>
+<a class="vael-api-toc-item" href="#resolvesoa"><div class="vael-api-toc-name"><code>resolveSoa</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>SOA</code> record for <code>hostname</code>.</div></a>
+<a class="vael-api-toc-item" href="#resolvesrv"><div class="vael-api-toc-name"><code>resolveSrv</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>SRV</code> records for <code>hostname</code>.</div></a>
+<a class="vael-api-toc-item" href="#resolvetxt"><div class="vael-api-toc-name"><code>resolveTxt</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Resolve <code>TXT</code> records for <code>hostname</code>.</div></a>
+<a class="vael-api-toc-item" href="#reverse"><div class="vael-api-toc-name"><code>reverse</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Reverse-resolve IP address <code>ip</code> to hostnames.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#resolver"><div class="vael-api-toc-name"><code>Resolver</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Independent promise-based DNS resolver instance.</div></a>
+<a class="vael-api-toc-item" href="#resolver"><div class="vael-api-toc-name"><code>Resolver</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Independent promise-based DNS resolver instance.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Constants (28)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#addrconfig"><div class="vael-api-toc-name"><code>ADDRCONFIG</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc"><code>getaddrinfo</code> hint flag limiting results to configured address families.</div></a>
-<a class="vael-api-toc-item" href="#all"><div class="vael-api-toc-name"><code>ALL</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc"><code>getaddrinfo</code> hint flag returning both IPv4-mapped and IPv6 addresses.</div></a>
-<a class="vael-api-toc-item" href="#v4mapped"><div class="vael-api-toc-name"><code>V4MAPPED</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc"><code>getaddrinfo</code> hint flag returning IPv4-mapped IPv6 addresses when no native IPv6 exists.</div></a>
-<a class="vael-api-toc-item" href="#badfamily"><div class="vael-api-toc-name"><code>BADFAMILY</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: address family not supported.</div></a>
-<a class="vael-api-toc-item" href="#badflags"><div class="vael-api-toc-name"><code>BADFLAGS</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: invalid flags passed to query.</div></a>
-<a class="vael-api-toc-item" href="#badhints"><div class="vael-api-toc-name"><code>BADHINTS</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: invalid hints value.</div></a>
-<a class="vael-api-toc-item" href="#badname"><div class="vael-api-toc-name"><code>BADNAME</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: malformed hostname.</div></a>
-<a class="vael-api-toc-item" href="#badquery"><div class="vael-api-toc-name"><code>BADQUERY</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: malformed DNS query.</div></a>
-<a class="vael-api-toc-item" href="#badresp"><div class="vael-api-toc-name"><code>BADRESP</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: malformed DNS reply.</div></a>
-<a class="vael-api-toc-item" href="#badstr"><div class="vael-api-toc-name"><code>BADSTR</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: malformed IP string.</div></a>
-<a class="vael-api-toc-item" href="#cancelled"><div class="vael-api-toc-name"><code>CANCELLED</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: query cancelled.</div></a>
-<a class="vael-api-toc-item" href="#connrefused"><div class="vael-api-toc-name"><code>CONNREFUSED</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: could not contact DNS servers.</div></a>
-<a class="vael-api-toc-item" href="#destruction"><div class="vael-api-toc-name"><code>DESTRUCTION</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: channel is being destroyed.</div></a>
-<a class="vael-api-toc-item" href="#eof"><div class="vael-api-toc-name"><code>EOF</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: end of file.</div></a>
-<a class="vael-api-toc-item" href="#file"><div class="vael-api-toc-name"><code>FILE</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: error reading configuration file.</div></a>
-<a class="vael-api-toc-item" href="#formerr"><div class="vael-api-toc-name"><code>FORMERR</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: DNS server reports query format error.</div></a>
-<a class="vael-api-toc-item" href="#loadiphlpapi"><div class="vael-api-toc-name"><code>LOADIPHLPAPI</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: error loading <code>iphlpapi.dll</code> on Windows.</div></a>
-<a class="vael-api-toc-item" href="#nodata"><div class="vael-api-toc-name"><code>NODATA</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: DNS server returned no data.</div></a>
-<a class="vael-api-toc-item" href="#nomem"><div class="vael-api-toc-name"><code>NOMEM</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: out of memory.</div></a>
-<a class="vael-api-toc-item" href="#noname"><div class="vael-api-toc-name"><code>NONAME</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: non-existent host name.</div></a>
-<a class="vael-api-toc-item" href="#notfound"><div class="vael-api-toc-name"><code>NOTFOUND</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: domain name not found (<code>ENOTFOUND</code>).</div></a>
-<a class="vael-api-toc-item" href="#notimp"><div class="vael-api-toc-name"><code>NOTIMP</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: DNS server does not implement requested operation.</div></a>
-<a class="vael-api-toc-item" href="#notinitialized"><div class="vael-api-toc-name"><code>NOTINITIALIZED</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: resolver library not initialized.</div></a>
-<a class="vael-api-toc-item" href="#refused"><div class="vael-api-toc-name"><code>REFUSED</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: DNS server refused query.</div></a>
-<a class="vael-api-toc-item" href="#servfail"><div class="vael-api-toc-name"><code>SERVFAIL</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: DNS server returned general failure.</div></a>
-<a class="vael-api-toc-item" href="#timeout"><div class="vael-api-toc-name"><code>TIMEOUT</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: timeout contacting DNS servers.</div></a>
-<a class="vael-api-toc-item" href="#addrgetnetworkparams"><div class="vael-api-toc-name"><code>ADDRGETNETWORKPARAMS</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: error finding network parameters on Windows.</div></a>
-<a class="vael-api-toc-item" href="#promises"><div class="vael-api-toc-name"><code>promises</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Self-reference to the <code>node:dns/promises</code> namespace.</div></a>
+<a class="vael-api-toc-item" href="#addrconfig"><div class="vael-api-toc-name"><code>ADDRCONFIG</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc"><code>getaddrinfo</code> hint flag limiting results to configured address families.</div></a>
+<a class="vael-api-toc-item" href="#all"><div class="vael-api-toc-name"><code>ALL</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc"><code>getaddrinfo</code> hint flag returning both IPv4-mapped and IPv6 addresses.</div></a>
+<a class="vael-api-toc-item" href="#v4mapped"><div class="vael-api-toc-name"><code>V4MAPPED</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc"><code>getaddrinfo</code> hint flag returning IPv4-mapped IPv6 addresses when no native IPv6 exists.</div></a>
+<a class="vael-api-toc-item" href="#badfamily"><div class="vael-api-toc-name"><code>BADFAMILY</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: address family not supported.</div></a>
+<a class="vael-api-toc-item" href="#badflags"><div class="vael-api-toc-name"><code>BADFLAGS</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: invalid flags passed to query.</div></a>
+<a class="vael-api-toc-item" href="#badhints"><div class="vael-api-toc-name"><code>BADHINTS</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: invalid hints value.</div></a>
+<a class="vael-api-toc-item" href="#badname"><div class="vael-api-toc-name"><code>BADNAME</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: malformed hostname.</div></a>
+<a class="vael-api-toc-item" href="#badquery"><div class="vael-api-toc-name"><code>BADQUERY</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: malformed DNS query.</div></a>
+<a class="vael-api-toc-item" href="#badresp"><div class="vael-api-toc-name"><code>BADRESP</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: malformed DNS reply.</div></a>
+<a class="vael-api-toc-item" href="#badstr"><div class="vael-api-toc-name"><code>BADSTR</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: malformed IP string.</div></a>
+<a class="vael-api-toc-item" href="#cancelled"><div class="vael-api-toc-name"><code>CANCELLED</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: query cancelled.</div></a>
+<a class="vael-api-toc-item" href="#connrefused"><div class="vael-api-toc-name"><code>CONNREFUSED</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: could not contact DNS servers.</div></a>
+<a class="vael-api-toc-item" href="#destruction"><div class="vael-api-toc-name"><code>DESTRUCTION</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: channel is being destroyed.</div></a>
+<a class="vael-api-toc-item" href="#eof"><div class="vael-api-toc-name"><code>EOF</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: end of file.</div></a>
+<a class="vael-api-toc-item" href="#file"><div class="vael-api-toc-name"><code>FILE</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: error reading configuration file.</div></a>
+<a class="vael-api-toc-item" href="#formerr"><div class="vael-api-toc-name"><code>FORMERR</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: DNS server reports query format error.</div></a>
+<a class="vael-api-toc-item" href="#loadiphlpapi"><div class="vael-api-toc-name"><code>LOADIPHLPAPI</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: error loading <code>iphlpapi.dll</code> on Windows.</div></a>
+<a class="vael-api-toc-item" href="#nodata"><div class="vael-api-toc-name"><code>NODATA</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: DNS server returned no data.</div></a>
+<a class="vael-api-toc-item" href="#nomem"><div class="vael-api-toc-name"><code>NOMEM</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: out of memory.</div></a>
+<a class="vael-api-toc-item" href="#noname"><div class="vael-api-toc-name"><code>NONAME</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: non-existent host name.</div></a>
+<a class="vael-api-toc-item" href="#notfound"><div class="vael-api-toc-name"><code>NOTFOUND</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: domain name not found (<code>ENOTFOUND</code>).</div></a>
+<a class="vael-api-toc-item" href="#notimp"><div class="vael-api-toc-name"><code>NOTIMP</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: DNS server does not implement requested operation.</div></a>
+<a class="vael-api-toc-item" href="#notinitialized"><div class="vael-api-toc-name"><code>NOTINITIALIZED</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: resolver library not initialized.</div></a>
+<a class="vael-api-toc-item" href="#refused"><div class="vael-api-toc-name"><code>REFUSED</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: DNS server refused query.</div></a>
+<a class="vael-api-toc-item" href="#servfail"><div class="vael-api-toc-name"><code>SERVFAIL</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: DNS server returned general failure.</div></a>
+<a class="vael-api-toc-item" href="#timeout"><div class="vael-api-toc-name"><code>TIMEOUT</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: timeout contacting DNS servers.</div></a>
+<a class="vael-api-toc-item" href="#addrgetnetworkparams"><div class="vael-api-toc-name"><code>ADDRGETNETWORKPARAMS</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">DNS error code: error finding network parameters on Windows.</div></a>
+<a class="vael-api-toc-item" href="#promises"><div class="vael-api-toc-name"><code>promises</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Self-reference to the <code>node:dns/promises</code> namespace.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default export object providing the <code>node:dns/promises</code> API.</div></a>
+<a class="vael-api-toc-item" href="#default-export-1"><div class="vael-api-toc-name"><code>default export</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Default export object providing the <code>node:dns/promises</code> API.</div></a>
 </div></div>
 </div>
 
@@ -100,7 +100,7 @@ console.log(entry.address, entry.family);
 
 ### getDefaultResultOrder
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getDefaultResultOrder(): import(<span class="vael-tok-str">&quot;node:dns&quot;</span>).ResultOrder;</code></pre>
 
 Return the default result ordering used by `lookup()`.
@@ -117,7 +117,7 @@ console.log(getDefaultResultOrder());
 
 ### setDefaultResultOrder
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> setDefaultResultOrder(order: import(<span class="vael-tok-str">&quot;node:dns&quot;</span>).ResultOrder): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Set the default result ordering used by `lookup()`.
@@ -136,7 +136,7 @@ setDefaultResultOrder("verbatim");
 
 ### getServers
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getServers(): <span class="vael-tok-kw">string</span>[];</code></pre>
 
 Return the array of configured DNS server IP strings.
@@ -153,7 +153,7 @@ console.log(getServers());
 
 ### setServers
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> setServers(servers: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Replace the array of configured DNS server IP strings.
@@ -172,7 +172,7 @@ setServers(["1.1.1.1", "8.8.8.8"]);
 
 ### lookup
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> lookup(
   hostname: <span class="vael-tok-kw">string</span>,
   options: import(<span class="vael-tok-str">&quot;node:dns&quot;</span>).LookupOptions &amp; { all: <span class="vael-tok-kw">true</span> },
@@ -208,7 +208,7 @@ console.log(address, family);
 
 ### lookupService
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> lookupService(
   address: <span class="vael-tok-kw">string</span>,
   port: <span class="vael-tok-kw">number</span>,
@@ -231,7 +231,7 @@ console.log(info.hostname, info.service);
 
 ### resolve
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolve(hostname: <span class="vael-tok-kw">string</span>, rrtype?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;;</code></pre>
 
 Resolve DNS records of `rrtype` (default `"A"`) for `hostname`.
@@ -256,7 +256,7 @@ console.log(await resolve("example.com", "TXT"));
 
 ### resolve4
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolve4(hostname: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>[]&gt;;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolve4(
   hostname: <span class="vael-tok-kw">string</span>,
@@ -293,7 +293,7 @@ console.log(await resolve4("example.com", { ttl: true }));
 
 ### resolve6
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolve6(hostname: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>[]&gt;;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolve6(
   hostname: <span class="vael-tok-kw">string</span>,
@@ -330,7 +330,7 @@ console.log(await resolve6("example.com", { ttl: true }));
 
 ### resolveAny
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolveAny(hostname: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;import(<span class="vael-tok-str">&quot;node:dns&quot;</span>).AnyRecord[]&gt;;</code></pre>
 
 Resolve `ANY` records for `hostname`.
@@ -349,7 +349,7 @@ console.log(await resolveAny("example.com"));
 
 ### resolveCname
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolveCname(hostname: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>[]&gt;;</code></pre>
 
 Resolve `CNAME` records for `hostname`.
@@ -368,7 +368,7 @@ console.log(await resolveCname("www.example.com"));
 
 ### resolveMx
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolveMx(hostname: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;import(<span class="vael-tok-str">&quot;node:dns&quot;</span>).MxRecord[]&gt;;</code></pre>
 
 Resolve `MX` records for `hostname`.
@@ -387,7 +387,7 @@ console.log(await resolveMx("example.com"));
 
 ### resolveNaptr
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolveNaptr(hostname: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;import(<span class="vael-tok-str">&quot;node:dns&quot;</span>).NaptrRecord[]&gt;;</code></pre>
 
 Resolve `NAPTR` records for `hostname`.
@@ -406,7 +406,7 @@ console.log(await resolveNaptr("example.com"));
 
 ### resolveNs
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolveNs(hostname: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>[]&gt;;</code></pre>
 
 Resolve `NS` records for `hostname`.
@@ -425,7 +425,7 @@ console.log(await resolveNs("example.com"));
 
 ### resolvePtr
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolvePtr(hostname: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>[]&gt;;</code></pre>
 
 Resolve `PTR` records for `hostname`.
@@ -444,7 +444,7 @@ console.log(await resolvePtr("1.0.0.127.in-addr.arpa"));
 
 ### resolveSoa
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolveSoa(hostname: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;import(<span class="vael-tok-str">&quot;node:dns&quot;</span>).SoaRecord&gt;;</code></pre>
 
 Resolve `SOA` record for `hostname`.
@@ -464,7 +464,7 @@ console.log(soa.nsname, soa.serial);
 
 ### resolveSrv
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolveSrv(hostname: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;import(<span class="vael-tok-str">&quot;node:dns&quot;</span>).SrvRecord[]&gt;;</code></pre>
 
 Resolve `SRV` records for `hostname`.
@@ -483,7 +483,7 @@ console.log(await resolveSrv("_xmpp._tcp.example.com"));
 
 ### resolveTxt
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolveTxt(hostname: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>[][]&gt;;</code></pre>
 
 Resolve `TXT` records for `hostname`.
@@ -502,7 +502,7 @@ console.log(await resolveTxt("example.com"));
 
 ### reverse
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> reverse(ip: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>[]&gt;;</code></pre>
 
 Reverse-resolve IP address `ip` to hostnames.
@@ -523,7 +523,7 @@ console.log(await reverse("127.0.0.1"));
 
 ### Resolver
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Resolver {
   <span class="vael-tok-kw">constructor</span>(options?: import(<span class="vael-tok-str">&quot;node:dns&quot;</span>).ResolverOptions);
   cancel(): <span class="vael-tok-kw">void</span>;
@@ -973,196 +973,196 @@ console.log(await resolver.reverse("127.0.0.1"));
 
 ### ADDRCONFIG
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> ADDRCONFIG: <span class="vael-tok-kw">number</span>;</code></pre>
 
 `getaddrinfo` hint flag limiting results to configured address families.
 
 ### ALL
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> ALL: <span class="vael-tok-kw">number</span>;</code></pre>
 
 `getaddrinfo` hint flag returning both IPv4-mapped and IPv6 addresses.
 
 ### V4MAPPED
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> V4MAPPED: <span class="vael-tok-kw">number</span>;</code></pre>
 
 `getaddrinfo` hint flag returning IPv4-mapped IPv6 addresses when no native IPv6 exists.
 
 ### BADFAMILY
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> BADFAMILY: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: address family not supported.
 
 ### BADFLAGS
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> BADFLAGS: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: invalid flags passed to query.
 
 ### BADHINTS
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> BADHINTS: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: invalid hints value.
 
 ### BADNAME
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> BADNAME: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: malformed hostname.
 
 ### BADQUERY
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> BADQUERY: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: malformed DNS query.
 
 ### BADRESP
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> BADRESP: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: malformed DNS reply.
 
 ### BADSTR
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> BADSTR: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: malformed IP string.
 
 ### CANCELLED
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> CANCELLED: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: query cancelled.
 
 ### CONNREFUSED
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> CONNREFUSED: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: could not contact DNS servers.
 
 ### DESTRUCTION
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> DESTRUCTION: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: channel is being destroyed.
 
 ### EOF
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> EOF: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: end of file.
 
 ### FILE
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> FILE: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: error reading configuration file.
 
 ### FORMERR
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> FORMERR: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: DNS server reports query format error.
 
 ### LOADIPHLPAPI
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> LOADIPHLPAPI: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: error loading `iphlpapi.dll` on Windows.
 
 ### NODATA
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> NODATA: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: DNS server returned no data.
 
 ### NOMEM
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> NOMEM: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: out of memory.
 
 ### NONAME
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> NONAME: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: non-existent host name.
 
 ### NOTFOUND
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> NOTFOUND: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: domain name not found (`ENOTFOUND`).
 
 ### NOTIMP
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> NOTIMP: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: DNS server does not implement requested operation.
 
 ### NOTINITIALIZED
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> NOTINITIALIZED: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: resolver library not initialized.
 
 ### REFUSED
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> REFUSED: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: DNS server refused query.
 
 ### SERVFAIL
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> SERVFAIL: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: DNS server returned general failure.
 
 ### TIMEOUT
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> TIMEOUT: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: timeout contacting DNS servers.
 
 ### ADDRGETNETWORKPARAMS
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> ADDRGETNETWORKPARAMS: <span class="vael-tok-kw">string</span>;</code></pre>
 
 DNS error code: error finding network parameters on Windows.
 
 ### promises
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> promises: import(<span class="vael-tok-str">&quot;node:dns&quot;</span>).DnsPromises;</code></pre>
 
 Self-reference to the `node:dns/promises` namespace.
@@ -1171,7 +1171,7 @@ Self-reference to the `node:dns/promises` namespace.
 
 ### default export
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">default</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">const</span> _default: {
   <span class="vael-tok-cmt">/** Lookup hint constant `ADDRCONFIG`. @since 0.0.0-alpha.2 */</span>
   <span class="vael-tok-kw">readonly</span> ADDRCONFIG: <span class="vael-tok-kw">number</span>;

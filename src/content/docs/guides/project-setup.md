@@ -5,8 +5,8 @@ description: How to configure vael.jsonc manifests and workspaces, emit .d.ts de
 
 This guide walks through setting up a new VaelJS TypeScript project from scratch — covering `vael.jsonc` manifests, monorepo workspaces, `.d.ts` declaration emission, `tsconfig.json`, `vjs lsp` editor integration, `vael.lock` + `.npmrc`, and test directory layout.
 
-:::note[Release Scope (`v0.0.0-alpha.15`)]
-`vjs` has **115 modules** (`112` default: 69 `vael:*` + 43 `node:*`, plus 3 opt-in messaging) and `vjs-lite` has **99 default modules** (63 `vael:*` + 36 `node:*`; 97 without `timers`). Web/WinterCG globals are enabled by default; only five Node-specific globals require `--node-globals`. This release changes [`vael:fs`](/modules/vael-fs/) to async-first. Regenerate declarations with `vjs types` after upgrading; the tag-triggered npm publish of `@neotales/types-vaeljs` remains removed until npm setup exists.
+:::note[Release Scope (`v0.0.0-alpha.16`)]
+`vjs` has **122 modules** (`119` default: 69 `vael:*` + 50 `node:*`, plus 3 opt-in messaging) and `vjs-lite` has **113 default modules** (64 `vael:*` + 49 `node:*`; 111 without `timers`, plus opt-in `vael:db`). Web/WinterCG globals are enabled by default; native `TextEncoder`, `TextDecoder`, and a WebCrypto subset stay available with `--no-node-compat`, while only five Node-specific globals require `--node-globals`. Regenerate declarations with `vjs types` after upgrading; the tag-triggered npm publish of `@neotales/types-vaeljs` remains removed until npm setup exists. Publishing a multi-runtime library to JSR? See [Publishing JSR Packages for VaelJS](/guides/jsr-publishing/).
 :::
 
 ## 1. Recommended Project Layout
@@ -121,10 +121,10 @@ Any file inside a workspace member (or at the workspace root) can then import `@
 Both `vjs` and `vjs-lite` embed profile-accurate TypeScript declarations (`vaeljs-dts`). Materialize them into `./types` so external `tsc` checks and editors have exact signatures for `Vael`, `console`, `vael:*`, and `node:*`:
 
 ```sh
-# Emit the full vjs (V8, 115 modules) declaration tree into ./types
+# Emit the full vjs (V8, 122 modules) declaration tree into ./types
 vjs types --out-dir ./types
 
-# Or emit the vjs-lite (QuickJS, 99 default modules) profile if targeting portable scripts
+# Or emit the vjs-lite (QuickJS, 113 default modules) profile if targeting portable scripts
 vjs types --profile lite --out-dir ./types
 # Equivalent:
 vjs-lite types --out-dir ./types

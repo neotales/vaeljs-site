@@ -148,7 +148,7 @@ console.log(results);
 
 - **Each `exec()` / `execSync()` opens a fresh non-interactive channel:** Shell state such as `cd /srv/app` or `export FOO=bar` does not persist across calls.
 - **Explicit timeouts & bounds:** `connectTimeoutMs` defaults to `15_000` ms (`1..=120_000`), `execTimeoutMs` defaults to `30_000` ms (`1..=600_000`), and `sftpTimeoutMs` defaults to `60_000` ms (`1..=600_000`).
-- **Command & stdout caps:** Commands are capped at `MAX_COMMAND_BYTES` (**64 KiB**) and captured stdout at `MAX_OUTPUT_BYTES` (**8 MiB**). Remote `stderr` is discarded by the exec channel; check `res.status !== 0` (or redirect `2>&1` when needed).
+- **Command & output caps (`v0.0.0-alpha.16`+):** Commands are capped at `MAX_COMMAND_BYTES` (**64 KiB**). `exec()` and `execSync()` capture both `res.stdout` and `res.stderr` separately (up to `MAX_OUTPUT_BYTES` = **8 MiB** per stream, failing and closing the connection if either stream exceeds the cap) and provide `res.text()` and `res.stderrText()` UTF-8 helpers.
 
 ## 4. Native SFTP (`conn.sftp`)
 
@@ -163,6 +163,8 @@ console.log(results);
 | `conn.sftp.rmdir(remotePath)` | `conn.sftp.rmdirSync(remotePath)` | Remove an empty remote directory. |
 | `conn.sftp.upload(localPath, remotePath, opts?)` | `conn.sftp.uploadSync(localPath, remotePath, opts?)` | Stream local file (`maxBytes` default `64 MiB`, max `512 MiB`; `overwrite` default `true`; `mode`; `followSymlinks` default `false`). Returns `{ bytesTransferred }`. |
 | `conn.sftp.download(remotePath, localPath, opts?)` | `conn.sftp.downloadSync(remotePath, localPath, opts?)` | Stream remote file to a temp file and atomically commit to `localPath` (`maxBytes` default `64 MiB`, max `512 MiB`; `overwrite` default `true`). Returns `{ bytesTransferred }`. |
+| `conn.sftp.readFile(remotePath, opts?)` / `readTextFile` | `conn.sftp.readFileSync` / `readTextFileSync` | Bounded in-memory remote file reads (`maxBytes` default/max `64 MiB`; strict UTF-8 `VAEL_SSH_INVALID_UTF8` for text helpers; `v0.0.0-alpha.16`+). |
+| `conn.sftp.writeFile(remotePath, bytes, opts?)` / `writeTextFile` | `conn.sftp.writeFileSync` / `writeTextFileSync` | Bounded in-memory remote file writes (`maxBytes` default/max `64 MiB`, `overwrite` default `true`, optional `mode`; `v0.0.0-alpha.16`+). |
 
 Pre-flight validation errors, `"VAEL_SSH_BUSY"`, and SFTP protocol status errors (`"VAEL_SSH_SFTP"`) leave `conn` open; fatal transport, session, or `sftpTimeoutMs` errors close `conn`.
 

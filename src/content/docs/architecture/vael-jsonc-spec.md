@@ -91,6 +91,10 @@ Only `name` is required. Absent optional fields must be omitted; explicit `null`
 
 `tasks` is a real field in `v0.0.0-alpha.12` (string shorthand or `{ command, description?, dependencies?, cwd? }`). `env` and `dotenv` on a task are unknown keys and are rejected. Since `v0.0.0-alpha.13`, the nearest `package.json` `"scripts"` map is used as a fallback for tasks, with `vael` tasks winning on a name collision. See [vael.jsonc & Workspaces](/cli/vael-jsonc/#tasks-v000-alpha12).
 
+### `compat` (`v0.0.0-alpha.16`)
+
+- Optional object (`nodeCompat?: boolean`, `nodeGlobals?: boolean`, `npmCjs?: boolean`) setting per-manifest and per-workspace-member compatibility defaults. Unknown keys are rejected. Workspace members overlay individual keys onto the root `compat`, and `VAELJS_NODE_GLOBALS` / CLI flags (`--node-globals`, `--no-node-globals`, `--no-node-compat`, `--no-npm-cjs`) override manifest settings (`--no-config` skips manifest discovery).
+
 ## Reserved Keys
 
 | Key | Rejection Reason |
