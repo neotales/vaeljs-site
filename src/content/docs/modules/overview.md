@@ -1,15 +1,15 @@
 ---
 title: Modules Overview
-description: Complete index of all 122 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
+description: Complete index of all 126 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
 ---
 
 VaelJS exposes a canonical, explicit module surface across both the full V8 runtime (`vjs`) and the QuickJS runtime (`vjs-lite`). Built-in modules use the `vael:*` scheme, and opt-outable Node.js automation compatibility modules use the `node:*` scheme.
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0`–`v0.0.0-alpha.16` | `vjs` (V8: 122 total, 119 default) & `vjs-lite` (QuickJS: 113 default) | Per-module features; 3 messaging modules opt-in on V8 |
+| `v0.0.0-alpha.0`–`v0.0.0-alpha.18` | `vjs` (V8: 126 total, 123 default) & `vjs-lite` (QuickJS: 118 default) | Per-module features; 3 messaging modules opt-in on V8 |
 
-Default counts: **119** on V8 (69 `vael:*` + 50 `node:*`), **113** on native Lite (64 + 49; 111 without `timers`), and **32** `vael:*` modules in the Wasm playground. Lite database modules are opt-in.
+Default counts: **123** on V8 (69 `vael:*` + 54 `node:*`), **118** on native Lite (64 + 54; 116 without `timers`), and **32** `vael:*` modules in the Wasm playground. Lite database modules are opt-in.
 
 ## Canonical `vael:*` Specifier Rules
 
@@ -26,7 +26,7 @@ console.log(id, config.length);
 
 ## Ambient Globals (`Vael` & `console`)
 
-Since `v0.0.0-alpha.14`, native runtimes enable Web/WinterCG globals by default; since `v0.0.0-alpha.16`, native `TextEncoder`, `TextDecoder`, and a WebCrypto subset remain available even under `--no-node-compat`. Only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate` require `--node-globals`. See the [Globals Reference](/modules/globals/) for the default Web surface and `Vael.getBuiltInModule()` mappings. The Wasm playground ships **32** `vael:*` modules including the async-first [virtual filesystem API](/modules/vael-fs/).
+Since `v0.0.0-alpha.14`, native runtimes enable Web/WinterCG globals by default; since `v0.0.0-alpha.16`, native `TextEncoder`, `TextDecoder`, and a WebCrypto subset remain available even under `--no-node-compat`; and since `v0.0.0-alpha.18`, native WHATWG `URL` and `URLSearchParams` also stay installed without Node compatibility (including on `wasm32`). Only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate` require `--node-globals`. See the [Globals Reference](/modules/globals/) for the default Web surface and `Vael.getBuiltInModule()` mappings. The Wasm playground ships **32** `vael:*` modules including the async-first [virtual filesystem API](/modules/vael-fs/).
 
 ## Generating TypeScript Declarations (`types`)
 
@@ -122,7 +122,7 @@ vjs types --out-dir ./types
 | [`vael:win32/service`](/modules/vael-win32-service/) | Yes | Yes | Windows Service Control Manager (SCM, `advapi32.dll`) management. | `0.0.0-alpha.8` |
 | [`vael:win32/shortcut`](/modules/vael-win32-shortcut/) | Yes | Yes | Windows `.lnk` shell shortcut creation and inspection via COM `IShellLinkW` and `IPersistFile`. | `0.0.0-alpha.8` |
 
-## `node:*` Compatibility Modules (50 Modules)
+## `node:*` Compatibility Modules (54 Modules)
 
 All `node:*` modules require the `node-compat` Cargo feature (enabled by default) and can be disabled at runtime with `--no-node-compat`.
 
@@ -175,6 +175,10 @@ All `node:*` modules require the `node-compat` Cargo feature (enabled by default
 | [`node:punycode`](/modules/node-punycode/) | Yes | Yes | RFC 3492 Punycode conversion without WHATWG/IDNA normalization. Input exceeding 4,096 UTF-16 code units (or code points for `ucs2.encode`... | `0.0.0-alpha.16` |
 | [`node:test`](/modules/node-test/) | Yes | Yes | Node-compatible test registration, hooks, subtests, and function mocking. | `0.0.0-alpha.16` |
 | [`node:test/reporters`](/modules/node-test-reporters/) | Yes | Yes | Async-generator reporters for Node-style test event streams. | `0.0.0-alpha.16` |
-| [`node:sqlite`](/modules/node-sqlite/) | Yes | No | Synchronous SQLite on the V8 runtime with the `vael-db` feature. Extension loading is disabled. Close databases explicitly or use `using`... | `0.0.0-alpha.16` |
+| [`node:sqlite`](/modules/node-sqlite/) | Yes | Yes | Synchronous SQLite shared by the V8 and QuickJS runtimes. Native builds provide this module on both engines; `wasm32` builds exclude it. | `0.0.0-alpha.16` |
+| [`node:sea`](/modules/node-sea/) | Yes | Yes | Single-executable application asset access (`node:sea`). | `0.0.0-alpha.17` |
+| [`node:quic`](/modules/node-quic/) | Yes | Yes | Transport-only Phase 1 `node:quic` surface. | `0.0.0-alpha.17` |
+| [`node:ffi`](/modules/node-ffi/) | Yes | Yes | Native C ABI access (`node:ffi`). | `0.0.0-alpha.17` |
+| [`node:repl`](/modules/node-repl/) | Yes | Yes | Interactive read-eval-print loop (`node:repl`). | `0.0.0-alpha.17` |
 | [`node:worker_threads`](/modules/node-worker-threads/) | Yes | Yes | Node-compatible `node:worker_threads`, including a live OS-thread `Worker`. | `0.0.0-alpha.14` |
 | [`node:zlib`](/modules/node-zlib/) | Yes | Yes | Node-compatible synchronous, callback, and streaming zlib compression (`node:zlib`). | `0.0.0-alpha.2` |

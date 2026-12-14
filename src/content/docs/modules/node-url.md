@@ -14,7 +14,7 @@ Available in both `vjs` and `vjs-lite` runtimes. Enabled by default unless
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-  <div class="vael-api-note"><code>domainToASCII</code> / <code>domainToUnicode</code> use pure-Rust <code>idna</code>; <code>urlToHttpOptions</code> is available on both engines.</div>
+  <div class="vael-api-note"><code>domainToASCII</code> / <code>domainToUnicode</code> use pure-Rust <code>idna</code>; <code>urlToHttpOptions</code> is available on both engines. <code>URL</code> and <code>URLSearchParams</code> re-export the shared native WHATWG platform constructors (<code>web-url</code>), which also stay active under <code>--no-node-compat</code> and on <code>wasm32</code>.</div>
 </div>
 
 ## Example

@@ -270,7 +270,7 @@ export default defineConfig({
               ],
             },
             {
-              label: "node:* Compatibility (50)",
+              label: "node:* Compatibility (54)",
               collapsed: true,
               items: [
                 { label: "node:assert", slug: "modules/node-assert" },
@@ -286,6 +286,7 @@ export default defineConfig({
                 { label: "node:dns", slug: "modules/node-dns" },
                 { label: "node:dns/promises", slug: "modules/node-dns-promises" },
                 { label: "node:events", slug: "modules/node-events" },
+                { label: "node:ffi", slug: "modules/node-ffi" },
                 { label: "node:fs", slug: "modules/node-fs" },
                 { label: "node:fs/promises", slug: "modules/node-fs-promises" },
                 { label: "node:http", slug: "modules/node-http" },
@@ -301,8 +302,11 @@ export default defineConfig({
                 { label: "node:process", slug: "modules/node-process" },
                 { label: "node:punycode", slug: "modules/node-punycode" },
                 { label: "node:querystring", slug: "modules/node-querystring" },
+                { label: "node:quic", slug: "modules/node-quic" },
                 { label: "node:readline", slug: "modules/node-readline" },
                 { label: "node:readline/promises", slug: "modules/node-readline-promises" },
+                { label: "node:repl", slug: "modules/node-repl" },
+                { label: "node:sea", slug: "modules/node-sea" },
                 { label: "node:sqlite", slug: "modules/node-sqlite" },
                 { label: "node:stream", slug: "modules/node-stream" },
                 { label: "node:stream/consumers", slug: "modules/node-stream-consumers" },

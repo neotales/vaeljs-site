@@ -101,7 +101,7 @@ When running a local file, `vjs` and `vjs-lite` search upward from the entry fil
 | `dependencies` | Optional array of up to 32 task names. Duplicates in one array are a parse error. Missing targets fail at run, not at parse. |
 | `cwd` | Optional relative path, 1–1,024 bytes. Absolute paths, drive prefixes, `\`, `.` / `..` segments, and glob characters are rejected. Existence and symlink containment are checked at run, and the directory must stay inside the manifest directory. |
 
-There is no `env` field. A `KEY=VALUE` prefix is the way to pass an environment variable. Execution uses `neotales-exec-script 0.0.0-alpha.6` with templates off, so `{{ }}` in a command is literal text. Arguments after the task name are `$1`, `$2`, … on that task only. A cycle or a missing dependency exits `2`.
+There is no `env` field. A `KEY=VALUE` prefix is the way to pass an environment variable. Execution uses `neotales-exec-script 0.1.2` with templates off (`{{ }}` in a command is literal text), supporting `for`/`while`/`continue` blocks, `$#`, `$0 = vrun`, empty-string unbound positionals, and `${VAR:=...}` assignments. Arguments after the task name are `$1`, `$2`, … on that task only (unless `$#` is referenced). A cycle or a missing dependency exits `2`.
 
 ## `vael.lock` v2
 

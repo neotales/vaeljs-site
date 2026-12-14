@@ -14,7 +14,7 @@ Available in both `vjs` and `vjs-lite` runtimes. Enabled by default unless
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-compat</code> (enabled by default; disable with <code>--no-node-compat</code>)</div>
-  <div class="vael-api-note"><code>Module</code> is exported; <code>_extensions</code>, <code>require.extensions</code>, and <code>_findPath</code> are inert compatibility surfaces, not loader hooks. <code>createRequire()</code> is confined to <code>npm://</code> graphs unless <code>--local-cjs-root &lt;dir&gt;</code> (or <code>RuntimeOptions::with_local_cjs_root</code>) opts in.</div>
+  <div class="vael-api-note"><code>Module</code> is exported; <code>_extensions</code>, <code>require.extensions</code>, and <code>_findPath</code> are inert compatibility surfaces, not loader hooks (except <code>_extensions[&quot;.node&quot;]</code> delegating to <code>process.dlopen</code>). <code>createRequire()</code> is confined to <code>npm://</code> graphs unless <code>--local-cjs-root &lt;dir&gt;</code> (or <code>RuntimeOptions::with_local_cjs_root</code>) opts in. Trusted local <code>.node</code> addons require building <code>vjs</code> / <code>vaeljs-core</code> with <code>--features native-addons</code> and opting in with <code>--allow-native</code>.</div>
 </div>
 
 ## Example
@@ -550,7 +550,7 @@ Load a confined CommonJS or JSON module.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">any</span></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — <code>ERR_UNSUPPORTED</code> for host paths, undeclared packages, <code>.node</code> addons, and unshipped builtins.<br><br><code>ERR_REQUIRE_ESM</code> for ECMAScript targets.<br><br><code>ERR_INVALID_ARG_TYPE</code> when <code>id</code> is not a string.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — <code>ERR_UNSUPPORTED</code> for host paths, undeclared packages, and unshipped builtins.<br><br><code>ERR_NATIVE_NOT_BUILT</code>, <code>ERR_NATIVE_DENIED</code>, or <code>ERR_NATIVE_UNSUPPORTED_ENGINE</code> for a <code>.node</code> addon.<br><br><code>ERR_REQUIRE_ESM</code> for ECMAScript targets.<br><br><code>ERR_INVALID_ARG_TYPE</code> when <code>id</code> is not a string.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -562,7 +562,7 @@ function tryRequire(req: NodeRequire, id: string): unknown {
 }
 ```
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>resolve</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#requireresolve">RequireResolve</a></code></td><td>Module path resolver.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>cache</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td>Confined module cache. Deleting a cache entry drops it so the next load evaluates that module again. <code>cache</code> is writable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>extensions</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#moduleextensions">ModuleExtensions</a></code></td><td>Inert compatibility extension table shared with <code>Module._extensions</code>.<br><br>Contains built-in <code>.js</code>, <code>.json</code>, and <code>.node</code> stubs that throw <code>ERR_UNSUPPORTED</code>; writes to this table do not affect confined CommonJS loading.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>main</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Always <code>undefined</code> (ESM runtime).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>resolve</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#requireresolve">RequireResolve</a></code></td><td>Module path resolver.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>cache</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td>Confined module cache. Deleting a cache entry drops it so the next load evaluates that module again. <code>cache</code> is writable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>extensions</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#moduleextensions">ModuleExtensions</a></code></td><td>Inert compatibility extension table shared with <code>Module._extensions</code>.<br><br>Contains built-in <code>.js</code> and <code>.json</code> stubs that throw <code>ERR_UNSUPPORTED</code>; the <code>.node</code> handler delegates to <code>process.dlopen</code> and throws the engine's native error (<code>ERR_NATIVE_NOT_BUILT</code>, <code>ERR_NATIVE_DENIED</code>, or <code>ERR_NATIVE_UNSUPPORTED_ENGINE</code>). Writes to this table do not affect confined CommonJS loading.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>main</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Always <code>undefined</code> (ESM runtime).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 ### ModuleExtensions
 
@@ -577,8 +577,8 @@ function tryRequire(req: NodeRequire, id: string): unknown {
 Inert compatibility extension table (`Module._extensions` and CommonJS `.extensions`).
 
 Mutations to this object are retained as plain properties but do not affect
-CommonJS module loading; built-in `.js`, `.json`, and `.node` handlers throw
-`ERR_UNSUPPORTED`.
+CommonJS module loading; built-in `.js` and `.json` handlers throw
+`ERR_UNSUPPORTED`, and the `.node` handler delegates to `process.dlopen`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>&quot;.js&quot;</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#moduleextensionhandler">ModuleExtensionHandler</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>&quot;.json&quot;</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#moduleextensionhandler">ModuleExtensionHandler</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>&quot;.node&quot;</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#moduleextensionhandler">ModuleExtensionHandler</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
 
@@ -591,8 +591,9 @@ CommonJS module loading; built-in `.js`, `.json`, and `.node` handlers throw
 
 Stub extension handler signature in `Module._extensions` and `NodeRequire.extensions`.
 
-Confined CommonJS loading never consults `Module._extensions`, and calling the
-built-in `.js`, `.json`, or `.node` handlers throws `ERR_UNSUPPORTED`.
+Confined CommonJS loading never consults `Module._extensions`. The built-in
+`.js` and `.json` handlers throw `ERR_UNSUPPORTED`; the `.node` handler
+delegates to `process.dlopen` and throws the engine's native error.
 
 ## Constants
 

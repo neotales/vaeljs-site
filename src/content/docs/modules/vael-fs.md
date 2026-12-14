@@ -38,10 +38,10 @@ VFS additionally enforces 128 file inodes, 128 directories, 1 MiB/file,
 <a class="vael-api-toc-item" href="#chmodsync"><div class="vael-api-toc-name"><code>chmodSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously change native permissions; Windows only maps readonly bits.</div></a>
 <a class="vael-api-toc-item" href="#chown"><div class="vael-api-toc-name"><code>chown</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Change native ownership; null leaves that ID unchanged. Windows only supports null/null; VFS/wasm refuses even that form.</div></a>
 <a class="vael-api-toc-item" href="#chownsync"><div class="vael-api-toc-name"><code>chownSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously change native ownership, preserving IDs passed as null. Windows supports only null/null; VFS/wasm refuses all ownership cha...</div></a>
-<a class="vael-api-toc-item" href="#copy"><div class="vael-api-toc-name"><code>copy</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Recursively copy files/directories and stored symlink targets without following source links. Default no overwrite; overwrite merges dire...</div></a>
+<a class="vael-api-toc-item" href="#cp"><div class="vael-api-toc-name"><code>cp</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Recursively copy files/directories and stored symlink targets without following source links. Default no overwrite; overwrite merges dire...</div></a>
 <a class="vael-api-toc-item" href="#copyfile"><div class="vael-api-toc-name"><code>copyFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Copy a regular file, following the source link but rejecting destination links. Unlike upstream, overwrite defaults false; source/destina...</div></a>
 <a class="vael-api-toc-item" href="#copyfilesync"><div class="vael-api-toc-name"><code>copyFileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously copy a regular file; follow source links, reject destination links. Default no overwrite differs from upstream. Identity is...</div></a>
-<a class="vael-api-toc-item" href="#copysync"><div class="vael-api-toc-name"><code>copySync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously copy a tree without following source symlinks; default no overwrite. Overwrite merges directories without traversing destin...</div></a>
+<a class="vael-api-toc-item" href="#cpsync"><div class="vael-api-toc-name"><code>cpSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously copy a tree without following source symlinks; default no overwrite. Overwrite merges directories without traversing destin...</div></a>
 <a class="vael-api-toc-item" href="#create"><div class="vael-api-toc-name"><code>create</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Open for writing, creating or truncating the file; read access is disabled.</div></a>
 <a class="vael-api-toc-item" href="#createsync"><div class="vael-api-toc-name"><code>createSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously create/truncate a write-only file.</div></a>
 <a class="vael-api-toc-item" href="#cwd"><div class="vael-api-toc-name"><code>cwd</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Read the runtime's current working directory; VFS always returns &quot;/&quot;.</div></a>
@@ -61,10 +61,10 @@ VFS additionally enforces 128 file inodes, 128 directories, 1 MiB/file,
 <a class="vael-api-toc-item" href="#isalreadyexistserror"><div class="vael-api-toc-name"><code>isAlreadyExistsError</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Classify a branded collision or own data code VAEL_FS_ALREADY_EXISTS/EEXIST. Never invoke getters/proxy traps or inspect messages/prototy...</div></a>
 <a class="vael-api-toc-item" href="#isnotfounderror"><div class="vael-api-toc-name"><code>isNotFoundError</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Classify a branded missing-path error or own data code VAEL_FS_NOT_FOUND/ENOENT. Never invoke getters/proxy traps or inspect messages/pro...</div></a>
 <a class="vael-api-toc-item" href="#ispermissiondeniederror"><div class="vael-api-toc-name"><code>isPermissionDeniedError</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Recognize own data code VAEL_FS_PERMISSION_DENIED, EACCES or EPERM. Never invoke getters/proxy traps or inspect messages/prototypes/causes.</div></a>
-<a class="vael-api-toc-item" href="#isdir"><div class="vael-api-toc-name"><code>isdir</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Test for a directory, following terminal symlinks; do not treat access errors as absence.</div></a>
-<a class="vael-api-toc-item" href="#isdirsync"><div class="vael-api-toc-name"><code>isdirSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously test for a directory, following terminal symlinks.</div></a>
-<a class="vael-api-toc-item" href="#isfile"><div class="vael-api-toc-name"><code>isfile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Test for a regular file, following terminal links; access/path errors propagate.</div></a>
-<a class="vael-api-toc-item" href="#isfilesync"><div class="vael-api-toc-name"><code>isfileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously test for a regular file, following terminal links.</div></a>
+<a class="vael-api-toc-item" href="#isdir"><div class="vael-api-toc-name"><code>isDir</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Test for a directory, following terminal symlinks; do not treat access errors as absence.</div></a>
+<a class="vael-api-toc-item" href="#isdirsync"><div class="vael-api-toc-name"><code>isDirSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously test for a directory, following terminal symlinks.</div></a>
+<a class="vael-api-toc-item" href="#isfile"><div class="vael-api-toc-name"><code>isFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Test for a regular file, following terminal links; access/path errors propagate.</div></a>
+<a class="vael-api-toc-item" href="#isfilesync"><div class="vael-api-toc-name"><code>isFileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously test for a regular file, following terminal links.</div></a>
 <a class="vael-api-toc-item" href="#link"><div class="vael-api-toc-name"><code>link</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Create a new hard-link name, never replacing an occupied destination.</div></a>
 <a class="vael-api-toc-item" href="#linksync"><div class="vael-api-toc-name"><code>linkSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously create a hard-link name without replacing any destination.</div></a>
 <a class="vael-api-toc-item" href="#lstat"><div class="vael-api-toc-name"><code>lstat</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Snapshot metadata without following the terminal link/reparse entry. Non-root trailing separators are stripped; trailing &quot;/.&quot; is rejected...</div></a>
@@ -101,8 +101,8 @@ VFS additionally enforces 128 file inodes, 128 directories, 1 MiB/file,
 <a class="vael-api-toc-item" href="#truncatesync"><div class="vael-api-toc-name"><code>truncateSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously resize an existing writable file, zero-filling extension.</div></a>
 <a class="vael-api-toc-item" href="#uid"><div class="vael-api-toc-name"><code>uid</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Read the real Unix user ID without changing the running program's identity.</div></a>
 <a class="vael-api-toc-item" href="#umask"><div class="vael-api-toc-name"><code>umask</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Query or change the Unix creation mask shared by all threads/runtimes in this program. Worker mutation is refused; read-only queries are...</div></a>
-<a class="vael-api-toc-item" href="#utime"><div class="vael-api-toc-name"><code>utime</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Set file/directory access and modification instants, following terminal links. VFS updates virtual timestamps; numbers are epoch seconds...</div></a>
-<a class="vael-api-toc-item" href="#utimesync"><div class="vael-api-toc-name"><code>utimeSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously set access/modification instants, following terminal links. VFS updates virtual timestamps; numeric units are epoch seconds.</div></a>
+<a class="vael-api-toc-item" href="#utimes"><div class="vael-api-toc-name"><code>utimes</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Set file/directory access and modification instants, following terminal links. VFS updates virtual timestamps; numbers are epoch seconds...</div></a>
+<a class="vael-api-toc-item" href="#utimessync"><div class="vael-api-toc-name"><code>utimesSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously set access/modification instants, following terminal links. VFS updates virtual timestamps; numeric units are epoch seconds.</div></a>
 <a class="vael-api-toc-item" href="#walk"><div class="vael-api-toc-name"><code>walk</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Traverse preorder depth-first with sorted siblings, root depth 0 eligible for emission. Cycle-safe and bounded to depth 64/65,536 inspect...</div></a>
 <a class="vael-api-toc-item" href="#walksync"><div class="vael-api-toc-name"><code>walkSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously traverse preorder with UTF-8-byte-sorted siblings and eligible root depth 0. Cycle-safe, depth-capped at 64 and bounded to...</div></a>
 <a class="vael-api-toc-item" href="#writefile"><div class="vael-api-toc-name"><code>writeFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Write bytes, creating/truncating by default; append/createNew are opt-in. Stream input is pulled with backpressure, one chunk at a time...</div></a>
@@ -127,10 +127,10 @@ VFS additionally enforces 128 file inodes, 128 directories, 1 MiB/file,
 <a class="vael-api-toc-item" href="#writefileoptions"><div class="vael-api-toc-name"><code>WriteFileOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Scalar/stream write policy; failures can leave partial output.</div></a>
 <a class="vael-api-toc-item" href="#atomicwriteoptions"><div class="vael-api-toc-name"><code>AtomicWriteOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Sibling-temp publication policy; does not preserve old destination permissions.</div></a>
 <a class="vael-api-toc-item" href="#copyfileoptions"><div class="vael-api-toc-name"><code>CopyFileOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Single-file copy policy; overwrite defaults to false, unlike upstream.</div></a>
-<a class="vael-api-toc-item" href="#copyoptions"><div class="vael-api-toc-name"><code>CopyOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Recursive copy policy; overwrite and preserveTimestamps both default to false.</div></a>
+<a class="vael-api-toc-item" href="#cpoptions"><div class="vael-api-toc-name"><code>CpOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Recursive copy policy; overwrite and preserveTimestamps both default to false.</div></a>
 <a class="vael-api-toc-item" href="#moveoptions"><div class="vael-api-toc-name"><code>MoveOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Move policy; overwrite defaults to false.</div></a>
 <a class="vael-api-toc-item" href="#mkdiroptions"><div class="vael-api-toc-name"><code>MkdirOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Creation-only mode (default 0o777 on Unix before umask); recursive defaults false.</div></a>
-<a class="vael-api-toc-item" href="#removeoptions"><div class="vael-api-toc-name"><code>RemoveOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Recursive defaults false; terminal links are never traversed.</div></a>
+<a class="vael-api-toc-item" href="#rmoptions"><div class="vael-api-toc-name"><code>RmOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Recursive defaults false; terminal links are never traversed.</div></a>
 <a class="vael-api-toc-item" href="#maketempoptions"><div class="vael-api-toc-name"><code>MakeTempOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Persistent temporary path creation. Dir defaults to the OS temp directory (virtual /tmp on VFS); explicit dir must exist. Prefix/suffix d...</div></a>
 <a class="vael-api-toc-item" href="#symlinkoptions"><div class="vael-api-toc-name"><code>SymlinkOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Native link type hint; Unix ignores it after validation, junction is unsupported.</div></a>
 <a class="vael-api-toc-item" href="#openoptions"><div class="vael-api-toc-name"><code>OpenOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Read defaults true; other flags default false, mode defaults 0o666 before umask. Append grants write access. Truncate requires write; cre...</div></a>
@@ -144,10 +144,12 @@ VFS additionally enforces 128 file inodes, 128 directories, 1 MiB/file,
 <a class="vael-api-toc-item" href="#fsfile"><div class="vael-api-toc-name"><code>FsFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Caller-owned open file; close/dispose on every exit, after awaiting active work. One operation may be in flight: concurrent calls fail VA...</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Type Aliases (3)</div>
+<div class="vael-api-toc-cat">Type Aliases (5)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#readoptions"><div class="vael-api-toc-name"><code>ReadOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Compatibility name for whole-file read options.</div></a>
 <a class="vael-api-toc-item" href="#writeoptions"><div class="vael-api-toc-name"><code>WriteOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Compatibility name for scalar/stream write options.</div></a>
+<a class="vael-api-toc-item" href="#copyoptions"><div class="vael-api-toc-name"><code>CopyOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Compatibility name for recursive copy options.</div></a>
+<a class="vael-api-toc-item" href="#removeoptions"><div class="vael-api-toc-name"><code>RemoveOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Compatibility name for recursive removal options.</div></a>
 <a class="vael-api-toc-item" href="#fserrorcode"><div class="vael-api-toc-name"><code>FsErrorCode</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Stable own error codes; match codes/classes, never message text. ABORTED, BAD_RESOURCE and UNSUPPORTED were added in 0.0.0-alpha.15.</div></a>
 </div></div>
 </div>
@@ -249,16 +251,16 @@ try { chownSync(path, uid(), gid()); } catch (error) {
 } finally { rmSync(path); }
 ```
 
-### copy
+### cp
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> copy(src: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, dest: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, options?: <a class="vael-type-link" href="#copyoptions">CopyOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> cp(src: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, dest: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, options?: <a class="vael-type-link" href="#cpoptions">CpOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Recursively copy files/directories and stored symlink targets without following
 source links. Default no overwrite; overwrite merges directories without following
 destination links. Not transactional: failures may leave completed entries.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>src</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>Source path or local file URL.</td></tr><tr><td><code>dest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>Destination path or local file URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#copyoptions">CopyOptions</a></code></td><td>Overwrite and timestamp preservation both default false.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>src</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>Source path or local file URL.</td></tr><tr><td><code>dest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>Destination path or local file URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#cpoptions">CpOptions</a></code></td><td>Overwrite and timestamp preservation both default false.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Completion of the bounded copy (native depth 64, 100,000 inspected entries).</div></div>
 
@@ -267,12 +269,12 @@ destination links. Not transactional: failures may leave completed entries.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { copy, mkdtemp, mkdir, rm } from "vael:fs";
+import { cp, mkdtemp, mkdir, rm } from "vael:fs";
 import { join } from "vael:path";
 const dir = await mkdtemp();
 try {
   await mkdir(join(dir, "source"));
-  await copy(join(dir, "source"), join(dir, "backup"));
+  await cp(join(dir, "source"), join(dir, "backup"));
 } finally { await rm(dir, { recursive: true }); }
 ```
 
@@ -330,16 +332,16 @@ try {
 } finally { rmSync(dir, { recursive: true }); }
 ```
 
-### copySync
+### cpSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> copySync(src: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, dest: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, options?: <a class="vael-type-link" href="#copyoptions">CopyOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> cpSync(src: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, dest: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, options?: <a class="vael-type-link" href="#cpoptions">CpOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously copy a tree without following source symlinks; default no overwrite.
 Overwrite merges directories without traversing destination links. Partial completed
 entries remain on failure; native recursion is capped at depth 64/100,000 entries.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>src</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>Source path or local file URL.</td></tr><tr><td><code>dest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>Destination path or local file URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#copyoptions">CopyOptions</a></code></td><td>Overwrite and timestamp preservation both default false.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>src</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>Source path or local file URL.</td></tr><tr><td><code>dest</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>Destination path or local file URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#cpoptions">CpOptions</a></code></td><td>Overwrite and timestamp preservation both default false.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing after copying.</div></div>
 
@@ -348,12 +350,12 @@ entries remain on failure; native recursion is capped at depth 64/100,000 entrie
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { copySync, mkdtempSync, mkdirSync, rmSync } from "vael:fs";
+import { cpSync, mkdtempSync, mkdirSync, rmSync } from "vael:fs";
 import { join } from "vael:path";
 const dir = mkdtempSync();
 try {
   mkdirSync(join(dir, "source"));
-  copySync(join(dir, "source"), join(dir, "backup"));
+  cpSync(join(dir, "source"), join(dir, "backup"));
 } finally { rmSync(dir, { recursive: true }); }
 ```
 
@@ -801,10 +803,10 @@ import { isPermissionDeniedError } from "vael:fs";
 const denied = isPermissionDeniedError({ code: "EACCES" });
 ```
 
-### isdir
+### isDir
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isdir(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isDir(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;</code></pre>
 
 Test for a directory, following terminal symlinks; do not treat access errors as absence.
 
@@ -817,15 +819,15 @@ Test for a directory, following terminal symlinks; do not treat access errors as
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { isdir, mkdtemp, rm } from "vael:fs";
+import { isDir, mkdtemp, rm } from "vael:fs";
 const path = await mkdtemp();
-try { const directory = await isdir(path); } finally { await rm(path); }
+try { const directory = await isDir(path); } finally { await rm(path); }
 ```
 
-### isdirSync
+### isDirSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isdirSync(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isDirSync(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
 Synchronously test for a directory, following terminal symlinks.
 
@@ -838,15 +840,15 @@ Synchronously test for a directory, following terminal symlinks.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { isdirSync, mkdtempSync, rmSync } from "vael:fs";
+import { isDirSync, mkdtempSync, rmSync } from "vael:fs";
 const path = mkdtempSync();
-try { const directory = isdirSync(path); } finally { rmSync(path); }
+try { const directory = isDirSync(path); } finally { rmSync(path); }
 ```
 
-### isfile
+### isFile
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isfile(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isFile(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;</code></pre>
 
 Test for a regular file, following terminal links; access/path errors propagate.
 
@@ -859,15 +861,15 @@ Test for a regular file, following terminal links; access/path errors propagate.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { isfile, mktemp, rm } from "vael:fs";
+import { isFile, mktemp, rm } from "vael:fs";
 const path = await mktemp();
-try { const regular = await isfile(path); } finally { await rm(path); }
+try { const regular = await isFile(path); } finally { await rm(path); }
 ```
 
-### isfileSync
+### isFileSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isfileSync(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isFileSync(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
 Synchronously test for a regular file, following terminal links.
 
@@ -880,9 +882,9 @@ Synchronously test for a regular file, following terminal links.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { isfileSync, mktempSync, rmSync } from "vael:fs";
+import { isFileSync, mktempSync, rmSync } from "vael:fs";
 const path = mktempSync();
-try { const regular = isfileSync(path); } finally { rmSync(path); }
+try { const regular = isFileSync(path); } finally { rmSync(path); }
 ```
 
 ### link
@@ -1526,12 +1528,12 @@ try {
 ### rm
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> rm(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, options?: <a class="vael-type-link" href="#removeoptions">RemoveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> rm(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, options?: <a class="vael-type-link" href="#rmoptions">RmOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Remove a file, link or directory without following terminal links/reparse entries.
 Strip non-root trailing separators; reject trailing "/.". Missing is an error.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>Entry path or local file URL; ancestor links resolve normally.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#removeoptions">RemoveOptions</a></code></td><td>Recursive defaults false; empty directories need no recursive flag.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>Entry path or local file URL; ancestor links resolve normally.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#rmoptions">RmOptions</a></code></td><td>Recursive defaults false; empty directories need no recursive flag.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Completion; recursive partial removals are not rolled back.</div></div>
 
@@ -1548,12 +1550,12 @@ await rm(path);
 ### rmSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> rmSync(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, options?: <a class="vael-type-link" href="#removeoptions">RemoveOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> rmSync(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, options?: <a class="vael-type-link" href="#rmoptions">RmOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously remove an entry, never recursing through terminal links/reparse entries.
 Strip non-root trailing separators; reject trailing "/.". Missing is an error.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>Entry path or local file URL; ancestor links resolve normally.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#removeoptions">RemoveOptions</a></code></td><td>Recursive defaults false; empty directories can be removed directly.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>Entry path or local file URL; ancestor links resolve normally.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#rmoptions">RmOptions</a></code></td><td>Recursive defaults false; empty directories can be removed directly.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing after removal; recursive partial deletions are not rolled back.</div></div>
 
@@ -1744,10 +1746,10 @@ try { const currentMask = umask(); } catch (error) {
 }
 ```
 
-### utime
+### utimes
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> utime(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, atime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>, mtime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> utimes(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, atime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>, mtime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Set file/directory access and modification instants, following terminal links.
 VFS updates virtual timestamps; numbers are epoch seconds, not milliseconds.
@@ -1761,15 +1763,15 @@ VFS updates virtual timestamps; numbers are epoch seconds, not milliseconds.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { utime, mktemp, rm } from "vael:fs";
+import { utimes, mktemp, rm } from "vael:fs";
 const path = await mktemp();
-try { await utime(path, 0, 0); } finally { await rm(path); }
+try { await utimes(path, 0, 0); } finally { await rm(path); }
 ```
 
-### utimeSync
+### utimesSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> utimeSync(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, atime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>, mtime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> utimesSync(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, atime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>, mtime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously set access/modification instants, following terminal links.
 VFS updates virtual timestamps; numeric units are epoch seconds.
@@ -1783,9 +1785,9 @@ VFS updates virtual timestamps; numeric units are epoch seconds.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { utimeSync, mktempSync, rmSync } from "vael:fs";
+import { utimesSync, mktempSync, rmSync } from "vael:fs";
 const path = mktempSync();
-try { utimeSync(path, 0, 0); } finally { rmSync(path); }
+try { utimesSync(path, 0, 0); } finally { rmSync(path); }
 ```
 
 ### walk
@@ -2180,10 +2182,10 @@ Single-file copy policy; overwrite defaults to false, unlike upstream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>overwrite</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></td></tr></tbody></table></div>
 
-### CopyOptions
+### CpOptions
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> CopyOptions {
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> CpOptions {
   overwrite?: <span class="vael-tok-kw">boolean</span>;
   preserveTimestamps?: <span class="vael-tok-kw">boolean</span>;
 }</code></pre>
@@ -2215,10 +2217,10 @@ Creation-only mode (default 0o777 on Unix before umask); recursive defaults fals
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>recursive</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Create parents and accept existing directories; default false.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>mode</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Creation-only integer 0..0o7777; Windows/VFS do not enforce Unix permissions.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></td></tr></tbody></table></div>
 
-### RemoveOptions
+### RmOptions
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> RemoveOptions {
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> RmOptions {
   recursive?: <span class="vael-tok-kw">boolean</span>;
 }</code></pre>
 
@@ -2418,8 +2420,8 @@ no permission enforcement. modifiedMs is whole epoch milliseconds.
   syncDataSync(): <span class="vael-tok-kw">void</span>;
   truncate(len?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
   truncateSync(len?: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">void</span>;
-  utime(atime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>, mtime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
-  utimeSync(atime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>, mtime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <span class="vael-tok-kw">void</span>;
+  utimes(atime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>, mtime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  utimesSync(atime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>, mtime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <span class="vael-tok-kw">void</span>;
   lock(exclusive?: <span class="vael-tok-kw">boolean</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
   lockSync(exclusive?: <span class="vael-tok-kw">boolean</span>): <span class="vael-tok-kw">void</span>;
   unlock(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
@@ -2798,10 +2800,10 @@ try { using file = openSync(path, { write: true }); file.truncateSync(32); }
 finally { rmSync(path); }
 ```
 
-#### FsFile.utime
+#### FsFile.utimes
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span></div>
-<pre class="vael-sig"><code>utime(atime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>, mtime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+<pre class="vael-sig"><code>utimes(atime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>, mtime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Set access/modification times on this inode, including virtual files.
 
@@ -2816,14 +2818,14 @@ Set access/modification times on this inode, including virtual files.
 ```ts
 import { mktemp, open, rm } from "vael:fs";
 const path = await mktemp();
-try { using file = await open(path, { write: true }); await file.utime(0, 0); }
+try { using file = await open(path, { write: true }); await file.utimes(0, 0); }
 finally { await rm(path); }
 ```
 
-#### FsFile.utimeSync
+#### FsFile.utimesSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span></div>
-<pre class="vael-sig"><code>utimeSync(atime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>, mtime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code>utimesSync(atime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>, mtime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously set this inode's timestamps, including virtual files.
 
@@ -2838,7 +2840,7 @@ Synchronously set this inode's timestamps, including virtual files.
 ```ts
 import { mktempSync, openSync, rmSync } from "vael:fs";
 const path = mktempSync();
-try { using file = openSync(path, { write: true }); file.utimeSync(0, 0); }
+try { using file = openSync(path, { write: true }); file.utimesSync(0, 0); }
 finally { rmSync(path); }
 ```
 
@@ -2958,6 +2960,20 @@ Compatibility name for whole-file read options.
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> WriteOptions = <a class="vael-type-link" href="#writefileoptions">WriteFileOptions</a>;</code></pre>
 
 Compatibility name for scalar/stream write options.
+
+### CopyOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> CopyOptions = <a class="vael-type-link" href="#cpoptions">CpOptions</a>;</code></pre>
+
+Compatibility name for recursive copy options.
+
+### RemoveOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> RemoveOptions = <a class="vael-type-link" href="#rmoptions">RmOptions</a>;</code></pre>
+
+Compatibility name for recursive removal options.
 
 ### FsErrorCode
 

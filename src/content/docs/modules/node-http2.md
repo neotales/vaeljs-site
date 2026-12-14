@@ -5,25 +5,50 @@ description: "Node-compatible HTTP/2 client and server APIs (`node:http2`)."
 
 Node-compatible HTTP/2 client and server APIs (`node:http2`).
 
-Available in `vjs` only (not available in `vjs-lite`). Requires the
-`node-http2` Cargo feature, which implies `node-compat` and is enabled by
-default; a `--no-default-features --features node-compat` build omits
-`node:http2`, so select `node-http2` explicitly to include it. Servers
-accept prior-knowledge h2c or TLS. TLS servers can opt into HTTP/1.1
-fallback with `allowHTTP1`; the HTTP/2 client always requires `h2` ALPN.
+Available in `vjs` (V8 + `h2 0.4.21` over Tokio) and in `vjs-lite` (native
+QuickJS + the zero-Tokio `simoom-h2 0.2.0` wire transport). Not available on
+`wasm32`. Requires the `node-http2` Cargo feature, which implies
+`node-compat` and is enabled by default; a
+`--no-default-features --features node-compat` build keeps the exports but
+omits the transport, so select `node-http2` explicitly to include it.
+Servers accept prior-knowledge h2c or TLS. TLS servers can opt into
+HTTP/1.1 fallback with `allowHTTP1`; the HTTP/2 client always requires `h2`
+ALPN.
 
-Client SETTINGS updates, client-initiated GOAWAY, server push, file
-responses, custom PING/GOAWAY payloads, and handshakes on existing sockets
-are not supported. Received GOAWAY events expose no last-stream ID or
-debug data.
+Engine differences are explicit rather than hidden:
+- Server push is unavailable; `simoom-h2` fixes `SETTINGS_ENABLE_PUSH` to 0.
+- RFC 8441 extended CONNECT (`:protocol` with `:method: CONNECT`) is
+  supported on both engines when the peer advertises
+  `SETTINGS_ENABLE_CONNECT_PROTOCOL`; on Lite a request made without that
+  advertisement rejects with `ERR_HTTP2_CONNECT_PROTOCOL_DISABLED`.
+  Passing `enableConnectProtocol: true` in `connect()` settings is
+  rejected with `ERR_NOT_IMPLEMENTED` on both engines (servers advertise
+  it via `createServer` settings instead).
+- `h2 0.4.21` only exposes opaque PINGs, so the V8 client rejects non-zero
+  custom PING payloads with `ERR_NOT_IMPLEMENTED`; the Lite transport
+  round-trips any 8-byte payload.
+- The V8 client cannot send GOAWAY or GOAWAY debug data with `h2 0.4.21`;
+  the Lite client supports both. Neither backend accepts a custom
+  last-stream ID.
+- Post-handshake SETTINGS updates are limited: V8 servers may change
+  `initialWindowSize`; `simoom-h2 0.2.0` applies settings at handshake time
+  only, so a running Lite session rejects updates with
+  `ERR_NOT_IMPLEMENTED`.
+- `performServerHandshake()` on an existing socket remains
+  `ERR_NOT_IMPLEMENTED`.
+- `sensitiveHeaders` is fully honored by the V8 transport. `simoom-hpack
+  0.2.0` (Lite) only exposes never-indexed encoding for `authorization`,
+  `proxy-authorization`, `cookie`, and `set-cookie`; other names marked
+  sensitive are sent as ordinary literals and may enter the peer-visible
+  compression context.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "node:http2"</code></span>
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
-  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-http2</code> (enabled by default in <code>vjs</code>) or <code>node-compat</code> (exports-only in native <code>vjs-lite</code>; disable with <code>--no-node-compat</code>)</div>
-  <div class="vael-api-note">HTTP/2 client and server (prior-knowledge h2c or TLS with ALPN and <code>allowHTTP1</code> fallback) on <code>vjs</code>. On native <code>vjs-lite</code>, exposes settings and module exports without wire transport (transport entry points fail with <code>ERR_NOT_IMPLEMENTED</code>). Not available on <code>wasm32</code>.</div>
+  <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>node-http2</code> (implies <code>node-compat</code>, enabled by default in <code>vjs</code> and native <code>vjs-lite</code>; disable with <code>--no-node-compat</code>)</div>
+  <div class="vael-api-note">Real HTTP/2 client and server wire transport on both <code>vjs</code> (<code>h2</code> over Tokio) and native zero-Tokio <code>vjs-lite</code> (<code>simoom-h2 0.2.0</code>), supporting prior-knowledge h2c, TLS ALPN, <code>allowHTTP1</code> fallback, RFC 8441 extended CONNECT, 1xx responses, trailers, and Rapid Reset bounds. Without <code>node-http2</code>, exports remain but transport entry points fail with <code>ERR_NOT_IMPLEMENTED</code>. Not available on <code>wasm32</code>.</div>
 </div>
 
 ## Example
@@ -79,16 +104,19 @@ stream.on("error", (error) => {
 <a class="vael-api-toc-item" href="#http2serverresponse"><div class="vael-api-toc-name"><code>Http2ServerResponse</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Writable response exposed by the compatibility <code>request</code> event.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (10)</div>
+<div class="vael-api-toc-cat">Interfaces (13)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#serveroptions"><div class="vael-api-toc-name"><code>ServerOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">HTTP/2 server settings are clamped to bounded decoder and flow-control limits.</div></a>
 <a class="vael-api-toc-item" href="#secureserveroptions"><div class="vael-api-toc-name"><code>SecureServerOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">TLS credentials and ALPN options for the HTTP/2 listener.</div></a>
-<a class="vael-api-toc-item" href="#settings"><div class="vael-api-toc-name"><code>Settings</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Settings accepted by <code>connect()</code> and the pack/unpack helpers. Phase 1 applies settings at connection time only. For <code>connect()</code>, local in...</div></a>
+<a class="vael-api-toc-item" href="#settings"><div class="vael-api-toc-name"><code>Settings</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Settings accepted by <code>connect()</code>, <code>createServer()</code>, and the pack/unpack helpers. Both backends apply them at connection/handshake time; p...</div></a>
 <a class="vael-api-toc-item" href="#defaultsettings"><div class="vael-api-toc-name"><code>DefaultSettings</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Default settings returned by <code>getDefaultSettings()</code>.</div></a>
 <a class="vael-api-toc-item" href="#clientsessionoptions"><div class="vael-api-toc-name"><code>ClientSessionOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>connect()</code>. TLS options accept PEM strings or byte buffers; buffers are normalized to PEM before the native client i...</div></a>
 <a class="vael-api-toc-item" href="#clientsessionrequestoptions"><div class="vael-api-toc-name"><code>ClientSessionRequestOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>session.request()</code>.</div></a>
 <a class="vael-api-toc-item" href="#http2sessionsocket"><div class="vael-api-toc-name"><code>Http2SessionSocket</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Subset of the TCP/TLS socket exposed by an HTTP/2 session. <code>null</code> until the connection completes.</div></a>
+<a class="vael-api-toc-item" href="#http2sessionstate"><div class="vael-api-toc-name"><code>Http2SessionState</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Approximate wire state exposed by <code>session.state</code>.</div></a>
+<a class="vael-api-toc-item" href="#http2streamstate"><div class="vael-api-toc-name"><code>Http2StreamState</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Connection state exposed by <code>stream.state</code>.</div></a>
 <a class="vael-api-toc-item" href="#http2stream-1"><div class="vael-api-toc-name"><code>Http2Stream</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">The <code>node:stream</code> <code>Duplex</code> surface exposed by an HTTP/2 stream.</div></a>
+<a class="vael-api-toc-item" href="#http2fileoptions"><div class="vael-api-toc-name"><code>Http2FileOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Range and ownership options for file-backed responses.</div></a>
 <a class="vael-api-toc-item" href="#http2serverrequest-1"><div class="vael-api-toc-name"><code>Http2ServerRequest</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Readable body of a server request.</div></a>
 <a class="vael-api-toc-item" href="#http2serverresponse-1"><div class="vael-api-toc-name"><code>Http2ServerResponse</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Writable body of the server response.</div></a>
 </div></div>
@@ -102,7 +130,7 @@ stream.on("error", (error) => {
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Constants (2)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#sensitiveheaders"><div class="vael-api-toc-name"><code>sensitiveHeaders</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Symbol used to mark outgoing request headers as sensitive. Values marked with it are encoded as never-indexed by HPACK.</div></a>
+<a class="vael-api-toc-item" href="#sensitiveheaders"><div class="vael-api-toc-name"><code>sensitiveHeaders</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Symbol used to mark outgoing request headers as sensitive. V8 encodes every marked name as never-indexed. Lite (<code>simoom-hpack 0.2.0</code>) gua...</div></a>
 <a class="vael-api-toc-item" href="#constants-1"><div class="vael-api-toc-name"><code>constants</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">The 240 <code>http2.constants</code> values provided by this runtime (<code>HTTP2_HEADER_*</code>, <code>HTTP2_METHOD_*</code>, <code>HTTP_STATUS_*</code>, <code>NGHTTP2_*</code>, and numeric...</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -215,12 +243,12 @@ Server-side handshake helper.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">never</span></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — <code>ERR_NOT_IMPLEMENTED</code> in Phase 1.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — <code>ERR_NOT_IMPLEMENTED</code> on every backend.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-// Throws in the Phase 1 client-only build.
+// Throws: the helper is not implemented.
 performServerHandshake();
 ```
 
@@ -255,6 +283,9 @@ are delivered asynchronously through the session's `error` event. A
   <span class="vael-tok-kw">readonly</span> closed: <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">readonly</span> connecting: <span class="vael-tok-kw">boolean</span>;
   timeout: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> state: <a class="vael-type-link" href="#http2sessionstate">Http2SessionState</a>;
+  <span class="vael-tok-kw">readonly</span> pendingSettingsAck: <span class="vael-tok-kw">boolean</span>;
+  setLocalWindowSize(size: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">void</span>;
   on(event: <span class="vael-tok-str">&quot;goaway&quot;</span>, listener: (code: <span class="vael-tok-kw">number</span>, lastStreamID: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>, opaqueData: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">this</span>;
   on(event: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span>, listener: (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">this</span>;
   once(event: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span>, listener: (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">this</span>;
@@ -266,9 +297,29 @@ are delivered asynchronously through the session's `error` event. A
 
 Base HTTP/2 session.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>destroyed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the session has been closed or destroyed.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the session has emitted <code>close</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>connecting</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the session is still connecting.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>timeout</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Current inactivity timeout in milliseconds.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>destroyed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the session has been closed or destroyed.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the session has emitted <code>close</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>connecting</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the session is still connecting.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>timeout</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Current inactivity timeout in milliseconds.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>state</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#http2sessionstate">Http2SessionState</a></code></td><td>Snapshot of native flow-control and HPACK state. Values are approximations on both backends and must not be treated as a stable protocol API.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>pendingSettingsAck</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether a local SETTINGS frame is awaiting its ACK. Always <code>false</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
+
+#### Http2Session.setLocalWindowSize
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>setLocalWindowSize(size: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Post-handshake flow-control updates are limited by the backend. V8 can
+change `initialWindowSize`; `simoom-h2 0.2.0` applies settings during the
+handshake only and throws `ERR_NOT_IMPLEMENTED` for a live update. Pass
+`initialWindowSize` to `connect()` or `createServer()` instead.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>size</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+session.setLocalWindowSize(65535);
+```
 
 #### Http2Session.on
 
@@ -276,8 +327,8 @@ Base HTTP/2 session.
 <pre class="vael-sig"><code>on(event: <span class="vael-tok-str">&quot;goaway&quot;</span>, listener: (code: <span class="vael-tok-kw">number</span>, lastStreamID: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>, opaqueData: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">this</span>;
 on(event: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span>, listener: (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">this</span>;</code></pre>
 
-Register an event listener. For `goaway`, the last stream ID and opaque
-data are unavailable in Phase 1 and are passed as `null`.
+Register an event listener. For `goaway`, a custom last stream ID and
+opaque data are reported as `null` when the backend cannot carry them.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>event</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;goaway&quot;</span> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">(code: <span class="vael-tok-kw">number</span>, lastStreamID: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>, opaqueData: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span> | (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
@@ -383,9 +434,9 @@ session.unref();
   request(headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>, options?: <a class="vael-type-link" href="#clientsessionrequestoptions">ClientSessionRequestOptions</a>): <a class="vael-type-link" href="#clienthttp2stream">ClientHttp2Stream</a>;
   settings(callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, settings: <a class="vael-type-link" href="#settings">Settings</a>, duration: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
   settings(settings?: <a class="vael-type-link" href="#settings">Settings</a>, callback?: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, settings: <a class="vael-type-link" href="#settings">Settings</a>, duration: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
-  ping(callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration: <span class="vael-tok-kw">number</span>, payload: <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;
-  ping(payload: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration: <span class="vael-tok-kw">number</span>, payload: <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;
-  goaway(code?: <span class="vael-tok-kw">number</span>, lastStreamID?: <span class="vael-tok-kw">number</span>, opaqueData?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>): <span class="vael-tok-kw">never</span>;
+  ping(callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration: <span class="vael-tok-kw">number</span>, payload: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;
+  ping(payload: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration: <span class="vael-tok-kw">number</span>, payload: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;
+  goaway(code?: <span class="vael-tok-kw">number</span>, lastStreamID?: <span class="vael-tok-kw">number</span>, opaqueData?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>): <span class="vael-tok-kw">void</span>;
   close(callback?: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
   destroy(callback: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
   destroy(error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a>, callback?: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
@@ -408,7 +459,7 @@ Create a request stream.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#clienthttp2stream">ClientHttp2Stream</a></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — <code>ERR_HTTP2_INVALID_SESSION</code> when the session is gone.<br><br><code>ERR_HTTP2_HEADER_LIST_SIZE</code> when the header list exceeds 64 KiB, and <code>ERR_NOT_IMPLEMENTED</code> for the <code>:protocol</code> pseudo-header.</li><li><code>TypeError</code> — <code>ERR_INVALID_HTTP_TOKEN</code>, <code>ERR_INVALID_CHAR</code>, <code>ERR_HTTP2_INVALID_HEADER_VALUE</code>, <code>ERR_HTTP2_INVALID_PSEUDOHEADER</code>, <code>ERR_HTTP2_INVALID_CONNECTION_HEADERS</code>, <code>ERR_HTTP2_HEADER_SINGLE_VALUE</code>, or <code>ERR_INVALID_ARG_TYPE</code> for request headers that cannot be represented on the wire.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — <code>ERR_HTTP2_INVALID_SESSION</code> when the session is gone.<br><br><code>ERR_HTTP2_HEADER_LIST_SIZE</code> when the header list exceeds 64 KiB. <code>:protocol</code> (RFC 8441 extended CONNECT) is supported on both engines when the peer advertises <code>SETTINGS_ENABLE_CONNECT_PROTOCOL</code>; on Lite a request made before or without that advertisement rejects with <code>ERR_HTTP2_CONNECT_PROTOCOL_DISABLED</code>.</li><li><code>TypeError</code> — <code>ERR_INVALID_HTTP_TOKEN</code>, <code>ERR_INVALID_CHAR</code>, <code>ERR_HTTP2_INVALID_HEADER_VALUE</code>, <code>ERR_HTTP2_INVALID_PSEUDOHEADER</code>, <code>ERR_HTTP2_INVALID_CONNECTION_HEADERS</code>, <code>ERR_HTTP2_HEADER_SINGLE_VALUE</code>, or <code>ERR_INVALID_ARG_TYPE</code> for request headers that cannot be represented on the wire.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -423,10 +474,10 @@ stream.end();
 <pre class="vael-sig"><code>settings(callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, settings: <a class="vael-type-link" href="#settings">Settings</a>, duration: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
 settings(settings?: <a class="vael-type-link" href="#settings">Settings</a>, callback?: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, settings: <a class="vael-type-link" href="#settings">Settings</a>, duration: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;</code></pre>
 
-Query the local settings supplied to `connect()`. Phase 1 cannot send a
-subsequent SETTINGS frame, so a non-empty update is rejected instead of
-emitting a fabricated acknowledgement. The callback receives the supplied
-settings and a duration of `0`.
+Query the local settings supplied to `connect()`. The current backends
+cannot send a subsequent SETTINGS frame, so a non-empty update is rejected
+instead of emitting a fabricated acknowledgement. The callback receives
+the supplied settings and a duration of `0`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>settings(callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, settings: <a class="vael-type-link" href="#settings">Settings</a>, duration: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -443,42 +494,41 @@ session.settings((_error, settings) => console.log(settings));
 #### ClientHttp2Session.ping
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
-<pre class="vael-sig"><code>ping(callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration: <span class="vael-tok-kw">number</span>, payload: <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;
-ping(payload: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration: <span class="vael-tok-kw">number</span>, payload: <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+<pre class="vael-sig"><code>ping(callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration: <span class="vael-tok-kw">number</span>, payload: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;
+ping(payload: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration: <span class="vael-tok-kw">number</span>, payload: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
-Send an opaque PING and report the round-trip duration. The payload is
-unavailable in Phase 1 and is passed as `null`.
+Send a PING and report the round-trip duration. The callback receives the
+eight-byte payload that was sent.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>ping(callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration: <span class="vael-tok-kw">number</span>, payload: <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when the PING was sent, <code>false</code> when another is pending.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>ping(callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration: <span class="vael-tok-kw">number</span>, payload: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when the PING was sent, <code>false</code> when another is pending.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>ping(payload, callback)</code></div><p>Send an opaque PING. Custom payloads are not supported.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>payload</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration: <span class="vael-tok-kw">number</span>, payload: <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>ping(payload, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>payload</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration: <span class="vael-tok-kw">number</span>, payload: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when no callback is supplied.</li><li><code>Error</code> — <code>ERR_NOT_IMPLEMENTED</code> when a custom payload is supplied.<br><br><code>ERR_HTTP2_INVALID_SESSION</code> when the session is destroyed.<br><br><code>ERR_NOT_IMPLEMENTED</code> when <code>payload</code> is supplied.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when no callback is supplied.</li><li><code>RangeError</code> — <code>ERR_HTTP2_PING_LENGTH</code> unless the payload is exactly eight bytes.</li><li><code>Error</code> — <code>ERR_NOT_IMPLEMENTED</code> on V8 for a non-zero payload (<code>h2 0.4.21</code> exposes only opaque PINGs); the Lite transport carries arbitrary payloads.<br><br><code>ERR_HTTP2_INVALID_SESSION</code> when the session is destroyed.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-session.ping((error, duration) => console.log(error, duration));
+session.ping((error, duration, payload) => console.log(error, duration, payload));
 ```
 
 #### ClientHttp2Session.goaway
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
-<pre class="vael-sig"><code>goaway(code?: <span class="vael-tok-kw">number</span>, lastStreamID?: <span class="vael-tok-kw">number</span>, opaqueData?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>): <span class="vael-tok-kw">never</span>;</code></pre>
+<pre class="vael-sig"><code>goaway(code?: <span class="vael-tok-kw">number</span>, lastStreamID?: <span class="vael-tok-kw">number</span>, opaqueData?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
-Phase 1 always throws `ERR_NOT_IMPLEMENTED`; use `close()` to drain.
+Sends GOAWAY and closes the session.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>lastStreamID</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opaqueData</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">never</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — <code>ERR_NOT_IMPLEMENTED</code> — Phase 1 cannot send a controlled GOAWAY frame. Use close for a graceful drain or ClientHttp2Session.destroy | destroy for immediate teardown.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — <code>ERR_NOT_IMPLEMENTED</code> for a custom <code>lastStreamID</code> (unsupported by both backends). On V8 it is also thrown for any call and for <code>opaqueData</code>, because <code>h2 0.4.21</code> cannot send a client GOAWAY. Lite sends <code>code</code> and <code>opaqueData</code>, but not a custom last-stream ID.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-// Throws ERR_NOT_IMPLEMENTED in the Phase 1 client.
-session.goaway();
+session.goaway(0);
 ```
 
 #### ClientHttp2Session.close
@@ -527,7 +577,8 @@ session.destroy();
   <span class="vael-tok-kw">readonly</span> remoteSettings: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;<a class="vael-type-link" href="#settings">Settings</a>, <span class="vael-tok-str">&quot;maxConcurrentStreams&quot;</span>&gt;;
   settings(callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, settings?: <a class="vael-type-link" href="#settings">Settings</a>, duration?: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
   settings(settings: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;<a class="vael-type-link" href="#settings">Settings</a>, <span class="vael-tok-str">&quot;initialWindowSize&quot;</span>&gt;, callback?: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, settings?: <a class="vael-type-link" href="#settings">Settings</a>, duration?: <span class="vael-tok-kw">number</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
-  ping(callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration?: <span class="vael-tok-kw">number</span>, payload?: <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;
+  ping(callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration?: <span class="vael-tok-kw">number</span>, payload?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;
+  ping(payload: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration?: <span class="vael-tok-kw">number</span>, payload?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;
   goaway(code?: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">void</span>;
   close(callback?: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
   destroy(error?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a>): <span class="vael-tok-kw">void</span>;
@@ -565,18 +616,22 @@ session.settings({ initialWindowSize: 32768 }, (error) => {
 #### ServerHttp2Session.ping
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
-<pre class="vael-sig"><code>ping(callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration?: <span class="vael-tok-kw">number</span>, payload?: <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+<pre class="vael-sig"><code>ping(callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration?: <span class="vael-tok-kw">number</span>, payload?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;
+ping(payload: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, callback: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration?: <span class="vael-tok-kw">number</span>, payload?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
-Sends a PING; custom payloads are unsupported.
+Sends a PING. Lite round-trips arbitrary 8-byte payloads; V8 (`h2
+0.4.21`) accepts only the all-zero payload and rejects others with
+`ERR_NOT_IMPLEMENTED`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration?: <span class="vael-tok-kw">number</span>, payload?: <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>ping(callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration?: <span class="vael-tok-kw">number</span>, payload?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>ping(payload, callback)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>payload</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>, duration?: <span class="vael-tok-kw">number</span>, payload?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
 session.ping((error, duration) => console.log(error ?? duration));
+session.ping(payload, (error, duration, echoed) => console.log(echoed));
 ```
 
 #### ServerHttp2Session.goaway
@@ -660,6 +715,8 @@ session.on("stream", (stream) => stream.end("ok"));
   headers: <a class="vael-type-link" href="#incominghttpheaders">IncomingHttpHeaders</a> | <span class="vael-tok-kw">undefined</span>;
   <span class="vael-tok-kw">readonly</span> readableEnded: <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">readonly</span> writableEnded: <span class="vael-tok-kw">boolean</span>;
+  <span class="vael-tok-kw">readonly</span> rawTrailers: <span class="vael-tok-kw">string</span>[];
+  <span class="vael-tok-kw">readonly</span> state: <a class="vael-type-link" href="#http2streamstate">Http2StreamState</a>;
   close(callback: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
   close(code?: <span class="vael-tok-kw">number</span>, callback?: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
   setTimeout(msecs: <span class="vael-tok-kw">number</span>, callback?: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">this</span>;
@@ -667,7 +724,7 @@ session.on("stream", (stream) => stream.end("ok"));
 
 HTTP/2 stream. Extends the `node:stream` `Duplex` surface at runtime.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>id</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Stream id, or <code>0</code> before the request headers are sent.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>session</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#clienthttp2session">ClientHttp2Session</a> | <a class="vael-type-link" href="#serverhttp2session">ServerHttp2Session</a> | <span class="vael-tok-kw">null</span></code></td><td>Session that owns the stream.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>destroyed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the stream was destroyed.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>rstCode</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span></code></td><td>RST_STREAM error code, when the stream was reset.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>aborted</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the stream was aborted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>headers</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#incominghttpheaders">IncomingHttpHeaders</a> | <span class="vael-tok-kw">undefined</span></code></td><td>Parsed response headers, once received.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>readableEnded</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the readable side has ended.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>writableEnded</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the writable side has ended.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>id</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Stream id, or <code>0</code> before the request headers are sent.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>session</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#clienthttp2session">ClientHttp2Session</a> | <a class="vael-type-link" href="#serverhttp2session">ServerHttp2Session</a> | <span class="vael-tok-kw">null</span></code></td><td>Session that owns the stream.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>destroyed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the stream was destroyed.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>rstCode</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">undefined</span></code></td><td>RST_STREAM error code, when the stream was reset.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>aborted</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the stream was aborted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>headers</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#incominghttpheaders">IncomingHttpHeaders</a> | <span class="vael-tok-kw">undefined</span></code></td><td>Parsed response headers, once received.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>readableEnded</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the readable side has ended.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>writableEnded</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the writable side has ended.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>rawTrailers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td>Raw trailer pairs received after the response/request body.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>state</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#http2streamstate">Http2StreamState</a></code></td><td>Live stream state (half-closed flags and stream-state constant).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -725,7 +782,9 @@ Client-side HTTP/2 request/response stream.
   <span class="vael-tok-kw">readonly</span> headersSent: <span class="vael-tok-kw">boolean</span>;
   respond(headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>, options?: { endStream?: <span class="vael-tok-kw">boolean</span>; waitForTrailers?: <span class="vael-tok-kw">boolean</span> }): <span class="vael-tok-kw">void</span>;
   sendTrailers(headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>): <span class="vael-tok-kw">void</span>;
-  respondWithFile(path: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">never</span>;
+  additionalHeaders(headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>, callback?: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
+  respondWithFile(path: <span class="vael-tok-kw">string</span>, headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>, options?: <a class="vael-type-link" href="#http2fileoptions">Http2FileOptions</a>): <span class="vael-tok-kw">void</span>;
+  respondWithFD(fd: <span class="vael-tok-kw">number</span>, headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>, options?: <a class="vael-type-link" href="#http2fileoptions">Http2FileOptions</a>): <span class="vael-tok-kw">void</span>;
 }</code></pre>
 
 Bidirectional server-side HTTP/2 stream.
@@ -771,21 +830,66 @@ stream.once("wantTrailers", () => stream.sendTrailers({ "x-result": "ok" }));
 stream.end();
 ```
 
-#### ServerHttp2Stream.respondWithFile
+#### ServerHttp2Stream.additionalHeaders
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
-<pre class="vael-sig"><code>respondWithFile(path: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">never</span>;</code></pre>
+<pre class="vael-sig"><code>additionalHeaders(headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>, callback?: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;</code></pre>
 
-File responses are unsupported; throws `ERR_NOT_IMPLEMENTED`.
+Sends a 1xx informational response (100, 102, 103, …). `:status`
+defaults to 103. The final response still follows via `respond()`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">never</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-try { stream.respondWithFile("index.html"); } catch { stream.close(); }
+stream.additionalHeaders({ ":status": 103, link: "</style.css>; rel=preload" });
+stream.respond({ ":status": 200 });
+```
+
+#### ServerHttp2Stream.respondWithFile
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>respondWithFile(path: <span class="vael-tok-kw">string</span>, headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>, options?: <a class="vael-type-link" href="#http2fileoptions">Http2FileOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Streams a regular file as the response body using bounded `node:fs`
+reads. The file is opened once and `fstat`-checked on that descriptor to
+avoid symlink/FIFO TOCTOU races; directories and other non-regular files
+are rejected with `ERR_HTTP2_INVALID_STREAM`. `offset`/`length` must stay
+inside the file; `content-length` is added unless supplied. Fails closed
+with `ERR_ACCESS_DENIED` when `node:fs` is blocked.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#http2fileoptions">Http2FileOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+stream.respondWithFile("index.html", { "content-type": "text/html" });
+```
+
+#### ServerHttp2Stream.respondWithFD
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>respondWithFD(fd: <span class="vael-tok-kw">number</span>, headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>, options?: <a class="vael-type-link" href="#http2fileoptions">Http2FileOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Streams an existing regular-file descriptor as the response body. The
+caller keeps ownership of `fd` unless `autoClose` is set. Directories,
+FIFOs, and device descriptors are rejected with
+`ERR_HTTP2_INVALID_STREAM`; `node:fs` being blocked fails closed with
+`ERR_ACCESS_DENIED`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fd</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#http2fileoptions">Http2FileOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+stream.respondWithFD(0, { "content-type": "text/plain" });
 ```
 
 ### Http2Server
@@ -973,6 +1077,7 @@ TLS listener with optional HTTP/1.1 ALPN fallback.
   <span class="vael-tok-kw">readonly</span> httpVersionMinor: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> headers: <a class="vael-type-link" href="#incominghttpheaders">IncomingHttpHeaders</a>;
   <span class="vael-tok-kw">readonly</span> trailers: <a class="vael-type-link" href="#incominghttpheaders">IncomingHttpHeaders</a>;
+  <span class="vael-tok-kw">readonly</span> rawTrailers: <span class="vael-tok-kw">string</span>[];
   <span class="vael-tok-kw">readonly</span> method?: <span class="vael-tok-kw">string</span>;
   <span class="vael-tok-kw">readonly</span> url?: <span class="vael-tok-kw">string</span>;
   <span class="vael-tok-kw">readonly</span> authority?: <span class="vael-tok-kw">string</span>;
@@ -981,7 +1086,7 @@ TLS listener with optional HTTP/1.1 ALPN fallback.
 
 Incoming HTTP/2 request exposed by the compatibility `request` event.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>stream</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#serverhttp2stream">ServerHttp2Stream</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>socket</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#http2sessionsocket">Http2SessionSocket</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>rawHeaders</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>complete</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>aborted</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the request was aborted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>httpVersion</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>HTTP version string (<code>&quot;2.0&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>httpVersionMajor</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Major HTTP version.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>httpVersionMinor</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Minor HTTP version.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#incominghttpheaders">IncomingHttpHeaders</a></code></td><td>Incoming headers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>trailers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#incominghttpheaders">IncomingHttpHeaders</a></code></td><td>Incoming trailers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>method</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Request method.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>url</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Request path.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>authority</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><code>:authority</code> pseudo-header.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>scheme</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><code>:scheme</code> pseudo-header.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>stream</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#serverhttp2stream">ServerHttp2Stream</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>socket</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#http2sessionsocket">Http2SessionSocket</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>rawHeaders</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>complete</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>aborted</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the request was aborted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>httpVersion</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>HTTP version string (<code>&quot;2.0&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>httpVersionMajor</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Major HTTP version.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>httpVersionMinor</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Minor HTTP version.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#incominghttpheaders">IncomingHttpHeaders</a></code></td><td>Incoming headers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>trailers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#incominghttpheaders">IncomingHttpHeaders</a></code></td><td>Incoming trailers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>rawTrailers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td>Raw trailer header pairs.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>method</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Request method.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>url</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Request path.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>authority</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><code>:authority</code> pseudo-header.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>scheme</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><code>:scheme</code> pseudo-header.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
 
 ### Http2ServerResponse
 
@@ -990,17 +1095,27 @@ Incoming HTTP/2 request exposed by the compatibility `request` event.
   <span class="vael-tok-kw">readonly</span> stream: <a class="vael-type-link" href="#serverhttp2stream">ServerHttp2Stream</a>;
   <span class="vael-tok-kw">readonly</span> socket: <a class="vael-type-link" href="#http2sessionsocket">Http2SessionSocket</a>;
   statusCode: <span class="vael-tok-kw">number</span>;
+  statusMessage: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span>;
+  sendDate: <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">readonly</span> headersSent: <span class="vael-tok-kw">boolean</span>;
   setHeader(name: <span class="vael-tok-kw">string</span>, value: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]): <span class="vael-tok-kw">this</span>;
+  appendHeader(name: <span class="vael-tok-kw">string</span>, value: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]): <span class="vael-tok-kw">this</span>;
   getHeader(name: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[] | <span class="vael-tok-kw">undefined</span>;
   removeHeader(name: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;
   writeHead(statusCode: <span class="vael-tok-kw">number</span>, headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>): <span class="vael-tok-kw">this</span>;
+  writeHead(statusCode: <span class="vael-tok-kw">number</span>, statusMessage: <span class="vael-tok-kw">string</span>, headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>): <span class="vael-tok-kw">this</span>;
+  flushHeaders(): <span class="vael-tok-kw">this</span>;
+  setTrailer(name: <span class="vael-tok-kw">string</span>, value: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]): <span class="vael-tok-kw">this</span>;
+  setTrailer(headers: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>): <span class="vael-tok-kw">this</span>;
+  writeContinue(): <span class="vael-tok-kw">this</span>;
+  writeEarlyHints(hints: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>, callback?: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">this</span>;
+  writeInformation(headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>): <span class="vael-tok-kw">this</span>;
   addTrailers(headers: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>): <span class="vael-tok-kw">void</span>;
 }</code></pre>
 
 Writable response exposed by the compatibility `request` event.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>stream</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#serverhttp2stream">ServerHttp2Stream</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>socket</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#http2sessionsocket">Http2SessionSocket</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>statusCode</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>headersSent</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>stream</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#serverhttp2stream">ServerHttp2Stream</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>socket</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#http2sessionsocket">Http2SessionSocket</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>statusCode</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>statusMessage</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>sendDate</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Add a <code>Date</code> header when the response head is written (default <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>headersSent</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -1021,22 +1136,37 @@ Sets a header before the response head is sent.
 response.setHeader("content-type", "text/plain");
 ```
 
+#### Http2ServerResponse.appendHeader
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>appendHeader(name: <span class="vael-tok-kw">string</span>, value: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]): <span class="vael-tok-kw">this</span>;</code></pre>
+
+Looks up a header by case-insensitive name.
+
+Appends another value to a header, combining duplicates into an array.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+console.log(response.getHeader("content-type"));
+```
+
+```ts
+response.appendHeader("set-cookie", "a=1");
+```
+
 #### Http2ServerResponse.getHeader
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
 <pre class="vael-sig"><code>getHeader(name: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[] | <span class="vael-tok-kw">undefined</span>;</code></pre>
 
-Looks up a header by case-insensitive name.
-
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[] | <span class="vael-tok-kw">undefined</span></code></div></div>
-
-<div class="vael-api-sublabel">Example</div>
-
-```ts
-console.log(response.getHeader("content-type"));
-```
 
 #### Http2ServerResponse.removeHeader
 
@@ -1058,18 +1188,101 @@ response.removeHeader("content-length");
 #### Http2ServerResponse.writeHead
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
-<pre class="vael-sig"><code>writeHead(statusCode: <span class="vael-tok-kw">number</span>, headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>): <span class="vael-tok-kw">this</span>;</code></pre>
+<pre class="vael-sig"><code>writeHead(statusCode: <span class="vael-tok-kw">number</span>, headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>): <span class="vael-tok-kw">this</span>;
+writeHead(statusCode: <span class="vael-tok-kw">number</span>, statusMessage: <span class="vael-tok-kw">string</span>, headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>): <span class="vael-tok-kw">this</span>;</code></pre>
 
 Sends the response head.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>statusCode</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>writeHead(statusCode, headers?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>statusCode</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>writeHead(statusCode, statusMessage, headers?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>statusCode</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>statusMessage</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+response.writeHead(201, { "content-type": "text/plain" });
+```
+
+#### Http2ServerResponse.flushHeaders
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>flushHeaders(): <span class="vael-tok-kw">this</span>;</code></pre>
+
+Sends the response head without ending the response.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-response.writeHead(201, { "content-type": "text/plain" });
+response.flushHeaders();
+```
+
+#### Http2ServerResponse.setTrailer
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>setTrailer(name: <span class="vael-tok-kw">string</span>, value: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]): <span class="vael-tok-kw">this</span>;
+setTrailer(headers: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>): <span class="vael-tok-kw">this</span>;</code></pre>
+
+Sets a trailer emitted when the response ends.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>setTrailer(name, value)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>setTrailer(headers)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>headers</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+response.setTrailer("x-result", "ok");
+```
+
+#### Http2ServerResponse.writeContinue
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>writeContinue(): <span class="vael-tok-kw">this</span>;</code></pre>
+
+Sends a `100 Continue` informational response.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+response.writeContinue();
+```
+
+#### Http2ServerResponse.writeEarlyHints
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>writeEarlyHints(hints: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>, callback?: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">this</span>;</code></pre>
+
+Sends a `103 Early Hints` informational response.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>hints</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>callback</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a> | <span class="vael-tok-kw">null</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+response.writeEarlyHints({ link: "</style.css>; rel=preload" });
+```
+
+#### Http2ServerResponse.writeInformation
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span></div>
+<pre class="vael-sig"><code>writeInformation(headers?: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>): <span class="vael-tok-kw">this</span>;</code></pre>
+
+Sends an arbitrary 1xx informational response (`:status` defaults to 103).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+response.writeInformation({ ":status": 102 });
 ```
 
 #### Http2ServerResponse.addTrailers
@@ -1136,13 +1349,14 @@ TLS credentials and ALPN options for the HTTP/2 listener.
   enableConnectProtocol?: <span class="vael-tok-kw">boolean</span>;
 }</code></pre>
 
-Settings accepted by `connect()` and the pack/unpack helpers. Phase 1
-applies settings at connection time only. For `connect()`, local inbound
-limits are capped at 64 KiB for the HPACK table and header list, 100
-peer-initiated streams, 65,535 bytes for initial stream flow control, and
-16,384 bytes per frame. Smaller valid settings are honored.
+Settings accepted by `connect()`, `createServer()`, and the pack/unpack
+helpers. Both backends apply them at connection/handshake time; post-
+handshake updates are limited to the V8 server's `initialWindowSize`.
+Local inbound limits are capped at 64 KiB for the HPACK table and header
+list, 256 server-initiated streams, 65,535 bytes for initial stream flow
+control, and 65,536 bytes per frame. Smaller valid settings are honored.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>headerTableSize</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HPACK dynamic table size.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>enablePush</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether server push is enabled.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>initialWindowSize</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Stream-level flow-control allowance.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>maxFrameSize</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum frame payload size.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>maxConcurrentStreams</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum peer-initiated concurrent streams.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>maxHeaderListSize</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum header list size.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>enableConnectProtocol</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>RFC 8441 extended CONNECT. Passing <code>true</code> to <code>connect()</code> is rejected with <code>ERR_NOT_IMPLEMENTED</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>headerTableSize</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HPACK dynamic table size.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>enablePush</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether server push is enabled.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>initialWindowSize</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Stream-level flow-control allowance.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>maxFrameSize</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum frame payload size.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>maxConcurrentStreams</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum peer-initiated concurrent streams.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>maxHeaderListSize</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum header list size.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>enableConnectProtocol</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>RFC 8441 extended CONNECT. Passing <code>true</code> to <code>connect()</code> is rejected with <code>ERR_NOT_IMPLEMENTED</code> on both engines; a server advertises support with <code>createServer({ settings: { enableConnectProtocol: true } })</code> instead.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
 
 ### DefaultSettings
 
@@ -1179,7 +1393,7 @@ Default settings returned by `getDefaultSettings()`.
 Options accepted by `connect()`. TLS options accept PEM strings or byte
 buffers; buffers are normalized to PEM before the native client is called.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>protocol</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Protocol used when the authority does not include a scheme.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>host</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Override the authority host.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>port</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Override the authority port.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>servername</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>TLS SNI name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>rejectUnauthorized</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Verify the peer certificate (default <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>ca</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>)[]</code></td><td>Custom CA certificate PEM (or list of PEMs).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>cert</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>)[]</code></td><td>Client certificate PEM (or list of PEMs).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>key</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Client private key PEM.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>minVersion</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Minimum TLS version (<code>&quot;TLSv1.2&quot;</code> or <code>&quot;TLSv1.3&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>maxVersion</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Maximum TLS version (<code>&quot;TLSv1.2&quot;</code> or <code>&quot;TLSv1.3&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>ALPNProtocols</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>ALPN protocols. Phase 1 always forces <code>[&quot;h2&quot;]</code> and requires the peer to select it; other values are ignored.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>settings</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#settings">Settings</a></code></td><td>Initial HTTP/2 settings, applied during the connection handshake.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>createConnection</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">unknown</span></code></td><td>Not supported yet.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>protocol</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Protocol used when the authority does not include a scheme.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>host</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Override the authority host.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>port</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Override the authority port.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>servername</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>TLS SNI name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>rejectUnauthorized</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Verify the peer certificate (default <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>ca</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>)[]</code></td><td>Custom CA certificate PEM (or list of PEMs).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>cert</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>)[]</code></td><td>Client certificate PEM (or list of PEMs).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>key</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Client private key PEM.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>minVersion</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Minimum TLS version (<code>&quot;TLSv1.2&quot;</code> or <code>&quot;TLSv1.3&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>maxVersion</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Maximum TLS version (<code>&quot;TLSv1.2&quot;</code> or <code>&quot;TLSv1.3&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>ALPNProtocols</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>ALPN protocols. Both transports force <code>[&quot;h2&quot;]</code> for the client and need the peer to select it; other values are ignored.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>settings</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#settings">Settings</a></code></td><td>Initial HTTP/2 settings, applied during the connection handshake.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>createConnection</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">unknown</span></code></td><td>Not supported yet.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
 
 ### ClientSessionRequestOptions
 
@@ -1194,7 +1408,7 @@ buffers; buffers are normalized to PEM before the native client is called.
 
 Options accepted by `session.request()`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>endStream</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>End the request stream immediately after sending the headers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>waitForTrailers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Accepted but ignored in Phase 1.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>weight</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Accepted but ignored in Phase 1.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>exclusive</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Accepted but ignored in Phase 1.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>parent</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Accepted but ignored in Phase 1.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>endStream</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>End the request stream immediately after sending the headers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>waitForTrailers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Request weight; accepted for parity (HTTP/2 prioritization is not applied).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>weight</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Request weight; accepted for parity (HTTP/2 prioritization is not applied).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>exclusive</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Request weight; accepted for parity (HTTP/2 prioritization is not applied).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>parent</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Request weight; accepted for parity (HTTP/2 prioritization is not applied).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
 
 ### Http2SessionSocket
 
@@ -1297,12 +1511,62 @@ Local socket address.
 console.log(session.socket?.address().port);
 ```
 
+### Http2SessionState
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> Http2SessionState {
+  effectiveLocalWindowSize: <span class="vael-tok-kw">number</span>;
+  effectiveRecvDataLength: <span class="vael-tok-kw">number</span>;
+  nextStreamID: <span class="vael-tok-kw">number</span>;
+  localWindowSize: <span class="vael-tok-kw">number</span>;
+  lastProcStreamID: <span class="vael-tok-kw">number</span>;
+  remoteWindowSize: <span class="vael-tok-kw">number</span>;
+  deflateDynamicTableSize: <span class="vael-tok-kw">number</span>;
+  inflateDynamicTableSize: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Approximate wire state exposed by `session.state`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>effectiveLocalWindowSize</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>effectiveRecvDataLength</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>nextStreamID</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>localWindowSize</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>lastProcStreamID</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>remoteWindowSize</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>deflateDynamicTableSize</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>inflateDynamicTableSize</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
+
+### Http2StreamState
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> Http2StreamState {
+  id: <span class="vael-tok-kw">number</span>;
+  weight: <span class="vael-tok-kw">number</span>;
+  sumDependencyWeight: <span class="vael-tok-kw">number</span>;
+  localWindowSize: <span class="vael-tok-kw">number</span>;
+  localClose: <span class="vael-tok-kw">boolean</span>;
+  remoteClose: <span class="vael-tok-kw">boolean</span>;
+  state: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Connection state exposed by `stream.state`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>id</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>weight</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>sumDependencyWeight</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>localWindowSize</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>localClose</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>remoteClose</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>state</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
+
 ### Http2Stream
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> Http2Stream <span class="vael-tok-kw">extends</span> StreamDuplex { }</code></pre>
 
 The `node:stream` `Duplex` surface exposed by an HTTP/2 stream.
+
+### Http2FileOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> Http2FileOptions {
+  offset?: <span class="vael-tok-kw">number</span>;
+  length?: <span class="vael-tok-kw">number</span>;
+  autoClose?: <span class="vael-tok-kw">boolean</span>;
+  statCheck?: (stat: import(<span class="vael-tok-str">&quot;node:fs&quot;</span>).Stats, headers: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>) =&gt; <span class="vael-tok-kw">boolean</span> | <span class="vael-tok-kw">void</span>;
+  onError?: (error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a>) =&gt; <span class="vael-tok-kw">void</span>;
+}</code></pre>
+
+Range and ownership options for file-backed responses.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>offset</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Starting byte offset (default <code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>length</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of bytes to send (default: from <code>offset</code> to EOF).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>autoClose</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Close <code>fd</code> when a descriptor-backed stream ends (default <code>false</code>). <code>respondWithFile()</code> always owns and closes the descriptor it opens.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>statCheck</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(stat: import(<span class="vael-tok-str">&quot;node:fs&quot;</span>).Stats, headers: <a class="vael-type-link" href="#outgoinghttpheaders">OutgoingHttpHeaders</a>) =&gt; <span class="vael-tok-kw">boolean</span> | <span class="vael-tok-kw">void</span></code></td><td>Called with the opened descriptor's <code>fs.Stats</code> and the response headers before the body is streamed. Return <code>false</code> to abort the response. Non-regular files (directories, FIFOs, devices) are rejected first.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr><tr><td><code>onError</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(error: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Receives open/stat/read errors instead of destroying the stream. Without it the error is forwarded to <code>stream.destroy(error)</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></td></tr></tbody></table></div>
 
 ### Http2ServerRequest
 
@@ -1353,8 +1617,11 @@ Parsed incoming HTTP/2 header map. `:status` is numeric.
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.14</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> sensitiveHeaders: unique <span class="vael-tok-kw">symbol</span>;</code></pre>
 
-Symbol used to mark outgoing request headers as sensitive. Values marked
-with it are encoded as never-indexed by HPACK.
+Symbol used to mark outgoing request headers as sensitive. V8 encodes every
+marked name as never-indexed. Lite (`simoom-hpack 0.2.0`) guarantees
+never-indexed encoding only for `authorization`, `proxy-authorization`,
+`cookie`, and `set-cookie`; other marked names may be indexed by the HPACK
+encoder.
 
 ### constants
 

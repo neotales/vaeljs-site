@@ -1075,7 +1075,7 @@ Jittered exponential backoff options accepted by `Delay.jitteredExponential`.
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ResilienceEvent {
-  <span class="vael-tok-kw">readonly</span> kind: <a class="vael-type-link" href="#outcome">Outcome</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>&gt;[<span class="vael-tok-str">&quot;kind&quot;</span>];
+  <span class="vael-tok-kw">readonly</span> kind: <a class="vael-type-link" href="#outcome">Outcome</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>&gt;[<span class="vael-tok-str">&quot;kind&quot;</span>] | <span class="vael-tok-str">&quot;transition&quot;</span>;
   <span class="vael-tok-kw">readonly</span> attempt: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> reason: <a class="vael-type-link" href="#resiliencereason">ResilienceReason</a>;
 }</code></pre>
@@ -1083,13 +1083,16 @@ Jittered exponential backoff options accepted by `Delay.jitteredExponential`.
 Observability event emitted to `options.onEvent` during `Pipeline`,
 `CircuitBreaker`, or `Bulkhead` execution.
 
-Note: `breaker_half_open` probe admission emits `kind: "rejected"` with
-`reason: "breaker_half_open"` (matching `neotales-resilience` 1:1).
+Note: breaker transitions emit `kind: "transition"` (matching
+`neotales-resilience` 1:1): `breaker_half_open` on probe admission, and
+`breaker_open` / `breaker_closed` when a settled call moves the breaker.
+A `hedge` launch likewise emits `kind: "transition"` with
+`reason: "hedge"`.
 
 Observer callbacks are wrapped in `try/catch`; observer throws never alter
 resilience outcomes.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>kind</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#outcome">Outcome</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>&gt;[<span class="vael-tok-str">&quot;kind&quot;</span>]</code></td><td>Outcome kind associated with the event.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>attempt</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Attempt counter when the event occurred.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>reason</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#resiliencereason">ResilienceReason</a></code></td><td>Specific lifecycle reason or transition tag.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>kind</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#outcome">Outcome</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">unknown</span>&gt;[<span class="vael-tok-str">&quot;kind&quot;</span>] | <span class="vael-tok-str">&quot;transition&quot;</span></code></td><td>Outcome kind associated with the event, or <code>&quot;transition&quot;</code> for breaker/hedge transitions.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>attempt</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Attempt counter when the event occurred.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>reason</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#resiliencereason">ResilienceReason</a></code></td><td>Specific lifecycle reason or transition tag.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
 ### GuardExecOptions
 

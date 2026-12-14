@@ -1,6 +1,6 @@
 ---
 title: Public Roadmap
-description: Release status for VaelJS v0.0.0-alpha.16, earlier alpha milestones, and gated future work.
+description: Release status for VaelJS v0.0.0-alpha.18, earlier alpha milestones, and gated future work.
 ---
 
 VaelJS is developed openly with an explicit contract: ship verified features cleanly, document limits honestly, and avoid promising unbuilt integrations before their foundations exist.
@@ -9,9 +9,13 @@ VaelJS is developed openly with an explicit contract: ship verified features cle
 VaelJS is **MIT-licensed and open source**. No paid support tiers are offered right now; community sponsorships and Bitcoin funding options will be considered after a few releases.
 :::
 
-## Shipped in `v0.0.0-alpha.16`
+## Shipped in `v0.0.0-alpha.18`
 
-The latest release, [`v0.0.0-alpha.16`](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.16), expands `node:*` compatibility to **50** modules on `vjs` and **49** on native `vjs-lite` (**122** total / **119** default V8; **113** default Lite), adds V8 `node:http2` servers, Lite zero-Tokio Node networking (`net`, `tls`, `dns`, `http`, `https`, `dgram`), confined `node:vm`, `node:test`, V8 `node:sqlite`, `node:v8` serialization, asymmetric WebCrypto, cross-engine `vael:stdio`, `--local-cjs-root`, `vael:ssh` in-memory SFTP + `stderr` capture, `Vael.getBuiltInModule("node:*")` + the [JSR publishing guide](/guides/jsr-publishing/), and `vaeljs-rquickjs-core@0.0.0-alpha.0` TLA & RegExp `/v` fixes (including a rebuilt Wasm playground). See the [release notes](/blog/release-v0-0-0-alpha-16/). Hosted [`latest.txt`](/latest.txt) names this tag.
+The latest release, [`v0.0.0-alpha.18`](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.18), supersedes crates-only `v0.0.0-alpha.17` with the Lite `node:http2` session teardown fix, expands the workspace to **18 crates** (`vaeljs-sqlite`, `vaeljs-ffi`, `vaeljs-napi`), brings both `vjs` and native `vjs-lite` to **54 `node:*` modules** (**126** total / **123** default V8; **118** default Lite, **116** without `timers`), adds transport-only [`node:quic`](/modules/node-quic/) Phase 1, real zero-Tokio [`node:http2`](/modules/node-http2/) on Lite (`simoom-h2 0.2.0`) + V8 parity, cross-engine [`node:sqlite`](/modules/node-sqlite/) (`vaeljs-sqlite`), [`node:ffi`](/modules/node-ffi/) (`vaeljs-ffi`), [`node:sea`](/modules/node-sea/), [`node:repl`](/modules/node-repl/), opt-in V8 `vaeljs-napi` (`--allow-native`), standalone native `URL` / `URLSearchParams`, WinterTC `"vael"` npm conditional exports, `neotales-* 0.1.x` + `deno_ast 0.54.0`, and [`vael:fs`](/modules/vael-fs/) `cp`/`utimes`/`isDir`/`isFile` method renames (with a rebuilt `0.0.0-alpha.18` Wasm playground). See the [release notes](/blog/release-v0-0-0-alpha-18/). Hosted [`latest.txt`](/latest.txt) names this tag.
+
+## Shipped in `v0.0.0-alpha.16` (Historical)
+
+[`v0.0.0-alpha.16`](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.16) expanded `node:*` compatibility to **50** modules on `vjs` and **49** on native `vjs-lite` (**122** total / **119** default V8; **113** default Lite), added V8 `node:http2` servers, Lite zero-Tokio Node networking (`net`, `tls`, `dns`, `http`, `https`, `dgram`), confined `node:vm`, `node:test`, V8 `node:sqlite`, `node:v8` serialization, asymmetric WebCrypto, cross-engine `vael:stdio`, `--local-cjs-root`, `vael:ssh` in-memory SFTP + `stderr` capture, `Vael.getBuiltInModule("node:*")` + the [JSR publishing guide](/guides/jsr-publishing/), and `vaeljs-rquickjs-core@0.0.0-alpha.0` TLA & RegExp `/v` fixes. See the [alpha.16 release notes](/blog/release-v0-0-0-alpha-16/).
 
 ## Shipped in `v0.0.0-alpha.15` (Historical)
 
@@ -134,8 +138,8 @@ See the [release notes](/blog/release-v0-0-0-alpha-14/) for behaviour changes an
 ## Launched (M10)
 
 - **M10 — `vaeljs.com` Docs Sync & Interactive Playground (`/playground/`):**
-  - **Docs & Scorecard Sync (Done):** Complete 122-module API reference (with `@throws` + `VAEL_*` Exceptions blocks), upstream Node conformance and npm scorecards, and practical How-To guides.
-  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` (`vaeljs-rquickjs-core@0.0.0-alpha.0`) compiled to `wasm32` (**32 `vael:*` modules**, **8 curated presets**, and an in-page docs viewer). The alpha.16 rebuild preserves the async-first in-memory filesystem and brings QuickJS TLA and RegExp `/v` fixes. `.vjs` / `.vts` run; `vael:keepass` does not. See the [Interactive Playground Design](/architecture/playground/).
+  - **Docs & Scorecard Sync (Done):** Complete 126-module API reference (with `@throws` + `VAEL_*` Exceptions blocks), upstream Node conformance and npm scorecards, and practical How-To guides.
+  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` (`vaeljs-rquickjs-core@0.0.0-alpha.0`) compiled to `wasm32` (**32 `vael:*` modules**, **8 curated presets**, and an in-page docs viewer). The `v0.0.0-alpha.18` rebuild preserves the async-first in-memory filesystem (`cp`/`utimes`/`isDir`/`isFile`), standalone `URL`/`URLSearchParams`, and QuickJS TLA and RegExp `/v` fixes. `.vjs` / `.vts` run; `vael:keepass` does not. See the [Interactive Playground Design](/architecture/playground/).
 
 ## Deferred & Gated Future Milestones
 
@@ -145,6 +149,6 @@ See the [release notes](/blog/release-v0-0-0-alpha-14/) for behaviour changes an
 
 ## Verification & Architecture Docs
 
-- **[Module Reference Overview](/modules/overview/):** Complete index of all 122 `vael:*` and `node:*` modules.
-- **[Node.js Compatibility Matrix](/architecture/node-compat-matrix/):** 50 `vjs` / 49 `vjs-lite` modules, upstream Node adapter conformance, and Top-100 / Top-500 / Top-1000 npm scorecards.
+- **[Module Reference Overview](/modules/overview/):** Complete index of all 126 `vael:*` and `node:*` modules.
+- **[Node.js Compatibility Matrix](/architecture/node-compat-matrix/):** 54 `node:*` modules across `vjs` and native `vjs-lite`, upstream Node adapter conformance, and Top-100 / Top-500 / Top-1000 npm scorecards.
 - **[Validation, QA & Security Gates](/architecture/validation-and-security/):** 3-tier QA gates, Known Answer Test (KAT) targets, 13 `cargo-fuzz` parser harnesses, SBOM/SLSA provenance, and release signing architecture.

@@ -162,7 +162,7 @@ test("writes and reads config inside isolated temp dir", () => {
 
 ## 6. Running Shared Suites on Both `vjs` and `vjs-lite`
 
-Keep unit tests that exercise portable modules (`vael:fs`, `vael:path`, `vael:crypto`, `vael:exec`, `vael:fetch`, `vael:ansi`, `vael:fmt`, `vael:template`, `vael:archive`, `vael:ssh`, `vael:stdio`, `vael:error`, `vael:results`, `vael:concurrency`, `vael:resilience`, and the shared `node:*` modules including [`node:test`](/modules/node-test/)) free of V8-only APIs (`vael:http`, `vael:cron`, `vael:age`, `node:sqlite`, `node:http2` wire transport), then run the same files in CI on both engines (omit `{ timeout }` if also running under `wasm32`):
+Keep unit tests that exercise portable modules (`vael:fs`, `vael:path`, `vael:crypto`, `vael:exec`, `vael:fetch`, `vael:ansi`, `vael:fmt`, `vael:template`, `vael:archive`, `vael:ssh`, `vael:stdio`, `vael:error`, `vael:results`, `vael:concurrency`, `vael:resilience`, and the shared `node:*` modules including [`node:test`](/modules/node-test/), [`node:sqlite`](/modules/node-sqlite/), [`node:http2`](/modules/node-http2/), and [`node:quic`](/modules/node-quic/)) free of V8-only APIs (`vael:http`, `vael:cron`, `vael:age`), then run the same files in CI on both engines (omit `{ timeout }` if also running under `wasm32`):
 
 ```sh
 vjs test "tests/shared/**/*.test.ts"

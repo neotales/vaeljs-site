@@ -763,7 +763,7 @@ Render all recorded changes as properly quoted commands for `shell`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Rendered shell script text.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>shell</code> is not a string.</li><li><code>Error</code> — (<code>&quot;VAEL_ENV_INVALID_SHELL&quot;</code>) when <code>shell</code> is not a recognized dialect.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>shell</code> is not a string.</li><li><code>Error</code> — (<code>&quot;VAEL_ENV_INVALID_SHELL&quot;</code>) when <code>shell</code> is not a recognized dialect.<br><br>(<code>&quot;VAEL_ENV_INVALID_OPTION&quot;</code>) when a recorded path entry or Nushell key is invalid.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 

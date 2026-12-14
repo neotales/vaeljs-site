@@ -38,7 +38,7 @@ import icon from "./icon.bin" with { type: "bytes" };
 
 Since `v0.0.0-alpha.14`, Web/WinterCG globals (including streaming WHATWG `fetch`, WebCrypto, Web Streams, URLs, text encoders, timers, and `structuredClone`) are enabled by default on both native engines. `--node-globals` adds only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate`; these five remain off by default. `--no-node-globals` leaves Web globals enabled.
 
-Since `v0.0.0-alpha.16`, disabling Node compatibility (`--no-node-compat`) disables `node:*` modules, Node globals, npm CommonJS, and the additional WinterCG globals, while native `TextEncoder`, `TextDecoder`, and a WebCrypto subset (random values, UUIDs, SHA-2 digests, and raw HMAC import/sign/verify) stay available (QuickJS requires `vael-crypto` or `node-compat` for WebCrypto). `vael.jsonc` / `vael.json` `"compat"` defaults (`nodeCompat`, `nodeGlobals`, `npmCjs`) are overridden by `VAELJS_NODE_GLOBALS` and CLI flags; `--no-config` skips manifest discovery. See [Globals](/modules/globals/) and the [Node.js Compatibility Matrix](/architecture/node-compat-matrix/#opt-in-node-globals).
+Since `v0.0.0-alpha.16`, disabling Node compatibility (`--no-node-compat`) disables `node:*` modules, Node globals, npm CommonJS, and the additional WinterCG globals, while native `TextEncoder`, `TextDecoder`, WHATWG `URL`/`URLSearchParams` (`v0.0.0-alpha.18`+), and a WebCrypto subset (random values, UUIDs, SHA-2 digests, and raw HMAC import/sign/verify) stay available (QuickJS requires `vael-crypto` or `node-compat` for WebCrypto). `vael.jsonc` / `vael.json` `"compat"` defaults (`nodeCompat`, `nodeGlobals`, `npmCjs`) are overridden by `VAELJS_NODE_GLOBALS` and CLI flags; `--no-config` skips manifest discovery. See [Globals](/modules/globals/) and the [Node.js Compatibility Matrix](/architecture/node-compat-matrix/#opt-in-node-globals).
 
 ### Inline code (`-e` / `--eval`)
 
@@ -144,7 +144,7 @@ vjs [KEY=VALUE...] <name> [args...]
 vjs-lite tasks
 ```
 
-`vjs tasks` lists tasks from the selected `vael.jsonc` or `vael.json`, plus `package.json` `"scripts"` names it does not already define, and exits `0`. `vjs tasks <name>` (or the optional alias `vjs tasks run <name>` when no file or task named `run` exists) runs that task and its dependencies through `neotales-exec-script 0.0.0-alpha.6` (templates off, fail-fast on). Arguments after the task name are forwarded literally and appended to the final task command (`$1`, `$2`, … on that task only). A non-zero dependency stops the schedule.
+`vjs tasks` lists tasks from the selected `vael.jsonc` or `vael.json`, plus `package.json` `"scripts"` names it does not already define, and exits `0`. `vjs tasks <name>` (or the optional alias `vjs tasks run <name>` when no file or task named `run` exists) runs that task and its dependencies through `neotales-exec-script 0.1.2` (`for`/`while`/`continue` blocks, `$#`, `$0 = vrun`, unbound positionals as empty string, fail-fast on). Arguments after the task name are forwarded literally and appended to the final task command (`$1`, `$2`, … on that task only when `$#` is not referenced). A non-zero dependency stops the schedule.
 
 Top-level shorthand (`vjs build`, `vjs test:all`) runs the task only when no regular file of that name exists. A reserved subcommand name runs only as `vjs tasks <name>`. `vjs tasks build` runs the task even if a file named `build` exists.
 
@@ -259,7 +259,8 @@ vjs db migrate <subcommand> [options]
 | `--config <path>` / `--config=<path>` | Both     | Load an explicit `vael.jsonc` or `vael.json` instead of upward discovery. `add` and `install` also accept `package.json`. Cannot combine with `--no-config`.         |
 | `--no-config`                         | Both     | Disable automatic upward `vael.jsonc` / `vael.json` discovery.                                                                                                       |
 | `--local-cjs-root <dir>`              | Both     | Opt-in confined `createRequire()` root for local ESM scripts (requires Node compatibility; not inherited by workers or `node:vm`; `v0.0.0-alpha.16`+).               |
-| `--no-node-compat`                    | Both     | Disable `node:*` modules, Node globals, npm CommonJS, and extra WinterCG globals while keeping native `TextEncoder`, `TextDecoder`, and the WebCrypto subset.       |
+| `--allow-native`                      | `vjs`    | Opt-in V8 Node-API loader (`vaeljs-napi`, requires `--features native-addons`) for trusted local `.node` files; `vjs-lite` rejects fail-closed (`v0.0.0-alpha.18`+). |
+| `--no-node-compat`                    | Both     | Disable `node:*` modules, Node globals, npm CommonJS, and extra WinterCG globals while keeping native `TextEncoder`, `TextDecoder`, `URL`/`URLSearchParams`, and the WebCrypto subset. |
 | `--node-globals`                      | Both     | Add `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate`. Default `off`; Web globals are already enabled. Cannot be combined with `--no-node-compat`. |
 | `--no-node-globals`                   | Both     | Force the five Node-specific globals off, overriding `VAELJS_NODE_GLOBALS`; Web globals remain enabled. Cannot be combined with `--node-globals`.                    |
 | `--allow-remote`                      | Both     | Enable `https:`, `gh:`, `github:`, `jsr:`, and network `npm:` fetches.                                                                                               |
@@ -270,7 +271,7 @@ vjs db migrate <subcommand> [options]
 | `--no-npm-cjs`                        | Both     | Keep `npm:` ESM loading and reject CommonJS package files. Does not unlock user-script `.cjs`. User entrypoints stay strict ESM either way.                          |
 | `-e`, `--eval <code>`                 | Both     | Evaluate code instead of a file. See [Inline code](#inline-code--e----eval).                                                                                         |
 | `-h`, `--help`                        | Both     | Print concise help (alone, after `test`, `types`, `tasks`, `add`, `install`, after `lsp` in `vjs`, or after `--allow-remote`). The text links here.                  |
-| `-V`, `--version`                     | Both     | Print `<name> <version>` (e.g., `vjs 0.0.0-alpha.16`).                                                                                                               |
+| `-V`, `--version`                     | Both     | Print `<name> <version>` (e.g., `vjs 0.0.0-alpha.18`).                                                                                                               |
 | `--`                                  | Both     | End option parsing so a file or glob starting with `-` can be passed.                                                                                                |
 
 ## Environment Variables

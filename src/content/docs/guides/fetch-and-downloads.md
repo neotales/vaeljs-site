@@ -6,7 +6,7 @@ description: Practical guide to SSRF-hardened API calls with fetch/fetchSync, Fe
 [`vael:fetch`](/modules/vael-fetch/) provides an outbound HTTP/HTTPS client (`fetch`, `fetchSync`) and a streaming atomic file downloader (`download`, `downloadSync`). Neither `fetch` nor any Web global is installed on `globalThis` — import explicitly from `"vael:fetch"`.
 
 :::note[Release Scope & `vjs` / `vjs-lite` Parity]
-In `v0.0.0-alpha.16`, `vael:fetch` is gated by the default `vael-fetch` Cargo feature on native runtimes and is not available on `wasm32`.
+`vael:fetch` is gated by the default `vael-fetch` Cargo feature on native runtimes and is not available on `wasm32`.
 
 Native alpha.14 also enables streaming WHATWG global `fetch` / `Headers` / `Request` / `Response` without `--node-globals`. Global `fetch` permits private and loopback endpoints. It does **not** inherit `vael:fetch`'s SSRF-hardened defaults or atomic download/progress extensions. The examples below explicitly import `vael:fetch`; keep that import when those protections are required.
 
@@ -125,8 +125,8 @@ import { download } from "vael:fetch";
 const expectedSha256 = "<64-char-hex-digest-from-SHA256SUMS.txt>";
 
 const result = await download(
-  "https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.16/vjs-v0.0.0-alpha.16-linux-amd64.tar.gz",
-  "./artifacts/vjs-v0.0.0-alpha.16-linux-amd64.tar.gz",
+  "https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.18/vjs-v0.0.0-alpha.18-linux-amd64.tar.gz",
+  "./artifacts/vjs-v0.0.0-alpha.18-linux-amd64.tar.gz",
   {
     expectedSha256,
     maxBytes: 128 * 1024 * 1024, // 128 MiB cap
