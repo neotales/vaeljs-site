@@ -13,7 +13,7 @@ excerpt: "VaelJS v0.0.0-alpha.12 turns on confined npm: CommonJS on vjs and vjs-
 
 Today we are releasing **VaelJS `v0.0.0-alpha.12`**. Module counts are unchanged: `vjs` is still **111 built-in modules** (`72 vael:*` — 69 default + 3 opt-in messaging — and `39 node:*`, **108 default**). `vjs-lite` is still **93 default modules** (`63 vael:*` + `30 node:*`). The browser Wasm playground stays at **32 `vael:*` modules**. What changed is what those modules, and the CLI around them, can actually load.
 
-The [GitHub Release](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.12) is live: 24 assets, SLSA build provenance, SPDX / CycloneDX attestations, and all 15 crates at `0.0.0-alpha.12` on [crates.io](https://crates.io/crates/vaeljs-lite-core). Hosted [`latest.txt`](https://vaeljs.com/latest.txt) names **`v0.0.0-alpha.12`**. An omitted `install.sh` / `install.ps1` version installs that tag.
+The [GitHub Release](https://github.com/vaelworks/vaeljs/releases/tag/v0.0.0-alpha.12) is live: 24 assets, SLSA build provenance, SPDX / CycloneDX attestations, and all 15 crates at `0.0.0-alpha.12` on [crates.io](https://crates.io/crates/vaeljs-lite-core). Hosted [`latest.txt`](https://vaeljs.com/latest.txt) names **`v0.0.0-alpha.12`**. An omitted `install.sh` / `install.ps1` version installs that tag.
 
 ## Confined `npm:` CommonJS
 

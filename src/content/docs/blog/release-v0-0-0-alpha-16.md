@@ -53,6 +53,6 @@ Release-binary measurements with `--node-globals`:
 
 ## Release Artifacts
 
-The [GitHub Release](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.16) ships **24 assets and four attestations** (SLSA build provenance, SPDX, and two CycloneDX SBOM attestations). All **15 workspace crates** are published at `0.0.0-alpha.16` on [crates.io](https://crates.io/crates/vaeljs-lite-core). Hosted [`latest.txt`](/latest.txt) names **`v0.0.0-alpha.16`**.
+The [GitHub Release](https://github.com/vaelworks/vaeljs/releases/tag/v0.0.0-alpha.16) ships **24 assets and four attestations** (SLSA build provenance, SPDX, and two CycloneDX SBOM attestations). All **15 workspace crates** are published at `0.0.0-alpha.16` on [crates.io](https://crates.io/crates/vaeljs-lite-core). Hosted [`latest.txt`](/latest.txt) names **`v0.0.0-alpha.16`**.
 
 See [Installation](/getting-started/installation/), [vjs vs vjs-lite](/getting-started/vjs-vs-vjs-lite/), and the [Node.js Compatibility Matrix](/architecture/node-compat-matrix/) for complete feature, flag, and embedding details. Public Rust and JavaScript APIs remain unstable.

@@ -3,11 +3,11 @@ title: Installation
 description: Install vjs and vjs-lite with a checksum-verified one-liner, or download prebuilt archives and build from source.
 ---
 
-VaelJS ships two standalone CLI binaries on [GitHub Releases](https://github.com/neotales/vaeljs/releases): **`vjs`** (V8) and **`vjs-lite`** (QuickJS). Each archive includes the binary, `LICENSE.md`, and a profile-matched `types/` declaration directory.
+VaelJS ships two standalone CLI binaries on [GitHub Releases](https://github.com/vaelworks/vaeljs/releases): **`vjs`** (V8) and **`vjs-lite`** (QuickJS). Each archive includes the binary, `LICENSE.md`, and a profile-matched `types/` declaration directory.
 
 ## Quick Install
 
-The installers download a release archive over HTTPS (TLS 1.2 or newer), verify it against `SHA256SUMS.txt`, and install into ``~/.local/bin` / `%LOCALAPPDATA%\Programs\bin`. They do not call the GitHub API. An omitted version is the one-line tag at `https://raw.githubusercontent.com/neotales/vaeljs/dev/latest.txt`, then [`https://vaeljs.com/latest.txt`](https://vaeljs.com/latest.txt) if that fetch fails. A script executed as a file reads `latest.txt` beside itself only when both of those fail.
+The installers download a release archive over HTTPS (TLS 1.2 or newer), verify it against `SHA256SUMS.txt`, and install into ``~/.local/bin` / `%LOCALAPPDATA%\Programs\bin`. They do not call the GitHub API. An omitted version is the one-line tag at `https://raw.githubusercontent.com/vaelworks/vaeljs/dev/latest.txt`, then [`https://vaeljs.com/latest.txt`](https://vaeljs.com/latest.txt) if that fetch fails. A script executed as a file reads `latest.txt` beside itself only when both of those fail.
 
 :::note[Installer default is `v0.0.0-alpha.20`]
 Hosted `latest.txt` names **`v0.0.0-alpha.20`**. An omitted version installs that tag. See the [alpha.20 release notes](/blog/release-v0-0-0-alpha-18/) (and if upgrading from alpha.16 or earlier with `vael:fs`, note the `cp` / `utimes` / `isDir` / `isFile` renames).
@@ -65,7 +65,7 @@ Release archives are built for 8 targets across Linux, macOS, and Windows (glibc
 | `windows-arm64` | `aarch64-pc-windows-msvc`   | `vjs-<tag>-windows-arm64.zip`               | `vjs-lite-<tag>-windows-arm64.zip`               |
 
 :::note[Release Archive Count]
-The release workflow (`.github/workflows/release.yml`) published [`v0.0.0-alpha.20`](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.20): **34 release assets** (**30 archives** — `.tar.gz` and `.tar.zst` on Linux/macOS, `.zip` on Windows for both `vjs` and `vjs-lite` — **3 SBOMs**, and **`SHA256SUMS.txt`**), plus SLSA build provenance and SPDX / CycloneDX attestations, and **18/18** workspace crates (`0.0.0-alpha.20`) on [crates.io](https://crates.io/crates/vaeljs-lite-core). Hosted `latest.txt` names this tag. TypeScript declarations can be emitted with `vjs types`. The tag-triggered `@neotales/types-vaeljs` npm workflow is removed until npm setup exists.
+The release workflow (`.github/workflows/release.yml`) published [`v0.0.0-alpha.20`](https://github.com/vaelworks/vaeljs/releases/tag/v0.0.0-alpha.20): **34 release assets** (**30 archives** — `.tar.gz` and `.tar.zst` on Linux/macOS, `.zip` on Windows for both `vjs` and `vjs-lite` — **3 SBOMs**, and **`SHA256SUMS.txt`**), plus SLSA build provenance and SPDX / CycloneDX attestations, and **18/18** workspace crates (`0.0.0-alpha.20`) on [crates.io](https://crates.io/crates/vaeljs-lite-core). Hosted `latest.txt` names this tag. TypeScript declarations can be emitted with `vjs types`. The tag-triggered `@vaeljs/types` npm workflow is removed until npm setup exists.
 :::
 
 ## Verify Checksums (`SHA256SUMS.txt`)
@@ -74,8 +74,8 @@ Every GitHub Release includes `SHA256SUMS.txt` covering all release archives and
 
 ```sh
 # v0.0.0-alpha.20 on Linux amd64.
-curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.20/vjs-v0.0.0-alpha.20-linux-amd64.tar.gz
-curl -LO https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.20/SHA256SUMS.txt
+curl -LO https://github.com/vaelworks/vaeljs/releases/download/v0.0.0-alpha.20/vjs-v0.0.0-alpha.20-linux-amd64.tar.gz
+curl -LO https://github.com/vaelworks/vaeljs/releases/download/v0.0.0-alpha.20/SHA256SUMS.txt
 
 sha256sum --ignore-missing -c SHA256SUMS.txt
 ```
@@ -101,7 +101,7 @@ vjs/
     └── node/*.d.ts
 ```
 
-Place `vjs` (or `vjs-lite`) on your `PATH`, and copy `types/` into your project, or regenerate it anytime with `vjs types --out-dir ./types`. The `@neotales/types-vaeljs` npm package is not published yet.
+Place `vjs` (or `vjs-lite`) on your `PATH`, and copy `types/` into your project, or regenerate it anytime with `vjs types --out-dir ./types`. The `@vaeljs/types` npm package is not published yet.
 
 ## Symlink `argv[0]` Behavior
 

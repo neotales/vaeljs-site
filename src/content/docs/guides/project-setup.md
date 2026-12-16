@@ -6,7 +6,7 @@ description: How to configure vael.jsonc manifests and workspaces, emit .d.ts de
 This guide walks through setting up a new VaelJS TypeScript project from scratch — covering `vael.jsonc` manifests, monorepo workspaces, `.d.ts` declaration emission, `tsconfig.json`, `vjs lsp` editor integration, `vael.lock` + `.npmrc`, and test directory layout.
 
 :::note[Release Scope (`v0.0.0-alpha.20`)]
-`vjs` has **126 modules** (`123` default: 69 `vael:*` + 54 `node:*`, plus 3 opt-in messaging) and `vjs-lite` has **118 default modules** (64 `vael:*` + 54 `node:*`; 116 without `timers`, plus opt-in `vael:db`). Web/WinterCG globals are enabled by default; native `TextEncoder`, `TextDecoder`, WHATWG `URL`/`URLSearchParams`, and a WebCrypto subset stay available with `--no-node-compat`, while only five Node-specific globals require `--node-globals`. Regenerate declarations with `vjs types` after upgrading; the tag-triggered npm publish of `@neotales/types-vaeljs` remains removed until npm setup exists. Publishing a multi-runtime library to JSR? See [Publishing JSR Packages for VaelJS](/guides/jsr-publishing/).
+`vjs` has **126 modules** (`123` default: 69 `vael:*` + 54 `node:*`, plus 3 opt-in messaging) and `vjs-lite` has **118 default modules** (64 `vael:*` + 54 `node:*`; 116 without `timers`, plus opt-in `vael:db`). Web/WinterCG globals are enabled by default; native `TextEncoder`, `TextDecoder`, WHATWG `URL`/`URLSearchParams`, and a WebCrypto subset stay available with `--no-node-compat`, while only five Node-specific globals require `--node-globals`. Regenerate declarations with `vjs types` after upgrading; the tag-triggered npm publish of `@vaeljs/types` remains removed until npm setup exists. Publishing a multi-runtime library to JSR? See [Publishing JSR Packages for VaelJS](/guides/jsr-publishing/).
 :::
 
 ## 1. Recommended Project Layout
@@ -132,13 +132,13 @@ vjs-lite types --out-dir ./types
 
 This writes `./types/index.d.ts`, `./types/globals.d.ts`, `./types/vael/*.d.ts`, and `./types/node/*.d.ts`.
 
-Alternatively, install the published ESM declarations package from npm (`@neotales/types-vaeljs`):
+Alternatively, install the published ESM declarations package from npm (`@vaeljs/types`):
 
 ```sh
-npm install -D @neotales/types-vaeljs@alpha
+npm install -D @vaeljs/types@alpha
 ```
 
-Use `@neotales/types-vaeljs` (or `@neotales/types-vaeljs/lite`) in `tsconfig.json` `"types"` for standalone VaelJS projects, or `@neotales/types-vaeljs/vael/modules` to declare ambient `vael:*` modules without colliding with `@types/node`, `bun-types`, or DOM `lib`.
+Use `@vaeljs/types` (or `@vaeljs/types/lite`) in `tsconfig.json` `"types"` for standalone VaelJS projects, or `@vaeljs/types/vael/modules` to declare ambient `vael:*` modules without colliding with `@types/node`, `bun-types`, or DOM `lib`.
 
 Configure `tsconfig.json` for **erasable TypeScript** (`noEmit: true` + `erasableSyntaxOnly: true`) and point `types` to `[]` so Node/browser ambient globals (`window`, `document`, `Buffer`, `process`) do not leak into type checking:
 

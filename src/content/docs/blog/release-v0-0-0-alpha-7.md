@@ -17,7 +17,7 @@ Today we are releasing **VaelJS `v0.0.0-alpha.7`**, bringing engine-neutral Rust
 
 ## Shared Engine-Neutral Embedder Host Plugin API
 
-Until now, embedding VaelJS from Rust meant choosing between V8 and QuickJS before writing host bindings. In `v0.0.0-alpha.7`, the entire host plugin contract lives in [`vaeljs_module_policy::host`](https://github.com/neotales/vaeljs/blob/v0.0.0-alpha.7/EMBEDDING.md) (`#![forbid(unsafe_code)]`, zero external dependencies) and is re-exported identically at the crate root and `::host` module of both `vaeljs-core` and `vaeljs-lite-core` with zero `deno_core`, `v8`, or `rquickjs` types in public signatures:
+Until now, embedding VaelJS from Rust meant choosing between V8 and QuickJS before writing host bindings. In `v0.0.0-alpha.7`, the entire host plugin contract lives in [`vaeljs_module_policy::host`](https://github.com/vaelworks/vaeljs/blob/v0.0.0-alpha.7/EMBEDDING.md) (`#![forbid(unsafe_code)]`, zero external dependencies) and is re-exported identically at the crate root and `::host` module of both `vaeljs-core` and `vaeljs-lite-core` with zero `deno_core`, `v8`, or `rquickjs` types in public signatures:
 
 - **`HostModule`:** Declarative sync and async native ops (`with_sync_fn`, `with_async_fn`), `with_esm_wrapper` facades backed by referrer-locked `"vael-host-native:<specifier>"` bridges, opt-in `allow_override_builtin(true)`, and automatic `Vael.getBuiltInModulesList()` / `Vael.getBuiltInModule()` introspection for canonical `vael:*` host modules.
 - **`HostValue` & `HostError`:** Covers `Undefined`, `Null`, `Bool`, `Int` (safe integer range `±(2^53 - 1)`), `Float`, `BigInt` (`HostBigInt`, capped at 1,024 decimal digits with `O(1)` magnitude checks), `String`, `Bytes` (`Uint8Array` / attached `ArrayBuffer`), dense `Array`, plain `Object`, and `Function(JsFunctionHandle)` callbacks, alongside structured `HostError` (`Error`, `VaelError`, `TypeError`, `RangeError`) with `.code` and `.meta`.
@@ -83,7 +83,7 @@ fn build_tasks_module(tasks: Arc<Mutex<Vec<TaskDef>>>) -> HostModule {
 }
 ```
 
-Two standalone unshipped reference crates (`examples/embed-v8/` and `examples/embed-lite-tokio/`) alongside [`EMBEDDING.md`](https://github.com/neotales/vaeljs/blob/v0.0.0-alpha.7/EMBEDDING.md) walk through multi-turn task runners, callback lifecycle cleanup, and shared host Tokio integration end-to-end.
+Two standalone unshipped reference crates (`examples/embed-v8/` and `examples/embed-lite-tokio/`) alongside [`EMBEDDING.md`](https://github.com/vaelworks/vaeljs/blob/v0.0.0-alpha.7/EMBEDDING.md) walk through multi-turn task runners, callback lifecycle cleanup, and shared host Tokio integration end-to-end.
 
 ## QuickJS (`vjs-lite`) Async Parity & Opt-In Tokio / `vael:db`
 

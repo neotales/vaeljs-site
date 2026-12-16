@@ -14,7 +14,7 @@ excerpt: "VaelJS v0.0.0-alpha.18 supersedes crates-only alpha.17 with the Lite n
 **VaelJS `v0.0.0-alpha.18` is live.** Both native engines expand to **54 `node:*` modules**: `vjs` now ships **123 default built-in modules** (**126 total**: 69 default + 3 opt-in `vael:*` messaging modules + **54 `node:*`**), and native `vjs-lite` jumps to **118 default built-in modules** (**64 `vael:*`** + **54 `node:*`**; 116 without `timers`, plus opt-in `vael:db`). The workspace expands to **18 crates** (adding `vaeljs-sqlite`, `vaeljs-ffi`, and `vaeljs-napi`), and the [Wasm playground](/playground/) is rebuilt from `vaeljs-playground-wasm` (`0.0.0-alpha.18`, powered by `vaeljs-rquickjs-core@0.0.0-alpha.0`) with **32 `vael:*` modules**.
 
 :::note[Superseding Crates-Only `v0.0.0-alpha.17`]
-`v0.0.0-alpha.18` supersedes [`v0.0.0-alpha.17`](https://github.com/neotales/vaeljs/blob/dev/CHANGELOG.md#000-alpha17---2026-12-14) — which published all 18 crates to crates.io without GitHub Release binaries after `macos-amd64` release smoke tests caught a `node:http2` Lite session teardown race. `v0.0.0-alpha.18` delivers the full `alpha.17` feature set and breaking changes together with the Lite HTTP/2 teardown fix (atomic `Driver::finish()` `close_ops` settlement, locked `submit()` state checks, parked waiter drain on `Release`, and guarded JS teardown paths).
+`v0.0.0-alpha.18` supersedes [`v0.0.0-alpha.17`](https://github.com/vaelworks/vaeljs/blob/dev/CHANGELOG.md#000-alpha17---2026-12-14) — which published all 18 crates to crates.io without GitHub Release binaries after `macos-amd64` release smoke tests caught a `node:http2` Lite session teardown race. `v0.0.0-alpha.18` delivers the full `alpha.17` feature set and breaking changes together with the Lite HTTP/2 teardown fix (atomic `Driver::finish()` `close_ops` settlement, locked `submit()` state checks, parked waiter drain on `Release`, and guarded JS teardown paths).
 :::
 
 ## Breaking Change Notice
@@ -45,6 +45,6 @@ Review these breaking changes before upgrading from `v0.0.0-alpha.16`:
 
 ## Release Artifacts
 
-The [GitHub Release](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.18) ships **24 assets and four attestations** (SLSA build provenance, SPDX, and two CycloneDX SBOM attestations). All **18 workspace crates** are published at `0.0.0-alpha.18` on [crates.io](https://crates.io/crates/vaeljs-lite-core). Hosted [`latest.txt`](/latest.txt) names **`v0.0.0-alpha.18`**.
+The [GitHub Release](https://github.com/vaelworks/vaeljs/releases/tag/v0.0.0-alpha.18) ships **24 assets and four attestations** (SLSA build provenance, SPDX, and two CycloneDX SBOM attestations). All **18 workspace crates** are published at `0.0.0-alpha.18` on [crates.io](https://crates.io/crates/vaeljs-lite-core). Hosted [`latest.txt`](/latest.txt) names **`v0.0.0-alpha.18`**.
 
 See [Installation](/getting-started/installation/), [vjs vs vjs-lite](/getting-started/vjs-vs-vjs-lite/), and the [Node.js Compatibility Matrix](/architecture/node-compat-matrix/) for complete feature, flag, and embedding details. Public Rust and JavaScript APIs remain unstable.

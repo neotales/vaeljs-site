@@ -1,6 +1,6 @@
 # vaeljs.com (`vaeljs-site`)
 
-Marketing, documentation, blog, public roadmap, and technical architecture site for [VaelJS](https://github.com/neotales/vaeljs) (`vjs` + `vjs-lite`), built with Astro and Starlight.
+Marketing, documentation, blog, public roadmap, and technical architecture site for [VaelJS](https://github.com/vaelworks/vaeljs) (`vjs` + `vjs-lite`), built with Astro and Starlight.
 
 ## Prerequisites
 

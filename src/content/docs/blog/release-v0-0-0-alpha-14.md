@@ -13,7 +13,7 @@ excerpt: "VaelJS v0.0.0-alpha.14 enables Web/WinterCG globals by default, adds n
 
 Today we are releasing **VaelJS `v0.0.0-alpha.14`**. `vjs` has **115 total modules**, **112 default** (69 `vael:*` + 43 `node:*`, plus 3 opt-in messaging modules). `vjs-lite` has **99 default modules** (63 `vael:*` + 36 `node:*`; 97 without `timers`, plus opt-in database modules). The browser Wasm playground stays at **32 `vael:*` modules**; its runtime artifact has not been rebuilt.
 
-The [GitHub Release](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.14) is live: **24 assets**, SLSA build provenance, SPDX / CycloneDX attestations, and all **15 crates** published at `0.0.0-alpha.14` on [crates.io](https://crates.io/crates/vaeljs-lite-core). Hosted [`latest.txt`](https://vaeljs.com/latest.txt) names **`v0.0.0-alpha.14`**.
+The [GitHub Release](https://github.com/vaelworks/vaeljs/releases/tag/v0.0.0-alpha.14) is live: **24 assets**, SLSA build provenance, SPDX / CycloneDX attestations, and all **15 crates** published at `0.0.0-alpha.14` on [crates.io](https://crates.io/crates/vaeljs-lite-core). Hosted [`latest.txt`](https://vaeljs.com/latest.txt) names **`v0.0.0-alpha.14`**.
 
 ## Web globals are now the default
 
@@ -46,7 +46,7 @@ The npm resolver now breaks source-SCC cycles before Kahn topological peer resol
 
 ## Measured startup and compatibility
 
-Lazy module factories and `OnceLock` source caches reduce measured `vjs` cold startup to **27.28 ms**, **3.44× faster** than the earlier **93.91 ms** baseline recorded in the Wave-2 comparison. `vjs-lite` measures **19.88 ms**. These are Linux medians from the tracked [benchmark suite and results](https://github.com/neotales/vaeljs/tree/v0.0.0-alpha.14/eng/bench), not cross-machine guarantees. The full run used 20 startup samples, 7 measured samples after 3 warmups, and recorded 40 successful / 8 unsupported workloads with no errors. HTTP/1.1 response framing/coalescing, `TCP_NODELAY`, 32 MiB filesystem preallocation, and `EventEmitter` own-property initialization also changed.
+Lazy module factories and `OnceLock` source caches reduce measured `vjs` cold startup to **27.28 ms**, **3.44× faster** than the earlier **93.91 ms** baseline recorded in the Wave-2 comparison. `vjs-lite` measures **19.88 ms**. These are Linux medians from the tracked [benchmark suite and results](https://github.com/vaelworks/vaeljs/tree/v0.0.0-alpha.14/eng/bench), not cross-machine guarantees. The full run used 20 startup samples, 7 measured samples after 3 warmups, and recorded 40 successful / 8 unsupported workloads with no errors. HTTP/1.1 response framing/coalescing, `TCP_NODELAY`, 32 MiB filesystem preallocation, and `EventEmitter` own-property initialization also changed.
 
 The Wave-2 sweep used Linux `--release` binaries at source commit `1a32552`, before the release tag. Top-100 uses curated behavioural smokes; objective Top-500/1000 use import-and-use checks. These manual scorecards do not gate push or release CI.
 
@@ -64,4 +64,4 @@ All 154 non-passing Top-1000 entries on `vjs --node-globals` were classified as 
 
 The upstream Node adapter (`eng/node-compat/adapt.mjs`, `tests/node_compat/`) records **32/32 passing, zero stale skips on both engines**.
 
-Install or update using [Installation](/getting-started/installation/), compare [vjs and vjs-lite](/getting-started/vjs-vs-vjs-lite/), or read the [release changelog](https://github.com/neotales/vaeljs/blob/v0.0.0-alpha.14/CHANGELOG.md). Public Rust and JavaScript APIs remain unstable.
+Install or update using [Installation](/getting-started/installation/), compare [vjs and vjs-lite](/getting-started/vjs-vs-vjs-lite/), or read the [release changelog](https://github.com/vaelworks/vaeljs/blob/v0.0.0-alpha.14/CHANGELOG.md). Public Rust and JavaScript APIs remain unstable.

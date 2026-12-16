@@ -103,13 +103,13 @@ export default defineConfig({
         ThemeSelect: "./src/components/ThemeSelect.astro",
       },
       editLink: {
-        baseUrl: "https://github.com/neotales/vaeljs-site/edit/dev/",
+        baseUrl: "https://github.com/vaelworks/vaeljs-site/edit/dev/",
       },
       social: [
         {
           icon: "github",
           label: "GitHub",
-          href: "https://github.com/neotales/vaeljs",
+          href: "https://github.com/vaelworks/vaeljs",
         },
       ],
       plugins: [

@@ -5,7 +5,7 @@ description: Build frameworkless TypeScript web applications with vael:http Serv
 
 VaelJS lets you build complete server-rendered and JSON web applications with **zero third-party frameworks**, combining `vael:http`, `vael:db`, `vael:template`, `vael:uuid`, and `vael:crypto`.
 
-The repository includes a full runnable task-board prototype under [`examples/webapp/`](https://github.com/neotales/vaeljs/tree/dev/examples/webapp):
+The repository includes a full runnable task-board prototype under [`examples/webapp/`](https://github.com/vaelworks/vaeljs/tree/dev/examples/webapp):
 
 ```sh
 # Start the server (defaults: HOST=127.0.0.1, PORT=8080, DB_PATH=:memory:)

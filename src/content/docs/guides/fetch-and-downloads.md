@@ -125,7 +125,7 @@ import { download } from "vael:fetch";
 const expectedSha256 = "<64-char-hex-digest-from-SHA256SUMS.txt>";
 
 const result = await download(
-  "https://github.com/neotales/vaeljs/releases/download/v0.0.0-alpha.20/vjs-v0.0.0-alpha.20-linux-amd64.tar.gz",
+  "https://github.com/vaelworks/vaeljs/releases/download/v0.0.0-alpha.20/vjs-v0.0.0-alpha.20-linux-amd64.tar.gz",
   "./artifacts/vjs-v0.0.0-alpha.20-linux-amd64.tar.gz",
   {
     expectedSha256,

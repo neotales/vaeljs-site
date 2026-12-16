@@ -62,7 +62,7 @@ Compared with `v0.0.0-alpha.14` (`100/100` / `90/100`, `441/500` / `425/500`, `8
 
 ## Live Node.js & WPT Conformance Scorecard
 
-The upstream Node adapter (`eng/node-compat/adapt.mjs`, `tests/node_compat/`) records passing checks across both engines; it is a selected upstream corpus, not the entire Node test suite. Pinned sources and policy divergences live in [`tests/node_compat/`](https://github.com/neotales/vaeljs/tree/v0.0.0-alpha.20/tests/node_compat).
+The upstream Node adapter (`eng/node-compat/adapt.mjs`, `tests/node_compat/`) records passing checks across both engines; it is a selected upstream corpus, not the entire Node test suite. Pinned sources and policy divergences live in [`tests/node_compat/`](https://github.com/vaelworks/vaeljs/tree/v0.0.0-alpha.20/tests/node_compat).
 
 ## Shipped `node:*` Modules in `v0.0.0-alpha.20` (54 `vjs` / 54 `vjs-lite`; 0 `wasm32` playground)
 

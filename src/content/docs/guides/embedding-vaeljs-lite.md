@@ -328,10 +328,10 @@ When `tokio-reactor` is enabled and `with_tokio_handle(...)` is **not** called, 
 
 ## 5. Standalone Reference Examples (`examples/embed-v8/` & `examples/embed-lite-tokio/`)
 
-Two unshipped standalone examples live in the `neotales/vaeljs` repository under `examples/` (excluded from the root Cargo workspace and marked `publish = false`):
+Two unshipped standalone examples live in the `vaelworks/vaeljs` repository under `examples/` (excluded from the root Cargo workspace and marked `publish = false`):
 
-- **[`examples/embed-v8/`](https://github.com/neotales/vaeljs/tree/dev/examples/embed-v8)** (`cargo run --manifest-path examples/embed-v8/Cargo.toml`): Vaelhearth-inspired task runner embedding `vaeljs-core` (V8) from plain synchronous `fn main()`, demonstrating `HostModule` (`vael:tasks` with ESM wrapper, `vael:tools` sync + async ops, `vael:cron` built-in override via `.allow_override_builtin(true)`), `JsFunctionHandle` capture/call/release, `with_stdout`/`with_stderr`, `with_memory_limit`, and `vael:db` SQLite inside `tasks.ts`.
-- **[`examples/embed-lite-tokio/`](https://github.com/neotales/vaeljs/tree/dev/examples/embed-lite-tokio)** (`cargo run --manifest-path examples/embed-lite-tokio/Cargo.toml`): Standalone example targeting `vaeljs-lite-core` with `tokio-reactor` / `vael-db` (swappable to `vael-db-all`) and `RuntimeOptions::with_tokio_handle`, composing `vael:results` + `vael:db` + custom `HostModule` ops.
+- **[`examples/embed-v8/`](https://github.com/vaelworks/vaeljs/tree/dev/examples/embed-v8)** (`cargo run --manifest-path examples/embed-v8/Cargo.toml`): Vaelhearth-inspired task runner embedding `vaeljs-core` (V8) from plain synchronous `fn main()`, demonstrating `HostModule` (`vael:tasks` with ESM wrapper, `vael:tools` sync + async ops, `vael:cron` built-in override via `.allow_override_builtin(true)`), `JsFunctionHandle` capture/call/release, `with_stdout`/`with_stderr`, `with_memory_limit`, and `vael:db` SQLite inside `tasks.ts`.
+- **[`examples/embed-lite-tokio/`](https://github.com/vaelworks/vaeljs/tree/dev/examples/embed-lite-tokio)** (`cargo run --manifest-path examples/embed-lite-tokio/Cargo.toml`): Standalone example targeting `vaeljs-lite-core` with `tokio-reactor` / `vael-db` (swappable to `vael-db-all`) and `RuntimeOptions::with_tokio_handle`, composing `vael:results` + `vael:db` + custom `HostModule` ops.
 
 ## 6. Granular Cargo Feature Flags (`vaeljs-lite-core`)
 

@@ -59,6 +59,6 @@ The `wasm32` `virtual-fs` backend exposes the same API over an isolated in-memor
 
 On Windows, environment enumeration filters out pseudo-entries such as `=C:` that track per-drive working directories. The `node:worker_threads` lifecycle pump now stops cleanly when `terminate()` releases the native worker.
 
-The [GitHub Release](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.15) has **24 assets and four attestations** (SLSA build provenance, SPDX, and two CycloneDX attestations). All **15 workspace crates** are published on [crates.io](https://crates.io/crates/vaeljs-lite-core). Hosted [`latest.txt`](/latest.txt) names **`v0.0.0-alpha.15`**.
+The [GitHub Release](https://github.com/vaelworks/vaeljs/releases/tag/v0.0.0-alpha.15) has **24 assets and four attestations** (SLSA build provenance, SPDX, and two CycloneDX attestations). All **15 workspace crates** are published on [crates.io](https://crates.io/crates/vaeljs-lite-core). Hosted [`latest.txt`](/latest.txt) names **`v0.0.0-alpha.15`**.
 
 See [Installation](/getting-started/installation/) and the [filesystem API reference](/modules/vael-fs/) for runtime limits and per-operation contracts. Public Rust and JavaScript APIs remain unstable.
