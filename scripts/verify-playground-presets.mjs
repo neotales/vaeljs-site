@@ -32,7 +32,7 @@ const info = JSON.parse(playground_info());
 assert.equal(info.engine, "vael-lite");
 assert.equal(info.target, "wasm32-unknown-unknown");
 assert.equal(Array.isArray(info.modules), true);
-assert.equal(info.modules.length, 32, `Expected 32 modules, got ${info.modules.length}`);
+assert.equal(info.modules.length, 35, `Expected 35 modules, got ${info.modules.length}`);
 for (const modName of [
   "vael:error",
   "vael:results",
@@ -44,6 +44,9 @@ for (const modName of [
   "vael:win32/pe",
   "vael:darwin/plist",
   "vael:html",
+  "vael:log",
+  "vael:metrics",
+  "vael:trace",
 ]) {
   assert.ok(info.modules.includes(modName), `Missing expected module ${modName}`);
 }

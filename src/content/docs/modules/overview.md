@@ -1,13 +1,13 @@
 ---
 title: Modules Overview
-description: Complete index of all 126 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
+description: Complete index of all 132 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
 ---
 
 VaelJS exposes a canonical, explicit module surface across both the full V8 runtime (`vjs`) and the QuickJS runtime (`vjs-lite`). Built-in modules use the `vael:*` scheme, and opt-outable Node.js automation compatibility modules use the `node:*` scheme.
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0`–`v0.0.0-alpha.18` | `vjs` (V8: 126 total, 123 default) & `vjs-lite` (QuickJS: 118 default) | Per-module features; 3 messaging modules opt-in on V8 |
+| `v0.0.0-alpha.0`–`v0.0.0-alpha.20` | `vjs` (V8: 132 total, 129 default) & `vjs-lite` (QuickJS: 124 default) | Per-module features; 3 messaging modules opt-in on V8 |
 
 Default counts: **123** on V8 (69 `vael:*` + 54 `node:*`), **118** on native Lite (64 + 54; 116 without `timers`), and **32** `vael:*` modules in the Wasm playground. Lite database modules are opt-in.
 
@@ -26,7 +26,7 @@ console.log(id, config.length);
 
 ## Ambient Globals (`Vael` & `console`)
 
-Since `v0.0.0-alpha.14`, native runtimes enable Web/WinterCG globals by default; since `v0.0.0-alpha.16`, native `TextEncoder`, `TextDecoder`, and a WebCrypto subset remain available even under `--no-node-compat`; and since `v0.0.0-alpha.18`, native WHATWG `URL` and `URLSearchParams` also stay installed without Node compatibility (including on `wasm32`). Only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate` require `--node-globals`. See the [Globals Reference](/modules/globals/) for the default Web surface and `Vael.getBuiltInModule()` mappings. The Wasm playground ships **32** `vael:*` modules including the async-first [virtual filesystem API](/modules/vael-fs/).
+Since `v0.0.0-alpha.14`, native runtimes enable Web/WinterCG globals by default; since `v0.0.0-alpha.16`, native `TextEncoder`, `TextDecoder`, and a WebCrypto subset remain available even under `--no-node-compat`; and since `v0.0.0-alpha.18`, native WHATWG `URL` and `URLSearchParams` also stay installed without Node compatibility (including on `wasm32`). Only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate` require `--node-globals`. See the [Globals Reference](/modules/globals/) for the default Web surface and `Vael.getBuiltInModule()` mappings. The Wasm playground ships **35** `vael:*` modules including the async-first [virtual filesystem API](/modules/vael-fs/).
 
 ## Generating TypeScript Declarations (`types`)
 
@@ -45,7 +45,7 @@ vjs-lite types --profile v8 > vjs.d.ts
 vjs types --out-dir ./types
 ```
 
-## `vael:*` Standard Library (72 Modules)
+## `vael:*` Standard Library (78 Modules)
 
 | Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Summary | Since |
 | --- | --- | --- | --- | --- |
@@ -56,6 +56,8 @@ vjs types --out-dir ./types
 | [`vael:assert`](/modules/vael-assert/) | Yes | Yes | Structural equality, identity, error, and rejection assertions. | `0.0.0-alpha.0` |
 | [`vael:chars`](/modules/vael-chars/) | Yes | Yes | Unicode scalar character classification and single-code-point case conversion predicates. | `0.0.0-alpha.0` |
 | [`vael:concurrency`](/modules/vael-concurrency/) | Yes | Yes | Structured concurrency, cancellation tokens, synchronization primitives, bounded async queues, parallel combinators, and timer utilities. | `0.0.0-alpha.5` |
+| [`vael:config`](/modules/vael-config/) | Yes | Yes | Layered, immutable configuration snapshots for VaelJS. | `0.0.0-alpha.19` |
+| [`vael:config/keepass`](/modules/vael-config-keepass/) | Yes | Yes | KeePass KDBX configuration source for `vael:config`. | `0.0.0-alpha.19` |
 | [`vael:console`](/modules/vael-console/) | Yes | Yes | Standard console output methods mirroring `globalThis.console`. | `0.0.0-alpha.0` |
 | [`vael:cron`](/modules/vael-cron/) | Yes | No | UTC five-field cron scheduler and next-occurrence calculator. | `0.0.0-alpha.0` |
 | [`vael:crypto`](/modules/vael-crypto/) | Yes | Yes | Symmetric AES-256 encryption, SHA-2 hashes/HMACs, PBKDF2, bcrypt, and Shamir secret sharing. | `0.0.0-alpha.0` |
@@ -86,6 +88,8 @@ vjs types --out-dir ./types
 | [`vael:linux/libsecret`](/modules/vael-linux-libsecret/) | Yes | Yes | Linux freedesktop.org Secret Service (`libsecret-1.so.0`) via lazy runtime `dlopen`. | `0.0.0-alpha.8` |
 | [`vael:linux/mounts`](/modules/vael-linux-mounts/) | Yes | Yes | Bounded `/proc/self/mountinfo` parser and active mount point lookup. | `0.0.0-alpha.8` |
 | [`vael:linux/systemd`](/modules/vael-linux-systemd/) | Yes | Yes | Pure-Rust systemd `sd_notify` datagram client (`$NOTIFY_SOCKET`) and fail-closed argv-only `systemctl` unit management. | `0.0.0-alpha.8` |
+| [`vael:log`](/modules/vael-log/) | Yes | Yes | Structured logging facade with pluggable providers, lazy level checks, dynamic (including function-valued) child bindings, two-stage secr... | `0.0.0-alpha.19` |
+| [`vael:metrics`](/modules/vael-metrics/) | Yes | Yes | Bounded typed metric instruments (counter, up-down counter, gauge, histogram, observable gauge) over a cardinality-guarded registry, with... | `0.0.0-alpha.19` |
 | [`vael:nats`](/modules/vael-nats/) | Yes | No | Async NATS messaging and JetStream client (`vael:nats`). | `0.0.0-alpha.2` |
 | [`vael:os`](/modules/vael-os/) | Yes | Yes | Pure compile-time operating system target constants. | `0.0.0-alpha.0` |
 | [`vael:os/dirs`](/modules/vael-os-dirs/) | Yes | Yes | Cross-platform user directories, XDG Base Directory Specification paths, and `.NET SpecialFolder` resolution. | `0.0.0-alpha.2` |
@@ -101,12 +105,14 @@ vjs types --out-dir ./types
 | [`vael:resilience`](/modules/vael-resilience/) | Yes | Yes | Composable fault-tolerance primitives (`Policy`, `Pipeline`), retry loops (`retry`, `retrySync`, `Delay`), circuit breakers... | `0.0.0-alpha.5` |
 | [`vael:resilience/http`](/modules/vael-resilience-http/) | Yes | Yes | HTTP retry classification and `Retry-After` header parsing helpers. | `0.0.0-alpha.5` |
 | [`vael:results`](/modules/vael-results/) | Yes | Yes | Typed `Result` (`Ok | Fail`) values, error boundaries (`tryCatch`, `tryCatchSync`), deterministic generator short-circuiting (`gen`... | `0.0.0-alpha.5` |
+| [`vael:s3`](/modules/vael-s3/) | Yes | Yes | Ergonomic S3 object-storage client for AWS S3 and S3-compatible providers (MinIO, Cloudflare R2, Garage, Ceph RGW, Backblaze B2, RustFS... | `0.0.0-alpha.19` |
 | [`vael:slices`](/modules/vael-slices/) | Yes | Yes | Mutable and read-only live views over arrays, typed arrays, and Unicode code-point slices. | `0.0.0-alpha.0` |
 | [`vael:ssh`](/modules/vael-ssh/) | Yes | Yes | Async-first and synchronous SSH command execution and native SFTP (`conn.sftp.*`) with mandatory host-key verification. | `0.0.0-alpha.0` |
 | [`vael:stdio`](/modules/vael-stdio/) | Yes | Yes | Bounded synchronous byte readers, writers, and standard streams. | `0.0.0-alpha.0` |
 | [`vael:strings`](/modules/vael-strings/) | Yes | Yes | Unicode 16.0 case-folding string comparisons and code-point trimming. | `0.0.0-alpha.0` |
 | [`vael:template`](/modules/vael-template/) | Yes | Yes | Go `text/template` engine with Sprig helpers, template sets, and HTML escaping. | `0.0.0-alpha.0` |
 | [`vael:test`](/modules/vael-test/) | Yes | Yes | Sequential registration-based test runner and reporting API. | `0.0.0-alpha.0` |
+| [`vael:trace`](/modules/vael-trace/) | Yes | Yes | Spans and W3C trace-context propagation over an intrinsic async-context carrier that works identically on V8, QuickJS/Lite... | `0.0.0-alpha.19` |
 | [`vael:unix/rlimit`](/modules/vael-unix-rlimit/) | Yes | Yes | POSIX resource limit (`getrlimit` / `setrlimit`) inspection and updates. | `0.0.0-alpha.8` |
 | [`vael:unix/signals`](/modules/vael-unix-signals/) | Yes | Yes | Full POSIX signal table and PID / pgid signaling (`kill`, `raise`). | `0.0.0-alpha.8` |
 | [`vael:unix/user`](/modules/vael-unix-user/) | Yes | Yes | POSIX / Unix user, group, and file mode creation mask (`umask`) inspection and configuration. | `0.0.0-alpha.8` |

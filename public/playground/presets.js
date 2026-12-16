@@ -16,7 +16,7 @@ console.log(formatBanner({ target: "wasm32-unknown-unknown", version: "vael-lite
 console.log(ansi.rgb24(182, 147, 247, "TypeScript stripped & executed 100% client-side!"));
 console.log(sprintf("Bundle size: %s (%s)", formatBytes(1_737_869), formatBytes(1_737_869, { binary: true })));
 console.log(sprintf("Cold start:  %s", formatDuration(42, { ignoreZero: true })));
-console.log("Inspect:", inspect({ engine: "QuickJS-NG", sandbox: "WebWorker", modules: 32 }));
+console.log("Inspect:", inspect({ engine: "QuickJS-NG", sandbox: "WebWorker", modules: 35 }));
 `,
       "/greet.ts": `import * as ansi from "vael:ansi";
 import { sprintf } from "vael:fmt";

@@ -5,7 +5,7 @@ description: How to configure vael.jsonc manifests and workspaces, emit .d.ts de
 
 This guide walks through setting up a new VaelJS TypeScript project from scratch — covering `vael.jsonc` manifests, monorepo workspaces, `.d.ts` declaration emission, `tsconfig.json`, `vjs lsp` editor integration, `vael.lock` + `.npmrc`, and test directory layout.
 
-:::note[Release Scope (`v0.0.0-alpha.18`)]
+:::note[Release Scope (`v0.0.0-alpha.20`)]
 `vjs` has **126 modules** (`123` default: 69 `vael:*` + 54 `node:*`, plus 3 opt-in messaging) and `vjs-lite` has **118 default modules** (64 `vael:*` + 54 `node:*`; 116 without `timers`, plus opt-in `vael:db`). Web/WinterCG globals are enabled by default; native `TextEncoder`, `TextDecoder`, WHATWG `URL`/`URLSearchParams`, and a WebCrypto subset stay available with `--no-node-compat`, while only five Node-specific globals require `--node-globals`. Regenerate declarations with `vjs types` after upgrading; the tag-triggered npm publish of `@neotales/types-vaeljs` remains removed until npm setup exists. Publishing a multi-runtime library to JSR? See [Publishing JSR Packages for VaelJS](/guides/jsr-publishing/).
 :::
 
@@ -121,7 +121,7 @@ Any file inside a workspace member (or at the workspace root) can then import `@
 Both `vjs` and `vjs-lite` embed profile-accurate TypeScript declarations (`vaeljs-dts`). Materialize them into `./types` so external `tsc` checks and editors have exact signatures for `Vael`, `console`, `vael:*`, and `node:*`:
 
 ```sh
-# Emit the full vjs (V8, 126 total / 123 default modules) declaration tree into ./types
+# Emit the full vjs (V8, 132 total / 129 default modules) declaration tree into ./types
 vjs types --out-dir ./types
 
 # Or emit the vjs-lite (QuickJS, 118 default modules) profile if targeting portable scripts

@@ -41,11 +41,11 @@ import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
       />
     </picture>
     <p>
-      <span class="vael-badge-gold">v0.0.0-alpha.18 · 126/118 modules</span> &nbsp; MIT-licensed, open source, and built in Rust across 6 prebuilt binary targets. Hosted <code>latest.txt</code> names <code>v0.0.0-alpha.18</code>.
+      <span class="vael-badge-gold">v0.0.0-alpha.20 · 132 modules (129 V8 / 124 Lite default)</span> &nbsp; MIT-licensed, open source, and built in Rust across 8 prebuilt binary targets. Hosted <code>latest.txt</code> names <code>v0.0.0-alpha.20</code>.
     </p>
     <div class="vael-dragon-pills">
-      <span class="vael-pill vael-pill-v8">vjs · V8 (126 total, 123 default modules)</span>
-      <span class="vael-pill vael-pill-lite">vjs-lite · QuickJS (118 default modules)</span>
+      <span class="vael-pill vael-pill-v8">vjs · V8 (132 total, 129 default modules)</span>
+      <span class="vael-pill vael-pill-lite">vjs-lite · QuickJS (124 default modules)</span>
       <span class="vael-pill vael-pill-kind">HostModule Plugin API · Zero node_modules</span>
     </div>
   </div>
@@ -67,7 +67,7 @@ import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
 ## Why Two Engines?
 
 <CardGrid stagger>
-  <Card title="Built-in vael:* Standard Library (72 V8 / 64 Lite)" icon="rocket">
+  <Card title="Built-in vael:* Standard Library (78 total / 75 default V8; 70 default Lite)" icon="rocket">
     Canonical <code>vael:*</code> modules cover typed errors, results, structured concurrency, resilience, environment handling, HTML5 parsing, OS probes, KeePass, SSRF-hardened fetch and atomic downloads, argv-only exec, archives, SSH SFTP, SQL databases, HTTP services, crypto, stdio, templates, and tests — plus 54 <code>node:*</code> modules across both <code>vjs</code> and native <code>vjs-lite</code>, including zero-Tokio Lite networking and <code>node:http2</code>, <code>node:quic</code>, <code>node:sqlite</code>, <code>node:ffi</code>, <code>node:dgram</code>, confined <code>node:vm</code>, <code>node:test</code>, <code>node:repl</code>, <code>node:sea</code>, and worker threads.
   </Card>
   <Card title="Zero-node_modules npm: & vjs lsp" icon="approve-check">
@@ -87,7 +87,7 @@ VaelJS is the open-source runtime foundation of the Vael ecosystem:
 
 | Project | Domain | Role | Status (`2026-12`) |
 | --- | --- | --- | --- |
-| **VaelJS** | [vaeljs.com](https://vaeljs.com) | Dual-engine JS/TS runtimes (`vjs` + `vjs-lite`), stdlib, LSP, and Rust embedding | **`v0.0.0-alpha.18` · 126 total / 118 default modules** |
+| **VaelJS** | [vaeljs.com](https://vaeljs.com) | Dual-engine JS/TS runtimes (`vjs` + `vjs-lite`), stdlib, LSP, and Rust embedding | **`v0.0.0-alpha.20` · 132 total / 129 V8 / 124 Lite default modules** |
 | **Vaelspire** | [vaelspire.com](https://vaelspire.com) | Identity & access foundation (OIDC, OAuth2, RBAC, workload identity) | In development |
 | **Vaelguard** | [vaelguard.com](https://vaelguard.com) | Secrets management, envelope encryption, and key custody | In development |
 | **Vaelhoard** | [vaelhoard.com](https://vaelhoard.com) | Private & self-hosted artifact registry (`vael:@`, `jsr:@`, `npm:`, OCI, binaries) | Planned (gated on Vaelspire + Vaelguard) |
@@ -98,7 +98,7 @@ VaelJS is the open-source runtime foundation of the Vael ecosystem:
 <CardGrid>
   <LinkCard
     title="Interactive Playground (Wasm)"
-    description="Run erasable TypeScript and 32 vael:* modules across 8 curated presets right in your browser powered by vael-lite (QuickJS-NG) compiled to WebAssembly."
+    description="Run erasable TypeScript and 35 vael:* modules across 8 curated presets right in your browser powered by vael-lite (QuickJS-NG) compiled to WebAssembly."
     href="/playground/"
   />
   <LinkCard
@@ -107,8 +107,8 @@ VaelJS is the open-source runtime foundation of the Vael ecosystem:
     href="/guides/project-setup/"
   />
   <LinkCard
-    title="vjs vs vjs-lite (123 vs 118 Default Modules)"
-    description="Compare 126 V8 modules (123 default + 3 opt-in) vs 118 default QuickJS modules, zero-Tokio Lite node:http2, node:quic, node:sqlite, node:ffi, default Web/URL globals, Wasm matrix, and Rust embedding."
+    title="vjs vs vjs-lite (129 vs 124 Default Modules)"
+    description="Compare 132 V8 modules (129 default + 3 opt-in) vs 124 default QuickJS modules, zero-Tokio Lite node:http2, node:quic, node:sqlite, node:ffi, default Web/URL globals, Wasm matrix, and Rust embedding."
     href="/getting-started/vjs-vs-vjs-lite/"
   />
   <LinkCard

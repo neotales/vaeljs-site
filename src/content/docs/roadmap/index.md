@@ -1,6 +1,6 @@
 ---
 title: Public Roadmap
-description: Release status for VaelJS v0.0.0-alpha.18, earlier alpha milestones, and gated future work.
+description: Release status for VaelJS v0.0.0-alpha.20, earlier alpha milestones, and gated future work.
 ---
 
 VaelJS is developed openly with an explicit contract: ship verified features cleanly, document limits honestly, and avoid promising unbuilt integrations before their foundations exist.
@@ -9,9 +9,9 @@ VaelJS is developed openly with an explicit contract: ship verified features cle
 VaelJS is **MIT-licensed and open source**. No paid support tiers are offered right now; community sponsorships and Bitcoin funding options will be considered after a few releases.
 :::
 
-## Shipped in `v0.0.0-alpha.18`
+## Shipped in `v0.0.0-alpha.20`
 
-The latest release, [`v0.0.0-alpha.18`](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.18), supersedes crates-only `v0.0.0-alpha.17` with the Lite `node:http2` session teardown fix, expands the workspace to **18 crates** (`vaeljs-sqlite`, `vaeljs-ffi`, `vaeljs-napi`), brings both `vjs` and native `vjs-lite` to **54 `node:*` modules** (**126** total / **123** default V8; **118** default Lite, **116** without `timers`), adds transport-only [`node:quic`](/modules/node-quic/) Phase 1, real zero-Tokio [`node:http2`](/modules/node-http2/) on Lite (`simoom-h2 0.2.0`) + V8 parity, cross-engine [`node:sqlite`](/modules/node-sqlite/) (`vaeljs-sqlite`), [`node:ffi`](/modules/node-ffi/) (`vaeljs-ffi`), [`node:sea`](/modules/node-sea/), [`node:repl`](/modules/node-repl/), opt-in V8 `vaeljs-napi` (`--allow-native`), standalone native `URL` / `URLSearchParams`, WinterTC `"vael"` npm conditional exports, `neotales-* 0.1.x` + `deno_ast 0.54.0`, and [`vael:fs`](/modules/vael-fs/) `cp`/`utimes`/`isDir`/`isFile` method renames (with a rebuilt `0.0.0-alpha.18` Wasm playground). See the [release notes](/blog/release-v0-0-0-alpha-18/). Hosted [`latest.txt`](/latest.txt) names this tag.
+The latest release, [`v0.0.0-alpha.20`](https://github.com/neotales/vaeljs/releases/tag/v0.0.0-alpha.20), supersedes crates-only `v0.0.0-alpha.17` with the Lite `node:http2` session teardown fix, expands the workspace to **18 crates** (`vaeljs-sqlite`, `vaeljs-ffi`, `vaeljs-napi`), brings both `vjs` and native `vjs-lite` to **54 `node:*` modules** (**126** total / **123** default V8; **118** default Lite, **116** without `timers`), adds transport-only [`node:quic`](/modules/node-quic/) Phase 1, real zero-Tokio [`node:http2`](/modules/node-http2/) on Lite (`simoom-h2 0.2.0`) + V8 parity, cross-engine [`node:sqlite`](/modules/node-sqlite/) (`vaeljs-sqlite`), [`node:ffi`](/modules/node-ffi/) (`vaeljs-ffi`), [`node:sea`](/modules/node-sea/), [`node:repl`](/modules/node-repl/), opt-in V8 `vaeljs-napi` (`--allow-native`), standalone native `URL` / `URLSearchParams`, WinterTC `"vael"` npm conditional exports, `neotales-* 0.1.x` + `deno_ast 0.54.0`, and [`vael:fs`](/modules/vael-fs/) `cp`/`utimes`/`isDir`/`isFile` method renames (with a rebuilt `0.0.0-alpha.20` Wasm playground). See the [release notes](/blog/release-v0-0-0-alpha-18/). Hosted [`latest.txt`](/latest.txt) names this tag.
 
 ## Shipped in `v0.0.0-alpha.16` (Historical)
 
@@ -139,7 +139,7 @@ See the [release notes](/blog/release-v0-0-0-alpha-14/) for behaviour changes an
 
 - **M10 — `vaeljs.com` Docs Sync & Interactive Playground (`/playground/`):**
   - **Docs & Scorecard Sync (Done):** Complete 126-module API reference (with `@throws` + `VAEL_*` Exceptions blocks), upstream Node conformance and npm scorecards, and practical How-To guides.
-  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` (`vaeljs-rquickjs-core@0.0.0-alpha.0`) compiled to `wasm32` (**32 `vael:*` modules**, **8 curated presets**, and an in-page docs viewer). The `v0.0.0-alpha.18` rebuild preserves the async-first in-memory filesystem (`cp`/`utimes`/`isDir`/`isFile`), standalone `URL`/`URLSearchParams`, and QuickJS TLA and RegExp `/v` fixes. `.vjs` / `.vts` run; `vael:keepass` does not. See the [Interactive Playground Design](/architecture/playground/).
+  - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` (`vaeljs-rquickjs-core@0.0.0-alpha.0`) compiled to `wasm32` (**32 `vael:*` modules**, **8 curated presets**, and an in-page docs viewer). The `v0.0.0-alpha.20` rebuild preserves the async-first in-memory filesystem (`cp`/`utimes`/`isDir`/`isFile`), standalone `URL`/`URLSearchParams`, and QuickJS TLA and RegExp `/v` fixes. `.vjs` / `.vts` run; `vael:keepass` does not. See the [Interactive Playground Design](/architecture/playground/).
 
 ## Deferred & Gated Future Milestones
 

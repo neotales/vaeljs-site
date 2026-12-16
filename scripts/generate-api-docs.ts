@@ -2,7 +2,7 @@
  * TypeScript AST-powered Node / JSR-style API Reference Generator for VaelJS.
  *
  * Parses `vaeljs-dts/types/**\/*.d.ts` via the TypeScript Compiler API and emits
- * one Starlight reference page per module (all 126 modules + globals + overview)
+ * one Starlight reference page per module (all 132 modules + globals + overview)
  * under `src/content/docs/modules/`.
  *
  * Usage:
@@ -171,7 +171,17 @@ const BUILTIN_TYPE_URLS: Record<string, string> = {
 };
 
 const MODULE_META: Record<string, ModuleMeta> = {
-  // vael:* Standard Library (72 modules)
+  // vael:* Standard Library (78 modules)
+  "vael:config": {
+    cargoFeature: "`vael-config` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Layered immutable configuration snapshots. Available on `vjs`, `vjs-lite`, and `wasm32` builds that enable `vael-config`; it is not bundled in `vaeljs-playground-wasm`. Individual providers are Cargo-feature gated.",
+  },
+  "vael:config/keepass": {
+    cargoFeature: "`config-keepass` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Native-only KeePass configuration source; not available on `wasm32`.",
+  },
+  "vael:s3": { cargoFeature: "`vael-s3` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)", notes: "Native-only S3 client on `vjs` and `vjs-lite`; not available on `wasm32`." },
+  "vael:trace": { cargoFeature: "`vael-trace` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)", notes: "Available on `vjs`, `vjs-lite`, and `wasm32`." },
   "vael:age": {
     cargoFeature: "Always enabled in `vaeljs-core` (absent in `vaeljs-lite-core`)",
   },
@@ -242,8 +252,10 @@ const MODULE_META: Record<string, ModuleMeta> = {
   },
   "vael:fetch": {
     cargoFeature: "`vael-fetch` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
-    notes: "Both async (`fetch`, `download` with `AbortSignal` and progress) and synchronous (`fetchSync`, `downloadSync`) APIs run on `vjs` and native `vjs-lite` (`HostReactor` + `ureq` + `rustls`); not available on `wasm32`. Unlike default global WHATWG `fetch`, `vael:fetch` retains SSRF-hardened defaults and extended atomic download/progress methods.",
+    notes: "Both async (`fetch`, `download` with `AbortSignal` and progress) and synchronous (`fetchSync`, `downloadSync`) APIs run on `vjs` and native `vjs-lite` (`HostReactor` + `ureq 3.6.0` + `rustls`); not available on `wasm32`. Unlike default global WHATWG `fetch`, `vael:fetch` retains SSRF-hardened defaults and extended atomic download/progress methods.",
   },
+  "vael:log": { cargoFeature: "`vael-log` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)", notes: "Available on `vjs`, `vjs-lite`, and `wasm32`." },
+  "vael:metrics": { cargoFeature: "`vael-metrics` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)", notes: "Available on `vjs`, `vjs-lite`, and `wasm32`." },
   "vael:fmt": {
     cargoFeature: "`vael-fmt` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
   },
@@ -651,6 +663,8 @@ const WASM_PLAYGROUND_MODULES = new Set<string>([
   "vael:fmt/strip-ansi-code",
   "vael:fs",
   "vael:html",
+  "vael:log",
+  "vael:metrics",
   "vael:os",
   "vael:os/dirs",
   "vael:path",
@@ -660,6 +674,7 @@ const WASM_PLAYGROUND_MODULES = new Set<string>([
   "vael:slices",
   "vael:strings",
   "vael:template",
+  "vael:trace",
   "vael:test",
   "vael:uuid",
   "vael:uuid/v4",
@@ -2238,7 +2253,7 @@ function renderGlobalsPage(v8GlobalsPath: string, liteGlobalsPath: string): stri
     "",
     "Default Web globals include streaming WHATWG `fetch` / `Headers` / `Request` / `Response`, `crypto` / `Crypto` / `SubtleCrypto` / `CryptoKey`, Web Streams, `TextEncoder` / `TextDecoder`, `atob` / `btoa`, `URL` / `URLSearchParams`, `Blob` / `File` / `FormData`, events, abort signals, `DOMException`, `structuredClone`, `MessageChannel` / `MessagePort` / `BroadcastChannel`, `queueMicrotask`, timers, and `performance` / `Performance*`. Global `fetch` permits private/loopback endpoints; [`vael:fetch`](/modules/vael-fetch/) retains SSRF-hardened defaults and atomic download/progress extensions.",
     "",
-    "`--node-globals` / `VAELJS_NODE_GLOBALS` adds only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate`. `--no-node-globals` overrides the environment without removing Web globals; `--no-node-compat` disables `node:*` modules, Node globals, npm CommonJS, and the extra WinterCG globals while keeping native `TextEncoder`, `TextDecoder`, WHATWG `URL` / `URLSearchParams`, and the WebCrypto subset (QuickJS requires `vael-crypto` or `node-compat` for WebCrypto). Lite timers require the `timers` feature. The browser Wasm playground stays at 32 `vael:*` modules without `node:*` or Web global expansion. See the [compatibility matrix](/architecture/node-compat-matrix/#opt-in-node-globals). The declarations below describe the default surface; opt-in Node globals are intentionally absent.",
+    "`--node-globals` / `VAELJS_NODE_GLOBALS` adds only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate`. `--no-node-globals` overrides the environment without removing Web globals; `--no-node-compat` disables `node:*` modules, Node globals, npm CommonJS, and the extra WinterCG globals while keeping native `TextEncoder`, `TextDecoder`, WHATWG `URL` / `URLSearchParams`, and the WebCrypto subset (QuickJS requires `vael-crypto` or `node-compat` for WebCrypto). Lite timers require the `timers` feature. The browser Wasm playground stays at 35 `vael:*` modules without `node:*` or Web global expansion. See the [compatibility matrix](/architecture/node-compat-matrix/#opt-in-node-globals). The declarations below describe the default surface; opt-in Node globals are intentionally absent.",
     "",
     `<div class="vael-api-header-card">`,
     `  <div class="vael-api-header-row">`,
@@ -2392,7 +2407,7 @@ VaelJS exposes a canonical, explicit module surface across both the full V8 runt
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.18\` | \`vjs\` (V8: ${modules.filter((m) => m.spec.hasV8).length} total, 123 default) & \`vjs-lite\` (QuickJS: ${modules.filter((m) => m.spec.hasLite).length} default) | Per-module features; 3 messaging modules opt-in on V8 |
+| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.20\` | \`vjs\` (V8: 132 total, 129 default) & \`vjs-lite\` (QuickJS: 124 default) | Per-module features; 3 messaging modules opt-in on V8 |
 
 Default counts: **123** on V8 (69 \`vael:*\` + 54 \`node:*\`), **118** on native Lite (64 + 54; 116 without \`timers\`), and **32** \`vael:*\` modules in the Wasm playground. Lite database modules are opt-in.
 
@@ -2411,7 +2426,7 @@ console.log(id, config.length);
 
 ## Ambient Globals (\`Vael\` & \`console\`)
 
-Since \`v0.0.0-alpha.14\`, native runtimes enable Web/WinterCG globals by default; since \`v0.0.0-alpha.16\`, native \`TextEncoder\`, \`TextDecoder\`, and a WebCrypto subset remain available even under \`--no-node-compat\`; and since \`v0.0.0-alpha.18\`, native WHATWG \`URL\` and \`URLSearchParams\` also stay installed without Node compatibility (including on \`wasm32\`). Only \`global\`, \`process\`, \`Buffer\`, \`setImmediate\`, and \`clearImmediate\` require \`--node-globals\`. See the [Globals Reference](/modules/globals/) for the default Web surface and \`Vael.getBuiltInModule()\` mappings. The Wasm playground ships **32** \`vael:*\` modules including the async-first [virtual filesystem API](/modules/vael-fs/).
+Since \`v0.0.0-alpha.14\`, native runtimes enable Web/WinterCG globals by default; since \`v0.0.0-alpha.16\`, native \`TextEncoder\`, \`TextDecoder\`, and a WebCrypto subset remain available even under \`--no-node-compat\`; and since \`v0.0.0-alpha.18\`, native WHATWG \`URL\` and \`URLSearchParams\` also stay installed without Node compatibility (including on \`wasm32\`). Only \`global\`, \`process\`, \`Buffer\`, \`setImmediate\`, and \`clearImmediate\` require \`--node-globals\`. See the [Globals Reference](/modules/globals/) for the default Web surface and \`Vael.getBuiltInModule()\` mappings. The Wasm playground ships **35** \`vael:*\` modules including the async-first [virtual filesystem API](/modules/vael-fs/).
 
 ## Generating TypeScript Declarations (\`types\`)
 

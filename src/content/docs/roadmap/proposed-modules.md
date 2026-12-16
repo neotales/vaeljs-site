@@ -1,15 +1,15 @@
 ---
 title: "Module Contracts & Roadmap Status"
-description: Module shipping status through VaelJS v0.0.0-alpha.18, including 54 node:* modules across both V8 and Lite, QUIC, zero-Tokio Lite HTTP/2 & SQLite, FFI, REPL, SEA, and Wasm support.
+description: Module shipping status through VaelJS v0.0.0-alpha.20, including 54 node:* modules across both V8 and Lite, QUIC, zero-Tokio Lite HTTP/2 & SQLite, FFI, REPL, SEA, and Wasm support.
 ---
 
-This page tracks VaelJS standard-library contracts and ecosystem tooling through **`v0.0.0-alpha.18`**. Earlier rollout milestones stay on the [Public Roadmap](/roadmap/). Links below point to the current generated API reference.
+This page tracks VaelJS standard-library contracts and ecosystem tooling through **`v0.0.0-alpha.20`**. Earlier rollout milestones stay on the [Public Roadmap](/roadmap/). Links below point to the current generated API reference.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>Roadmap Status Key</code></span>
     <div class="vael-api-pills">
-      <span class="vael-pill vael-pill-both">Shipped as of v0.0.0-alpha.18</span>
+      <span class="vael-pill vael-pill-both">Shipped as of v0.0.0-alpha.20</span>
       <span class="vael-pill vael-pill-since">Opt-in Cargo feature</span>
       <span class="vael-pill vael-pill-kind">Gated / Deferred</span>
     </div>
@@ -17,10 +17,10 @@ This page tracks VaelJS standard-library contracts and ecosystem tooling through
   <div class="vael-api-feature">Every heavier module remains compile-time opt-outable via Cargo features so minimal <code>vjs</code> and <code>vjs-lite</code> embeddings stay lean.</div>
 </div>
 
-## Shipped (`v0.0.0-alpha.18`) — 54 `node:*` Parity, QUIC, Lite HTTP/2 & SQLite, FFI & Native Addons
+## Shipped (`v0.0.0-alpha.20`) — 54 `node:*` Parity, QUIC, Lite HTTP/2 & SQLite, FFI & Native Addons
 
 - **54 `node:*` modules across both `vjs` and native `vjs-lite` (`52` without `timers`):** Adds transport-only [`node:quic`](/modules/node-quic/) Phase 1 (`quinn-proto`), zero-Tokio [`node:http2`](/modules/node-http2/) wire transport on Lite (`simoom-h2 0.2.0`) + V8 parity, cross-engine synchronous [`node:sqlite`](/modules/node-sqlite/) (`vaeljs-sqlite`), [`node:ffi`](/modules/node-ffi/) (`vaeljs-ffi`), [`node:sea`](/modules/node-sea/), and [`node:repl`](/modules/node-repl/).
-- **18 workspace crates & platform upgrades:** Adds opt-in V8 `vaeljs-napi` native addons (`--allow-native`), standalone native `URL`/`URLSearchParams` (`web-url`), WinterTC `"vael"` npm conditional exports, `neotales-* 0.1.x` + `deno_ast 0.54.0`, and [`vael:fs`](/modules/vael-fs/) `cp`/`utimes`/`isDir`/`isFile` renames. Supersedes crates-only `alpha.17` with the Lite `node:http2` teardown fix. See the [alpha.18 release notes](/blog/release-v0-0-0-alpha-18/).
+- **18 workspace crates & platform upgrades:** Adds opt-in V8 `vaeljs-napi` native addons (`--allow-native`), standalone native `URL`/`URLSearchParams` (`web-url`), WinterTC `"vael"` npm conditional exports, `neotales-* 0.1.x` + `deno_ast 0.54.0`, and [`vael:fs`](/modules/vael-fs/) `cp`/`utimes`/`isDir`/`isFile` renames. Supersedes crates-only `alpha.17` with the Lite `node:http2` teardown fix. See the [alpha.20 release notes](/blog/release-v0-0-0-alpha-18/).
 
 ## Shipped (`v0.0.0-alpha.16`, Historical) — Expanded `node:*`, Lite Networking, `vael:stdio` & Tooling
 

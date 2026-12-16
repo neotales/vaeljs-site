@@ -1,9 +1,9 @@
 ---
 title: "Node.js Compatibility Matrix"
-description: VaelJS alpha.18 ships 54 node:* modules across both vjs and native vjs-lite, default Web globals, opt-in Node globals, WinterTC "vael" conditions, and measured Top-100/500/1000 npm scorecards.
+description: VaelJS alpha.20 ships 54 node:* modules across both vjs and native vjs-lite, default Web globals, opt-in Node globals, WinterTC "vael" conditions, and measured Top-100/500/1000 npm scorecards.
 ---
 
-VaelJS provides an **opt-outable automation and npm interoperability layer**, not a drop-in Node.js clone. This reference describes **`v0.0.0-alpha.18`**. Built-in `node:*` networking, QUIC, SQLite, FFI, and REPL modules are native-only; the browser Wasm playground disables `node-compat` and stays at 32 `vael:*` modules.
+VaelJS provides an **opt-outable automation and npm interoperability layer**, not a drop-in Node.js clone. This reference describes **`v0.0.0-alpha.20`**. Built-in `node:*` networking, QUIC, SQLite, FFI, and REPL modules are native-only; the browser Wasm playground disables `node-compat` and ships 35 `vael:*` modules.
 
 ## Opt-In Node Globals
 
@@ -24,7 +24,7 @@ Lite timers require the `timers` feature. **Global `fetch` permits loopback/priv
 
 ## `wasm32` and engine internals
 
-The Wasm playground artifact (rebuilt at `v0.0.0-alpha.18` with `vaeljs-rquickjs-core@0.0.0-alpha.0`) stays at **32 `vael:*` modules**, with no `node:*` modules or Web global expansion (while `vaeljs-lite-core` `wasm32` builds with `node-compat` enabled include `node:sea` and standalone native `URL` / `URLSearchParams`).
+The Wasm playground artifact (rebuilt at `v0.0.0-alpha.20` with `vaeljs-rquickjs-core@0.0.0-alpha.0`) ships **35 `vael:*` modules**, with no `node:*` modules or Web global expansion (while `vaeljs-lite-core` `wasm32` builds with `node-compat` enabled include `node:sea` and standalone native `URL` / `URLSearchParams`).
 
 `globalThis.Deno` and `globalThis.__bootstrap` remain hidden on V8; private engine ops are not public APIs.
 
@@ -62,9 +62,9 @@ Compared with `v0.0.0-alpha.14` (`100/100` / `90/100`, `441/500` / `425/500`, `8
 
 ## Live Node.js & WPT Conformance Scorecard
 
-The upstream Node adapter (`eng/node-compat/adapt.mjs`, `tests/node_compat/`) records passing checks across both engines; it is a selected upstream corpus, not the entire Node test suite. Pinned sources and policy divergences live in [`tests/node_compat/`](https://github.com/neotales/vaeljs/tree/v0.0.0-alpha.18/tests/node_compat).
+The upstream Node adapter (`eng/node-compat/adapt.mjs`, `tests/node_compat/`) records passing checks across both engines; it is a selected upstream corpus, not the entire Node test suite. Pinned sources and policy divergences live in [`tests/node_compat/`](https://github.com/neotales/vaeljs/tree/v0.0.0-alpha.20/tests/node_compat).
 
-## Shipped `node:*` Modules in `v0.0.0-alpha.18` (54 `vjs` / 54 `vjs-lite`; 0 `wasm32` playground)
+## Shipped `node:*` Modules in `v0.0.0-alpha.20` (54 `vjs` / 54 `vjs-lite`; 0 `wasm32` playground)
 
 | Module                                                           | `vjs`           | Native `vjs-lite` | Scope / limits                                                                |
 |------------------------------------------------------------------|-----------------|-------------------|-------------------------------------------------------------------------------|
