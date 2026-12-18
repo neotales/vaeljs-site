@@ -32,15 +32,20 @@ echo("Done.");
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (7)</div>
+<div class="vael-api-toc-cat">Functions (12)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#sprintf"><div class="vael-api-toc-name"><code>sprintf</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Format <code>args</code> according to <code>format</code> and return the resulting string.</div></a>
 <a class="vael-api-toc-item" href="#printf"><div class="vael-api-toc-name"><code>printf</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Format <code>args</code> according to <code>format</code> and write the result to stdout without appending a trailing newline.</div></a>
-<a class="vael-api-toc-item" href="#print"><div class="vael-api-toc-name"><code>print</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Concatenate <code>args</code> with no separator and write them directly to stdout without a trailing newline.</div></a>
+<a class="vael-api-toc-item" href="#print"><div class="vael-api-toc-name"><code>print</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Concatenate <code>args</code> with no separator and write them directly to stdout without a trailing newline. <code>print</code> never appends a newline; see...</div></a>
 <a class="vael-api-toc-item" href="#echo"><div class="vael-api-toc-name"><code>echo</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Write <code>args</code> separated by single spaces to stdout, followed by a newline (<code>\n</code>).</div></a>
 <a class="vael-api-toc-item" href="#echof"><div class="vael-api-toc-name"><code>echof</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Format <code>args</code> according to <code>format</code> and write the result to stdout followed by a newline (<code>\n</code>).</div></a>
 <a class="vael-api-toc-item" href="#errorf"><div class="vael-api-toc-name"><code>errorf</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Format <code>args</code> according to <code>format</code> and return a new <code>Error</code> instance whose <code>.message</code> is the formatted string.</div></a>
 <a class="vael-api-toc-item" href="#setnocolor"><div class="vael-api-toc-name"><code>setNoColor</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Enable or disable ANSI color output in <code>%i</code> and <code>%I</code> inspect formatting.</div></a>
+<a class="vael-api-toc-item" href="#eprintf"><div class="vael-api-toc-name"><code>eprintf</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Format <code>args</code> and write the result to stderr without appending a newline.</div></a>
+<a class="vael-api-toc-item" href="#eprint"><div class="vael-api-toc-name"><code>eprint</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Concatenate <code>args</code> with no separator and write them to stderr.</div></a>
+<a class="vael-api-toc-item" href="#eerrorf"><div class="vael-api-toc-name"><code>eerrorf</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Format <code>args</code> and return a new <code>Error</code> whose stack starts at the caller.</div></a>
+<a class="vael-api-toc-item" href="#write"><div class="vael-api-toc-name"><code>write</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Concatenate <code>args</code> with no separator and write to stdout without a newline.</div></a>
+<a class="vael-api-toc-item" href="#writeline"><div class="vael-api-toc-name"><code>writeLine</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Write space-separated <code>args</code> to stdout followed by a newline.</div></a>
 </div></div>
 </div>
 
@@ -58,7 +63,8 @@ Supports POSIX/Go verbs (`%s`, `%d`, `%b`, `%o`, `%x`, `%X`, `%e`, `%E`,
 `%%`), flags (`+`, `-`, `#`, `0`, space, `<`), width/precision (including
 `*`), and Go 1-based positional indices (`%[2]s`). Unmatched verbs,
 missing arguments, and unused extra arguments produce inline `%!(...)`
-diagnostic markers.
+diagnostic markers. `%v` uses JavaScript `String(value)`, `%T` uses
+`typeof`, and `%j` reports circular/BigInt failures as `%!j(...)` markers.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>format</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Format template string containing literal text and <code>%</code> directives.</td></tr><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values interpolated by directives in <code>format</code>.</td></tr></tbody></table></div>
 
@@ -103,7 +109,8 @@ printf("Processing: %d%%\n", 75);
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> print(...args: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Concatenate `args` with no separator and write them directly to stdout
-without a trailing newline.
+without a trailing newline. `print` never appends a newline; see
+`writeLine`/`echo` for line output.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values converted via <code>String(...)</code>, concatenated, and written to stdout.</td></tr></tbody></table></div>
 
@@ -201,4 +208,109 @@ import { setNoColor, sprintf } from "vael:fmt/printf";
 
 setNoColor(true);
 console.log(sprintf("%I", { ok: true }));
+```
+
+### eprintf
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> eprintf(format: <span class="vael-tok-kw">string</span>, ...args: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Format `args` and write the result to stderr without appending a newline.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>format</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Format template string.</td></tr><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values interpolated by directives in <code>format</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>format</code> is not a string.</li><li><code>Error</code> — with <code>code</code> when writing fails.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { eprintf } from "vael:fmt/printf";
+
+eprintf("warning: %d\n", 2);
+```
+
+### eprint
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> eprint(...args: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Concatenate `args` with no separator and write them to stderr.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values converted via <code>String(...)</code> and written to stderr.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code</code> when writing fails.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { eprint } from "vael:fmt/printf";
+
+eprint("diagnostic\n");
+```
+
+### eerrorf
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> eerrorf(format: <span class="vael-tok-kw">string</span>, ...args: <span class="vael-tok-kw">unknown</span>[]): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a>;</code></pre>
+
+Format `args` and return a new `Error` whose stack starts at the caller.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>format</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Format template string.</td></tr><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values interpolated by directives in <code>format</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error" target="_blank" rel="noopener">Error</a></code> — New <code>Error</code> with formatted message.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>format</code> is not a string.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { eerrorf } from "vael:fmt/printf";
+
+const error = eerrorf("bad: %s", "x");
+```
+
+### write
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> write(...args: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Concatenate `args` with no separator and write to stdout without a newline.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values converted via <code>String(...)</code> and written to stdout.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code</code> when writing fails.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { write } from "vael:fmt/printf";
+
+write("chunk");
+```
+
+### writeLine
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> writeLine(...args: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Write space-separated `args` to stdout followed by a newline.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td>Values converted via <code>String(...)</code> and written to stdout.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — with <code>code</code> when writing fails.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { writeLine } from "vael:fmt/printf";
+
+writeLine("done");
 ```

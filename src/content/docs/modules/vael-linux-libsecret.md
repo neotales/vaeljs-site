@@ -38,9 +38,11 @@ if (isAvailable()) {
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (13)</div>
+<div class="vael-api-toc-cat">Functions (15)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#isavailable"><div class="vael-api-toc-name"><code>isAvailable</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> when <code>libsecret-1.so.0</code>, <code>libglib-2.0.so.0</code>, and an active D-Bus Secret Service session are available on this Linux host.</div></a>
+<a class="vael-api-toc-item" href="#isavailable"><div class="vael-api-toc-name"><code>isAvailable</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> when <code>libsecret-1.so.0</code>, <code>libglib-2.0.so.0</code>, and a D-Bus session bus are present on this Linux host.</div></a>
+<a class="vael-api-toc-item" href="#isavailableasync"><div class="vael-api-toc-name"><code>isAvailableAsync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Asynchronously perform a live Secret Service round trip and resolve <code>true</code> only when the daemon responds (bounded by the default 5 s canc...</div></a>
+<a class="vael-api-toc-item" href="#probe"><div class="vael-api-toc-name"><code>probe</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Synchronously perform a live Secret Service round trip (bounded by the default 5 s cancellable deadline). Prefer <code>isAvailableAsync()</code> in...</div></a>
 <a class="vael-api-toc-item" href="#getsecret"><div class="vael-api-toc-name"><code>getSecret</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Asynchronously read raw secret bytes for <code>(service, account)</code>.</div></a>
 <a class="vael-api-toc-item" href="#getsecretsync"><div class="vael-api-toc-name"><code>getSecretSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Synchronously read raw secret bytes for <code>(service, account)</code>.</div></a>
 <a class="vael-api-toc-item" href="#getsecretstring"><div class="vael-api-toc-name"><code>getSecretString</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Asynchronously read a UTF-8 secret string for <code>(service, account)</code>.</div></a>
@@ -55,9 +57,10 @@ if (isAvailable()) {
 <a class="vael-api-toc-item" href="#listaccountssync"><div class="vael-api-toc-name"><code>listAccountsSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Synchronously list distinct account names stored under <code>service</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (2)</div>
+<div class="vael-api-toc-cat">Interfaces (3)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#libsecretoptions"><div class="vael-api-toc-name"><code>LibsecretOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Options controlling <code>saveSecret</code> / <code>saveSecretSync</code>.</div></a>
+<a class="vael-api-toc-item" href="#libsecretlookupoptions"><div class="vael-api-toc-name"><code>LibsecretLookupOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Options for collection-scoped lookup operations (<code>getSecret*</code> / <code>removeSecret*</code> / <code>listSecrets*</code> / <code>listAccounts*</code>), symmetric with the...</div></a>
 <a class="vael-api-toc-item" href="#libsecretentry"><div class="vael-api-toc-name"><code>LibsecretEntry</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Metadata record returned by <code>listSecrets</code> / <code>listSecretsSync</code> (never includes secret material).</div></a>
 </div></div>
 </div>
@@ -69,10 +72,15 @@ if (isAvailable()) {
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isAvailable(): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
-Return `true` when `libsecret-1.so.0`, `libglib-2.0.so.0`, and an active
-D-Bus Secret Service session are available on this Linux host.
+Return `true` when `libsecret-1.so.0`, `libglib-2.0.so.0`, and a
+D-Bus session bus are present on this Linux host.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if Secret Service is reachable, <code>false</code> otherwise.</div></div>
+This is a cheap, non-blocking capability check (libraries load +
+session-bus presence). It performs no D-Bus round trip, so it
+cannot prove the daemon responds or that a writable collection
+exists. Use `probe()` / `isAvailableAsync()` for a live check.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if the libraries and session bus are present, <code>false</code> otherwise.</div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -82,18 +90,56 @@ import { isAvailable } from "vael:linux/libsecret";
 console.log("libsecret available:", isAvailable());
 ```
 
+### isAvailableAsync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isAvailableAsync(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;</code></pre>
+
+Asynchronously perform a live Secret Service round trip and
+resolve `true` only when the daemon responds (bounded by the
+default 5 s cancellable deadline).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isAvailableAsync } from "vael:linux/libsecret";
+
+console.log(await isAvailableAsync());
+```
+
+### probe
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> probe(): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Synchronously perform a live Secret Service round trip (bounded
+by the default 5 s cancellable deadline). Prefer
+`isAvailableAsync()` in event-loop-sensitive code.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { probe } from "vael:linux/libsecret";
+
+console.log(probe());
+```
+
 ### getSecret
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getSecret(service: <span class="vael-tok-kw">string</span>, account: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getSecret(service: <span class="vael-tok-kw">string</span>, account: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>&gt;;</code></pre>
 
 Asynchronously read raw secret bytes for `(service, account)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr><tr><td><code>account</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Account identifier.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr><tr><td><code>account</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Account identifier.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>&gt;</code> — Promise resolving to a <code>Uint8Array</code>, or <code>null</code> if not found.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> or <code>account</code> is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (payload exceeds <code>1 MiB</code>), or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> or <code>account</code> is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (payload exceeds <code>1 MiB</code>), <code>&quot;VAEL_LINUX_TIMEOUT&quot;</code> (deadline expiry, default 5 s), or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -109,15 +155,15 @@ if (isAvailable()) {
 ### getSecretSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getSecretSync(service: <span class="vael-tok-kw">string</span>, account: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getSecretSync(service: <span class="vael-tok-kw">string</span>, account: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>;</code></pre>
 
 Synchronously read raw secret bytes for `(service, account)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr><tr><td><code>account</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Account identifier.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr><tr><td><code>account</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Account identifier.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span></code> — <code>Uint8Array</code>, or <code>null</code> if not found.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> or <code>account</code> is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (payload exceeds <code>1 MiB</code>), or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> or <code>account</code> is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (payload exceeds <code>1 MiB</code>), <code>&quot;VAEL_LINUX_TIMEOUT&quot;</code> (deadline expiry, default 5 s), or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -132,11 +178,11 @@ if (isAvailable()) {
 ### getSecretString
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getSecretString(service: <span class="vael-tok-kw">string</span>, account: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getSecretString(service: <span class="vael-tok-kw">string</span>, account: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;;</code></pre>
 
 Asynchronously read a UTF-8 secret string for `(service, account)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr><tr><td><code>account</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Account identifier.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr><tr><td><code>account</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Account identifier.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>&gt;</code> — Promise resolving to the secret string, or <code>null</code> if not found.</div></div>
 
@@ -156,11 +202,11 @@ if (isAvailable()) {
 ### getSecretStringSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getSecretStringSync(service: <span class="vael-tok-kw">string</span>, account: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getSecretStringSync(service: <span class="vael-tok-kw">string</span>, account: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a>): <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>;</code></pre>
 
 Synchronously read a UTF-8 secret string for `(service, account)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr><tr><td><code>account</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Account identifier.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr><tr><td><code>account</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Account identifier.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code> — Secret string, or <code>null</code> if not found.</div></div>
 
@@ -192,7 +238,7 @@ Asynchronously store or replace secret bytes/string for `(service, account)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> or <code>account</code> is not a string, <code>secret</code> is neither a string nor a <code>Uint8Array</code>, or <code>options</code> has invalid field types.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (payload exceeds <code>1 MiB</code>), or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> or <code>account</code> is not a string, <code>secret</code> is neither a string nor a <code>Uint8Array</code>, or <code>options</code> has invalid field types.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (payload exceeds <code>1 MiB</code>), <code>&quot;VAEL_LINUX_TIMEOUT&quot;</code> (deadline expiry, default 5 s), or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -220,7 +266,7 @@ Synchronously store or replace secret bytes/string for `(service, account)`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> or <code>account</code> is not a string, <code>secret</code> is neither a string nor a <code>Uint8Array</code>, or <code>options</code> has invalid field types.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (payload exceeds <code>1 MiB</code>), or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> or <code>account</code> is not a string, <code>secret</code> is neither a string nor a <code>Uint8Array</code>, or <code>options</code> has invalid field types.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (payload exceeds <code>1 MiB</code>), <code>&quot;VAEL_LINUX_TIMEOUT&quot;</code> (deadline expiry, default 5 s), or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -235,15 +281,15 @@ if (isAvailable()) {
 ### removeSecret
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> removeSecret(service: <span class="vael-tok-kw">string</span>, account: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> removeSecret(service: <span class="vael-tok-kw">string</span>, account: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;</code></pre>
 
 Asynchronously delete any stored secret for `(service, account)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr><tr><td><code>account</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Account identifier.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr><tr><td><code>account</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Account identifier.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code> — Promise resolving to <code>true</code> if deleted, <code>false</code> if absent.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> or <code>account</code> is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> or <code>account</code> is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_TIMEOUT&quot;</code>, or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -258,15 +304,15 @@ if (isAvailable()) {
 ### removeSecretSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> removeSecretSync(service: <span class="vael-tok-kw">string</span>, account: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> removeSecretSync(service: <span class="vael-tok-kw">string</span>, account: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a>): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
 Synchronously delete any stored secret for `(service, account)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr><tr><td><code>account</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Account identifier.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr><tr><td><code>account</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Account identifier.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if deleted, <code>false</code> if absent.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> or <code>account</code> is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> or <code>account</code> is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_TIMEOUT&quot;</code>, or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -281,16 +327,16 @@ if (isAvailable()) {
 ### listSecrets
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> listSecrets(service?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#libsecretentry">LibsecretEntry</a>[]&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> listSecrets(service?: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#libsecretentry">LibsecretEntry</a>[]&gt;;</code></pre>
 
 Asynchronously list stored generic secret metadata, optionally filtered by
 `service`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional service filter.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional service filter.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#libsecretentry">LibsecretEntry</a>[]&gt;</code> — Promise resolving to an array of <code>LibsecretEntry</code> records.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> is provided and is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (listing exceeds <code>4096</code> entries), or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> is provided and is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (listing exceeds <code>16_384</code> entries), or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -305,16 +351,16 @@ if (isAvailable()) {
 ### listSecretsSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> listSecretsSync(service?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#libsecretentry">LibsecretEntry</a>[];</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> listSecretsSync(service?: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a>): <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#libsecretentry">LibsecretEntry</a>[];</code></pre>
 
 Synchronously list stored generic secret metadata, optionally filtered by
 `service`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional service filter.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional service filter.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#libsecretentry">LibsecretEntry</a>[]</code> — Frozen array of <code>LibsecretEntry</code> records.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> is provided and is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (listing exceeds <code>4096</code> entries), or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> is provided and is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (listing exceeds <code>16_384</code> entries), or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -329,11 +375,11 @@ if (isAvailable()) {
 ### listAccounts
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> listAccounts(service: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> listAccounts(service: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]&gt;;</code></pre>
 
 Asynchronously list distinct account names stored under `service`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]&gt;</code> — Promise resolving to an array of account names.</div></div>
 
@@ -352,11 +398,11 @@ if (isAvailable()) {
 ### listAccountsSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> listAccountsSync(service: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[];</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> listAccountsSync(service: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a>): <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[];</code></pre>
 
 Synchronously list distinct account names stored under `service`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>service</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service identifier.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#libsecretlookupoptions">LibsecretLookupOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code> — Frozen array of account names.</div></div>
 
@@ -380,11 +426,26 @@ if (isAvailable()) {
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> LibsecretOptions {
   label?: <span class="vael-tok-kw">string</span>;
   collection?: <span class="vael-tok-kw">string</span>;
+  timeoutMs?: <span class="vael-tok-kw">number</span>;
 }</code></pre>
 
 Options controlling `saveSecret` / `saveSecretSync`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>label</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable label shown in keyring managers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>collection</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Target Secret Service collection alias or D-Bus path.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>label</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable label shown in keyring managers. Labels are display strings, not identifiers: spaces are allowed and <code>&quot;&quot;</code> means &quot;no label&quot;.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>collection</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Target Secret Service collection: <code>&quot;default&quot;</code>, <code>&quot;session&quot;</code>, or an explicit <code>&quot;/org/freedesktop/secrets/collection/&lt;name&gt;&quot;</code> D-Bus path. Other values throw <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>timeoutMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Per-call timeout in milliseconds driving <code>GCancellable</code> cancellation (default 5000; <code>0</code> disables the deadline). Expiry surfaces as <code>&quot;VAEL_LINUX_TIMEOUT&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
+
+### LibsecretLookupOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> LibsecretLookupOptions {
+  collection?: <span class="vael-tok-kw">string</span>;
+  timeoutMs?: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Options for collection-scoped lookup operations
+(`getSecret*` / `removeSecret*` / `listSecrets*` / `listAccounts*`),
+symmetric with the `collection` accepted by `saveSecret`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>collection</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Restrict the operation to a single collection: <code>&quot;default&quot;</code>, <code>&quot;session&quot;</code>, or an explicit <code>&quot;/org/freedesktop/secrets/collection/&lt;name&gt;&quot;</code> D-Bus path. Omit to search across all collections. Other values throw <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>timeoutMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Per-call timeout in milliseconds (default 5000; <code>0</code> disables).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
 
 ### LibsecretEntry
 

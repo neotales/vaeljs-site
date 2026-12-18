@@ -9,8 +9,11 @@ Windows Authenticode signature verification (`WinVerifyTrust` + `CryptQueryObjec
 Pure-Rust `parseVersionInfo(bytes)` and `readVersionInfo(path)` work on
 **all operating systems** (and `parseVersionInfo` works on `wasm32` as well).
 Authenticode `verifySignature` / `verifySignatureSync` is Windows-only: on
-non-Windows hosts, `isAvailable()` returns `false` and signature
-verification rejects/throws with `code: "VAEL_UNSUPPORTED_PLATFORM"`.
+non-Windows hosts, `isAvailable()` (and `canVerifySignature()`) returns
+`false` and signature verification rejects/throws with
+`code: "VAEL_UNSUPPORTED_PLATFORM"`. Note `isAvailable()` gates only
+signature verification, not this module: portable parsing works
+everywhere, so guard signature calls with `canVerifySignature()`.
 Installs no globals.
 
 <div class="vael-api-header-card">
@@ -39,9 +42,10 @@ if (isAvailable()) {
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (6)</div>
+<div class="vael-api-toc-cat">Functions (7)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#isavailable"><div class="vael-api-toc-name"><code>isAvailable</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> when running on Windows where <code>WinVerifyTrust</code> signature verification is available.</div></a>
+<a class="vael-api-toc-item" href="#isavailable"><div class="vael-api-toc-name"><code>isAvailable</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> when running on Windows where <code>WinVerifyTrust</code> signature verification is available. This gates only signature verification...</div></a>
+<a class="vael-api-toc-item" href="#canverifysignature"><div class="vael-api-toc-name"><code>canVerifySignature</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> when Authenticode signature verification (<code>verifySignature</code> / <code>verifySignatureSync</code>) is available on this host. Portable pa...</div></a>
 <a class="vael-api-toc-item" href="#parseversioninfo"><div class="vael-api-toc-name"><code>parseVersionInfo</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Pure-Rust bounded parser extracting COFF/OptionalHeader fields and <code>VS_VERSIONINFO</code> from an in-memory PE byte slice. Works on all platfor...</div></a>
 <a class="vael-api-toc-item" href="#readversioninfo"><div class="vael-api-toc-name"><code>readVersionInfo</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Asynchronously read a PE file from disk (bounded to 64 MiB) and parse its <code>VS_VERSIONINFO</code> metadata. Works on all operating systems.</div></a>
 <a class="vael-api-toc-item" href="#readversioninfosync"><div class="vael-api-toc-name"><code>readVersionInfoSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Synchronously read a PE file from disk (bounded to 64 MiB) and parse its <code>VS_VERSIONINFO</code> metadata. Works on all operating systems.</div></a>
@@ -67,7 +71,8 @@ if (isAvailable()) {
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isAvailable(): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
 Return `true` when running on Windows where `WinVerifyTrust` signature
-verification is available.
+verification is available. This gates only signature verification,
+not the portable parsers in this module.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> on Windows, <code>false</code> otherwise.</div></div>
 
@@ -77,6 +82,27 @@ verification is available.
 import { isAvailable } from "vael:win32/pe";
 
 console.log(isAvailable());
+```
+
+### canVerifySignature
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> canVerifySignature(): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Return `true` when Authenticode signature verification
+(`verifySignature` / `verifySignatureSync`) is available on this
+host. Portable parsing (`parseVersionInfo` / `readVersionInfo`)
+never depends on this; prefer this over `isAvailable()` when
+guarding signature calls specifically.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> on Windows with host bindings, <code>false</code> otherwise.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { canVerifySignature } from "vael:win32/pe";
+
+console.log(canVerifySignature());
 ```
 
 ### parseVersionInfo

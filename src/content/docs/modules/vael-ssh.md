@@ -77,8 +77,8 @@ console.log(entries.length);
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Constants (4)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#max_command_bytes"><div class="vael-api-toc-name"><code>MAX_COMMAND_BYTES</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Maximum command byte length accepted by <code>SshConnection.exec</code> and <code>SshConnection.execSync</code> (64 KiB).</div></a>
-<a class="vael-api-toc-item" href="#max_output_bytes"><div class="vael-api-toc-name"><code>MAX_OUTPUT_BYTES</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Maximum captured byte length per stream (8 MiB each for stdout and stderr). If either stream exceeds the limit, exec fails and closes the...</div></a>
+<a class="vael-api-toc-item" href="#max_command_bytes"><div class="vael-api-toc-name"><code>MAX_COMMAND_BYTES</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Maximum command byte length accepted by <code>SshConnection.exec</code> and <code>SshConnection.execSync</code> (32 KiB / 32,768 bytes). A longer command is re...</div></a>
+<a class="vael-api-toc-item" href="#max_output_bytes"><div class="vael-api-toc-name"><code>MAX_OUTPUT_BYTES</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Maximum captured byte length per stream (8 MiB each for stdout and stderr). If either stream exceeds the limit after the exec channel is...</div></a>
 <a class="vael-api-toc-item" href="#default_connect_timeout_ms"><div class="vael-api-toc-name"><code>DEFAULT_CONNECT_TIMEOUT_MS</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Default TCP/handshake connect timeout in milliseconds (<code>15_000</code>).</div></a>
 <a class="vael-api-toc-item" href="#default_exec_timeout_ms"><div class="vael-api-toc-name"><code>DEFAULT_EXEC_TIMEOUT_MS</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Default per-command execution timeout in milliseconds (<code>30_000</code>).</div></a>
 </div></div>
@@ -124,7 +124,7 @@ import { connect } from "vael:ssh";
 await using conn = await connect({
   host: "10.0.0.15",
   username: "ci",
-  hostKey: readFile("./host_ed25519.pub.bin"),
+  hostKey: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleOnlyNotARealKey comment",
   privateKey: readFile("./id_ed25519"),
   connectTimeoutMs: 5_000,
 });
@@ -183,13 +183,14 @@ console.log(conn.sftp.readDirSync("/tmp").length);
   stdout: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
   stderr: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
   status: <span class="vael-tok-kw">number</span>;
+  signal: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>;
   text(): <span class="vael-tok-kw">string</span>;
   stderrText(): <span class="vael-tok-kw">string</span>;
 }</code></pre>
 
 Result returned by `SshConnection.exec(command)` and `SshConnection.execSync(command)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>stdout</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Captured remote stdout bytes (at most <code>MAX_OUTPUT_BYTES</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>stderr</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Captured remote stderr bytes (at most <code>MAX_OUTPUT_BYTES</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></td></tr><tr><td><code>status</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Remote exit status code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>stdout</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Captured remote stdout bytes (at most <code>MAX_OUTPUT_BYTES</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>stderr</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Captured remote stderr bytes (at most <code>MAX_OUTPUT_BYTES</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></td></tr><tr><td><code>status</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Remote exit status code. <code>128</code> when the peer sent only <code>exit-signal</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>signal</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Signal name from an RFC 4254 <code>exit-signal</code> request, without a <code>SIG</code> prefix. <code>null</code> when the peer reported a normal exit status. Signal termination does not close the connection.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -198,11 +199,11 @@ Result returned by `SshConnection.exec(command)` and `SshConnection.execSync(com
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
 <pre class="vael-sig"><code>text(): <span class="vael-tok-kw">string</span>;</code></pre>
 
-Decode stdout as UTF-8, replacing malformed sequences with U+FFFD.
+Decode the stdout snapshot captured when this result was created, replacing
+malformed sequences with U+FFFD. Later mutation of `stdout` does not
+change the value. V8 and Lite both snapshot.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — if stdout is not a live, unshared Uint8Array.</li><li><code>Error</code> — if stdout exceeds <code>MAX_OUTPUT_BYTES</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -218,11 +219,11 @@ function printOutput(result: SshExecResult) {
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
 <pre class="vael-sig"><code>stderrText(): <span class="vael-tok-kw">string</span>;</code></pre>
 
-Decode stderr as UTF-8, replacing malformed sequences with U+FFFD.
+Decode the stderr snapshot captured when this result was created, replacing
+malformed sequences with U+FFFD. Later mutation of `stderr` does not
+change the value. V8 and Lite both snapshot.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — if stderr is not a live, unshared Uint8Array.</li><li><code>Error</code> — if stderr exceeds <code>MAX_OUTPUT_BYTES</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -300,7 +301,7 @@ Options accepted by `SshSftp.mkdir` and `SshSftp.mkdirSync`.
 
 Options accepted by `SshSftp.upload` and `SshSftp.uploadSync`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum bytes allowed to transfer (<code>1..=536_870_912</code>, default <code>67_108_864</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>overwrite</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether an existing remote file may be overwritten (default <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>mode</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Optional POSIX permission bits (<code>0..=0o7777</code>) applied to the remote file.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>followSymlinks</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether symbolic links are followed on the local source path (default <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum bytes allowed to transfer (<code>1..=536_870_912</code>, default <code>536_870_912</code>). An explicit lower <code>maxBytes</code> is an opt-in guard.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>overwrite</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether an existing remote file may be overwritten (default <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>mode</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Optional POSIX permission bits (<code>0..=0o7777</code>) applied to the remote file.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>followSymlinks</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether symbolic links are followed on the local source path (default <code>false</code>). This flag does not inspect the remote destination. Upload opens that path directly; SFTP v3 has no <code>O_NOFOLLOW</code> and this method does not <code>lstat</code> it.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 ### SftpDownloadOptions
 
@@ -308,11 +309,13 @@ Options accepted by `SshSftp.upload` and `SshSftp.uploadSync`.
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SftpDownloadOptions {
   maxBytes?: <span class="vael-tok-kw">number</span>;
   overwrite?: <span class="vael-tok-kw">boolean</span>;
+  mode?: <span class="vael-tok-kw">number</span>;
+  followSymlinks?: <span class="vael-tok-kw">boolean</span>;
 }</code></pre>
 
 Options accepted by `SshSftp.download` and `SshSftp.downloadSync`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum bytes allowed to transfer (<code>1..=536_870_912</code>, default <code>67_108_864</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>overwrite</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether an existing local destination file may be overwritten (default <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum bytes allowed to transfer (<code>1..=536_870_912</code>, default <code>536_870_912</code>). An explicit lower <code>maxBytes</code> is an opt-in guard.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>overwrite</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether an existing local destination file may be overwritten (default <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>mode</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>POSIX mode for the downloaded file. Rejected on non-Unix platforms. Remote symlink following is advisory because SFTP v3 has no <code>O_NOFOLLOW</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>followSymlinks</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 ### SftpTransferResult
 
@@ -331,11 +334,12 @@ Summary returned by `SshSftp.upload`, `SshSftp.uploadSync`,
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SftpReadOptions {
   maxBytes?: <span class="vael-tok-kw">number</span>;
+  followSymlinks?: <span class="vael-tok-kw">boolean</span>;
 }</code></pre>
 
 Options for in-memory SFTP reads.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Payload byte limit in <code>1..=64 MiB</code> (default 64 MiB), not a bound on total memory.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Payload byte limit in <code>1..=64 MiB</code> (default 64 MiB), not a bound on total memory.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></td></tr><tr><td><code>followSymlinks</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether a remote symbolic link is followed (default <code>false</code>, matching <code>download</code>). SFTP v3 has no <code>O_NOFOLLOW</code>; <code>false</code> is an advisory <code>lstat</code> refusal.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></td></tr></tbody></table></div>
 
 ### SftpWriteOptions
 
@@ -1012,8 +1016,11 @@ is already in flight). Calling `close()`, `closeSync()`, or exiting a
 `using` / `await using` block aborts any in-flight operation immediately.
 Always dispose connections explicitly via `await using` / `using` or
 `close()` / `closeSync()` rather than relying on garbage collection; any
-`exec` / `execSync` failure (other than pre-flight validation) or fatal
-SFTP transport/session failure closes the connection automatically.
+`exec` / `execSync` failure after a channel is opened (including mid-stream
+stdout/stderr overflow) or fatal SFTP transport/session failure closes the
+connection automatically. Pre-flight `command` length checks
+(`command.length > MAX_COMMAND_BYTES`) return `VAEL_SSH_LIMIT` and leave
+the connection open.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether this connection is closed and can no longer run commands or SFTP operations.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>sftp</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sshsftp">SshSftp</a></code></td><td>SFTP v3 client bound to this connection.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
@@ -1215,14 +1222,14 @@ Error codes reported on `SshError.code` (`name = "SshError"`).
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> SshHostTrustOptions =
   | {
       <span class="vael-tok-cmt">/**
-       * Explicit SSH-format host public-key wire blob (max 16 KiB; supports
-       * classical `ssh-ed25519`/`ssh-rsa`/`ecdsa-sha2-nistp*`, pure ML-DSA,
-       * and OpenSSH 10.6+ composite PQ `ssh-mldsa44-ed25519` /
-       * `ssh-mldsa87-p384` keys).
+       * Explicit SSH-format host public-key wire blob, an OpenSSH `.pub` line
+       * (`&quot;&lt;alg&gt; &lt;base64&gt;[ comment]&quot;`), or raw standard base64 (max 16 KiB).
+       * Certificate (`*-cert-v01@openssh.com`) and security-key (`sk-*`) host
+       * keys cannot be pinned here; use `knownHosts`.
        *
        * @since 0.0.0-alpha.0
        */</span>
-      hostKey: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+      hostKey: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>;
       <span class="vael-tok-cmt">/** Must be omitted when `hostKey` is provided. @since 0.0.0-alpha.0 */</span>
       knownHosts?: <span class="vael-tok-kw">undefined</span>;
     }
@@ -1348,7 +1355,12 @@ or SSH agent (`agent: true` and/or `agentSocket`).
   connectTimeoutMs?: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-cmt">/** Per-command execution timeout in ms (`1..=600_000`, default `30_000`). @since 0.0.0-alpha.0 */</span>
   execTimeoutMs?: <span class="vael-tok-kw">number</span>;
-  <span class="vael-tok-cmt">/** Per-operation SFTP timeout in ms (`1..=600_000`, default `60_000`). @since 0.0.0-alpha.2 */</span>
+  <span class="vael-tok-cmt">/**
+   * SFTP inactivity timeout in ms (`1..=600_000`, default `60_000`).
+   * Re-armed on transfer progress. Metadata ops also use it as a wall-clock
+   * cap from enqueue. Transfers cannot outlive `600_000` ms from enqueue.
+   * @since 0.0.0-alpha.2
+   */</span>
   sftpTimeoutMs?: <span class="vael-tok-kw">number</span>;
 } &amp; <a class="vael-type-link" href="#sshhosttrustoptions">SshHostTrustOptions</a> &amp;
   <a class="vael-type-link" href="#sshauthoptions">SshAuthOptions</a>;</code></pre>
@@ -1360,10 +1372,11 @@ Options accepted by `connect(options)` and `connectSync(options)`. Unknown keys 
 ### MAX_COMMAND_BYTES
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> MAX_COMMAND_BYTES: <span class="vael-tok-num">65536</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> MAX_COMMAND_BYTES: <span class="vael-tok-num">32768</span>;</code></pre>
 
 Maximum command byte length accepted by `SshConnection.exec` and
-`SshConnection.execSync` (64 KiB).
+`SshConnection.execSync` (32 KiB / 32,768 bytes). A longer command is
+rejected before a channel opens and leaves the connection open.
 
 ### MAX_OUTPUT_BYTES
 
@@ -1371,7 +1384,9 @@ Maximum command byte length accepted by `SshConnection.exec` and
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> MAX_OUTPUT_BYTES: <span class="vael-tok-num">8388608</span>;</code></pre>
 
 Maximum captured byte length per stream (8 MiB each for stdout and stderr).
-If either stream exceeds the limit, exec fails and closes the connection.
+If either stream exceeds the limit after the exec channel is open, exec
+fails, drops the transport, and closes the connection. A pre-flight
+`command.length > MAX_COMMAND_BYTES` rejection does not.
 
 ### DEFAULT_CONNECT_TIMEOUT_MS
 

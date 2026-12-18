@@ -31,7 +31,7 @@ console.log(resolve("."));
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (12)</div>
+<div class="vael-api-toc-cat">Functions (13)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#join"><div class="vael-api-toc-name"><code>join</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Join path segments and normalize the result.</div></a>
 <a class="vael-api-toc-item" href="#resolve"><div class="vael-api-toc-name"><code>resolve</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Resolve a sequence of paths into an absolute path.</div></a>
@@ -45,6 +45,7 @@ console.log(resolve("."));
 <a class="vael-api-toc-item" href="#isabsolute"><div class="vael-api-toc-name"><code>isAbsolute</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>path</code> is an absolute path.</div></a>
 <a class="vael-api-toc-item" href="#matchesglob"><div class="vael-api-toc-name"><code>matchesGlob</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>path</code> matches the glob <code>pattern</code>.</div></a>
 <a class="vael-api-toc-item" href="#tonamespacedpath"><div class="vael-api-toc-name"><code>toNamespacedPath</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return an equivalent namespace-prefixed path on Windows, or <code>path</code> unchanged on POSIX.</div></a>
+<a class="vael-api-toc-item" href="#_makelong"><div class="vael-api-toc-name"><code>_makeLong</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Deprecated alias of <code>toNamespacedPath</code> retained for Node compatibility.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (3)</div>
@@ -322,6 +323,25 @@ import { toNamespacedPath } from "node:path";
 console.log(toNamespacedPath("/var/tmp/file.txt"));
 ```
 
+### _makeLong
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> _makeLong(path: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Deprecated alias of `toNamespacedPath` retained for Node compatibility.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path string to convert.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Namespace-prefixed path on Windows, or <code>path</code> on POSIX.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { _makeLong } from "node:path";
+
+console.log(_makeLong("/var/tmp/file.txt"));
+```
+
 ## Interfaces
 
 ### ParsedPath
@@ -337,7 +357,7 @@ console.log(toNamespacedPath("/var/tmp/file.txt"));
 
 Parsed components returned by `parse(path)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>root</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Root of the path such as <code>&quot;/&quot;</code> or <code>&quot;C:\\&quot;</code> (or <code>&quot;&quot;</code> for relative paths).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>dir</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Directory portion of the path without trailing separator (except root).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>base</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Final path component including file extension (for example <code>&quot;file.txt&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>ext</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>File extension including leading dot (for example <code>&quot;.txt&quot;</code>), or <code>&quot;&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Final path component without its extension (for example <code>&quot;file&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>root</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Root of the path such as <code>&quot;/&quot;</code> or <code>&quot;C:\\&quot;</code> (or <code>&quot;&quot;</code> for relative paths).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>dir</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Directory portion of the path (a separator run immediately before the final component is preserved).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>base</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Final path component including file extension (for example <code>&quot;file.txt&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>ext</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>File extension including leading dot (for example <code>&quot;.txt&quot;</code>), or <code>&quot;&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Final path component without its extension (for example <code>&quot;file&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 ### FormatInputPathObject
 
@@ -372,6 +392,7 @@ Input object accepted by `format(pathObject)`.
   isAbsolute(path: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span>;
   matchesGlob(path: <span class="vael-tok-kw">string</span>, pattern: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span>;
   toNamespacedPath(path: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;
+  _makeLong(path: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;
   <span class="vael-tok-kw">readonly</span> posix: <a class="vael-type-link" href="#platformpath">PlatformPath</a>;
   <span class="vael-tok-kw">readonly</span> win32: <a class="vael-type-link" href="#platformpath">PlatformPath</a>;
 }</code></pre>
@@ -644,6 +665,25 @@ import path, { type PlatformPath } from "node:path";
 
 const p: PlatformPath = path;
 console.log(p.toNamespacedPath("/tmp/file.txt"));
+```
+
+#### PlatformPath._makeLong
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>_makeLong(path: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Deprecated alias of `toNamespacedPath` retained for Node compatibility.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path string to convert.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Namespace-prefixed path on Windows, or <code>path</code> on POSIX.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import path from "node:path";
+
+console.log(path._makeLong("/tmp/file.txt"));
 ```
 
 ## Constants

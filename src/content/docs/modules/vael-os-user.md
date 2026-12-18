@@ -33,12 +33,16 @@ console.log(lookup(me.username)?.username, lookupGroup("root"));
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (5)</div>
+<div class="vael-api-toc-cat">Functions (9)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#current"><div class="vael-api-toc-name"><code>current</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return the current effective OS user as a frozen <code>OsUser</code> record.</div></a>
 <a class="vael-api-toc-item" href="#lookup"><div class="vael-api-toc-name"><code>lookup</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Look up a user account by username, numeric UID (Unix), or SID / <code>DOMAIN\user</code> (Windows).</div></a>
 <a class="vael-api-toc-item" href="#lookupgroup"><div class="vael-api-toc-name"><code>lookupGroup</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Look up a group by group name, numeric GID (Unix), or SID / <code>DOMAIN\group</code> (Windows).</div></a>
 <a class="vael-api-toc-item" href="#groups"><div class="vael-api-toc-name"><code>groups</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return the primary and supplementary groups for the current effective user or the specified <code>username</code>.</div></a>
+<a class="vael-api-toc-item" href="#currentasync"><div class="vael-api-toc-name"><code>currentAsync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Off-thread variant of current. NSS lookups do not run on the JS thread.</div></a>
+<a class="vael-api-toc-item" href="#lookupasync"><div class="vael-api-toc-name"><code>lookupAsync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Off-thread variant of lookup. Windows numeric ids return null; use a name or SID.</div></a>
+<a class="vael-api-toc-item" href="#lookupgroupasync"><div class="vael-api-toc-name"><code>lookupGroupAsync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Off-thread variant of lookupGroup.</div></a>
+<a class="vael-api-toc-item" href="#groupsasync"><div class="vael-api-toc-name"><code>groupsAsync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Off-thread variant of groups. Returns OsGroup records, not the number[] from vael:unix/user.groups.</div></a>
 <a class="vael-api-toc-item" href="#iselevated"><div class="vael-api-toc-name"><code>isElevated</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> when the caller is running with elevated privileges (<code>geteuid() === 0</code> on Unix; <code>TokenElevation</code> on Windows).</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -145,6 +149,77 @@ import { groups } from "vael:os/user";
 for (const grp of groups()) {
   console.log(grp.name);
 }
+```
+
+### currentAsync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> currentAsync(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#osuser">OsUser</a>&gt;;</code></pre>
+
+Off-thread variant of current. NSS lookups do not run on the JS thread.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#osuser">OsUser</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { currentAsync } from "vael:os/user";
+console.log((await currentAsync()).username);
+```
+
+### lookupAsync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> lookupAsync(nameOrId: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#osuser">OsUser</a> | <span class="vael-tok-kw">null</span>&gt;;</code></pre>
+
+Off-thread variant of lookup. Windows numeric ids return null; use a name or SID.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>nameOrId</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#osuser">OsUser</a> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { lookupAsync } from "vael:os/user";
+console.log(await lookupAsync("root"));
+```
+
+### lookupGroupAsync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> lookupGroupAsync(nameOrId: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#osgroup">OsGroup</a> | <span class="vael-tok-kw">null</span>&gt;;</code></pre>
+
+Off-thread variant of lookupGroup.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>nameOrId</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#osgroup">OsGroup</a> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { lookupGroupAsync } from "vael:os/user";
+console.log(await lookupGroupAsync("wheel"));
+```
+
+### groupsAsync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> groupsAsync(username?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#osgroup">OsGroup</a>[]&gt;;</code></pre>
+
+Off-thread variant of groups. Returns OsGroup records, not the number[]
+from vael:unix/user.groups.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>username</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#osgroup">OsGroup</a>[]&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { groupsAsync } from "vael:os/user";
+console.log((await groupsAsync()).length);
 ```
 
 ### isElevated

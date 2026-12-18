@@ -49,7 +49,7 @@ vjs [KEY=VALUE...] [options] --eval=<code>
 ```
 
 ```sh
-vjs MY_VAR="test" -e "import { get } from 'vael:env'; console.log(get('MY_VAR'));"
+vjs MY_VAR="test" -e "import { get } from 'vael:os/env'; console.log(get('MY_VAR'));"
 ```
 
 - The code is loaded as `[eval].vts` in the working directory, so erasable TypeScript annotations run. Relative imports and `vael.jsonc` / `package.json` discovery start there.

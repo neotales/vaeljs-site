@@ -98,7 +98,7 @@ console.log(res.status, res.json());
 <a class="vael-api-toc-item" href="#headersinit"><div class="vael-api-toc-name"><code>HeadersInit</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">HTTP header collection input: either a plain object or ordered <code>[name, value]</code> pairs.</div></a>
 <a class="vael-api-toc-item" href="#redirectstatus"><div class="vael-api-toc-name"><code>RedirectStatus</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Supported HTTP redirect status codes.</div></a>
 <a class="vael-api-toc-item" href="#samesitepolicy"><div class="vael-api-toc-name"><code>SameSitePolicy</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc"><code>Set-Cookie</code> <code>SameSite</code> policy attribute.</div></a>
-<a class="vael-api-toc-item" href="#handler"><div class="vael-api-toc-name"><code>Handler</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Pure HTTP handler returning an <code>HttpResponse</code> (synchronously or as a <code>Promise</code>).</div></a>
+<a class="vael-api-toc-item" href="#handler"><div class="vael-api-toc-name"><code>Handler</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">HTTP handler returning an <code>HttpResponse</code> or a Web <code>Response</code> (synchronously or as a <code>Promise</code>).</div></a>
 <a class="vael-api-toc-item" href="#middleware"><div class="vael-api-toc-name"><code>Middleware</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Composable middleware wrapping a downstream <code>Handler</code>.</div></a>
 </div></div>
 </div>
@@ -146,7 +146,7 @@ Create an immutable `HttpResponse`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable <code>HttpResponse</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid status code or unsafe header values.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>init</code> is not an object or <code>body</code> is not a string, <code>Uint8Array</code>, or <code>null</code>.</li><li><code>RangeError</code> — when <code>status</code> is not an integer between <code>100</code> and <code>599</code> or is <code>1xx</code>.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_INVALID_HEADER&quot;</code>) when a header name or value fails validation.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -171,7 +171,7 @@ Create an immutable JSON `HttpResponse` (`content-type: application/json; charse
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable JSON <code>HttpResponse</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — if <code>data</code> is not JSON-serializable (<code>undefined</code>, cycles, <code>BigInt</code>) or <code>init</code> is invalid.</li><li><code>RangeError</code> — when <code>init.status</code> is outside <code>100..=599</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — if <code>data</code> is not JSON-serializable (<code>undefined</code>, cycles, <code>BigInt</code>, functions) or <code>init</code> is not an object.</li><li><code>RangeError</code> — when <code>init.status</code> is not an integer between <code>100</code> and <code>599</code> or is <code>1xx</code>.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_INVALID_HEADER&quot;</code>) when a header name or value fails validation.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -193,7 +193,7 @@ Create an immutable HTML `HttpResponse` (`content-type: text/html; charset=utf-8
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable HTML <code>HttpResponse</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>body</code> is not a string or <code>init</code> is invalid.</li><li><code>RangeError</code> — when <code>init.status</code> is outside <code>100..=599</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>body</code> is not a string or <code>init</code> is invalid.</li><li><code>RangeError</code> — when <code>init.status</code> is outside <code>200..=599</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -215,7 +215,7 @@ Create an immutable plain-text `HttpResponse` (`content-type: text/plain; charse
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable plain-text <code>HttpResponse</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>body</code> is not a string or <code>init</code> is invalid.</li><li><code>RangeError</code> — when <code>init.status</code> is outside <code>100..=599</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>body</code> is not a string or <code>init</code> is invalid.</li><li><code>RangeError</code> — when <code>init.status</code> is outside <code>200..=599</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -237,7 +237,7 @@ Create an immutable redirect `HttpResponse` (default `302`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable redirect <code>HttpResponse</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid status code or unsafe <code>location</code>.</li><li><code>RangeError</code> — when <code>status</code> is not <code>301</code>, <code>302</code>, <code>303</code>, <code>307</code>, or <code>308</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>location</code> is not a non-empty string.</li><li><code>RangeError</code> — when <code>status</code> is not <code>301</code>, <code>302</code>, <code>303</code>, <code>307</code>, or <code>308</code>.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_INVALID_HEADER&quot;</code>) when <code>location</code> contains forbidden header bytes.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -255,11 +255,11 @@ console.log(res.status, res.header("location"));
 
 Create an immutable `204 No Content` `HttpResponse`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>init</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#responseinit">ResponseInit</a></code></td><td>Optional status/headers overrides (defaults to status <code>204</code>).</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>init</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#responseinit">ResponseInit</a></code></td><td>Optional headers and status override (<code>204</code>, <code>205</code>, or <code>304</code>; default <code>204</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — Immutable empty <code>HttpResponse</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>init</code> is invalid.</li><li><code>RangeError</code> — when <code>init.status</code> is outside <code>100..=599</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>init</code> is not an object.</li><li><code>RangeError</code> — when <code>init.status</code> is not <code>204</code>, <code>205</code>, or <code>304</code>.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_INVALID_HEADER&quot;</code>) when a header name or value fails validation.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -281,7 +281,7 @@ Return a new `HttpResponse` with an RFC 6265 / CRLF-safe `Set-Cookie` header app
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code> — New <code>HttpResponse</code> with the <code>Set-Cookie</code> header appended.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when cookie name, value, or attributes fail validation.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>res</code> is not an <code>HttpResponse</code>, or cookie options, name, value, or attribute types are invalid.</li><li><code>RangeError</code> — when <code>maxAge</code> is not a finite integer.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_INVALID_COOKIE&quot;</code>) when the cookie name, value, or attributes fail RFC 6265 validation.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -308,7 +308,7 @@ Construct an `HttpError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httperror-1">HttpError</a></code> — New <code>HttpError</code> instance.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when <code>status</code> is not an integer between <code>100</code> and <code>599</code>.</li><li><code>TypeError</code> — when <code>code</code> is supplied and not a string.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when <code>status</code> is not an integer between <code>400</code> and <code>599</code>.</li><li><code>TypeError</code> — when <code>code</code> is supplied and not a string.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -580,7 +580,7 @@ Start a live HTTP/1.1 server backed by `hyper` and `tokio::net::TcpListener`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>serve(options, handlerOrMux)</code></div><p>Start a live HTTP/1.1 server backed by <code>hyper</code> and <code>tokio::net::TcpListener</code> with explicit options.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#serveoptions">ServeOptions</a></code></td><td>Server bind host, port, body limit, and optional abort signal.</td></tr><tr><td><code>handlerOrMux</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#handler">Handler</a> | <a class="vael-type-link" href="#servemux">ServeMux</a></code></td><td>Request handler function or <code>ServeMux</code> router instance.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#server">Server</a></code> — Running <code>Server</code> handle.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid handler/router.<br><br>on invalid options or handler/router.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_BIND&quot;</code>, <code>&quot;VAEL_HTTP_LIMIT&quot;</code>, <code>&quot;VAEL_HTTP_NO_EXECUTOR&quot;</code>) on bind or runtime failure.</li><li><code>RangeError</code> — when <code>port</code> or <code>maxBodyBytes</code> is out of range.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid handler/router.<br><br>on invalid options or handler/router.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_BIND&quot;</code>, <code>&quot;VAEL_HTTP_LIMIT&quot;</code>, <code>&quot;VAEL_HTTP_NO_EXECUTOR&quot;</code>) on bind or runtime failure.</li><li><code>RangeError</code> — when <code>port</code>, <code>maxBodyBytes</code>, <code>maxAggregateBodyBytes</code>, <code>writeTimeoutMs</code>, or <code>shutdownTimeoutMs</code> is out of range.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -636,7 +636,7 @@ Format and validate an RFC 6265 / CRLF-safe `Set-Cookie` header value.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Formatted <code>Set-Cookie</code> header string.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when cookie name, value, or attributes fail validation.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when cookie options, name, value, or attribute types are invalid.</li><li><code>RangeError</code> — when <code>maxAge</code> is not a finite integer.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_INVALID_COOKIE&quot;</code>) when the cookie name, value, or attributes fail RFC 6265 validation.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -659,6 +659,7 @@ console.log(header);
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> HttpRequest {
+  private <span class="vael-tok-kw">constructor</span>();
   <span class="vael-tok-kw">readonly</span> method: <span class="vael-tok-kw">string</span>;
   <span class="vael-tok-kw">readonly</span> url: <span class="vael-tok-kw">string</span>;
   <span class="vael-tok-kw">readonly</span> path: <span class="vael-tok-kw">string</span>;
@@ -668,6 +669,7 @@ console.log(header);
   <span class="vael-tok-kw">readonly</span> cookies: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;&gt;;
   <span class="vael-tok-kw">readonly</span> remoteAddr: <span class="vael-tok-kw">string</span>;
   header(name: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span>;
+  headerValues(name: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[];
   param(name: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span>;
   bodyBytes(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
   text(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;;
@@ -677,7 +679,10 @@ console.log(header);
 
 Immutable incoming HTTP request passed to handlers and middleware.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>method</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Uppercase HTTP request method (for example <code>&quot;GET&quot;</code> or <code>&quot;POST&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>url</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Raw request URL or path+query string.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>path</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Normalized request pathname without query string.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>query</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#queryparams">QueryParams</a></code></td><td>Parsed read-only URL query parameters.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;&gt;</code></td><td>Lowercased frozen header map.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>params</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;&gt;</code></td><td>Matched route path parameters (for example <code>{ id: &quot;42&quot; }</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>cookies</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;&gt;</code></td><td>Parsed request <code>Cookie</code> header map.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>remoteAddr</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote peer address string (for example <code>&quot;127.0.0.1:54321&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-sublabel">Constructor</div>
+<pre class="vael-sig"><code>private <span class="vael-tok-kw">constructor</span>();</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>method</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Uppercase HTTP request method (for example <code>&quot;GET&quot;</code> or <code>&quot;POST&quot;</code>). Live and <code>.fetch()</code> requests are uppercased.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>url</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Raw request URL or path+query string.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>path</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Normalized request pathname without query string.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>query</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#queryparams">QueryParams</a></code></td><td>Parsed read-only URL query parameters.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;&gt;</code></td><td>Lowercased frozen header map.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>params</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;&gt;</code></td><td>Matched route path parameters (for example <code>{ id: &quot;42&quot; }</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>cookies</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;&gt;</code></td><td>Parsed request <code>Cookie</code> header map.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>remoteAddr</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Remote peer address string (for example <code>&quot;127.0.0.1:54321&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -701,6 +706,28 @@ const router = createRouter();
 router.get("/ua", (req) => text(req.header("User-Agent") ?? "unknown"));
 const res = await router.fetch("/ua", { headers: { "user-agent": "vael-test" } });
 console.log(res.text()); // "vael-test"
+```
+
+#### HttpRequest.headerValues
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>headerValues(name: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[];</code></pre>
+
+All values for a request header, including duplicates.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Header field name.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code> — Values in arrival order. Empty when the header is absent.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter, text } from "vael:http";
+
+const router = createRouter();
+router.get("/echo", (req) => text(req.headerValues("x-trace").join(",")));
+const res = await router.fetch("/echo", { headers: [["x-trace", "a"], ["x-trace", "b"]] });
+console.log(res.text());
 ```
 
 #### HttpRequest.param
@@ -817,11 +844,14 @@ router.post("/login", async (req) => {
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> HttpResponse {
+  private <span class="vael-tok-kw">constructor</span>();
   <span class="vael-tok-kw">readonly</span> status: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> headers: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;&gt;;
   <span class="vael-tok-kw">readonly</span> body: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
   header(name: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span>;
   headerValues(name: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>[];
+  withHeader(name: <span class="vael-tok-kw">string</span>, value: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#httpresponse">HttpResponse</a>;
+  withHeaders(headers: <a class="vael-type-link" href="#headersinit">HeadersInit</a>): <a class="vael-type-link" href="#httpresponse">HttpResponse</a>;
   bytes(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
   text(): <span class="vael-tok-kw">string</span>;
   json&lt;T = <span class="vael-tok-kw">unknown</span>&gt;(): T;
@@ -829,7 +859,10 @@ router.post("/login", async (req) => {
 
 Immutable HTTP response descriptor returned by handlers and response builders.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>status</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HTTP status code (<code>100..=599</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;&gt;</code></td><td>Lowercased frozen response header map.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>body</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Immutable response body bytes.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-sublabel">Constructor</div>
+<pre class="vael-sig"><code>private <span class="vael-tok-kw">constructor</span>();</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>status</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HTTP status code (<code>200..=599</code>; 1xx is rejected).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;&gt;</code></td><td>Lowercased frozen response header map.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>body</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Immutable response body bytes.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -872,6 +905,46 @@ import { noContent, setCookie } from "vael:http";
 let res = setCookie(noContent(), { name: "sid", value: "abc", httpOnly: true });
 res = setCookie(res, { name: "theme", value: "dark" });
 console.log(res.headerValues("set-cookie").length); // 2
+```
+
+#### HttpResponse.withHeader
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>withHeader(name: <span class="vael-tok-kw">string</span>, value: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#httpresponse">HttpResponse</a>;</code></pre>
+
+Return a new response with one extra header and the same body buffer.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { text } from "vael:http";
+
+const res = text("ok").withHeader("x-trace", "1");
+console.log(res.header("x-trace"));
+```
+
+#### HttpResponse.withHeaders
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>withHeaders(headers: <a class="vael-type-link" href="#headersinit">HeadersInit</a>): <a class="vael-type-link" href="#httpresponse">HttpResponse</a>;</code></pre>
+
+Return a new response with extra headers and the same body buffer.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>headers</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#headersinit">HeadersInit</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#httpresponse">HttpResponse</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { text } from "vael:http";
+
+const res = text("ok").withHeaders({ "x-trace": "1" });
+console.log(res.header("x-trace"));
 ```
 
 #### HttpResponse.bytes
@@ -957,7 +1030,7 @@ Construct an `HttpError`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>status</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HTTP status code.</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional error message.</td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional machine-readable error code.</td></tr><tr><td><code>details</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Optional structured error details.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when <code>status</code> is not an integer between <code>100</code> and <code>599</code>.</li><li><code>TypeError</code> — when <code>code</code> is supplied and not a string.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when <code>status</code> is not an integer between <code>400</code> and <code>599</code>.</li><li><code>TypeError</code> — when <code>code</code> is supplied and not a string.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -985,6 +1058,8 @@ throw new HttpError(422, "Invalid payload", "VALIDATION_FAILED", {
   use(...middlewares: <a class="vael-type-link" href="#middleware">Middleware</a>[]): <a class="vael-type-link" href="#servemux">ServeMux</a>;
   group(prefix: <span class="vael-tok-kw">string</span>, fn: (sub: <a class="vael-type-link" href="#servemux">ServeMux</a>) =&gt; <span class="vael-tok-kw">void</span>): <a class="vael-type-link" href="#servemux">ServeMux</a>;
   <span class="vael-tok-kw">static</span>(urlPrefix: <span class="vael-tok-kw">string</span>, rootDir: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#staticoptions">StaticOptions</a>): <a class="vael-type-link" href="#servemux">ServeMux</a>;
+  close(): <span class="vael-tok-kw">void</span>;
+  [Symbol.dispose](): <span class="vael-tok-kw">void</span>;
   fetch(input: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#fetchinput">FetchInput</a>, init?: <a class="vael-type-link" href="#fetchinit">FetchInit</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#httpresponse">HttpResponse</a>&gt;;
 }</code></pre>
 
@@ -1018,7 +1093,7 @@ Register a Go 1.22+ pattern (`"GET /users/{id}"`, `"/files/{path...}"`, etc.).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#servemux">ServeMux</a></code> — <code>this</code> for chaining.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>pattern</code> is invalid or conflicts with an existing route.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>pattern</code> is not a string or <code>handler</code> is not a function.</li><li><code>Error</code> — (<code>&quot;VAEL_HTTP_INVALID_PATTERN&quot;</code>, <code>&quot;VAEL_HTTP_ROUTE_CONFLICT&quot;</code>, <code>&quot;VAEL_HTTP_ROUTE_LIMIT_EXCEEDED&quot;</code>, <code>&quot;VAEL_HTTP_CLOSED&quot;</code>) when the pattern is invalid, conflicts, exceeds the route limit, or the router is closed.<br><br>when called on a closed route group.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1213,6 +1288,46 @@ import { createRouter } from "vael:http";
 
 const router = createRouter();
 router.static("/downloads", "./files", { index: null });
+```
+
+#### ServeMux.close
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>close(): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Release the router's native slot. Idempotent.
+
+Abandoned muxes are also closed by a `FinalizationRegistry` backstop.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter } from "vael:http";
+
+const router = createRouter();
+router.close();
+```
+
+#### ServeMux.[Symbol.dispose]
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>[Symbol.dispose](): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Sync disposal hook delegating to `close()`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createRouter } from "vael:http";
+
+{
+  using router = createRouter();
+  router.get("/", () => undefined as never);
+}
 ```
 
 #### ServeMux.fetch
@@ -1534,7 +1649,7 @@ function detach(signal: AbortSignalLike, onAbort: () => void) {
 
 Options accepted by `response`, `json`, `html`, `text`, and `noContent`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>status</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HTTP status code (<code>100..=599</code>, default <code>200</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#headersinit">HeadersInit</a></code></td><td>HTTP response headers, validated against RFC 9110 and CRLF-safe rules.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>status</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HTTP status code (<code>200..=599</code>, default <code>200</code>; informational <code>1xx</code> is rejected).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#headersinit">HeadersInit</a></code></td><td>HTTP response headers, validated against RFC 9110 and CRLF-safe rules.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 ### SetCookieOptions
 
@@ -1552,7 +1667,7 @@ Options accepted by `response`, `json`, `html`, `text`, and `noContent`.
 
 Options accepted by `setCookie` and `formatSetCookie`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Cookie name (RFC 6265 token, no whitespace or separators).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>value</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Cookie value (CRLF-free).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>path</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional <code>Path</code> cookie attribute.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>domain</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional <code>Domain</code> cookie attribute.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>maxAge</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Optional <code>Max-Age</code> attribute in whole seconds.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>httpOnly</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether to include the <code>HttpOnly</code> attribute.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>secure</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether to include the <code>Secure</code> attribute.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>sameSite</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#samesitepolicy">SameSitePolicy</a></code></td><td>Optional <code>SameSite</code> attribute (<code>&quot;Lax&quot;</code>, <code>&quot;Strict&quot;</code>, or <code>&quot;None&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Cookie name (RFC 6265 token, no whitespace or separators).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>value</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Cookie value (CRLF-free).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>path</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional <code>Path</code> cookie attribute.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>domain</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional <code>Domain</code> cookie attribute.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>maxAge</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Optional <code>Max-Age</code> attribute in whole seconds.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>httpOnly</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether to include the <code>HttpOnly</code> attribute (default <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>secure</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether to include the <code>Secure</code> attribute (default <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>sameSite</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#samesitepolicy">SameSitePolicy</a></code></td><td>Optional <code>SameSite</code> attribute (<code>&quot;Lax&quot;</code>, <code>&quot;Strict&quot;</code>, or <code>&quot;None&quot;</code>; default <code>&quot;Lax&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 ### RequestContext
 
@@ -1572,11 +1687,12 @@ Per-request context passed alongside `HttpRequest` to handlers and middleware.
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> StaticOptions {
   index?: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>;
+  dotfiles?: <span class="vael-tok-kw">boolean</span>;
 }</code></pre>
 
 Options accepted by `ServeMux.static(urlPrefix, rootDir, options)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>index</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Directory index filename (default <code>&quot;index.html&quot;</code>, or <code>null</code> to disable directory index).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>index</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Directory index filename (default <code>&quot;index.html&quot;</code>, or <code>null</code> to disable directory index).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>dotfiles</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether dotfile path components (names starting with <code>.</code>) may be served. Default <code>false</code>; when false every component, including the index file, must be non-dotfile, and symlinks/reparse points are always refused.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.20</span></td></tr></tbody></table></div>
 
 ### FetchInput
 
@@ -1587,11 +1703,13 @@ Options accepted by `ServeMux.static(urlPrefix, rootDir, options)`.
   headers?: <a class="vael-type-link" href="#headersinit">HeadersInit</a>;
   body?: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>;
   remoteAddr?: <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">readonly</span> timeoutMs?: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> signal?: AbortSignal;
 }</code></pre>
 
 Request input accepted by `ServeMux.fetch(input, init)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>url</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Request URL or path+query string.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>method</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>HTTP method (default <code>&quot;GET&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#headersinit">HeadersInit</a></code></td><td>Request headers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>body</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span></code></td><td>Request body string, bytes, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>remoteAddr</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Synthetic remote address string for testing.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>url</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Request URL or path+query string.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>method</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>HTTP method (default <code>&quot;GET&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#headersinit">HeadersInit</a></code></td><td>Request headers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>body</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span></code></td><td>Request body string, bytes, or <code>null</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>remoteAddr</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Synthetic remote address string for testing.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>timeoutMs</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Overall deadline for the dispatch, in milliseconds: an integer between <code>1</code> and <code>600000</code>. Default <code>30000</code> (30s), the read timeout applied to streaming response bodies. The deadline is absolute from the start of the call (handler and middleware time counts against it, never added back); expiry rejects the returned promise with a <code>RangeError</code> and cancels any in-flight body read.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>signal</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">AbortSignal</code></td><td><code>AbortSignal</code> cancelling the dispatch: aborting rejects the returned promise and cancels any in-flight streaming body read instead of leaving the call pending.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 ### FetchInit
 
@@ -1601,11 +1719,13 @@ Request input accepted by `ServeMux.fetch(input, init)`.
   headers?: <a class="vael-type-link" href="#headersinit">HeadersInit</a>;
   body?: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>;
   remoteAddr?: <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">readonly</span> timeoutMs?: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> signal?: AbortSignal;
 }</code></pre>
 
 Request init overrides accepted by `ServeMux.fetch(input, init)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>method</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>HTTP method override (default <code>&quot;GET&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#headersinit">HeadersInit</a></code></td><td>Request headers override.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>body</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span></code></td><td>Request body override.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>remoteAddr</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Synthetic remote address override.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>method</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>HTTP method override (default <code>&quot;GET&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>headers</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#headersinit">HeadersInit</a></code></td><td>Request headers override.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>body</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span></code></td><td>Request body override.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>remoteAddr</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Synthetic remote address override.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>timeoutMs</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Overall dispatch deadline in milliseconds: an integer between <code>1</code> and <code>600000</code>, absolute from the start of the call (default <code>30000</code>, the streaming read timeout). Expiry rejects with a <code>RangeError</code> and cancels any in-flight body read. Overrides <code>FetchInput.timeoutMs</code> when both are supplied.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>signal</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">AbortSignal</code></td><td><code>AbortSignal</code> cancelling the dispatch: aborting rejects the returned promise and cancels any in-flight streaming body read. Overrides <code>FetchInput.signal</code> when both are supplied.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 ### RecoverOptions
 
@@ -1649,12 +1769,12 @@ Structured request log record passed to `logger({ sink })`.
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> LoggerOptions {
-  sink?: (entry: <a class="vael-type-link" href="#logentry">LogEntry</a>) =&gt; <span class="vael-tok-kw">void</span>;
+  sink?: (entry: <a class="vael-type-link" href="#logentry">LogEntry</a>, line: <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">void</span>;
 }</code></pre>
 
 Options accepted by `logger()`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>sink</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(entry: <a class="vael-type-link" href="#logentry">LogEntry</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Custom sink receiving each <code>LogEntry</code> (defaults to <code>console.log</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>sink</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(entry: <a class="vael-type-link" href="#logentry">LogEntry</a>, line: <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Custom sink receiving each <code>LogEntry</code> and its sanitized log line (defaults to <code>console.info</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 ### SecurityHeadersOptions
 
@@ -1693,11 +1813,29 @@ Options accepted by `cors()`.
   port?: <span class="vael-tok-kw">number</span>;
   maxBodyBytes?: <span class="vael-tok-kw">number</span>;
   signal?: <a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a>;
+  maxAggregateBodyBytes?: <span class="vael-tok-kw">number</span>;
+  writeTimeoutMs?: <span class="vael-tok-kw">number</span>;
+  shutdownTimeoutMs?: <span class="vael-tok-kw">number</span>;
+  onError?: (
+      error: <span class="vael-tok-kw">unknown</span>,
+      req?: <a class="vael-type-link" href="#httprequest">HttpRequest</a>,
+    ) =&gt;
+      | <a class="vael-type-link" href="#httpresponse">HttpResponse</a>
+      | Response
+      | <span class="vael-tok-kw">void</span>
+      | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#httpresponse">HttpResponse</a> | Response | <span class="vael-tok-kw">void</span>&gt;;
 }</code></pre>
 
 Options accepted by `serve(options, handlerOrMux)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>host</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Bind host IP or hostname (default <code>&quot;127.0.0.1&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>port</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Bind port (<code>0..=65535</code>, default <code>8080</code>; <code>0</code> selects an ephemeral OS port).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>maxBodyBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum accepted request body size in bytes (default <code>10 MiB</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>signal</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a></code></td><td>Optional abort signal that closes the server when aborted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>host</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Bind host IP or hostname (default <code>&quot;127.0.0.1&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>port</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Bind port (<code>0..=65535</code>, default <code>8080</code>; <code>0</code> selects an ephemeral OS port).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>maxBodyBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum accepted request body size in bytes (default <code>10 MiB</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>signal</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a></code></td><td>Optional abort signal that closes the server when aborted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>maxAggregateBodyBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Aggregate in-flight request-body budget in bytes. Default 64 MiB. Maximum 256 MiB. Exhaustion fails the request with 503.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.20</span></td></tr><tr><td><code>writeTimeoutMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Response write stall deadline in milliseconds. Default 30000. Maximum 600000.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.20</span></td></tr><tr><td><code>shutdownTimeoutMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Bound for <code>close()</code> / <code>finished</code> handler drain. Default 5000.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.20</span></td></tr><tr><td><code>onError</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(
+      error: <span class="vael-tok-kw">unknown</span>,
+      req?: <a class="vael-type-link" href="#httprequest">HttpRequest</a>,
+    ) =&gt;
+      | <a class="vael-type-link" href="#httpresponse">HttpResponse</a>
+      | Response
+      | <span class="vael-tok-kw">void</span>
+      | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#httpresponse">HttpResponse</a> | Response | <span class="vael-tok-kw">void</span>&gt;</code></td><td>Observes unexpected handler failures (expected <code>HttpError</code>s are mapped directly and do not invoke this hook). May return an <code>HttpResponse</code> or Web <code>Response</code> replacement.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.20</span></td></tr></tbody></table></div>
 
 ### Server
 
@@ -1781,9 +1919,16 @@ Supported HTTP redirect status codes.
 ### Handler
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> Handler = (req: <a class="vael-type-link" href="#httprequest">HttpRequest</a>, ctx: <a class="vael-type-link" href="#requestcontext">RequestContext</a>) =&gt; <a class="vael-type-link" href="#httpresponse">HttpResponse</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#httpresponse">HttpResponse</a>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> Handler = (
+  req: <a class="vael-type-link" href="#httprequest">HttpRequest</a>,
+  ctx: <a class="vael-type-link" href="#requestcontext">RequestContext</a>,
+) =&gt; <a class="vael-type-link" href="#httpresponse">HttpResponse</a> | Response | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#httpresponse">HttpResponse</a> | Response&gt;;</code></pre>
 
-Pure HTTP handler returning an `HttpResponse` (synchronously or as a `Promise`).
+HTTP handler returning an `HttpResponse` or a Web `Response` (synchronously or as a `Promise`).
+
+Returning a Web `Response` converts it into an immutable `HttpResponse`;
+opaque/network-error responses with `status === 0` and non-empty bodies on
+`204`, `205`, or `304` are rejected.
 
 ### Middleware
 

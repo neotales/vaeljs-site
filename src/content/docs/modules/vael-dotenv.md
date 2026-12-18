@@ -1,10 +1,10 @@
 ---
 title: "vael:dotenv"
-description: "Pure, zero-I/O dotenv parsing, source-preserving `DotenvDocument` construction and editing, expansion, and `vael:env` loading."
+description: "Pure, zero-I/O dotenv parsing, source-preserving `DotenvDocument` construction and editing, expansion, and `vael:os/env` loading."
 ---
 
 Pure, zero-I/O dotenv parsing, source-preserving `DotenvDocument` construction and
-editing, expansion, and `vael:env` loading.
+editing, expansion, and `vael:os/env` loading.
 
 Available identically in `vjs` (`vaeljs`), `vjs-lite` (`vaeljs-lite`), and
 `wasm32`.
@@ -38,12 +38,12 @@ load("APP_GREETING=hi\nAPP_BANNER=${APP_GREETING}_world\n");
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (6)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#parse"><div class="vael-api-toc-name"><code>parse</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Parse dotenv <code>content</code> into a plain key-value record without interpolation or I/O.</div></a>
+<a class="vael-api-toc-item" href="#parse"><div class="vael-api-toc-name"><code>parse</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Parse dotenv <code>content</code> into a plain key-value record without interpolation or I/O. A leading UTF-8 BOM is ignored, and an unquoted <code>#</code> st...</div></a>
 <a class="vael-api-toc-item" href="#parsedocument"><div class="vael-api-toc-name"><code>parseDocument</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Parse dotenv <code>content</code> into a source-preserving <code>DotenvDocument</code>.</div></a>
 <a class="vael-api-toc-item" href="#stringify"><div class="vael-api-toc-name"><code>stringify</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Serialize a key-value record or <code>DotenvDocument</code> into dotenv text.</div></a>
 <a class="vael-api-toc-item" href="#stringifydocument"><div class="vael-api-toc-name"><code>stringifyDocument</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Serialize a <code>DotenvDocument</code> into dotenv text.</div></a>
-<a class="vael-api-toc-item" href="#expand"><div class="vael-api-toc-name"><code>expand</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Expand interpolated variables in <code>data</code> against <code>data</code> and <code>vael:env</code> without mutating the host environment unless <code>:=</code> / <code>=</code> explicitly...</div></a>
-<a class="vael-api-toc-item" href="#load"><div class="vael-api-toc-name"><code>load</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Parse (if string), expand (unless <code>expand: false</code>), and load variables into <code>vael:env</code>, respecting <code>override</code> (default <code>false</code>).</div></a>
+<a class="vael-api-toc-item" href="#expand"><div class="vael-api-toc-name"><code>expand</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Expand interpolated variables in <code>data</code> against <code>data</code> and <code>vael:os/env</code> without mutating the host environment unless <code>:=</code> / <code>=</code> explicit...</div></a>
+<a class="vael-api-toc-item" href="#load"><div class="vael-api-toc-name"><code>load</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Parse (if string), expand (unless <code>expand: false</code>), and load variables into <code>vael:os/env</code>, respecting <code>override</code> (default <code>false</code>). Singl...</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (1)</div>
@@ -73,13 +73,16 @@ load("APP_GREETING=hi\nAPP_BANNER=${APP_GREETING}_world\n");
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> parse(content: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;;</code></pre>
 
 Parse dotenv `content` into a plain key-value record without interpolation
-or I/O.
+or I/O. A leading UTF-8 BOM is ignored, and an unquoted `#` starts an
+inline comment only at the start of a value or after whitespace (`p#ss` and
+`http://x/#f` stay literal). Malformed lines are skipped; use
+`parseDocument().firstInvalid()` to inspect them.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>content</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Raw dotenv text.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>content</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Raw dotenv text (at most 16 MiB).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code> — Parsed key-value record.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>content</code> is not a string.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>content</code> is not a string.</li><li><code>RangeError</code> — when <code>content</code> exceeds the maximum size.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -96,11 +99,11 @@ console.log(parse("NAME=vael\nPORT=8080\n"));
 
 Parse dotenv `content` into a source-preserving `DotenvDocument`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>content</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Raw dotenv text.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>content</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Raw dotenv text (at most 16 MiB).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dotenvdocument">DotenvDocument</a></code> — Parsed <code>DotenvDocument</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>content</code> is not a string.</li><li><code>RangeError</code> — if the per-runtime <code>DotenvDocument</code> handle limit is exceeded.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>content</code> is not a string.</li><li><code>RangeError</code> — when <code>content</code> is too large or the per-runtime handle/byte budget is exceeded.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -118,11 +121,15 @@ console.log(doc.get("PORT"));
 
 Serialize a key-value record or `DotenvDocument` into dotenv text.
 
+Keys must be valid environment variable names; invalid keys (including
+newline-injection attempts) throw `TypeError` instead of being emitted.
+Only plain objects (`Object.prototype` or null prototype) are accepted.
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span>&gt; | <a class="vael-type-link" href="#dotenvdocument">DotenvDocument</a></code></td><td>Key-value record (skipping <code>undefined</code> values) or <code>DotenvDocument</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Serialized dotenv text.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>data</code> is neither a plain object of string/<code>undefined</code> values nor a <code>DotenvDocument</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>data</code> is not a plain object of string/<code>undefined</code> values or a <code>DotenvDocument</code>, or a key is invalid.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -159,17 +166,19 @@ console.log(stringifyDocument(doc));
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> expand(
   data: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;,
-  options?: import(<span class="vael-tok-str">&quot;vael:env&quot;</span>).ExpandOptions,
+  options?: import(<span class="vael-tok-str">&quot;vael:os/env&quot;</span>).ExpandOptions,
 ): <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;;</code></pre>
 
-Expand interpolated variables in `data` against `data` and `vael:env`
+Expand interpolated variables in `data` against `data` and `vael:os/env`
 without mutating the host environment unless `:=` / `=` explicitly stores.
+References resolve transitively independent of key order, with cycle and
+depth guards and bounded output.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code></td><td>Input key-value record.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">import(<span class="vael-tok-str">&quot;vael:env&quot;</span>).ExpandOptions</code></td><td>Optional expansion options.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code></td><td>Input key-value record.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">import(<span class="vael-tok-str">&quot;vael:os/env&quot;</span>).ExpandOptions</code></td><td>Optional expansion options.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code> — New expanded key-value record.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>data</code> or <code>options</code>, or combining <code>commands.allowed</code> with <code>commands.shell: true</code>.</li><li><code>RangeError</code> — when <code>commands.timeout</code> or <code>commands.maxSize</code> is out of range.</li><li><code>Error</code> — (<code>&quot;VAEL_ENV_SYNTAX&quot;</code>, <code>&quot;VAEL_ENV_REQUIRED&quot;</code>, <code>&quot;VAEL_ENV_UNPERMITTED_COMMAND&quot;</code>, <code>&quot;VAEL_ENV_COMMAND_FAILED&quot;</code>, <code>&quot;VAEL_ENV_COMMAND_TIMEOUT&quot;</code>, <code>&quot;VAEL_ENV_OUTPUT_TOO_LARGE&quot;</code>, <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>) on expansion failure or disabled <code>vael:env</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>data</code> or <code>options</code>, invalid keys, or combining <code>commands.allowed</code> with <code>commands.shell: true</code>.</li><li><code>RangeError</code> — when <code>commands.timeout</code> or <code>commands.maxSize</code> is out of range.</li><li><code>Error</code> — (<code>&quot;VAEL_DOTENV_EXPAND_CYCLE&quot;</code>, <code>&quot;VAEL_DOTENV_EXPAND_DEPTH&quot;</code>, <code>&quot;VAEL_DOTENV_LIMIT&quot;</code>, <code>&quot;VAEL_ENV_SYNTAX&quot;</code>, <code>&quot;VAEL_ENV_REQUIRED&quot;</code>, <code>&quot;VAEL_ENV_UNPERMITTED_COMMAND&quot;</code>, <code>&quot;VAEL_ENV_COMMAND_FAILED&quot;</code>, <code>&quot;VAEL_ENV_COMMAND_TIMEOUT&quot;</code>, <code>&quot;VAEL_ENV_OUTPUT_TOO_LARGE&quot;</code>, <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>) on expansion failure or disabled <code>vael:os/env</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -189,13 +198,20 @@ console.log(out.URL); // "http://localhost:8080"
 ): <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;;</code></pre>
 
 Parse (if string), expand (unless `expand: false`), and load variables into
-`vael:env`, respecting `override` (default `false`).
+`vael:os/env`, respecting `override` (default `false`). Single- and backtick-
+quoted values stay literal; unquoted and double-quoted values expand.
+Validation and key filtering happen before any environment write so a
+refused key, invalid key, NUL value, or malformed strict line leaves the
+environment unchanged.
+
+The returned record is the parsed/expanded input, not necessarily the exact
+subset written (with `override: false`, existing keys are skipped).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>source</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt; | <a class="vael-type-link" href="#dotenvdocument">DotenvDocument</a></code></td><td>Raw dotenv text, plain record, or <code>DotenvDocument</code>.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#loadoptions">LoadOptions</a></code></td><td>Optional load and expansion options.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code> — Loaded (and expanded) key-value record.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code> — Parsed and expanded key-value record.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>source</code> or <code>options</code>.</li><li><code>RangeError</code> — when <code>commands.timeout</code> or <code>commands.maxSize</code> is out of range.</li><li><code>Error</code> — (<code>&quot;VAEL_ENV_INVALID_KEY&quot;</code>, <code>&quot;VAEL_ENV_NUL_VALUE&quot;</code>, <code>&quot;VAEL_ENV_SET_FAILED&quot;</code>, <code>&quot;VAEL_ENV_SYNTAX&quot;</code>, <code>&quot;VAEL_ENV_REQUIRED&quot;</code>, <code>&quot;VAEL_ENV_UNPERMITTED_COMMAND&quot;</code>, <code>&quot;VAEL_ENV_COMMAND_FAILED&quot;</code>, <code>&quot;VAEL_ENV_COMMAND_TIMEOUT&quot;</code>, <code>&quot;VAEL_ENV_OUTPUT_TOO_LARGE&quot;</code>, <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>) on expansion/set failure or disabled <code>vael:env</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>source</code>, <code>options</code>, or option types.</li><li><code>RangeError</code> — when <code>commands.timeout</code> or <code>commands.maxSize</code> is out of range.</li><li><code>Error</code> — (<code>&quot;VAEL_DOTENV_KEY_REFUSED&quot;</code>, <code>&quot;VAEL_DOTENV_COMMANDS_REQUIRE_ALLOWLIST&quot;</code>, <code>&quot;VAEL_DOTENV_SYNTAX&quot;</code>, <code>&quot;VAEL_ENV_INVALID_KEY&quot;</code>, <code>&quot;VAEL_ENV_NUL_VALUE&quot;</code>, <code>&quot;VAEL_ENV_SET_FAILED&quot;</code>, <code>&quot;VAEL_ENV_SYNTAX&quot;</code>, <code>&quot;VAEL_ENV_REQUIRED&quot;</code>, <code>&quot;VAEL_ENV_UNPERMITTED_COMMAND&quot;</code>, <code>&quot;VAEL_ENV_COMMAND_FAILED&quot;</code>, <code>&quot;VAEL_ENV_COMMAND_TIMEOUT&quot;</code>, <code>&quot;VAEL_ENV_OUTPUT_TOO_LARGE&quot;</code>, <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>) on refusal, expansion, or set failure, or disabled <code>vael:os/env</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -215,6 +231,7 @@ console.log(envVars.APP_URL); // "https://vael.dev"
   <span class="vael-tok-kw">constructor</span>();
   <span class="vael-tok-kw">readonly</span> length: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> source: <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">readonly</span> closed: <span class="vael-tok-kw">boolean</span>;
   at(index: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#dotenvnode">DotenvNode</a> | <span class="vael-tok-kw">undefined</span>;
   nodes(): <a class="vael-type-link" href="#dotenvnode">DotenvNode</a>[];
   toArray(): <a class="vael-type-link" href="#dotenvnode">DotenvNode</a>[];
@@ -234,6 +251,8 @@ console.log(envVars.APP_URL); // "https://vael.dev"
   toObject(): <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;;
   toString(): <span class="vael-tok-kw">string</span>;
   toExports(): <span class="vael-tok-kw">string</span>;
+  close(): <span class="vael-tok-kw">void</span>;
+  [Symbol.dispose](): <span class="vael-tok-kw">void</span>;
 }</code></pre>
 
 Source-preserving `DotenvDocument` keeping original order, blank lines,
@@ -255,7 +274,7 @@ const doc = new DotenvDocument().addVariable("APP", "vael");
 console.log(doc.toString());
 ```
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>length</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of nodes in this <code>DotenvDocument</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>source</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Original source string this <code>DotenvDocument</code> was parsed from.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>length</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of nodes in this <code>DotenvDocument</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>source</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Original source string this <code>DotenvDocument</code> was parsed from.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>close()</code> has been called.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -264,13 +283,14 @@ console.log(doc.toString());
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span></div>
 <pre class="vael-sig"><code>at(index: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#dotenvnode">DotenvNode</a> | <span class="vael-tok-kw">undefined</span>;</code></pre>
 
-Return the node at zero-based `index`, or `undefined` when out of bounds.
+Return the node at zero-based `index`, or `undefined` when out of bounds
+(including negative indices).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>index</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Zero-based node index.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>index</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Zero-based node index (an integer).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dotenvnode">DotenvNode</a> | <span class="vael-tok-kw">undefined</span></code> — Node at <code>index</code> or <code>undefined</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dotenvnode">DotenvNode</a> | <span class="vael-tok-kw">undefined</span></code> — Node at <code>index</code> or <code>undefined</code> (including for negative indices).</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>index</code> is not a non-negative integer.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>index</code> is not an integer.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -615,9 +635,11 @@ console.log(doc.toObject()); // { A: "1", B: "2" }
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span></div>
 <pre class="vael-sig"><code>toString(): <span class="vael-tok-kw">string</span>;</code></pre>
 
-Render this `DotenvDocument` back into dotenv text preserving comments and quotes.
+Render this `DotenvDocument` back into dotenv text preserving comments and
+quotes. Line endings are normalized to LF (`\n`); `source` still returns
+the original text including any CRLF.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Serialized dotenv string.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Serialized dotenv string with LF line endings.</div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -633,9 +655,10 @@ console.log(doc.toString());
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span></div>
 <pre class="vael-sig"><code>toExports(): <span class="vael-tok-kw">string</span>;</code></pre>
 
-Render this `DotenvDocument` with `export ` prefixed on every assignment line.
+Render this `DotenvDocument` with `export ` prefixed on every assignment
+line. Line endings are normalized to LF (`\n`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Serialized dotenv string with <code>export</code> prefixes.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Serialized dotenv string with <code>export</code> prefixes and LF line endings.</div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -644,6 +667,45 @@ import { parseDocument } from "vael:dotenv";
 
 const doc = parseDocument("A=1\nB=2\n");
 console.log(doc.toExports()); // "export A=1\nexport B=2\n"
+```
+
+#### DotenvDocument.close
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span></div>
+<pre class="vael-sig"><code>close(): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Release this handle's native state deterministically. Idempotent. Subsequent
+operations throw `TypeError` because the object is closed.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { parseDocument } from "vael:dotenv";
+
+const doc = parseDocument("A=1\n");
+doc.close();
+console.log(doc.closed); // true
+```
+
+#### DotenvDocument.[Symbol.dispose]
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span></div>
+<pre class="vael-sig"><code>[Symbol.dispose](): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Alias for `close()` with `using` / `Symbol.dispose`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { parseDocument } from "vael:dotenv";
+
+const doc = parseDocument("A=1\n");
+doc[Symbol.dispose]();
+console.log(doc.closed); // true
 ```
 
 ## Interfaces
@@ -679,12 +741,16 @@ First recoverable parse error reported by `DotenvDocument.firstInvalid()`.
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> LoadOptions {
   <span class="vael-tok-kw">override</span>?: <span class="vael-tok-kw">boolean</span>;
-  expand?: <span class="vael-tok-kw">boolean</span> | import(<span class="vael-tok-str">&quot;vael:env&quot;</span>).ExpandOptions;
+  expand?: <span class="vael-tok-kw">boolean</span> | import(<span class="vael-tok-str">&quot;vael:os/env&quot;</span>).ExpandOptions;
+  allow?: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[];
+  deny?: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[];
+  strict?: <span class="vael-tok-kw">boolean</span>;
+  onInvalid?: (invalid: <a class="vael-type-link" href="#dotenvinvalid">DotenvInvalid</a>) =&gt; <span class="vael-tok-kw">void</span>;
 }</code></pre>
 
 Options accepted by `load`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>override</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Overwrite existing keys in <code>vael:env</code> when <code>true</code> (default: <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>expand</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span> | import(<span class="vael-tok-str">&quot;vael:env&quot;</span>).ExpandOptions</code></td><td>Expand interpolated values before loading (default: <code>true</code>), or pass explicit <code>ExpandOptions</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>override</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Overwrite existing keys in <code>vael:os/env</code> when <code>true</code> (default: <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>expand</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span> | import(<span class="vael-tok-str">&quot;vael:os/env&quot;</span>).ExpandOptions</code></td><td>Expand interpolated values before loading (default: <code>true</code>), or pass explicit <code>ExpandOptions</code>. When <code>expand.commands</code> is enabled from <code>load()</code>, an explicit <code>allowed</code> array is required; bare <code>commands: true</code> is rejected with <code>VAEL_DOTENV_COMMANDS_REQUIRE_ALLOWLIST</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>allow</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>Optional allowlist of keys to load. When set, keys outside the list are refused. A key listed here also overrides the default loader-sensitive denylist.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>deny</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>Keys to refuse even when they appear in <code>allow</code>. Loader-sensitive names such as <code>LD_PRELOAD</code>, <code>PATH</code>, <code>NODE_OPTIONS</code>, <code>BASH_ENV</code>, and <code>LD_*</code>/ <code>DYLD_*</code>/<code>BASH_FUNC_*</code> prefixes are refused by default unless explicitly allowed. Refused keys throw <code>VAEL_DOTENV_KEY_REFUSED</code> before any write.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>strict</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Throw <code>VAEL_DOTENV_SYNTAX</code> when the source contains any invalid line (default: <code>false</code>, malformed lines are ignored).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>onInvalid</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(invalid: <a class="vael-type-link" href="#dotenvinvalid">DotenvInvalid</a>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Optional callback invoked once for every malformed line with its diagnostic and source span before loading continues.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
 
 ## Type Aliases
 

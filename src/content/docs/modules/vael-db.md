@@ -56,12 +56,13 @@ const one = await db.sql`SELECT id, name FROM users WHERE name = ${"Ada"}`.first
 <a class="vael-api-toc-item" href="#dberror"><div class="vael-api-toc-name"><code>DbError</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Redacted database API error with a stable <code>code</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (22)</div>
+<div class="vael-api-toc-cat">Interfaces (23)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#sqlitedbconfig"><div class="vael-api-toc-name"><code>SqliteDbConfig</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Strict SQLite database configuration.</div></a>
 <a class="vael-api-toc-item" href="#networkdbconfig"><div class="vael-api-toc-name"><code>NetworkDbConfig</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Network database configuration for feature-gated PostgreSQL, MySQL, MariaDB, and Microsoft SQL Server providers.</div></a>
 <a class="vael-api-toc-item" href="#dbtypedparam"><div class="vael-api-toc-name"><code>DbTypedParam</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Typed SQL parameter wrapper created by <code>sql.uuid</code>, <code>sql.date</code>, <code>sql.timestamp</code>, <code>sql.timestampTz</code>, <code>sql.decimal</code>, or <code>sql.json</code>.</div></a>
 <a class="vael-api-toc-item" href="#dbqueryoptions"><div class="vael-api-toc-name"><code>DbQueryOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Per-query execution bounds (<code>maxRows</code> &lt;= 100,000, <code>maxBytes</code> &lt;= 32 MiB, <code>timeoutMs</code> &lt;= 300,000).</div></a>
+<a class="vael-api-toc-item" href="#dbstreamoptions"><div class="vael-api-toc-name"><code>DbStreamOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></span></div><div class="vael-api-toc-desc">Options for <code>stream()</code> iterators.</div></a>
 <a class="vael-api-toc-item" href="#dbexecuteresult"><div class="vael-api-toc-name"><code>DbExecuteResult</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Result returned by <code>execute()</code>.</div></a>
 <a class="vael-api-toc-item" href="#dbtableref"><div class="vael-api-toc-name"><code>DbTableRef</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Qualified or aliased SQL table reference.</div></a>
 <a class="vael-api-toc-item" href="#dbcolumnref"><div class="vael-api-toc-name"><code>DbColumnRef</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Explicit SQL column or identifier reference (<code>col(...)</code> / <code>sql.ident(...)</code>).</div></a>
@@ -285,6 +286,11 @@ console.log(res.rowsAffected);
 
 Open a database from a strict configuration object or JSON configuration string.
 
+A `string` argument here is always JSON, never a DSN (DB-13): DSN
+strings are accepted only as `vael:db/migrate` targets. Passing one
+(for example `"sqlite::memory:"`) rejects with `CONFIG` saying so —
+use `openSqlite(path)` / `openSqlite(":memory:")` for SQLite files.
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>config</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbconfig">DbConfig</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#database">Database</a>&lt;DB&gt;&gt;</code></div></div>
@@ -398,7 +404,7 @@ const err = new DbError("CARDINALITY", "Expected 1 row", "NoRows");
 console.log(err.code, err.databaseKind);
 ```
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;DbError&quot;</span></code></td><td>Error name (<code>&quot;DbError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>code</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dberrorcode">DbErrorCode</a></code></td><td>Machine-readable database error code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>databaseKind</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional underlying provider error category (for example <code>&quot;Overflow&quot;</code>, <code>&quot;Constraint&quot;</code>, <code>&quot;NoRows&quot;</code>, <code>&quot;TooManyRows&quot;</code>, or <code>&quot;Unsupported&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>reason</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional static invalid-argument reason (for example <code>&quot;MissingWhereClause&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>constraintKind</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbconstraintkind">DbConstraintKind</a> | <span class="vael-tok-kw">string</span></code></td><td>Optional static constraint classification (<code>&quot;Unique&quot; | &quot;ForeignKey&quot; | &quot;NotNull&quot; | &quot;Check&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;DbError&quot;</span></code></td><td>Error name (<code>&quot;DbError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>code</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dberrorcode">DbErrorCode</a></code></td><td>Machine-readable database error code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>databaseKind</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional underlying provider error category (for example <code>&quot;Overflow&quot;</code>, <code>&quot;Constraint&quot;</code>, <code>&quot;NoRows&quot;</code>, <code>&quot;TooManyRows&quot;</code>, or <code>&quot;Unsupported&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>reason</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional static invalid-argument reason (for example <code>&quot;MissingWhereClause&quot;</code>). Also carries <code>&quot;RowLimitExceeded&quot;</code> (result exceeded <code>maxRows</code>/<code>maxBytes</code>; page with <code>limit</code>/<code>offset</code>, <code>stream()</code>, or raise the limits), <code>&quot;InsertArityLimit&quot;</code> (multi-row insert exceeds the single-statement budget; use <code>values(rows, { chunk })</code>), <code>&quot;TransactionPoisoned&quot;</code>, and <code>&quot;ReentrantPoolAccess&quot;</code> (single-connection pool held by a transaction).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>constraintKind</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbconstraintkind">DbConstraintKind</a> | <span class="vael-tok-kw">string</span></code></td><td>Optional static constraint classification (<code>&quot;Unique&quot; | &quot;ForeignKey&quot; | &quot;NotNull&quot; | &quot;Check&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 ## Interfaces
 
@@ -456,6 +462,20 @@ When the build does not enable the requested driver feature (`vael-db-postgres`,
 Typed SQL parameter wrapper created by `sql.uuid`, `sql.date`, `sql.timestamp`,
 `sql.timestampTz`, `sql.decimal`, or `sql.json`.
 
+Wrappers snapshot their (possibly mutable) payload at construction
+and are cloned again for `SqlFragment.params` previews, so a
+detached or out-of-bounds resizable-`ArrayBuffer` `Uint8Array`
+view used as a payload throws `TypeError` instead of silently
+binding as an empty blob.
+
+Typed parameters MUST be created via the `sql.uuid` / `sql.date` /
+`sql.timestamp` / `sql.timestampTz` / `sql.decimal` / `sql.json`
+(`param.*`) helpers above: only genuine branded wrappers are
+recognized (in O(1)), and plain structural objects that merely
+copy this shape (`{ __vaelDbKind: "typed_param", type, value }`)
+are rejected with `DbError("INVALID_PARAM")` immediately at
+snapshot/fragment construction.
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>__vaelDbKind</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;typed_param&quot;</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>type</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;uuid&quot;</span> | <span class="vael-tok-str">&quot;date&quot;</span> | <span class="vael-tok-str">&quot;timestamp&quot;</span> | <span class="vael-tok-str">&quot;timestampTz&quot;</span> | <span class="vael-tok-str">&quot;decimal&quot;</span> | <span class="vael-tok-str">&quot;json&quot;</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>value</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>__type</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">V</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 ### DbQueryOptions
@@ -465,11 +485,29 @@ Typed SQL parameter wrapper created by `sql.uuid`, `sql.date`, `sql.timestamp`,
   <span class="vael-tok-kw">readonly</span> timeoutMs?: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> maxRows?: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> maxBytes?: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> unusedParams?: <span class="vael-tok-str">&quot;error&quot;</span> | <span class="vael-tok-str">&quot;ignore&quot;</span>;
 }</code></pre>
 
 Per-query execution bounds (`maxRows` <= 100,000, `maxBytes` <= 32 MiB, `timeoutMs` <= 300,000).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>timeoutMs</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Per-query deadline in milliseconds (<code>1..=300000</code>). Note: SQLite rejects <code>timeoutMs</code> with <code>Unsupported</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>maxRows</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum result rows (<code>1..=100000</code>, defaults to <code>1000</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum aggregate result bytes (<code>1..=33554432</code>, defaults to <code>1048576</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+Reads are bounded, never silently truncated: exceeding `maxRows` or
+`maxBytes` throws `DbError` with `databaseKind: "Overflow"` and
+`reason: "RowLimitExceeded"`. Page large results with
+`limit()`/`offset()` (add `orderBy()` for stable pages), raise
+`maxRows`/`maxBytes`, check `count()` first, or use `stream()`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>timeoutMs</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Per-query deadline in milliseconds (<code>1..=300000</code>). Note: SQLite rejects <code>timeoutMs</code> with <code>Unsupported</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>maxRows</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum result rows (<code>1..=100000</code>, defaults to <code>1000</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum aggregate result bytes (<code>1..=33554432</code>, defaults to <code>1048576</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>unusedParams</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;error&quot;</span> | <span class="vael-tok-str">&quot;ignore&quot;</span></code></td><td>Whether supplied parameters the statement does not reference are an error (<code>&quot;error&quot;</code>, the default) or ignored (<code>&quot;ignore&quot;</code>). Missing parameters are always an error. Applies to raw string/parameter calls (<code>query</code>/<code>execute</code>/<code>queryOne</code>); builder AST parameters are generated from the query itself.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr></tbody></table></div>
+
+### DbStreamOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> DbStreamOptions {
+  <span class="vael-tok-kw">readonly</span> batch?: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Options for `stream()` iterators.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>batch</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Rows per paged query (<code>1..=100000</code>, defaults to <code>500</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr></tbody></table></div>
 
 ### DbExecuteResult
 
@@ -532,7 +570,18 @@ Composable AST expression node built by `ExprBuilder` or `func()`.
 
 Parameterized SQL fragment returned by the `sql` tagged template or `sql.raw` / `sql.join`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>__vaelDbKind</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;sql_fragment&quot;</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>sql</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Preview SQL string with <code>?</code> placeholders and double-quoted identifiers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>params</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[]</code></td><td>Ordered parameter values bound by this fragment.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+Fragment bounds are enforced at construction time (including for
+fragments composed from other fragments -- counts are
+occurrence-inclusive across the whole expanded fragment DAG, so
+composing a shared sub-fragment many times cannot amplify them):
+at most `4,096` parameters (`MAX_SQL_PARAMS`), at most `16,384`
+expanded parts (`MAX_FRAGMENT_PARTS`), and at most `16 MiB`
+(`16,777,216` bytes) of total expanded binary parameter bytes
+(`MAX_FRAGMENT_BLOB_BYTES`). Exceeding any bound throws `DbError`
+with `code: "INVALID_PARAM"` immediately, before the fragment is
+frozen or any parameter array is copied for execution.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>__vaelDbKind</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;sql_fragment&quot;</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>sql</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Preview SQL string with <code>?</code> placeholders and double-quoted identifiers.<br><br>This is a preview only; execution re-renders the fragment for the bound handle's dialect. The expanded-fragment bounds documented on <code>SqlFragment</code> apply to the fragment this preview was built from.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>params</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[]</code></td><td>Ordered parameter values bound by this fragment.<br><br>Every read returns a fresh frozen array of detached parameter snapshots: mutable values (<code>Uint8Array</code>, <code>Date</code>, and typed-parameter wrappers such as <code>sql.date(...)</code>) are cloned, so mutating a preview value (for example <code>frag.params[0][0] = 0xff</code>) after submitting <code>tx.execute(frag)</code> cannot mutate the values the runner actually binds, and repeated reads never observe each other's mutations.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -576,6 +625,7 @@ Dialect-specific rendered SQL text paired with its ordered bound parameters.
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> AnySelectBuilder&lt;out SelectedRow = <a class="vael-type-link" href="#dbrow">DbRow</a>&gt; {
   toSql(dialect?: <a class="vael-type-link" href="#dbdialect">DbDialect</a>): <a class="vael-type-link" href="#renderedsql">RenderedSql</a>;
   all(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;SelectedRow[]&gt;;
+  stream(opts?: <a class="vael-type-link" href="#dbstreamoptions">DbStreamOptions</a>): AsyncGenerator&lt;SelectedRow&gt;;
   first(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;SelectedRow | <span class="vael-tok-kw">null</span>&gt;;
   one(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;SelectedRow&gt;;
   exists(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;
@@ -628,6 +678,35 @@ import { openSqlite } from "vael:db";
 await using db = await openSqlite(":memory:");
 const rows = await db.from("users").select("id", "name").all();
 console.log(rows);
+```
+
+#### AnySelectBuilder.stream
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>stream(opts?: <a class="vael-type-link" href="#dbstreamoptions">DbStreamOptions</a>): AsyncGenerator&lt;SelectedRow&gt;;</code></pre>
+
+Stream rows in bounded batches (`{ batch }`, default `500`) via
+paged re-execution (`LIMIT`/`OFFSET` per batch), honoring any
+`limit()`/`offset()` already set on the builder. Add `orderBy()` for
+stable paging. Each batch is independently bounded by
+`DbQueryOptions`, so results larger than `maxRows` stream instead of
+failing with `RowLimitExceeded`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbstreamoptions">DbStreamOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">AsyncGenerator&lt;SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) on invalid stream options.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { openSqlite } from "vael:db";
+
+await using db = await openSqlite(":memory:");
+for await (const row of db.from("users").orderBy("id").stream({ batch: 100 })) {
+  console.log(row);
+}
 ```
 
 #### AnySelectBuilder.first
@@ -2297,6 +2376,8 @@ console.log(q.toSql("postgres"));
       opOrVal: <a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
       maybeVal?: <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
     ): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;;
+  whereGroup(fn: (eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;TableRow&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;;
+  orWhereGroup(fn: (eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;TableRow&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;;
   whereIn&lt;K <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">keyof</span> TableRow &amp; <span class="vael-tok-kw">string</span>&gt;(
       column: K,
       values: <span class="vael-tok-kw">readonly</span> (TableRow[K] | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>)[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;,
@@ -2715,6 +2796,15 @@ const q = select("users")
 console.log(q.toSql("sqlite"));
 ```
 
+Grouping (DB-18): `where`/`orWhere` conditions combine strictly
+left-to-right — a mode change closes the previous group. So
+`.where(a).orWhere(b).where(c)` renders `((a OR b) AND c)`, NOT the
+SQL-precedence reading `a OR (b AND c)`; and `.where(a).where(b)
+.orWhere(c)` renders `((a AND b) OR c)`. Use `whereGroup()` /
+`orWhereGroup()` (or `eb.and`/`eb.or` inside a callback) for explicit
+parentheses. A literal `null` value with `=`/`!=` compiles to
+`IS NULL` / `IS NOT NULL` (never `= NULL`).
+
 #### SelectBuilder.orWhere
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -2769,6 +2859,40 @@ const q = select("users")
   .orWhere((eb) => eb.gte("score", 100));
 console.log(q.toSql("sqlite"));
 ```
+
+#### SelectBuilder.whereGroup
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>whereGroup(fn: (eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;TableRow&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;;</code></pre>
+
+Add one parenthesized `AND (group)` condition built via `ExprBuilder`
+(DB-18). The callback must return an `eb` expression.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">(eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;TableRow&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { select } from "vael:db";
+
+const q = select("t")
+  .where("a", 1)
+  .whereGroup((eb) => eb.or(eb.eq("b", 2), eb.eq("c", 3)));
+console.log(q.toSql("sqlite"));
+```
+
+#### SelectBuilder.orWhereGroup
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>orWhereGroup(fn: (eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;TableRow&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;): <a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;;</code></pre>
+
+Add one parenthesized `OR (group)` condition built via `ExprBuilder` (DB-18).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">(eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;TableRow&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#selectbuilder">SelectBuilder</a>&lt;DB, T, TableRow, SelectedRow&gt;</code></div></div>
 
 #### SelectBuilder.whereIn
 
@@ -3748,6 +3872,18 @@ console.log(names);
       rowOrRows:
         | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype" target="_blank" rel="noopener">Partial</a>&lt;{ [K in <span class="vael-tok-kw">keyof</span> Row]: Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;Row[K]&gt; | <span class="vael-tok-kw">undefined</span> }&gt;
         | <span class="vael-tok-kw">readonly</span> <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype" target="_blank" rel="noopener">Partial</a>&lt;{ [K in <span class="vael-tok-kw">keyof</span> Row]: Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;Row[K]&gt; | <span class="vael-tok-kw">undefined</span> }&gt;[],
+      opts?: {
+        <span class="vael-tok-cmt">/**
+         * Split execution into statements of at most `chunk` rows inside one
+         * transaction (DB-03). `execute()` is the only chunked path (no
+         * `returning()`); a single statement is additionally capped by the
+         * AST/parameter budgets, so very wide rows may execute in smaller
+         * statements than `chunk`. Without `chunk`, an oversized insert
+         * throws `INVALID_PARAM` with `reason: &quot;InsertArityLimit&quot;`.
+         * @since 0.0.0-alpha.23
+         */</span>
+        <span class="vael-tok-kw">readonly</span> chunk?: <span class="vael-tok-kw">number</span>;
+      },
     ): <a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, ReturningRow&gt;;
   upsert(
       conflictTarget: <span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>)[],
@@ -3801,17 +3937,40 @@ Immutable fluent `INSERT` query builder.
   rowOrRows:
     | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype" target="_blank" rel="noopener">Partial</a>&lt;{ [K in <span class="vael-tok-kw">keyof</span> Row]: Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;Row[K]&gt; | <span class="vael-tok-kw">undefined</span> }&gt;
     | <span class="vael-tok-kw">readonly</span> <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype" target="_blank" rel="noopener">Partial</a>&lt;{ [K in <span class="vael-tok-kw">keyof</span> Row]: Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;Row[K]&gt; | <span class="vael-tok-kw">undefined</span> }&gt;[],
+  opts?: {
+    <span class="vael-tok-cmt">/**
+     * Split execution into statements of at most `chunk` rows inside one
+     * transaction (DB-03). `execute()` is the only chunked path (no
+     * `returning()`); a single statement is additionally capped by the
+     * AST/parameter budgets, so very wide rows may execute in smaller
+     * statements than `chunk`. Without `chunk`, an oversized insert
+     * throws `INVALID_PARAM` with `reason: &quot;InsertArityLimit&quot;`.
+     * @since 0.0.0-alpha.23
+     */</span>
+    <span class="vael-tok-kw">readonly</span> chunk?: <span class="vael-tok-kw">number</span>;
+  },
 ): <a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, ReturningRow&gt;;</code></pre>
 
 Append one or more rows to insert. Keys set to `undefined` are omitted
 so database `DEFAULT` values apply, while `null` explicitly binds SQL `NULL`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>rowOrRows</code></td><td><code class="vael-type-inline">| <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype" target="_blank" rel="noopener">Partial</a>&lt;{ [K in <span class="vael-tok-kw">keyof</span> Row]: Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;Row[K]&gt; | <span class="vael-tok-kw">undefined</span> }&gt;
-        | <span class="vael-tok-kw">readonly</span> <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype" target="_blank" rel="noopener">Partial</a>&lt;{ [K in <span class="vael-tok-kw">keyof</span> Row]: Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;Row[K]&gt; | <span class="vael-tok-kw">undefined</span> }&gt;[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+        | <span class="vael-tok-kw">readonly</span> <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype" target="_blank" rel="noopener">Partial</a>&lt;{ [K in <span class="vael-tok-kw">keyof</span> Row]: Row[K] | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;Row[K]&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>&lt;Row[K]&gt; | <span class="vael-tok-kw">undefined</span> }&gt;[]</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{
+        <span class="vael-tok-cmt">/**
+         * Split execution into statements of at most `chunk` rows inside one
+         * transaction (DB-03). `execute()` is the only chunked path (no
+         * `returning()`); a single statement is additionally capped by the
+         * AST/parameter budgets, so very wide rows may execute in smaller
+         * statements than `chunk`. Without `chunk`, an oversized insert
+         * throws `INVALID_PARAM` with `reason: &quot;InsertArityLimit&quot;`.
+         * @since 0.0.0-alpha.23
+         */</span>
+        <span class="vael-tok-kw">readonly</span> chunk?: <span class="vael-tok-kw">number</span>;
+      }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#insertbuilder">InsertBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;DATABASE&quot;</code> / <code>InsertArityMismatch</code>) when row objects are invalid or multi-row columns mismatch.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code> / <code>InsertArityMismatch</code>) when row objects are invalid or multi-row columns mismatch.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -4183,6 +4342,8 @@ console.log(user.id);
       opOrVal: <a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
       maybeVal?: <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
     ): <a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;;
+  whereGroup(fn: (eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;Row&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;): <a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;;
+  orWhereGroup(fn: (eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;Row&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;): <a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;;
   whereIn&lt;K <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>&gt;(
       column: K,
       values: <span class="vael-tok-kw">readonly</span> (Row[K] | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>)[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;,
@@ -4394,6 +4555,28 @@ import { update } from "vael:db";
 const q = update("users").set("flagged", true).where("warnings", ">=", 3).orWhere((eb) => eb.eq("banned", true));
 console.log(q.toSql("sqlite"));
 ```
+
+#### UpdateBuilder.whereGroup
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>whereGroup(fn: (eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;Row&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;): <a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;;</code></pre>
+
+Add one parenthesized `AND (group)` condition built via `ExprBuilder` (DB-18).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">(eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;Row&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+#### UpdateBuilder.orWhereGroup
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>orWhereGroup(fn: (eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;Row&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;): <a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;;</code></pre>
+
+Add one parenthesized `OR (group)` condition built via `ExprBuilder` (DB-18).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">(eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;Row&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#updatebuilder">UpdateBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
 #### UpdateBuilder.whereIn
 
@@ -4873,6 +5056,8 @@ console.log(row.id);
       opOrVal: <a class="vael-type-link" href="#compareop">CompareOp</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
       maybeVal?: <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a> | <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#sqlfragment">SqlFragment</a>,
     ): <a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;;
+  whereGroup(fn: (eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;Row&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;): <a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;;
+  orWhereGroup(fn: (eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;Row&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;): <a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;;
   whereIn&lt;K <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">keyof</span> Row &amp; <span class="vael-tok-kw">string</span>&gt;(
       column: K,
       values: <span class="vael-tok-kw">readonly</span> (Row[K] | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>)[] | <a class="vael-type-link" href="#anyselectbuilder">AnySelectBuilder</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;,
@@ -5049,6 +5234,28 @@ const q = deleteFrom("tokens")
   .orWhere((eb) => eb.lt("expires_at", "2026-01-01"));
 console.log(q.toSql("sqlite"));
 ```
+
+#### DeleteBuilder.whereGroup
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>whereGroup(fn: (eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;Row&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;): <a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;;</code></pre>
+
+Add one parenthesized `AND (group)` condition built via `ExprBuilder` (DB-18).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">(eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;Row&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
+
+#### DeleteBuilder.orWhereGroup
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>orWhereGroup(fn: (eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;Row&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;): <a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;;</code></pre>
+
+Add one parenthesized `OR (group)` condition built via `ExprBuilder` (DB-18).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">(eb: <a class="vael-type-link" href="#exprbuilder">ExprBuilder</a>&lt;Row&gt;) =&gt; <a class="vael-type-link" href="#dbexpr">DbExpr</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#deletebuilder">DeleteBuilder</a>&lt;DB, T, Row, ReturningRow&gt;</code></div></div>
 
 #### DeleteBuilder.whereIn
 
@@ -5491,6 +5698,7 @@ console.log(removed.id);
   toSql(dialect?: <a class="vael-type-link" href="#dbdialect">DbDialect</a>): <a class="vael-type-link" href="#renderedsql">RenderedSql</a>;
   execute(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbexecuteresult">DbExecuteResult</a>&gt;;
   all(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row[]&gt;;
+  stream(opts?: <a class="vael-type-link" href="#dbstreamoptions">DbStreamOptions</a>): AsyncGenerator&lt;Row&gt;;
   first(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row | <span class="vael-tok-kw">null</span>&gt;;
   one(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row&gt;;
 }</code></pre>
@@ -5587,6 +5795,19 @@ const rows = await db.sql<{ id: number }>`SELECT id FROM users WHERE active = ${
 console.log(rows);
 ```
 
+#### BoundSqlRunner.stream
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>stream(opts?: <a class="vael-type-link" href="#dbstreamoptions">DbStreamOptions</a>): AsyncGenerator&lt;Row&gt;;</code></pre>
+
+Iterate rows in batches (`{ batch }`, default `500`) over one bounded
+query. Unlike `SelectBuilder.stream()`, a raw fragment cannot be
+portably paged, so raise `maxRows` via `options()` for larger results.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbstreamoptions">DbStreamOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">AsyncGenerator&lt;Row&gt;</code></div></div>
+
 #### BoundSqlRunner.first
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -5661,11 +5882,16 @@ Safe SQL tagged-template helper and rich-type parameter constructors.
 
 Build a parameterized `SqlFragment` from a tagged template literal.
 
+The expanded fragment bounds documented on `SqlFragment`
+(`4,096` parameters, `16,384` expanded parts, `16 MiB` /
+`16,777,216` bytes of expanded binary parameters) are enforced
+at construction, counting nested fragments occurrence-by-occurrence.
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>strings</code></td><td><code class="vael-type-inline">TemplateStringsArray</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...values</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) when not called as a tagged template literal or when interpolated values are invalid.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>) when not called as a tagged template literal or when interpolated values are invalid.</li><li><code>TypeError</code> — when an interpolated <code>Uint8Array</code> is a detached or out-of-bounds resizable-<code>ArrayBuffer</code> view.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -5732,11 +5958,17 @@ console.log(frag.toSql("postgres"));
 Construct a validated raw SQL expression fragment (rejects semicolons and
 unbalanced parentheses; `?` placeholders must match `params.length`).
 
+The expanded fragment bounds documented on `SqlFragment`
+(`4,096` parameters, `16,384` expanded parts, `16 MiB` /
+`16,777,216` bytes of expanded binary parameters, counting any
+`Uint8Array` values in `params` by their byte length) are enforced
+at construction.
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>sql</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>params</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li><li><code>TypeError</code> — when a <code>params</code> <code>Uint8Array</code> is a detached or out-of-bounds resizable-<code>ArrayBuffer</code> view.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -5758,11 +5990,18 @@ console.log(frag.toSql("sqlite"));
 
 Join fragments, identifiers, or parameter values with `separator` (defaults to `", "`).
 
+The expanded fragment bounds documented on `SqlFragment`
+(`4,096` parameters, `16,384` expanded parts, `16 MiB` /
+`16,777,216` bytes of expanded binary parameters) are enforced
+on the joined result, counting each occurrence of a shared
+sub-fragment separately, so joining the same binary-bearing
+fragment many times rejects with `INVALID_PARAM` at construction.
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>parts</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (<a class="vael-type-link" href="#sqlfragment">SqlFragment</a> | <a class="vael-type-link" href="#dbcolumnref">DbColumnRef</a> | <a class="vael-type-link" href="#dbtableref">DbTableRef</a> | <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>)[]</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>separator</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;PARAMETER&quot;</code>) on invalid input, Proxy value, or out-of-range typed parameter.</li><li><code>TypeError</code> — when a joined <code>Uint8Array</code> is a detached or out-of-bounds resizable-<code>ArrayBuffer</code> view.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -6188,9 +6427,9 @@ Execute a standalone unbound `SelectBuilder` on this handle and return its rows.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>run(query, options?)</code></div><p>Execute a standalone unbound mutation builder on this handle, returning <code>DbExecuteResult</code> unless <code>.returning*()</code> was configured.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>query</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#anymutationbuilder">AnyMutationBuilder</a>&lt;ReturningRow&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;[ReturningRow] <span class="vael-tok-kw">extends</span> [<span class="vael-tok-kw">never</span>] ? <a class="vael-type-link" href="#dbexecuteresult">DbExecuteResult</a> : ReturningRow[]&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>run(fragment, options?)</code></div><p>Execute a standalone <code>SqlFragment</code> on this handle and return its rows.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fragment</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row[]&gt;</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>run(fragment, options?)</code></div><p>Execute a standalone <code>SqlFragment</code> on this handle and return its rows. Mutation fragments (<code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>/… including after <code>WITH</code>) reject with <code>INVALID_PARAM</code> instead of silently discarding <code>rowsAffected</code> (DB-14) — use <code>execute()</code> for writes.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fragment</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sqlfragment">SqlFragment</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;Row[]&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on invalid query, closed handle, or database error.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on invalid query, closed handle, or database error.<br><br>(<code>&quot;CLOSED&quot;</code>, <code>&quot;INVALID_PARAM&quot;</code>, <code>&quot;SQL&quot;</code>, <code>&quot;PARAMETER&quot;</code>, <code>&quot;DATABASE&quot;</code>) on invalid query, closed handle, mutation fragment, or database error.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -6343,6 +6582,12 @@ console.log(user?.id);
 Close a pool handle and wait for worker cleanup (idempotent).
 On a `Transaction`, calling `close()` directly throws `DbError` (`code === "SQL"`).
 
+Prefer explicit `close()`/`await using` (DB-05): a handle that becomes
+unreachable without closing is reclaimed by a `FinalizationRegistry`
+fallback where the engine exposes one, but GC timing is not a cleanup
+contract — each `:memory:` pool owns a native worker thread until
+closed or finalized.
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;SQL&quot;</code>) when called directly on a <code>Transaction</code> handle (idempotent on <code>Database</code>).</li></ul></div>
@@ -6469,10 +6714,13 @@ await db.transaction(async (tx) => {
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> Database&lt;DB = <a class="vael-type-link" href="#dbschema">DbSchema</a>&gt; <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#databasehandle">DatabaseHandle</a>&lt;DB&gt; {
+  <span class="vael-tok-kw">readonly</span> __vaelDatabaseBrand: <span class="vael-tok-kw">true</span>;
   transaction&lt;R&gt;(fn: (tx: <a class="vael-type-link" href="#transaction">Transaction</a>&lt;DB&gt;) =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;R&gt; | R): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;R&gt;;
 }</code></pre>
 
 Handle to an open database pool.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>__vaelDatabaseBrand</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">true</span></code></td><td>Opaque brand present only on genuine <code>Database</code> handles returned by <code>open()</code>/<code>openSqlite()</code> (type-level only; never constructed by user code). It makes <code>vael:db/migrate</code>'s <code>MigrationDatabase</code>/ <code>MigrationTarget</code> reject hand-written structural <code>{ dialect, close }</code> lookalikes at compile time while accepting any <code>Database&lt;Schema&gt;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.22</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -6482,6 +6730,28 @@ Handle to an open database pool.
 <pre class="vael-sig"><code>transaction&lt;R&gt;(fn: (tx: <a class="vael-type-link" href="#transaction">Transaction</a>&lt;DB&gt;) =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;R&gt; | R): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;R&gt;;</code></pre>
 
 Execute `fn` inside a database transaction (`COMMIT` on resolve, `ROLLBACK` on reject).
+
+Inside the callback use only the `tx` handle (DB-06): on a
+single-connection pool (`max_connections: 1`, always for `:memory:`)
+the transaction holds the pool's only session, so pool-level calls on
+the outer `Database` handle — including a nested `transaction()` —
+reject immediately with `reason: "ReentrantPoolAccess"` instead of
+deadlocking; await the transaction promise before reusing the handle
+(overlapping `transaction()` calls on such a pool likewise reject —
+serialize them). Driver-specific recovery: on SQLite, statement-local
+errors caught inside the callback (constraint violations, invalid
+SQL, busy, overflow) do not abort the transaction (DB-07) -- the
+failed statement rolls back alone (per-statement savepoint) and
+earlier work commits. On PostgreSQL (and other providers) a failed
+statement aborts the whole transaction: subsequent statements fail
+until rollback, unless the statement ran inside `tx.savepoint()`,
+whose rollback restores the transaction to a usable state. Only
+unrecoverable failures (lost connection, unknown write outcome,
+failed savepoint rollback/release) poison the transaction
+(`reason: "TransactionPoisoned"`); `tx.savepoint()` is the recoverable
+unit when you need partial rollback of caught errors on any driver.
+Committing while child savepoints are still active is rejected
+(`reason: "SavepointsPending"`) instead of racing savepoint cleanup.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">(tx: <a class="vael-type-link" href="#transaction">Transaction</a>&lt;DB&gt;) =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;R&gt; | R</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
@@ -6528,6 +6798,16 @@ SQL dialect identifier exposed on `Database.dialect` and `Transaction.dialect`.
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> DbRow = <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;;</code></pre>
 
 Plain database result row record.
+
+Result value types follow the provider's declared column type (DB-10):
+a `JSON`-declared column's text is parsed into a JS object/array, the
+same text in a `TEXT` column stays a `string`; `DECIMAL`/`NUMERIC`
+columns surface as `string`; `BOOLEAN` columns surface as `number`
+(`1`/`0`, the declared type only types `NULL`s); integers beyond
+`±(2^53 - 1)` surface as `bigint`; blobs surface as `Uint8Array`;
+`UUID`/`DATE`/`TIMESTAMP` values surface as ISO `string`s. Tightening a
+column from `TEXT` to `JSON` therefore changes the JS type of identical
+payloads — query the declared type you store, or cast in SQL.
 
 ### DbSchema
 
@@ -6579,6 +6859,16 @@ Strict JSON configuration accepted by `open(config)`.
   | <a class="vael-type-link" href="#dbtypedparam">DbTypedParam</a>;</code></pre>
 
 Single scalar, binary, or typed SQL parameter value.
+
+Parameter values are snapshotted (detached clones for
+`Uint8Array`/`Date`/typed-parameter wrappers) when they are bound
+into a fragment or a statement call, so later mutation of the
+caller's value cannot change the bound input. A detached or
+out-of-bounds resizable-`ArrayBuffer` `Uint8Array` view throws
+`TypeError` at bind time (a synchronous throw for fragment
+construction, a rejection from async transaction terminals)
+rather than binding as an empty blob. Fragment-construction
+bounds are documented on `SqlFragment`.
 
 ### DbParams
 

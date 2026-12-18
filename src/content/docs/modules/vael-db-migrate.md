@@ -55,7 +55,7 @@ if (before.pending.length > 0) {
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (19)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#migrationdatabase"><div class="vael-api-toc-name"><code>MigrationDatabase</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Narrow structural database handle satisfied by any <code>Database&lt;DB&gt;</code> regardless of schema generic parameter <code>DB</code>.</div></a>
+<a class="vael-api-toc-item" href="#migrationdatabase"><div class="vael-api-toc-name"><code>MigrationDatabase</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Opaque branded database handle accepted as a migration target.</div></a>
 <a class="vael-api-toc-item" href="#loadedmigration"><div class="vael-api-toc-name"><code>LoadedMigration</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Validated migration definition returned by <code>loadMigrations()</code>.</div></a>
 <a class="vael-api-toc-item" href="#loadmigrationsoptions"><div class="vael-api-toc-name"><code>LoadMigrationsOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options for <code>loadMigrations()</code>.</div></a>
 <a class="vael-api-toc-item" href="#migrateoptions"><div class="vael-api-toc-name"><code>MigrateOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Common ledger and binding options shared by migration operations.</div></a>
@@ -333,14 +333,24 @@ await flatten(db, {
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> MigrationDatabase {
+  <span class="vael-tok-kw">readonly</span> __vaelDatabaseBrand: <span class="vael-tok-kw">true</span>;
   <span class="vael-tok-kw">readonly</span> dialect: import(<span class="vael-tok-str">&quot;vael:db&quot;</span>).DbDialect;
   close(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
 }</code></pre>
 
-Narrow structural database handle satisfied by any `Database<DB>`
-regardless of schema generic parameter `DB`.
+Opaque branded database handle accepted as a migration target.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>dialect</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline">import(<span class="vael-tok-str">&quot;vael:db&quot;</span>).DbDialect</code></td><td>Native SQL dialect of this handle.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+Satisfied by any `Database<DB>` regardless of schema generic
+parameter `DB`: `Database` carries the `__vaelDatabaseBrand` brand
+property, so a genuine handle is assignable while a hand-written
+structural lookalike (`{ dialect, close() {} }`, which lacks the
+brand) is rejected at compile time. At runtime (DB-12) only a genuine
+`Database` handle returned by `vael:db` `open()`/`openSqlite()` is
+accepted either way; structural objects are rejected with
+`INVALID_PARAM` naming the accepted forms — use `Database` handles,
+`DbConfig` objects, or DSN strings as migration targets.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>__vaelDatabaseBrand</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">true</span></code></td><td>Opaque <code>Database</code> brand (type-level only).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.22</span></td></tr><tr><td><code>dialect</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline">import(<span class="vael-tok-str">&quot;vael:db&quot;</span>).DbDialect</code></td><td>Native SQL dialect of this handle.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 

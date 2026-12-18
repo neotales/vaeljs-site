@@ -1,10 +1,21 @@
 ---
 title: "node:punycode"
-description: "RFC 3492 Punycode conversion without WHATWG/IDNA normalization. Input exceeding 4,096 UTF-16 code units (or code points for `ucs2.encode`..."
+description: "RFC 3492 Punycode conversion without WHATWG/IDNA normalization. Per-operation input limits (exceeding any of them throws RangeError)..."
 ---
 
 RFC 3492 Punycode conversion without WHATWG/IDNA normalization.
-Input exceeding 4,096 UTF-16 code units (or code points for `ucs2.encode`) throws RangeError.
+Per-operation input limits (exceeding any of them throws RangeError):
+`encode` accepts at most 4,096 UTF-16 units; `decode` accepts at
+most 32,768 input units and produces at most 4,096 decoded code
+points; `ucs2.decode`, `toASCII`, and `toUnicode` accept at most
+8,192 UTF-16 units.
+String inputs must be primitive strings (non-strings throw TypeError);
+this strictness is a documented deviation from Node.js coercion.
+
+The bare `punycode` specifier resolves to this same module object at
+runtime in both engines, but following the repository-wide convention
+for `node:*` aliases (see `node:sys`), only `node:punycode` is declared
+for TypeScript; use the `node:` spelling in typed code.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
@@ -145,6 +156,11 @@ console.log(ucs2.decode("💩"));
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
 <pre class="vael-sig"><code>encode(points: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<span class="vael-tok-kw">number</span>&gt;): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Encode code points from an iterable of numbers (array, TypedArray,
+generator). Non-iterable array-likes throw TypeError, matching Node.js.
+Invalid code points throw `RangeError: Invalid code point N` on both
+engines.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>points</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 

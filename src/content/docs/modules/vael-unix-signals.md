@@ -33,11 +33,12 @@ if (isAvailable()) {
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (5)</div>
+<div class="vael-api-toc-cat">Functions (6)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#isavailable"><div class="vael-api-toc-name"><code>isAvailable</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> when POSIX signaling is supported on the host platform.</div></a>
 <a class="vael-api-toc-item" href="#listsignals"><div class="vael-api-toc-name"><code>listSignals</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return the list of all 27 standard POSIX signal names in the table.</div></a>
 <a class="vael-api-toc-item" href="#signalnumber"><div class="vael-api-toc-name"><code>signalNumber</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return the platform numeric value for a POSIX signal name.</div></a>
+<a class="vael-api-toc-item" href="#signalname"><div class="vael-api-toc-name"><code>signalName</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Reverse of signalNumber. Returns <code>null</code> when <code>num</code> is not one of the named signals. <code>kill</code> and <code>raise</code> also accept a numeric signal in...</div></a>
 <a class="vael-api-toc-item" href="#kill"><div class="vael-api-toc-name"><code>kill</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Send <code>signal</code> to a target PID (<code>&gt; 0</code>), caller's pgid (<code>0</code>), or negative pgid (<code>-pgid &lt;= -2</code>) via <code>kill(2)</code>.</div></a>
 <a class="vael-api-toc-item" href="#raise"><div class="vael-api-toc-name"><code>raise</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Send <code>signal</code> to the caller via <code>raise(3)</code>.</div></a>
 </div></div>
@@ -115,6 +116,26 @@ import { isAvailable, signalNumber } from "vael:unix/signals";
 if (isAvailable()) {
   console.log(signalNumber("SIGTERM"));
 }
+```
+
+### signalName
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> signalName(num: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#unixsignalname">UnixSignalName</a> | <span class="vael-tok-kw">null</span>;</code></pre>
+
+Reverse of signalNumber. Returns `null` when `num` is not one of
+the named signals. `kill` and `raise` also accept a numeric signal in
+`0..=64`, including names outside this table such as `SIGSYS`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>num</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#unixsignalname">UnixSignalName</a> | <span class="vael-tok-kw">null</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { signalName, signalNumber } from "vael:unix/signals";
+console.log(signalName(signalNumber("SIGTERM")));
 ```
 
 ### kill
@@ -229,3 +250,9 @@ Canonical POSIX signal names in the standard Unix signal table.
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> UnixSignal: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" target="_blank" rel="noopener">Readonly</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<a class="vael-type-link" href="#unixsignalname">UnixSignalName</a>, <a class="vael-type-link" href="#unixsignalname">UnixSignalName</a>&gt;&gt;;</code></pre>
 
 Frozen map of POSIX signal names to canonical signal name strings.
+
+Canonical signal-name strings, not numbers.
+
+`UnixSignal.SIGTERM === "SIGTERM"`. Use signalNumber for the
+platform number, and `vael:os/signals.SIGNALS` when you want a
+name-to-number map. This identity is intentional and kept for compatibility.

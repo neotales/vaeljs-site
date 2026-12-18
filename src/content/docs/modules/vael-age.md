@@ -77,11 +77,15 @@ strings held in the V8 heap, so they cannot be zeroized in place; the
 module stores no keys, does not derive or rotate them for the caller, and
 does not promise zeroization.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#agegenerateidentityoptions">AgeGenerateIdentityOptions</a></code></td><td>Optional key-generation options (<code>{ algorithm?: &quot;mlkem768x25519&quot; | &quot;x25519&quot; }</code>).</td></tr></tbody></table></div>
+This function is synchronous and runs on the calling thread. Large follow-on
+`encrypt`/`decrypt` payloads (near the 8 MiB cap) should be offloaded to a
+`Worker` (`node:worker_threads`).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#agegenerateidentityoptions">AgeGenerateIdentityOptions</a></code></td><td>Optional plain-object key-generation options (<code>{ algorithm?: &quot;mlkem768x25519&quot; | &quot;x25519&quot; }</code>). Enumerable string data properties only; no getters, symbols, or unknown keys.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#ageidentity">AgeIdentity</a></code> — A <code>{ identity, recipient }</code> pair.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options</code> or <code>options.algorithm</code> is invalid or extra arguments are supplied.</li><li><code>Error</code> — with <code>code = &quot;VAEL_AGE_RANDOM&quot;</code> when the OS CSPRNG fails.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>options</code> is not a plain object, has getters/symbols/unknown keys, or <code>algorithm</code> is not <code>&quot;mlkem768x25519&quot;</code> or <code>&quot;x25519&quot;</code>.</li><li><code>Error</code> — with <code>code = &quot;VAEL_AGE_RANDOM&quot;</code> when the OS CSPRNG fails, or <code>&quot;VAEL_AGE_INTERNAL&quot;</code> when identity generation fails for another reason (including <code>&quot;allocation failed&quot;</code>).</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -105,7 +109,10 @@ Derive the Bech32 recipient (`age1pq1...` or `age1...`) for an
 `AGE-SECRET-KEY-PQ-1...` or `AGE-SECRET-KEY-1...` identity.
 
 Leading and trailing whitespace is trimmed; input is bounded to 4096 bytes.
-Other age identity types fail with `VAEL_AGE_UNSUPPORTED`.
+Recognized unsupported key formats — SSH/PEM text beginning with
+`-----BEGIN `, and `AGE-SECRET-KEY-` HRPs other than `AGE-SECRET-KEY-` and
+`AGE-SECRET-KEY-PQ-` — fail with `VAEL_AGE_UNSUPPORTED`. Unrecognized text
+fails with `VAEL_AGE_IDENTITY`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>identity</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Bech32 <code>mlkem768x25519</code> or <code>X25519</code> identity string (max 4096 bytes).</td></tr></tbody></table></div>
 
@@ -132,10 +139,18 @@ or `X25519` (`age1...`) `recipient` as a binary age v1 file.
 
 Limits: `plaintext` is at most 8 MiB (`8_388_608` bytes), ciphertext at
 most 9 MiB (`9_437_184` bytes), and recipient text at most 4096 bytes.
-ASCII armor, passphrases, tagged recipients, and SSH keys are not supported.
+ASCII armor, passphrases, and tagged recipients are not supported. Other
+`age1*` HRPs (separator is the last `1`) and OpenSSH recipient lines
+(`ssh-ed25519 `, `ssh-rsa `, `ecdsa-sha2-`) fail with `VAEL_AGE_UNSUPPORTED`
+rather than `VAEL_AGE_RECIPIENT`.
 
 A recipient whose X25519 public key is a low-order point cannot produce a
-usable shared secret and is rejected with `VAEL_AGE_RECIPIENT`.
+usable shared secret and is rejected with `VAEL_AGE_RECIPIENT`. That check
+covers both classical `age1...` recipients and the trailing X25519 share of
+an `age1pq1...` hybrid recipient.
+
+Synchronous. A payload near the 8 MiB cap blocks the calling thread; offload
+it to a `Worker` (`node:worker_threads`).
 
 Security: the backend draws the file key and payload nonce from the
 operating system CSPRNG and throws `VAEL_AGE_RANDOM` on failure with no
@@ -174,11 +189,19 @@ at most 8 MiB, and identity text at most 4096 bytes.
 The recovered plaintext is a `Uint8Array` in the V8 heap and cannot be
 zeroized in place; the module does not store keys or promise zeroization.
 
+Hybrid low-order pre-screen is fail-closed for the whole file: if any
+`mlkem768x25519` stanza carries a low-order X25519 share, decryption returns
+`VAEL_AGE_FORMAT` before stanza selection. A second, otherwise valid stanza
+in the same header does not bypass that rejection.
+
+Synchronous. A payload near the 8 MiB cap blocks the calling thread; offload
+it to a `Worker` (`node:worker_threads`).
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>identity</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Bech32 <code>AGE-SECRET-KEY-PQ-1...</code> or <code>AGE-SECRET-KEY-1...</code> identity string.</td></tr><tr><td><code>ciphertext</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Attached <code>Uint8Array</code> containing a binary age v1 file.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Authenticated plaintext bytes.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when an argument has the wrong type or arity is wrong.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_AGE_AUTH&quot;</code>, <code>&quot;VAEL_AGE_FORMAT&quot;</code>, <code>&quot;VAEL_AGE_IDENTITY&quot;</code>, <code>&quot;VAEL_AGE_IDENTITY_MISMATCH&quot;</code>, <code>&quot;VAEL_AGE_UNSUPPORTED&quot;</code>, <code>&quot;VAEL_AGE_LIMIT&quot;</code>, <code>&quot;VAEL_AGE_DETACHED&quot;</code>, or <code>&quot;VAEL_AGE_INTERNAL&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when an argument has the wrong type or arity is wrong.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_AGE_AUTH&quot;</code>, <code>&quot;VAEL_AGE_FORMAT&quot;</code>, <code>&quot;VAEL_AGE_IDENTITY&quot;</code>, <code>&quot;VAEL_AGE_IDENTITY_MISMATCH&quot;</code>, <code>&quot;VAEL_AGE_LIMIT&quot;</code>, <code>&quot;VAEL_AGE_DETACHED&quot;</code>, <code>&quot;VAEL_AGE_UNSUPPORTED&quot;</code>, or <code>&quot;VAEL_AGE_INTERNAL&quot;</code>. <code>VAEL_AGE_UNSUPPORTED</code> is thrown when <code>identity</code> is a recognized identity format this module will not use (for example an SSH/PEM private key, or a Bech32 identity whose HRP starts with <code>AGE-SECRET-KEY-</code> but neither the X25519 nor the hybrid HRP). Unsupported encrypted file shapes are <code>VAEL_AGE_FORMAT</code>, not <code>VAEL_AGE_UNSUPPORTED</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -237,6 +260,12 @@ console.log(info.postQuantumStatus, info.stanzaTypes);
 }</code></pre>
 
 Options accepted by generateIdentity.
+
+The runtime accepts a plain object with enumerable string data properties
+only: no getters, setters, symbol keys, or unknown keys, and either
+`Object.prototype` or a null prototype. Class instances and objects created
+with a custom prototype are rejected. `algorithm` must be the lowercase
+string `"mlkem768x25519"` or `"x25519"`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>algorithm</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#agegeneratealgorithm">AgeGenerateAlgorithm</a></code></td><td>Key-generation algorithm. Defaults to <code>&quot;mlkem768x25519&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></td></tr></tbody></table></div>
 

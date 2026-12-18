@@ -69,14 +69,17 @@ console.log(results);
 <a class="vael-api-toc-item" href="#scope"><div class="vael-api-toc-name"><code>Scope</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Structured concurrency scope tracking spawned <code>Task</code> handles and LIFO <code>defer()</code> / <code>use()</code> cleanups with fail-fast sibling cancellation an...</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (12)</div>
+<div class="vael-api-toc-cat">Interfaces (15)</div>
 <div class="vael-api-toc-grid">
+<a class="vael-api-toc-item" href="#aborteventlike"><div class="vael-api-toc-name"><code>AbortEventLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Event object delivered to <code>&quot;abort&quot;</code> listeners.</div></a>
 <a class="vael-api-toc-item" href="#abortsignallike"><div class="vael-api-toc-name"><code>AbortSignalLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Minimal abort-signal contract interoperable with <code>CancellationSignal</code> and standard abort controllers.</div></a>
 <a class="vael-api-toc-item" href="#disposablelike"><div class="vael-api-toc-name"><code>DisposableLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Synchronous resource contract compatible with <code>using</code> and <code>Scope.use()</code>, independent of global <code>Disposable</code> lib settings.</div></a>
 <a class="vael-api-toc-item" href="#asyncdisposablelike"><div class="vael-api-toc-name"><code>AsyncDisposableLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Asynchronous resource contract compatible with <code>await using</code> and <code>Scope.use()</code>, independent of global <code>AsyncDisposable</code> lib settings.</div></a>
 <a class="vael-api-toc-item" href="#cancellationsourceoptions"><div class="vael-api-toc-name"><code>CancellationSourceOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new CancellationSource(options)</code>.</div></a>
 <a class="vael-api-toc-item" href="#permit"><div class="vael-api-toc-name"><code>Permit</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Disposable permit handle returned by <code>Semaphore.acquire</code> / <code>tryAcquire</code> and <code>Mutex.acquire</code> / <code>tryAcquire</code>.</div></a>
 <a class="vael-api-toc-item" href="#waitoptions"><div class="vael-api-toc-name"><code>WaitOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>Mutex.acquire</code>, <code>Mutex.withLock</code>, <code>Latch.wait</code>, <code>Queue.push</code>, <code>Queue.take</code>, and <code>sleep</code>.</div></a>
+<a class="vael-api-toc-item" href="#semaphoreoptions"><div class="vael-api-toc-name"><code>SemaphoreOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new Semaphore(...)</code>.</div></a>
+<a class="vael-api-toc-item" href="#latchoptions"><div class="vael-api-toc-name"><code>LatchOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new Latch(...)</code>.</div></a>
 <a class="vael-api-toc-item" href="#semaphoreacquireoptions"><div class="vael-api-toc-name"><code>SemaphoreAcquireOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>Semaphore.acquire</code> and <code>Semaphore.withPermit</code>.</div></a>
 <a class="vael-api-toc-item" href="#queueoptions"><div class="vael-api-toc-name"><code>QueueOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new Queue(options)</code>.</div></a>
 <a class="vael-api-toc-item" href="#task"><div class="vael-api-toc-name"><code>Task</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Anti-Thenable task handle returned by <code>Scope.spawn()</code>.</div></a>
@@ -288,13 +291,13 @@ console.log(outcomes.map((r) => r.valueOr(0))); // [10, 20]
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> race&lt;T&gt;(
   tasks: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<a class="vael-type-link" href="#taskfn">TaskFn</a>&lt;T&gt;&gt;,
-  options?: <a class="vael-type-link" href="#waitoptions">WaitOptions</a>,
+  options?: <a class="vael-type-link" href="#concurrencyoptions">ConcurrencyOptions</a>,
 ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;;</code></pre>
 
 Race `tasks`, cancelling all remaining tasks when the first task settles
 (fulfills or rejects) and awaiting in-flight settlement before returning.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>tasks</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<a class="vael-type-link" href="#taskfn">TaskFn</a>&lt;T&gt;&gt;</code></td><td>Non-empty iterable of task functions receiving a <code>CancellationSignal</code>.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#waitoptions">WaitOptions</a></code></td><td>Optional <code>{ signal }</code>.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>tasks</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<a class="vael-type-link" href="#taskfn">TaskFn</a>&lt;T&gt;&gt;</code></td><td>Non-empty iterable of task functions receiving a <code>CancellationSignal</code>.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#concurrencyoptions">ConcurrencyOptions</a></code></td><td>Optional <code>{ signal }</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;</code> — Promise resolving or rejecting with the first settled task's outcome.</div></div>
 
@@ -320,13 +323,13 @@ console.log(winner); // "fast"
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> raceOk&lt;T&gt;(
   tasks: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<a class="vael-type-link" href="#taskfn">TaskFn</a>&lt;T&gt;&gt;,
-  options?: <a class="vael-type-link" href="#waitoptions">WaitOptions</a>,
+  options?: <a class="vael-type-link" href="#concurrencyoptions">ConcurrencyOptions</a>,
 ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;;</code></pre>
 
 Race `tasks` for the first fulfillment, cancelling remaining tasks once a
 winner fulfills and rejecting with `AggregateError` if every task fails.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>tasks</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<a class="vael-type-link" href="#taskfn">TaskFn</a>&lt;T&gt;&gt;</code></td><td>Non-empty iterable of task functions receiving a <code>CancellationSignal</code>.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#waitoptions">WaitOptions</a></code></td><td>Optional <code>{ signal }</code>.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>tasks</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<a class="vael-type-link" href="#taskfn">TaskFn</a>&lt;T&gt;&gt;</code></td><td>Non-empty iterable of task functions receiving a <code>CancellationSignal</code>.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#concurrencyoptions">ConcurrencyOptions</a></code></td><td>Optional <code>{ signal }</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;</code> — Promise resolving to the first fulfilled task value.</div></div>
 
@@ -424,6 +427,7 @@ console.log(val); // 123
     );
   <span class="vael-tok-kw">override</span> <span class="vael-tok-kw">readonly</span> name: <span class="vael-tok-str">&quot;ConcurrencyError&quot;</span>;
   <span class="vael-tok-kw">readonly</span> code: <a class="vael-type-link" href="#concurrencyerrorcode">ConcurrencyErrorCode</a>;
+  <span class="vael-tok-kw">readonly</span> _tag: <span class="vael-tok-str">&quot;ConcurrencyError&quot;</span>;
 }</code></pre>
 
 Error raised by `vael:concurrency` primitives for invalid arguments,
@@ -452,7 +456,7 @@ const err = new ConcurrencyError("VAEL_CONCURRENCY_CLOSED", "queue closed");
 console.log(err.code, err.name); // "VAEL_CONCURRENCY_CLOSED" "ConcurrencyError"
 ```
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;ConcurrencyError&quot;</span></code></td><td>Error class name (<code>&quot;ConcurrencyError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#concurrencyerrorcode">ConcurrencyErrorCode</a></code></td><td>Machine-readable error code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;ConcurrencyError&quot;</span></code></td><td>Error class name (<code>&quot;ConcurrencyError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#concurrencyerrorcode">ConcurrencyErrorCode</a></code></td><td>Machine-readable error code.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>_tag</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;ConcurrencyError&quot;</span></code></td><td>Discriminant tag (<code>&quot;ConcurrencyError&quot;</code>), branded as a <code>TaggedError</code> so <code>isTaggedError</code>, <code>matchError</code>, <code>findCause</code>, and <code>formatError</code> accept it.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
 ### CancellationSignal
 
@@ -461,8 +465,16 @@ console.log(err.code, err.name); // "VAEL_CONCURRENCY_CLOSED" "ConcurrencyError"
   private <span class="vael-tok-kw">constructor</span>();
   <span class="vael-tok-kw">readonly</span> aborted: <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">readonly</span> reason: <span class="vael-tok-kw">unknown</span>;
-  addEventListener(<span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>, listener: () =&gt; <span class="vael-tok-kw">void</span>, options?: { <span class="vael-tok-kw">readonly</span> once?: <span class="vael-tok-kw">boolean</span> }): <span class="vael-tok-kw">void</span>;
-  removeEventListener(<span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>, listener: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
+  addEventListener(
+      <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>,
+      listener: ((event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>) =&gt; <span class="vael-tok-kw">void</span>) | { handleEvent(event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>): <span class="vael-tok-kw">void</span> },
+      options?: { <span class="vael-tok-kw">readonly</span> once?: <span class="vael-tok-kw">boolean</span> },
+    ): <span class="vael-tok-kw">void</span>;
+  removeEventListener(
+      <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>,
+      listener: ((event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>) =&gt; <span class="vael-tok-kw">void</span>) | { handleEvent(event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>): <span class="vael-tok-kw">void</span> },
+    ): <span class="vael-tok-kw">void</span>;
+  dispose?(): <span class="vael-tok-kw">void</span>;
   onCancel(listener: (reason: <span class="vael-tok-kw">unknown</span>) =&gt; <span class="vael-tok-kw">void</span>): () =&gt; <span class="vael-tok-kw">void</span>;
   throwIfAborted(): <span class="vael-tok-kw">void</span>;
   <span class="vael-tok-kw">static</span> aborted(reason?: <span class="vael-tok-kw">unknown</span>): <a class="vael-type-link" href="#cancellationsignal">CancellationSignal</a>;
@@ -499,11 +511,15 @@ console.log(source.signal.aborted); // false
 #### CancellationSignal.addEventListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
-<pre class="vael-sig"><code>addEventListener(<span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>, listener: () =&gt; <span class="vael-tok-kw">void</span>, options?: { <span class="vael-tok-kw">readonly</span> once?: <span class="vael-tok-kw">boolean</span> }): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code>addEventListener(
+  <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>,
+  listener: ((event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>) =&gt; <span class="vael-tok-kw">void</span>) | { handleEvent(event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>): <span class="vael-tok-kw">void</span> },
+  options?: { <span class="vael-tok-kw">readonly</span> once?: <span class="vael-tok-kw">boolean</span> },
+): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Register an `"abort"` listener (ignored if already aborted or `type !== "abort"`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;abort&quot;</span></code></td><td>Event type (<code>&quot;abort&quot;</code>).</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback invoked on cancellation.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> once?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Optional listener flags (<code>{ once }</code>).</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;abort&quot;</span></code></td><td>Event type (<code>&quot;abort&quot;</code>).</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">((event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>) =&gt; <span class="vael-tok-kw">void</span>) | { handleEvent(event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>): <span class="vael-tok-kw">void</span> }</code></td><td>Callback invoked on cancellation.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> once?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Optional listener flags (<code>{ once }</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -520,11 +536,14 @@ source.cancel("done");
 #### CancellationSignal.removeEventListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
-<pre class="vael-sig"><code>removeEventListener(<span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>, listener: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code>removeEventListener(
+  <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>,
+  listener: ((event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>) =&gt; <span class="vael-tok-kw">void</span>) | { handleEvent(event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>): <span class="vael-tok-kw">void</span> },
+): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Unregister a previously registered `"abort"` listener.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;abort&quot;</span></code></td><td>Event type (<code>&quot;abort&quot;</code>).</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td>Listener callback to remove.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;abort&quot;</span></code></td><td>Event type (<code>&quot;abort&quot;</code>).</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">((event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>) =&gt; <span class="vael-tok-kw">void</span>) | { handleEvent(event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>): <span class="vael-tok-kw">void</span> }</code></td><td>Listener callback to remove.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -537,6 +556,27 @@ const source = new CancellationSource();
 const onAbort = () => console.log("cancelled");
 source.signal.addEventListener("abort", onAbort);
 source.signal.removeEventListener("abort", onAbort);
+```
+
+#### CancellationSignal.dispose
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
+<pre class="vael-sig"><code>dispose?(): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Dispose helper attached to `CancellationSignal.any()` and
+`CancellationSignal.timeout()` signals; cancels the source and cleans up
+parent listeners / timers.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { CancellationSignal } from "vael:concurrency";
+
+const signal = CancellationSignal.timeout(60_000);
+signal.dispose?.();
+console.log(signal.aborted); // true
 ```
 
 #### CancellationSignal.onCancel
@@ -615,7 +655,8 @@ console.log(sig.aborted, sig.reason); // true "shutdown"
 <pre class="vael-sig"><code><span class="vael-tok-kw">static</span> <span class="vael-tok-kw">any</span>(signals: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a>&gt;): <a class="vael-type-link" href="#cancellationsignal">CancellationSignal</a>;</code></pre>
 
 Create a `CancellationSignal` that aborts when any signal in `signals`
-aborts.
+aborts. The returned signal exposes `dispose()` (and `[Symbol.dispose]`)
+to unlink all parent listeners when no longer needed.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>signals</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a>&gt;</code></td><td>Iterable of parent <code>AbortSignalLike</code> instances.</td></tr></tbody></table></div>
 
@@ -645,7 +686,7 @@ Create a `CancellationSignal` that aborts with `TimeoutError` after
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ms</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Delay in milliseconds (<code>0..=2_147_483_647</code>).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#cancellationsignal">CancellationSignal</a></code> — Timer-backed <code>CancellationSignal</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#cancellationsignal">CancellationSignal</a></code> — Timer-backed <code>CancellationSignal</code> with <code>dispose()</code>/<code>[Symbol.dispose]</code> to cancel the pending host timer early.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ConcurrencyError</code> — (<code>VAEL_CONCURRENCY_INVALID_ARGUMENT</code> or <code>VAEL_CONCURRENCY_NO_TIMER</code>).</li></ul></div>
 
@@ -748,7 +789,7 @@ import { CancellationSource } from "vael:concurrency";
   <span class="vael-tok-kw">constructor</span>();
   <span class="vael-tok-kw">readonly</span> promise: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;;
   <span class="vael-tok-kw">readonly</span> settled: <span class="vael-tok-kw">boolean</span>;
-  resolve(value: T | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;T&gt;): <span class="vael-tok-kw">boolean</span>;
+  resolve(value?: T | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;T&gt;): <span class="vael-tok-kw">boolean</span>;
   reject(reason?: <span class="vael-tok-kw">unknown</span>): <span class="vael-tok-kw">boolean</span>;
 }</code></pre>
 
@@ -778,11 +819,11 @@ console.log(await d.promise); // "ready"
 #### Deferred.resolve
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
-<pre class="vael-sig"><code>resolve(value: T | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;T&gt;): <span class="vael-tok-kw">boolean</span>;</code></pre>
+<pre class="vael-sig"><code>resolve(value?: T | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;T&gt;): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
 Resolve `promise` if not already settled.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline">T | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;T&gt;</code></td><td>Fulfillment value or <code>PromiseLike&lt;T&gt;</code>.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">T | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;T&gt;</code></td><td>Fulfillment value or <code>PromiseLike&lt;T&gt;</code>.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if this call settled the deferred, <code>false</code> if already settled.</div></div>
 
@@ -820,8 +861,10 @@ await d.promise.catch((err) => console.log(err.message));
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Semaphore {
-  <span class="vael-tok-kw">constructor</span>(maxPermits: <span class="vael-tok-kw">number</span>);
+  <span class="vael-tok-kw">constructor</span>(maxPermits: <span class="vael-tok-kw">number</span>, options?: { <span class="vael-tok-kw">readonly</span> maxWaiters?: <span class="vael-tok-kw">number</span> });
+  <span class="vael-tok-kw">constructor</span>(options: <a class="vael-type-link" href="#semaphoreoptions">SemaphoreOptions</a>);
   <span class="vael-tok-kw">readonly</span> maxPermits: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> maxWaiters: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> available: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> waiting: <span class="vael-tok-kw">number</span>;
   tryAcquire(permits?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#permit">Permit</a> | <span class="vael-tok-kw">null</span>;
@@ -836,11 +879,14 @@ Counting semaphore with strict head-of-line FIFO waiter scheduling and
 cancellable `acquire()`.
 
 <div class="vael-api-sublabel">Constructor</div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(maxPermits: <span class="vael-tok-kw">number</span>);</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(maxPermits: <span class="vael-tok-kw">number</span>, options?: { <span class="vael-tok-kw">readonly</span> maxWaiters?: <span class="vael-tok-kw">number</span> });
+<span class="vael-tok-kw">constructor</span>(options: <a class="vael-type-link" href="#semaphoreoptions">SemaphoreOptions</a>);</code></pre>
 
 Construct a `Semaphore` with `maxPermits` capacity.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>maxPermits</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Positive integer capacity (<code>&gt;= 1</code>).</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>new Semaphore(maxPermits, options?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>maxPermits</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Positive integer capacity (<code>&gt;= 1</code>).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> maxWaiters?: <span class="vael-tok-kw">number</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>new Semaphore(options)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#semaphoreoptions">SemaphoreOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ConcurrencyError</code> — (<code>VAEL_CONCURRENCY_INVALID_ARGUMENT</code>) when <code>maxPermits</code> is not a positive integer.</li></ul></div>
 
@@ -865,7 +911,7 @@ const sem = new Semaphore(3);
 console.log(sem.available); // 3
 ```
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxPermits</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Configured maximum permit count.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>available</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of currently available permits.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>waiting</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of queued waiters awaiting permits.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxPermits</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Configured maximum permit count.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>maxWaiters</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum concurrent waiters (defaults to 65536).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>available</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of currently available permits.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>waiting</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of queued waiters awaiting permits.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -1061,7 +1107,8 @@ console.log(count); // 1
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Latch {
-  <span class="vael-tok-kw">constructor</span>(initialOpen?: <span class="vael-tok-kw">boolean</span>);
+  <span class="vael-tok-kw">constructor</span>(initialOpen?: <span class="vael-tok-kw">boolean</span>, options?: { <span class="vael-tok-kw">readonly</span> maxWaiters?: <span class="vael-tok-kw">number</span> });
+  <span class="vael-tok-kw">constructor</span>(options: <a class="vael-type-link" href="#latchoptions">LatchOptions</a>);
   <span class="vael-tok-kw">readonly</span> isOpen: <span class="vael-tok-kw">boolean</span>;
   open(): <span class="vael-tok-kw">void</span>;
   close(): <span class="vael-tok-kw">void</span>;
@@ -1072,11 +1119,14 @@ console.log(count); // 1
 Reusable async gate supporting `open()`, `close()`, `release()`, and `wait()`.
 
 <div class="vael-api-sublabel">Constructor</div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(initialOpen?: <span class="vael-tok-kw">boolean</span>);</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(initialOpen?: <span class="vael-tok-kw">boolean</span>, options?: { <span class="vael-tok-kw">readonly</span> maxWaiters?: <span class="vael-tok-kw">number</span> });
+<span class="vael-tok-kw">constructor</span>(options: <a class="vael-type-link" href="#latchoptions">LatchOptions</a>);</code></pre>
 
 Construct a `Latch` initially closed (or open if `initialOpen` is `true`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>initialOpen</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Initial open state (defaults to <code>false</code>).</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>new Latch(initialOpen?, options?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>initialOpen</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Initial open state (defaults to <code>false</code>).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> maxWaiters?: <span class="vael-tok-kw">number</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>new Latch(options)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#latchoptions">LatchOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>initialOpen</code> is provided and not a boolean.</li></ul></div>
 
@@ -1180,12 +1230,14 @@ await ready.wait();
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Queue&lt;T&gt; <span class="vael-tok-kw">implements</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">AsyncIterable</a>&lt;T&gt; {
   <span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#queueoptions">QueueOptions</a>);
   <span class="vael-tok-kw">readonly</span> capacity: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> maxWaiters: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> size: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> closed: <span class="vael-tok-kw">boolean</span>;
   tryPush(value: T): <span class="vael-tok-kw">boolean</span>;
   push(value: T, options?: <a class="vael-type-link" href="#waitoptions">WaitOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;
   tryTake(): <a class="vael-type-link" href="#queuetakeresult">QueueTakeResult</a>&lt;T&gt;;
   take(options?: <a class="vael-type-link" href="#waitoptions">WaitOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;;
+  takeEnvelope(options?: <a class="vael-type-link" href="#waitoptions">WaitOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ <span class="vael-tok-kw">readonly</span> value: T }&gt;;
   close(): <span class="vael-tok-kw">void</span>;
   fail(error: <span class="vael-tok-kw">unknown</span>): <span class="vael-tok-kw">void</span>;
   [Symbol.asyncIterator](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;T&gt;;
@@ -1226,7 +1278,7 @@ await ring.push("c");
 console.log(await ring.take()); // "b"
 ```
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>capacity</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum buffered item count.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>size</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Current number of buffered items.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>close()</code> or <code>fail()</code> has been called.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>capacity</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum buffered item count.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>maxWaiters</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum concurrent blocked waiters (defaults to 65536).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>size</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Current number of buffered items.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>close()</code> or <code>fail()</code> has been called.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -1263,7 +1315,7 @@ Enqueue `value`, applying the configured `overflow` strategy when full.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code> — Promise resolving to <code>true</code> if enqueued/delivered or <code>false</code> under <code>&quot;drop-newest&quot;</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ConcurrencyError</code> — (<code>VAEL_CONCURRENCY_CLOSED</code> or <code>VAEL_CONCURRENCY_INVALID_ARGUMENT</code> under <code>&quot;reject&quot;</code>).</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ConcurrencyError</code> — (<code>VAEL_CONCURRENCY_CLOSED</code> or <code>VAEL_CONCURRENCY_FULL</code> under <code>&quot;reject&quot;</code>).</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -1310,6 +1362,10 @@ console.log(q.tryTake()); // { ok: true, value: 7 }
 
 Dequeue the next item, waiting until available or rejecting on close/fail/cancel.
 
+Native Promise resolution is used, so a thenable payload is assimilated by
+the returned Promise. Use Queue.takeEnvelope to retrieve the raw
+payload without Promise assimilation.
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#waitoptions">WaitOptions</a></code></td><td>Optional <code>{ signal }</code> to abort waiting.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;</code> — Promise resolving to the next dequeued item.</div></div>
@@ -1324,6 +1380,34 @@ import { Queue } from "vael:concurrency";
 const q = new Queue<number>();
 await q.push(42);
 console.log(await q.take()); // 42
+```
+
+#### Queue.takeEnvelope
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
+<pre class="vael-sig"><code>takeEnvelope(options?: <a class="vael-type-link" href="#waitoptions">WaitOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ <span class="vael-tok-kw">readonly</span> value: T }&gt;;</code></pre>
+
+Dequeue the next item as a raw `{ value }` envelope, waiting until
+available or rejecting on close/fail/cancel.
+
+The returned Promise always resolves with a null-prototype envelope
+object, so arbitrary payloads remain retrievable without native Promise
+assimilation even when `Object.prototype.then` is poisoned.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#waitoptions">WaitOptions</a></code></td><td>Optional <code>{ signal }</code> to abort waiting.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ <span class="vael-tok-kw">readonly</span> value: T }&gt;</code> — Promise resolving to <code>{ value }</code> with the raw payload.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>ConcurrencyError</code> — (<code>VAEL_CONCURRENCY_CLOSED</code>) when closed and empty.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Queue } from "vael:concurrency";
+
+const q = new Queue<Promise<number> | { id: string }>();
+await q.push(payload);
+const { value } = await q.takeEnvelope();
 ```
 
 #### Queue.close
@@ -1354,7 +1438,9 @@ console.log(q.closed, await q.take()); // true "last"
 <pre class="vael-sig"><code>fail(error: <span class="vael-tok-kw">unknown</span>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Fail the queue with `error`: pending pushes reject with
-`VAEL_CONCURRENCY_CLOSED` (`cause: error`), and empty reads reject/throw `error`.
+`VAEL_CONCURRENCY_CLOSED` (`cause: error`), empty reads reject/throw
+`error`, and buffered items remain readable until drained (a later
+`fail()` overrides `close()` so late failures are never discarded).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>error</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Failure value propagated to consumers.</td></tr></tbody></table></div>
 
@@ -1577,14 +1663,34 @@ import { Scope } from "vael:concurrency";
 
 ## Interfaces
 
+### AbortEventLike
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> AbortEventLike {
+  <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>;
+  <span class="vael-tok-kw">readonly</span> target: <span class="vael-tok-kw">unknown</span>;
+  <span class="vael-tok-kw">readonly</span> currentTarget: <span class="vael-tok-kw">unknown</span>;
+}</code></pre>
+
+Event object delivered to `"abort"` listeners.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>type</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;abort&quot;</span></code></td><td>Event type (<code>&quot;abort&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>target</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Signal that dispatched the event.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>currentTarget</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Current target while dispatching.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
+
 ### AbortSignalLike
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> AbortSignalLike {
   <span class="vael-tok-kw">readonly</span> aborted: <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">readonly</span> reason?: <span class="vael-tok-kw">unknown</span>;
-  addEventListener(<span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>, listener: () =&gt; <span class="vael-tok-kw">void</span>, options?: { <span class="vael-tok-kw">readonly</span> once?: <span class="vael-tok-kw">boolean</span> }): <span class="vael-tok-kw">void</span>;
-  removeEventListener?(<span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>, listener: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;
+  addEventListener(
+      <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>,
+      listener: ((event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>) =&gt; <span class="vael-tok-kw">void</span>) | { handleEvent(event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>): <span class="vael-tok-kw">void</span> },
+      options?: { <span class="vael-tok-kw">readonly</span> once?: <span class="vael-tok-kw">boolean</span> },
+    ): <span class="vael-tok-kw">void</span>;
+  removeEventListener?(
+      <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>,
+      listener: ((event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>) =&gt; <span class="vael-tok-kw">void</span>) | { handleEvent(event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>): <span class="vael-tok-kw">void</span> },
+    ): <span class="vael-tok-kw">void</span>;
 }</code></pre>
 
 Minimal abort-signal contract interoperable with `CancellationSignal` and
@@ -1597,11 +1703,15 @@ standard abort controllers.
 #### AbortSignalLike.addEventListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
-<pre class="vael-sig"><code>addEventListener(<span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>, listener: () =&gt; <span class="vael-tok-kw">void</span>, options?: { <span class="vael-tok-kw">readonly</span> once?: <span class="vael-tok-kw">boolean</span> }): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code>addEventListener(
+  <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>,
+  listener: ((event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>) =&gt; <span class="vael-tok-kw">void</span>) | { handleEvent(event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>): <span class="vael-tok-kw">void</span> },
+  options?: { <span class="vael-tok-kw">readonly</span> once?: <span class="vael-tok-kw">boolean</span> },
+): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Register an `"abort"` listener.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;abort&quot;</span></code></td><td>Event type (<code>&quot;abort&quot;</code>).</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td>Callback invoked when the signal aborts.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> once?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Optional listener flags (<code>{ once }</code>).</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;abort&quot;</span></code></td><td>Event type (<code>&quot;abort&quot;</code>).</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">((event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>) =&gt; <span class="vael-tok-kw">void</span>) | { handleEvent(event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>): <span class="vael-tok-kw">void</span> }</code></td><td>Callback invoked when the signal aborts.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> once?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Optional listener flags (<code>{ once }</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -1619,11 +1729,14 @@ source.cancel();
 #### AbortSignalLike.removeEventListener
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
-<pre class="vael-sig"><code>removeEventListener?(<span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>, listener: () =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code>removeEventListener?(
+  <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;abort&quot;</span>,
+  listener: ((event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>) =&gt; <span class="vael-tok-kw">void</span>) | { handleEvent(event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>): <span class="vael-tok-kw">void</span> },
+): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Unregister a previously registered `"abort"` listener.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;abort&quot;</span></code></td><td>Event type (<code>&quot;abort&quot;</code>).</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">void</span></code></td><td>Listener callback to remove.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>type</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;abort&quot;</span></code></td><td>Event type (<code>&quot;abort&quot;</code>).</td></tr><tr><td><code>listener</code></td><td><code class="vael-type-inline">((event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>) =&gt; <span class="vael-tok-kw">void</span>) | { handleEvent(event: <a class="vael-type-link" href="#aborteventlike">AbortEventLike</a>): <span class="vael-tok-kw">void</span> }</code></td><td>Listener callback to remove.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -1779,12 +1892,37 @@ console.log(mutex.locked); // false
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> WaitOptions {
   <span class="vael-tok-kw">readonly</span> signal?: <a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a>;
+  <span class="vael-tok-kw">readonly</span> timeoutMs?: <span class="vael-tok-kw">number</span>;
 }</code></pre>
 
 Options accepted by `Mutex.acquire`, `Mutex.withLock`, `Latch.wait`,
 `Queue.push`, `Queue.take`, and `sleep`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>signal</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a></code></td><td>Optional cancellation signal to abort waiting.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>signal</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a></code></td><td>Optional cancellation signal to abort waiting.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>timeoutMs</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Optional short-hand deadline in milliseconds; rejects with <code>TimeoutError</code> when the wait is not satisfied in time.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
+
+### SemaphoreOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SemaphoreOptions {
+  <span class="vael-tok-kw">readonly</span> maxPermits: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> maxWaiters?: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Options accepted by `new Semaphore(...)`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxPermits</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Positive integer capacity (<code>&gt;= 1</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>maxWaiters</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum concurrent waiters (positive integer, defaults to 65536).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
+
+### LatchOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> LatchOptions {
+  <span class="vael-tok-kw">readonly</span> initialOpen?: <span class="vael-tok-kw">boolean</span>;
+  <span class="vael-tok-kw">readonly</span> maxWaiters?: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Options accepted by `new Latch(...)`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>initialOpen</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Initial open state (defaults to <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>maxWaiters</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum concurrent waiters (positive integer, defaults to 65536).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
 ### SemaphoreAcquireOptions
 
@@ -1802,12 +1940,13 @@ Options accepted by `Semaphore.acquire` and `Semaphore.withPermit`.
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> QueueOptions {
   <span class="vael-tok-kw">readonly</span> capacity?: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> maxWaiters?: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> overflow?: <a class="vael-type-link" href="#queueoverflow">QueueOverflow</a>;
 }</code></pre>
 
 Options accepted by `new Queue(options)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>capacity</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum buffered item count (positive integer or <code>Infinity</code>, defaults to <code>64</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>overflow</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#queueoverflow">QueueOverflow</a></code></td><td>Strategy when the buffer is full (defaults to <code>&quot;block&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>capacity</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum buffered item count (positive integer or <code>Infinity</code>, defaults to <code>64</code>). This bounds buffered items only, not blocked waiters.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>maxWaiters</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum concurrent blocked push+take waiters (positive integer, defaults to <code>65536</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>overflow</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#queueoverflow">QueueOverflow</a></code></td><td>Strategy when the buffer is full (defaults to <code>&quot;block&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
 ### Task
 
@@ -1938,11 +2077,12 @@ Options accepted by `new Scope(options)` and `scoped(fn, options)`.
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ConcurrencyOptions {
   <span class="vael-tok-kw">readonly</span> concurrency?: <span class="vael-tok-kw">number</span>;
   <span class="vael-tok-kw">readonly</span> signal?: <a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a>;
+  <span class="vael-tok-kw">readonly</span> awaitLosers?: <span class="vael-tok-kw">boolean</span>;
 }</code></pre>
 
 Options accepted by bounded parallel combinators (`all`, `map`, `allSettled`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>concurrency</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum number of concurrent tasks (positive integer or <code>Infinity</code>). Defaults to <code>Infinity</code> for <code>all</code>/<code>allSettled</code>, and <code>16</code> for <code>map</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>signal</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a></code></td><td>Optional parent cancellation signal.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>concurrency</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum number of concurrent tasks (positive integer or <code>Infinity</code>). Defaults to <code>Infinity</code> for <code>all</code>/<code>allSettled</code>, and <code>16</code> for <code>map</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>signal</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#abortsignallike">AbortSignalLike</a></code></td><td>Optional parent cancellation signal.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>awaitLosers</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether combinators wait for cancelled/failed siblings to settle before returning (<code>true</code> for <code>all</code>/<code>map</code>/<code>allSettled</code>, <code>false</code> for <code>race</code>/<code>raceOk</code>). Ignored tasks still have rejection handlers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
 ### TimeoutOptions
 
@@ -1964,7 +2104,10 @@ Options accepted by `timeout(taskOrPromise, ms, options)`.
   | <span class="vael-tok-str">&quot;VAEL_CONCURRENCY_INVALID_ARGUMENT&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_CONCURRENCY_NO_TIMER&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_CONCURRENCY_CLOSED&quot;</span>
-  | <span class="vael-tok-str">&quot;VAEL_CONCURRENCY_SCOPE_CLOSED&quot;</span>;</code></pre>
+  | <span class="vael-tok-str">&quot;VAEL_CONCURRENCY_SCOPE_CLOSED&quot;</span>
+  | <span class="vael-tok-str">&quot;VAEL_CONCURRENCY_DEADLOCK&quot;</span>
+  | <span class="vael-tok-str">&quot;VAEL_CONCURRENCY_FULL&quot;</span>
+  | <span class="vael-tok-str">&quot;VAEL_CONCURRENCY_TOO_MANY_WAITERS&quot;</span>;</code></pre>
 
 Machine-readable error codes raised on `ConcurrencyError.code`.
 

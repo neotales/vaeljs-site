@@ -27,6 +27,12 @@ console.log(me.pid, me.name, isRunning(me.pid));
 console.log(get(me.pid)?.exe, findByName(me.name).length, list().length);
 ```
 
+Command lines are world-readable on a default Linux procfs and often contain
+secrets (`--token`, `--password`). `list`, `get`, and `findByName` include
+`cmdline` by default for compatibility. Pass `{ includeCmdline: false }` to
+skip that read. Enumeration stops at 65,536 processes or 32 MiB of record
+text, whichever comes first.
+
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
@@ -39,10 +45,11 @@ console.log(get(me.pid)?.exe, findByName(me.name).length, list().length);
 <a class="vael-api-toc-item" href="#isrunning"><div class="vael-api-toc-name"><code>isRunning</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>pid</code> is currently running.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (2)</div>
+<div class="vael-api-toc-cat">Interfaces (3)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#processinfo"><div class="vael-api-toc-name"><code>ProcessInfo</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Frozen operating system task descriptor.</div></a>
 <a class="vael-api-toc-item" href="#findbynameoptions"><div class="vael-api-toc-name"><code>FindByNameOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Options accepted by findByName.</div></a>
+<a class="vael-api-toc-item" href="#procqueryoptions"><div class="vael-api-toc-name"><code>ProcQueryOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Options for list and get.</div></a>
 </div></div>
 </div>
 
@@ -72,10 +79,12 @@ console.log(me.pid, me.name);
 ### list
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> list(): <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#processinfo">ProcessInfo</a>[];</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> list(options?: <a class="vael-type-link" href="#procqueryoptions">ProcQueryOptions</a>): <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#processinfo">ProcessInfo</a>[];</code></pre>
 
 Return a frozen array of visible running processes (bounded at 65,536
 entries).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#procqueryoptions">ProcQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#processinfo">ProcessInfo</a>[]</code> — Frozen array of frozen ProcessInfo records.</div></div>
 
@@ -92,11 +101,11 @@ console.log(list().length);
 ### get
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> get(pid: <span class="vael-tok-kw">number</span>): <a class="vael-type-link" href="#processinfo">ProcessInfo</a> | <span class="vael-tok-kw">null</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> get(pid: <span class="vael-tok-kw">number</span>, options?: <a class="vael-type-link" href="#procqueryoptions">ProcQueryOptions</a>): <a class="vael-type-link" href="#processinfo">ProcessInfo</a> | <span class="vael-tok-kw">null</span>;</code></pre>
 
 Look up metadata for `pid`, returning `null` if no matching task exists.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>pid</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Positive safe integer PID (<code>&gt;= 1</code>).</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>pid</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Positive safe integer PID (<code>&gt;= 1</code>).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#procqueryoptions">ProcQueryOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#processinfo">ProcessInfo</a> | <span class="vael-tok-kw">null</span></code> — Frozen ProcessInfo record, or <code>null</code> if not found.</div></div>
 
@@ -179,8 +188,22 @@ Frozen operating system task descriptor.
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> FindByNameOptions {
   <span class="vael-tok-kw">readonly</span> caseSensitive?: <span class="vael-tok-kw">boolean</span>;
+  <span class="vael-tok-kw">readonly</span> maxProcesses?: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> includeCmdline?: <span class="vael-tok-kw">boolean</span>;
 }</code></pre>
 
 Options accepted by findByName.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>caseSensitive</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether name matching is case-sensitive. Defaults to <code>true</code> on Unix and <code>false</code> on Windows.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>caseSensitive</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether name matching is case-sensitive. Defaults to <code>true</code> on Unix and <code>false</code> on Windows.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>maxProcesses</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum records to return (<code>1..=65536</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>includeCmdline</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>When <code>false</code>, <code>cmdline</code> is empty and argv is not read. Defaults to <code>true</code>. Leaving this <code>true</code> discloses other processes' arguments on Linux.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
+
+### ProcQueryOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ProcQueryOptions {
+  <span class="vael-tok-kw">readonly</span> maxProcesses?: <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">readonly</span> includeCmdline?: <span class="vael-tok-kw">boolean</span>;
+}</code></pre>
+
+Options for list and get.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxProcesses</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>includeCmdline</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>

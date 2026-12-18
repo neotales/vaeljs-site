@@ -420,9 +420,14 @@ console.log([...el.classList]); // ["a", "b"]
   getElementsByClassName(classNames: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#htmlelement">HtmlElement</a>[];
   closest(selector: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#htmlelement">HtmlElement</a> | <span class="vael-tok-kw">null</span>;
   matches(selector: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span>;
+  isSameNode(other: <span class="vael-tok-kw">unknown</span>): <span class="vael-tok-kw">boolean</span>;
   remove(): <span class="vael-tok-kw">void</span>;
   replaceWith(html: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;
   append(html: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;
+  appendText(text: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;
+  prependText(text: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;
+  setTextContent(text: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;
+  resolveSafeUrl(value?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>;
   prepend(html: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;
 }</code></pre>
 
@@ -719,6 +724,33 @@ using doc = parse('<a class="btn primary" href="/go">Go</a>');
 console.log(doc.querySelector("a")!.matches("a.btn[href]")); // true
 ```
 
+#### HtmlElement.isSameNode
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span></div>
+<pre class="vael-sig"><code>isSameNode(other: <span class="vael-tok-kw">unknown</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Return `true` when `other` is an `HtmlElement` wrapper for the same native
+node in the same parsed doc. Repeated lookups of the same node may return
+distinct wrapper objects (`el !== doc.querySelector("div")`), so use this
+method for DOM-style node identity checks.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>other</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Candidate value (non-elements return <code>false</code>).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when both wrappers address the same doc and node.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument count or forged receiver.</li><li><code>HtmlError</code> — with <code>&quot;VAEL_HTML_DISPOSED&quot;</code> if the owning doc was disposed.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { parse } from "vael:html";
+
+using doc = parse('<div id="a"></div>');
+const one = doc.getElementById("a");
+const two = doc.querySelector("div");
+console.log(one !== two, one!.isSameNode(two)); // true true
+```
+
 #### HtmlElement.remove
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span></div>
@@ -785,6 +817,86 @@ import { parse } from "vael:html";
 using doc = parse('<ul><li>1</li></ul>');
 doc.querySelector("ul")!.append("<li>2</li>");
 console.log(doc.querySelector("ul")!.innerHTML); // "<li>1</li><li>2</li>"
+```
+
+#### HtmlElement.appendText
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>appendText(text: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Append text without parsing it as HTML. Empty text is a no-op.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Text to append.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { parse } from "vael:html";
+const doc = parse("<div id=\"d\"></div>");
+doc.getElementById("d").appendText("hi");
+doc.dispose();
+```
+
+#### HtmlElement.prependText
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>prependText(text: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Prepend text without parsing it as HTML. Empty text is a no-op.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Text to prepend.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { parse } from "vael:html";
+const doc = parse("<div id=\"d\">tail</div>");
+doc.getElementById("d").prependText("hi");
+doc.dispose();
+```
+
+#### HtmlElement.setTextContent
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>setTextContent(text: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Replace text content. Empty text clears the node without adding an empty text node.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Replacement text.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { parse } from "vael:html";
+const doc = parse("<div id=\"d\">old</div>");
+doc.getElementById("d").setTextContent("new");
+doc.dispose();
+```
+
+#### HtmlElement.resolveSafeUrl
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>resolveSafeUrl(value?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>;</code></pre>
+
+Resolve a URL and return it only for http, https, mailto, or tel.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional URL or path to resolve against the base URL.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code> — The safe URL, or null.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { parse } from "vael:html";
+const doc = parse("<a id=\"a\" href=\"https://example.test\"></a>");
+doc.getElementById("a").resolveSafeUrl();
+doc.dispose();
 ```
 
 #### HtmlElement.prepend
@@ -965,8 +1077,9 @@ console.log(doc.getElementsByClassName("card active").length); // 1
 <pre class="vael-sig"><code>dispose(): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Release the native DOM arena associated with this `HtmlDocument`. Idempotent;
-subsequent operations on the `HtmlDocument` or its elements throw `HtmlError`
-with code `"VAEL_HTML_DISPOSED"`.
+`dispose()` itself may be called repeatedly and `doc.disposed` returns `true`
+after disposal, while other operations on the `HtmlDocument` or its elements
+throw `HtmlError` with code `"VAEL_HTML_DISPOSED"`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -1008,11 +1121,14 @@ import { parse } from "vael:html";
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ParseOptions {
   baseUrl?: <span class="vael-tok-kw">string</span>;
   maxBytes?: <span class="vael-tok-kw">number</span>;
+  maxNodes?: <span class="vael-tok-kw">number</span>;
+  maxDepth?: <span class="vael-tok-kw">number</span>;
+  maxQueryResults?: <span class="vael-tok-kw">number</span>;
 }</code></pre>
 
 Options accepted by `parse()` and `parseFragment()`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>baseUrl</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional absolute base URL used for <code>baseURI</code> and <code>resolveUrl()</code>. Must be a valid absolute URL when provided.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum HTML input size in bytes (default <code>16 MiB</code>, hard ceiling <code>64 MiB</code>). Inputs exceeding this limit throw <code>HtmlError</code> with code <code>&quot;VAEL_HTML_TOO_LARGE&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>baseUrl</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional absolute base URL used for <code>baseURI</code> and <code>resolveUrl()</code>. Must be a valid absolute URL when provided.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum HTML input size in bytes (default <code>16 MiB</code>, hard ceiling <code>64 MiB</code>). Inputs exceeding this limit throw <code>HtmlError</code> with code <code>&quot;VAEL_HTML_TOO_LARGE&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>maxNodes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum retained nodes (default <code>1_000_000</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.20</span></td></tr><tr><td><code>maxDepth</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum nesting depth, including <code>&lt;template&gt;</code> contents (default <code>4096</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.20</span></td></tr><tr><td><code>maxQueryResults</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum materialized query or child-list results.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.20</span></td></tr></tbody></table></div>
 
 ## Type Aliases
 
@@ -1028,7 +1144,8 @@ Options accepted by `parse()` and `parseFragment()`.
   | <span class="vael-tok-str">&quot;VAEL_HTML_INVALID_OPTION&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_HTML_INVALID_ATTRIBUTE&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_HTML_TOO_LARGE&quot;</span>
-  | <span class="vael-tok-str">&quot;VAEL_HTML_TOO_MANY_DOCUMENTS&quot;</span>;</code></pre>
+  | <span class="vael-tok-str">&quot;VAEL_HTML_TOO_MANY_DOCUMENTS&quot;</span>
+  | <span class="vael-tok-str">&quot;VAEL_HTML_LIMIT_EXCEEDED&quot;</span>;</code></pre>
 
 Stable machine-readable `VAEL_HTML_*` error codes exposed on
 `HtmlError.code`.

@@ -12,6 +12,16 @@ Available on native `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`) runtimes
 naming convention (with an optional explicit `targetName` override) and
 scrubs secret bytes on drop. Installs no globals.
 
+Note on naming/shape vs the portable facade: this module takes a
+target bag (`{ service, account }`) as its first argument, unlike
+`vael:os/keyring` which takes positional `(service, account, ...)`.
+Entry `service`/`account` are nullable here (explicit
+`targetName` credentials may have neither) and entries carry
+extra fields (`targetName`, `comment`, `persistence`, `userName`)
+that the facade does not expose. Verb naming follows the family
+convention documented per module (`removeSecret` here,
+`deleteService`/`deleteTask`/`deleteKey` in sibling modules).
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "vael:win32/cred"</code></span>
@@ -70,7 +80,7 @@ if (isAvailable()) {
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#credpersistence"><div class="vael-api-toc-name"><code>CredPersistence</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Windows Credential Manager persistence scope (<code>CRED_PERSIST_*</code>).</div></a>
+<a class="vael-api-toc-item" href="#credpersistence"><div class="vael-api-toc-name"><code>CredPersistence</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Windows Credential Manager persistence scope (<code>CRED_PERSIST_*</code>). Unrecognized OS values surface as <code></code> <code>unknown(&lt;raw u32&gt;)</code> <code></code> and round-t...</div></a>
 </div></div>
 </div>
 
@@ -425,6 +435,13 @@ Retrieved generic credential record including raw secret bytes.
 ### CredPersistence
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> CredPersistence = <span class="vael-tok-str">&quot;session&quot;</span> | <span class="vael-tok-str">&quot;local-machine&quot;</span> | <span class="vael-tok-str">&quot;enterprise&quot;</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> CredPersistence =
+  | <span class="vael-tok-str">&quot;session&quot;</span>
+  | <span class="vael-tok-str">&quot;local-machine&quot;</span>
+  | <span class="vael-tok-str">&quot;enterprise&quot;</span>
+  | `<span class="vael-tok-kw">unknown</span>(${<span class="vael-tok-kw">number</span>})`;</code></pre>
 
 Windows Credential Manager persistence scope (`CRED_PERSIST_*`).
+Unrecognized OS values surface as `` `unknown(<raw u32>)` `` and
+round-trip verbatim on save; they are never silently reported
+as `"local-machine"`.

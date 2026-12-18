@@ -1,9 +1,16 @@
 ---
 title: "vael:crypto"
-description: "Symmetric AES-256 encryption, SHA-2 hashes/HMACs, PBKDF2, bcrypt, and Shamir secret sharing."
+description: "Symmetric AES-256 encryption, SHA-2 hashes/HMACs, PBKDF2, scrypt, bcrypt, and Shamir secret sharing."
 ---
 
-Symmetric AES-256 encryption, SHA-2 hashes/HMACs, PBKDF2, bcrypt, and Shamir secret sharing.
+Symmetric AES-256 encryption, SHA-2 hashes/HMACs, PBKDF2, scrypt, bcrypt, and Shamir secret sharing.
+
+Automatic backing-store zeroization on GC applies to V8 (`vjs`) Shamir
+outputs. Lite (`vjs-lite`) copies Shamir outputs into standard QuickJS
+`Uint8Array`s; callers that need the copy cleared immediately should
+`.fill(0)` after use. HMAC key material in Rust is wrapped in zeroizing
+buffers, and dropping an HMAC state wipes its digest cores when `hmac` and
+`sha2` are built with `zeroize`.
 
 Available in both `vjs` (`vaeljs`) and native `vjs-lite` (`vaeljs-lite`)
 with both synchronous APIs and worker-pool `*Async` APIs (on `wasm32`,
@@ -34,10 +41,16 @@ console.log(plain.length, digest);
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (25)</div>
+<div class="vael-api-toc-cat">Functions (31)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#generateenvelopekey"><div class="vael-api-toc-name"><code>generateEnvelopeKey</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Generate a 32-byte AES-256 key from the operating system CSPRNG.</div></a>
 <a class="vael-api-toc-item" href="#randombytes"><div class="vael-api-toc-name"><code>randomBytes</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously read <code>length</code> bytes (<code>0..=8_388_608</code>) from the OS CSPRNG.</div></a>
+<a class="vael-api-toc-item" href="#randomint"><div class="vael-api-toc-name"><code>randomInt</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Uniform random integer in <code>[min, max)</code> from the OS CSPRNG.</div></a>
+<a class="vael-api-toc-item" href="#timingsafeequal"><div class="vael-api-toc-name"><code>timingSafeEqual</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Constant-time <code>Uint8Array</code> equality.</div></a>
+<a class="vael-api-toc-item" href="#hmacverify"><div class="vael-api-toc-name"><code>hmacVerify</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Full-length constant-time HMAC verification. Truncated tags return <code>false</code>.</div></a>
+<a class="vael-api-toc-item" href="#hmacverifyasync"><div class="vael-api-toc-name"><code>hmacVerifyAsync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Asynchronous hmacVerify on the crypto blocking pool.</div></a>
+<a class="vael-api-toc-item" href="#scrypt"><div class="vael-api-toc-name"><code>scrypt</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">RFC 7914 scrypt.</div></a>
+<a class="vael-api-toc-item" href="#scryptasync"><div class="vael-api-toc-name"><code>scryptAsync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Asynchronous scrypt on the crypto blocking pool.</div></a>
 <a class="vael-api-toc-item" href="#encrypt"><div class="vael-api-toc-name"><code>encrypt</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously encrypt <code>plaintext</code> (max 8 MiB) into a versioned NEO1 AES-256-GCM envelope with a fresh random 96-bit nonce.</div></a>
 <a class="vael-api-toc-item" href="#decrypt"><div class="vael-api-toc-name"><code>decrypt</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Synchronously verify and decrypt a NEO1 AES-256-GCM envelope.</div></a>
 <a class="vael-api-toc-item" href="#createencryptor"><div class="vael-api-toc-name"><code>createEncryptor</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Create a bounded stateful encryptor for <code>&quot;aes-256-cbc&quot;</code> or <code>&quot;aes-256-gcm&quot;</code>.</div></a>
@@ -128,6 +141,181 @@ import { randomBytes } from "vael:crypto";
 
 const nonce = randomBytes(12);
 console.log(nonce.byteLength); // 12
+```
+
+### randomInt
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> randomInt(min: <span class="vael-tok-kw">number</span>, max: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">number</span>;</code></pre>
+
+Uniform random integer in `[min, max)` from the OS CSPRNG.
+
+Both bounds must be safe integers (`-(2^53 - 1)` through `2^53 - 1`,
+`±9_007_199_254_740_991`) and `min < max`. `max - min` must be at most
+`2^48 - 1`. The result is exact as a JavaScript number and is never
+rounded onto `max`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>min</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>max</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when a bound is not a number or the arity is wrong.</li><li><code>RangeError</code> — when a bound is not a safe integer.</li><li><code>Error</code> — with <code>code = &quot;VAEL_CRYPTO_LIMIT&quot;</code> when <code>max &lt;= min</code> or the span exceeds <code>2^48 - 1</code>, or <code>&quot;VAEL_CRYPTO_RANDOM&quot;</code> when the CSPRNG fails.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { randomInt } from "vael:crypto";
+const n = randomInt(0, 10);
+void n;
+```
+
+### timingSafeEqual
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> timingSafeEqual(a: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, b: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Constant-time `Uint8Array` equality.
+
+Both arguments must be non-detached, non-shared `Uint8Array`s of at most
+8 MiB (`8_388_608` bytes). Unequal lengths return `false` without copying
+either view. Equal lengths are compared with a full XOR fold.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>a</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>b</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when an argument is not a <code>Uint8Array</code>.</li><li><code>Error</code> — with <code>code = &quot;VAEL_CRYPTO_DETACHED&quot;</code> for a detached or out-of-bounds view, <code>&quot;VAEL_CRYPTO_SHARED&quot;</code> for a <code>SharedArrayBuffer</code> view, or <code>&quot;VAEL_CRYPTO_LIMIT&quot;</code> when either view exceeds 8 MiB.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { timingSafeEqual } from "vael:crypto";
+const same = timingSafeEqual(new Uint8Array([1]), new Uint8Array([1]));
+void same;
+```
+
+### hmacVerify
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> hmacVerify(
+  algorithm: <span class="vael-tok-str">&quot;sha1&quot;</span> | <span class="vael-tok-str">&quot;sha256&quot;</span> | <span class="vael-tok-str">&quot;sha384&quot;</span> | <span class="vael-tok-str">&quot;sha512&quot;</span>,
+  key: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>,
+  data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>,
+  tag: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>,
+): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Full-length constant-time HMAC verification. Truncated tags return `false`.
+
+`algorithm` is `sha1`, `sha256`, `sha384`, or `sha512`. A string key or
+data is UTF-8. Shared or detached views fail before the MAC runs.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;sha1&quot;</span> | <span class="vael-tok-str">&quot;sha256&quot;</span> | <span class="vael-tok-str">&quot;sha384&quot;</span> | <span class="vael-tok-str">&quot;sha512&quot;</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>tag</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when an argument has the wrong type or the arity is not 4.</li><li><code>Error</code> — with <code>code = &quot;VAEL_CRYPTO_ALGORITHM&quot;</code>, <code>&quot;VAEL_CRYPTO_LIMIT&quot;</code>, <code>&quot;VAEL_CRYPTO_DETACHED&quot;</code>, or <code>&quot;VAEL_CRYPTO_SHARED&quot;</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { hmacVerify } from "vael:crypto";
+const ok = hmacVerify("sha256", new Uint8Array(32), "data", new Uint8Array(32));
+void ok;
+```
+
+### hmacVerifyAsync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> hmacVerifyAsync(
+  algorithm: <span class="vael-tok-str">&quot;sha1&quot;</span> | <span class="vael-tok-str">&quot;sha256&quot;</span> | <span class="vael-tok-str">&quot;sha384&quot;</span> | <span class="vael-tok-str">&quot;sha512&quot;</span>,
+  key: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>,
+  data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>,
+  tag: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>,
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;</code></pre>
+
+Asynchronous hmacVerify on the crypto blocking pool.
+
+The boolean result is decoded without reading `Uint8Array.prototype`.
+Rejects with the same codes as hmacVerify, plus
+`"VAEL_CRYPTO_BUSY"` and `"VAEL_CRYPTO_NO_EXECUTOR"`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>algorithm</code></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;sha1&quot;</span> | <span class="vael-tok-str">&quot;sha256&quot;</span> | <span class="vael-tok-str">&quot;sha384&quot;</span> | <span class="vael-tok-str">&quot;sha512&quot;</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>key</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>tag</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { hmacVerifyAsync } from "vael:crypto";
+const ok = await hmacVerifyAsync("sha256", new Uint8Array(32), "data", new Uint8Array(32));
+void ok;
+```
+
+### scrypt
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> scrypt(
+  password: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>,
+  salt: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>,
+  keyLen: <span class="vael-tok-kw">number</span>,
+  options?: { N?: <span class="vael-tok-kw">number</span>; logN?: <span class="vael-tok-kw">number</span>; r?: <span class="vael-tok-kw">number</span>; p?: <span class="vael-tok-kw">number</span>; maxmem?: <span class="vael-tok-kw">number</span> },
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+
+RFC 7914 scrypt.
+
+`N` is `2^logN`. Defaults are `N = 16384` (`logN = 14`), `r = 8`, `p = 1`,
+and `maxmem = 32 MiB`. `logN` is `1..=30`. `N`, when set, wins over `logN`
+and must be a power of two from 2 through `2^30`. `maxmem` is `1` through
+64 MiB (`67_108_864`). The module cap is below the library's 128 MiB ceiling
+so one `scryptAsync` call — scratch `128 * N * r * (p + 1)` plus password,
+salt, and `keyLen`, each at most 1 MiB — fits the shared 80 MiB pending
+budget. Password, salt, and derived-key copies are zeroized on drop. The
+pinned `scrypt` 0.12.0 crate does not wipe its internal ROMix scratch.
+
+Options must be a plain data object. Proxies, arrays, accessors, symbol
+keys, and unknown keys are rejected without running getters.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>password</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>salt</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>keyLen</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ N?: <span class="vael-tok-kw">number</span>; logN?: <span class="vael-tok-kw">number</span>; r?: <span class="vael-tok-kw">number</span>; p?: <span class="vael-tok-kw">number</span>; maxmem?: <span class="vael-tok-kw">number</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for a bad argument or options object.</li><li><code>RangeError</code> — for an invalid <code>N</code>, <code>logN</code>, <code>r</code>, <code>p</code>, or <code>keyLen</code>.</li><li><code>Error</code> — with <code>code = &quot;VAEL_CRYPTO_LIMIT&quot;</code> when an input, <code>keyLen</code>, <code>maxmem</code>, or the scratch formula exceeds its cap, <code>&quot;VAEL_CRYPTO_SHARED&quot;</code>, <code>&quot;VAEL_CRYPTO_DETACHED&quot;</code>, or <code>&quot;VAEL_CRYPTO_INTERNAL&quot;</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { scrypt } from "vael:crypto";
+const key = scrypt("password", "salt", 32);
+void key;
+```
+
+### scryptAsync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> scryptAsync(
+  password: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>,
+  salt: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>,
+  keyLen: <span class="vael-tok-kw">number</span>,
+  options?: { N?: <span class="vael-tok-kw">number</span>; logN?: <span class="vael-tok-kw">number</span>; r?: <span class="vael-tok-kw">number</span>; p?: <span class="vael-tok-kw">number</span>; maxmem?: <span class="vael-tok-kw">number</span> },
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;</code></pre>
+
+Asynchronous scrypt on the crypto blocking pool.
+
+Charges password + salt + `keyLen` + scratch (`128 * N * r * (p + 1)`,
+capped by `maxmem` ≤ 64 MiB) against the shared 80 MiB pending budget.
+A single maximum-valid call fits. A second concurrent call that would
+exceed that budget rejects with `"VAEL_CRYPTO_BUSY"`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>password</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>salt</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>keyLen</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ N?: <span class="vael-tok-kw">number</span>; logN?: <span class="vael-tok-kw">number</span>; r?: <span class="vael-tok-kw">number</span>; p?: <span class="vael-tok-kw">number</span>; maxmem?: <span class="vael-tok-kw">number</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { scryptAsync } from "vael:crypto";
+const key = await scryptAsync("password", "salt", 32);
+void key;
 ```
 
 ### encrypt
@@ -860,7 +1048,7 @@ consumed by `shamirCombine` / `shamirCombineAsync`.
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> Cipher {
-  update(data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, encoding?: <a class="vael-type-link" href="#inputencoding">InputEncoding</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+  update(data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, encoding?: <a class="vael-type-link" href="#inputencoding">InputEncoding</a>): <span class="vael-tok-kw">this</span>;
   final(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
   setAAD(aad: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>): <span class="vael-tok-kw">this</span>;
   setAuthTag(tag: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>): <span class="vael-tok-kw">this</span>;
@@ -881,14 +1069,15 @@ to stay within the per-runtime open-object (64) and buffered-byte (64 MiB) caps.
 #### Cipher.update
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
-<pre class="vael-sig"><code>update(data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, encoding?: <a class="vael-type-link" href="#inputencoding">InputEncoding</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+<pre class="vael-sig"><code>update(data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, encoding?: <a class="vael-type-link" href="#inputencoding">InputEncoding</a>): <span class="vael-tok-kw">this</span>;</code></pre>
 
-Accumulate bytes or a UTF-8 string into the cipher (at most 8 MiB per call).
-Always returns an empty `Uint8Array`; output is produced by `final()`.
+Accumulate bytes or a UTF-8 string into the cipher (at most 8 MiB total per cipher object).
+Buffers the chunk. Output is produced by `final()`. The total buffered
+input for one cipher object is at most 8 MiB, not 8 MiB per call.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td>Input bytes or UTF-8 string (max 8 MiB per call).</td></tr><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputencoding">InputEncoding</a></code></td><td>Optional string input encoding (<code>&quot;utf8&quot;</code> / <code>&quot;utf-8&quot;</code> when <code>data</code> is a string).</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td>Input bytes or UTF-8 string (at most 8 MiB total per cipher object).</td></tr><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputencoding">InputEncoding</a></code></td><td>Optional string input encoding (<code>&quot;utf8&quot;</code> / <code>&quot;utf-8&quot;</code> when <code>data</code> is a string).</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — Always an empty <code>Uint8Array</code>; finalized bytes are returned by <code>final()</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code> — This cipher, so <code>update</code> can be chained. Finalized bytes are returned by <code>final()</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on wrong argument types or supplying an encoding with binary input.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_CRYPTO_CLOSED&quot;</code>, <code>&quot;VAEL_CRYPTO_STATE&quot;</code>, <code>&quot;VAEL_CRYPTO_LIMIT&quot;</code>, or <code>&quot;VAEL_CRYPTO_DETACHED&quot;</code>.</li></ul></div>
 
@@ -1109,7 +1298,7 @@ Open digest objects are capped at 1024 per runtime; call `close()` or
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
 <pre class="vael-sig"><code>update(data: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>, encoding?: <a class="vael-type-link" href="#inputencoding">InputEncoding</a>): <span class="vael-tok-kw">this</span>;</code></pre>
 
-Add bytes or a UTF-8 string (max 16 MiB per update).
+Add bytes or a UTF-8 string (at most 16 MiB total per hash object).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>data</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td>Input bytes or UTF-8 string (max 16 MiB).</td></tr><tr><td><code>encoding</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#inputencoding">InputEncoding</a></code></td><td>Optional string encoding (<code>&quot;utf8&quot;</code> / <code>&quot;utf-8&quot;</code> when <code>data</code> is a string).</td></tr></tbody></table></div>
 
@@ -1199,7 +1388,7 @@ hmac.dispose();
 ### HashAlgorithm
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> HashAlgorithm = <span class="vael-tok-str">&quot;sha256&quot;</span> | <span class="vael-tok-str">&quot;sha384&quot;</span> | <span class="vael-tok-str">&quot;sha512&quot;</span> | (<span class="vael-tok-kw">string</span> &amp; {});</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> HashAlgorithm = <span class="vael-tok-str">&quot;sha256&quot;</span> | <span class="vael-tok-str">&quot;sha384&quot;</span> | <span class="vael-tok-str">&quot;sha512&quot;</span>;</code></pre>
 
 Supported SHA-2 hash algorithms (case-insensitive).
 
@@ -1213,21 +1402,21 @@ HMAC algorithms. SHA-1 is available only for legacy MAC interoperability.
 ### CipherAlgorithm
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> CipherAlgorithm = <span class="vael-tok-str">&quot;aes-256-cbc&quot;</span> | <span class="vael-tok-str">&quot;aes-256-gcm&quot;</span> | (<span class="vael-tok-kw">string</span> &amp; {});</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> CipherAlgorithm = <span class="vael-tok-str">&quot;aes-256-cbc&quot;</span> | <span class="vael-tok-str">&quot;aes-256-gcm&quot;</span>;</code></pre>
 
 Supported symmetric cipher algorithms (case-insensitive).
 
 ### InputEncoding
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> InputEncoding = <span class="vael-tok-str">&quot;utf8&quot;</span> | <span class="vael-tok-str">&quot;utf-8&quot;</span> | (<span class="vael-tok-kw">string</span> &amp; {});</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> InputEncoding = <span class="vael-tok-str">&quot;utf8&quot;</span> | <span class="vael-tok-str">&quot;utf-8&quot;</span>;</code></pre>
 
 Supported string input encoding (UTF-8 only, case-insensitive).
 
 ### DigestEncoding
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> DigestEncoding = <span class="vael-tok-str">&quot;hex&quot;</span> | <span class="vael-tok-str">&quot;base64&quot;</span> | <span class="vael-tok-str">&quot;base64url&quot;</span> | <span class="vael-tok-str">&quot;latin1&quot;</span> | <span class="vael-tok-str">&quot;binary&quot;</span> | (<span class="vael-tok-kw">string</span> &amp; {});</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> DigestEncoding = <span class="vael-tok-str">&quot;hex&quot;</span> | <span class="vael-tok-str">&quot;base64&quot;</span> | <span class="vael-tok-str">&quot;base64url&quot;</span> | <span class="vael-tok-str">&quot;latin1&quot;</span> | <span class="vael-tok-str">&quot;binary&quot;</span>;</code></pre>
 
 Supported digest output encodings (case-insensitive).
 
@@ -1241,6 +1430,7 @@ Supported digest output encodings (case-insensitive).
   | <span class="vael-tok-str">&quot;VAEL_CRYPTO_RANDOM&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_CRYPTO_LIMIT&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_CRYPTO_DETACHED&quot;</span>
+  | <span class="vael-tok-str">&quot;VAEL_CRYPTO_SHARED&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_CRYPTO_ALGORITHM&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_CRYPTO_IV&quot;</span>
   | <span class="vael-tok-str">&quot;VAEL_CRYPTO_TAG&quot;</span>

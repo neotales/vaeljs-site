@@ -677,6 +677,10 @@ Options selecting WOW64 registry redirection view.
 
 Options for opening or creating a `RegistryKey` handle.
 
+Defaults differ per operation: `openKey` defaults to `"read"`,
+while `createKey` defaults to `"write"` (a read-only handle
+cannot `setValue` or create subkeys, which defeats creating).
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>rights</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#registryrights">RegistryRights</a></code></td><td>Requested registry access rights (<code>&quot;read&quot;</code>, <code>&quot;write&quot;</code>, <code>&quot;all-access&quot;</code>, or raw <code>REGSAM</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
 
 ### RegistryKey
@@ -1062,7 +1066,8 @@ WOW64 registry redirection view selector.
   | <span class="vael-tok-str">&quot;multi-sz&quot;</span>
   | <span class="vael-tok-str">&quot;binary&quot;</span>
   | <span class="vael-tok-str">&quot;dword&quot;</span>
-  | <span class="vael-tok-str">&quot;qword&quot;</span>;</code></pre>
+  | <span class="vael-tok-str">&quot;qword&quot;</span>
+  | <span class="vael-tok-str">&quot;raw&quot;</span>;</code></pre>
 
 Win32 registry value type tag.
 
@@ -1075,7 +1080,15 @@ Win32 registry value type tag.
   | { <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;multi-sz&quot;</span>; <span class="vael-tok-kw">readonly</span> value: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[] }
   | { <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;binary&quot;</span>; <span class="vael-tok-kw">readonly</span> value: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> }
   | { <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;dword&quot;</span>; <span class="vael-tok-kw">readonly</span> value: <span class="vael-tok-kw">number</span> }
-  | { <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;qword&quot;</span>; <span class="vael-tok-kw">readonly</span> value: <span class="vael-tok-kw">bigint</span> };</code></pre>
+  | { <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;qword&quot;</span>; <span class="vael-tok-kw">readonly</span> value: <span class="vael-tok-kw">bigint</span> }
+  <span class="vael-tok-cmt">// Unrecognized `REG_*` types are preserved verbatim: writing a</span>
+  <span class="vael-tok-cmt">// `raw` value back restores the original `REG_VALUE_TYPE`</span>
+  <span class="vael-tok-cmt">// instead of mutating e.g. `REG_LINK` into `REG_BINARY`.</span>
+  | {
+      <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">type</span>: <span class="vael-tok-str">&quot;raw&quot;</span>;
+      <span class="vael-tok-kw">readonly</span> rawType: <span class="vael-tok-kw">number</span>;
+      <span class="vael-tok-kw">readonly</span> value: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+    };</code></pre>
 
 Discriminated typed registry value payload.
 

@@ -2,7 +2,7 @@
  * TypeScript AST-powered Node / JSR-style API Reference Generator for VaelJS.
  *
  * Parses `vaeljs-dts/types/**\/*.d.ts` via the TypeScript Compiler API and emits
- * one Starlight reference page per module (all 132 modules + globals + overview)
+ * one Starlight reference page per module (all 140 modules + globals + overview)
  * under `src/content/docs/modules/`.
  *
  * Usage:
@@ -171,14 +171,42 @@ const BUILTIN_TYPE_URLS: Record<string, string> = {
 };
 
 const MODULE_META: Record<string, ModuleMeta> = {
-  // vael:* Standard Library (78 modules)
+  // vael:* Standard Library (86 modules)
   "vael:config": {
     cargoFeature: "`vael-config` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
     notes: "Layered immutable configuration snapshots. Available on `vjs`, `vjs-lite`, and `wasm32` builds that enable `vael-config`; it is not bundled in `vaeljs-playground-wasm`. Individual providers are Cargo-feature gated.",
   },
+  "vael:config/dotenv": {
+    cargoFeature: "`config-dotenv` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Dotenv file configuration provider subpath; re-exports `dotenvFile` from `vael:config`.",
+  },
+  "vael:config/env": {
+    cargoFeature: "`config-env` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "Environment configuration provider subpath; re-exports `env` from `vael:config`.",
+  },
+  "vael:config/json": {
+    cargoFeature: "`config-json` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "JSON file configuration provider subpath; re-exports `jsonFile` from `vael:config`.",
+  },
+  "vael:config/jsonc": {
+    cargoFeature: "`config-jsonc` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "JSONC file configuration provider subpath; re-exports `jsoncFile` from `vael:config`.",
+  },
   "vael:config/keepass": {
     cargoFeature: "`config-keepass` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
     notes: "Native-only KeePass configuration source; not available on `wasm32`.",
+  },
+  "vael:config/map": {
+    cargoFeature: "Always compiled in (no Cargo feature required in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "In-memory map configuration provider subpath; re-exports `map` from `vael:config`.",
+  },
+  "vael:config/toml": {
+    cargoFeature: "`config-toml` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "TOML file configuration provider subpath; re-exports `tomlFile` from `vael:config`.",
+  },
+  "vael:config/yaml": {
+    cargoFeature: "`config-yaml` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
+    notes: "YAML file configuration provider subpath; re-exports `yamlFile` from `vael:config`.",
   },
   "vael:s3": { cargoFeature: "`vael-s3` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)", notes: "Native-only S3 client on `vjs` and `vjs-lite`; not available on `wasm32`." },
   "vael:trace": { cargoFeature: "`vael-trace` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)", notes: "Available on `vjs`, `vjs-lite`, and `wasm32`." },
@@ -239,7 +267,7 @@ const MODULE_META: Record<string, ModuleMeta> = {
     cargoFeature: "`vael-dotenv` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
     notes: "Pure-Rust parser, document builder, and expansion — works on `vjs`, `vjs-lite`, and `wasm32`.",
   },
-  "vael:env": {
+  "vael:os/env": {
     cargoFeature: "`vael-env` (enabled by default in `vaeljs-core` and `vaeljs-lite-core`)",
     notes: "Works on `vjs`, `vjs-lite`, and `wasm32` (in-memory isolated `MemoryEnvStore`; `expand(..., { commands })` throws `VAEL_UNSUPPORTED_PLATFORM` on `wasm32`).",
   },
@@ -354,6 +382,10 @@ const MODULE_META: Record<string, ModuleMeta> = {
   "vael:os/user": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-os` (default) in `vaeljs-lite-core`",
     notes: "Native `vjs` and `vjs-lite` only; not available on `wasm32` / `virtual-fs`.",
+  },
+  "vael:otel": {
+    cargoFeature: "`vael-otel` (opt-in in `vaeljs-core` and `vaeljs-lite-core`, disabled by default)",
+    notes: "Opt-in native OTLP/HTTP exporter for logs, traces, and metrics; native `vjs` and `vjs-lite` only, not available on `wasm32`.",
   },
   "vael:path": {
     cargoFeature: "Always enabled in `vaeljs-core`; `vael-path` (default) in `vaeljs-lite-core`",
@@ -653,7 +685,7 @@ const WASM_PLAYGROUND_MODULES = new Set<string>([
   "vael:crypto",
   "vael:darwin/plist",
   "vael:dotenv",
-  "vael:env",
+  "vael:os/env",
   "vael:error",
   "vael:fmt",
   "vael:fmt/bytes",
@@ -683,6 +715,7 @@ const WASM_PLAYGROUND_MODULES = new Set<string>([
 ]);
 
 const STALE_GROUPED_FILES = [
+  "vael-env.md",
   "vael-text.md",
   "vael-os-path.md",
   "vael-testing.md",
@@ -2370,19 +2403,26 @@ function renderGlobalsPage(v8GlobalsPath: string, liteGlobalsPath: string): stri
 // Overview Page Generator
 // ---------------------------------------------------------------------------
 
-const LITE_OPT_IN_MODULES = new Set(["vael:db", "vael:db/migrate"]);
+const LITE_OPT_IN_MODULES = new Set(["vael:db", "vael:db/migrate", "vael:otel"]);
+const V8_OPT_IN_MODULES = new Set(["vael:amqp", "vael:nats", "vael:redis", "vael:otel"]);
 
 function renderOverviewPage(modules: ParsedModule[]): string {
   const vaelMods = modules.filter((m) => !m.spec.isNode);
   const nodeMods = modules.filter((m) => m.spec.isNode);
+  const v8Mods = modules.filter((m) => m.spec.hasV8);
+  const v8DefaultMods = v8Mods.filter((m) => !V8_OPT_IN_MODULES.has(m.spec.specifier));
+  const liteMods = modules.filter((m) => m.spec.hasLite);
+  const liteDefaultMods = liteMods.filter((m) => !LITE_OPT_IN_MODULES.has(m.spec.specifier));
+  const v8DefaultVael = v8DefaultMods.filter((m) => !m.spec.isNode).length;
+  const liteDefaultVael = liteDefaultMods.filter((m) => !m.spec.isNode).length;
 
   const vaelRows = vaelMods
     .map((m) => {
-      const v8 = m.spec.hasV8 ? "Yes" : "No";
-      const lite = m.spec.hasLite
-        ? "Yes"
-        : LITE_OPT_IN_MODULES.has(m.spec.specifier)
-          ? "Opt-in"
+      const v8 = m.spec.hasV8 ? (V8_OPT_IN_MODULES.has(m.spec.specifier) ? "Opt-in" : "Yes") : "No";
+      const lite = LITE_OPT_IN_MODULES.has(m.spec.specifier)
+        ? "Opt-in"
+        : m.spec.hasLite
+          ? "Yes"
           : "No";
       const summary = MODULE_META[m.spec.specifier]?.shortDescription ?? summarizeFirstSentence(m.summary);
       return `| [\`${m.spec.specifier}\`](/modules/${m.spec.slug}/) | ${v8} | ${lite} | ${summary} | \`${m.since}\` |`;
@@ -2407,9 +2447,9 @@ VaelJS exposes a canonical, explicit module surface across both the full V8 runt
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.20\` | \`vjs\` (V8: 132 total, 129 default) & \`vjs-lite\` (QuickJS: 124 default) | Per-module features; 3 messaging modules opt-in on V8 |
+| \`v0.0.0-alpha.0\`–\`v0.0.0-alpha.20\` | \`vjs\` (V8: ${v8Mods.length} total, ${v8DefaultMods.length} default) & \`vjs-lite\` (QuickJS: ${liteMods.length} declared, ${liteDefaultMods.length} default) | Per-module features; 3 messaging modules + \`vael:otel\` opt-in on V8, \`vael:otel\` & \`vael:db\`/\`vael:db/migrate\` opt-in on Lite |
 
-Default counts: **123** on V8 (69 \`vael:*\` + 54 \`node:*\`), **118** on native Lite (64 + 54; 116 without \`timers\`), and **32** \`vael:*\` modules in the Wasm playground. Lite database modules are opt-in.
+Default counts: **${v8DefaultMods.length}** on V8 (${v8DefaultVael} \`vael:*\` + ${nodeMods.length} \`node:*\`), **${liteDefaultMods.length}** on native Lite (${liteDefaultVael} + ${nodeMods.length}; ${liteDefaultMods.length - 2} without \`timers\`), and **${WASM_PLAYGROUND_MODULES.size}** \`vael:*\` modules in the Wasm playground. \`vael:otel\` is opt-in on both runtimes; \`vael:db\`/\`vael:db/migrate\` are opt-in on Lite.
 
 ## Canonical \`vael:*\` Specifier Rules
 

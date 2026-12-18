@@ -37,13 +37,14 @@ send(current().pid, "SIGUSR1");
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (5)</div>
+<div class="vael-api-toc-cat">Functions (6)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#on"><div class="vael-api-toc-name"><code>on</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Register a persistent listener invoked whenever <code>signal</code> is delivered to the current OS task.</div></a>
 <a class="vael-api-toc-item" href="#once"><div class="vael-api-toc-name"><code>once</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Register a one-shot listener invoked at most once when <code>signal</code> is next delivered to the current OS task.</div></a>
 <a class="vael-api-toc-item" href="#off"><div class="vael-api-toc-name"><code>off</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Remove the first active listener registered for <code>(signal, handler)</code>.</div></a>
 <a class="vael-api-toc-item" href="#waitfor"><div class="vael-api-toc-name"><code>waitFor</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Asynchronously wait for the next delivery of <code>signal</code>, optionally bounded by <code>options.timeout</code> milliseconds.</div></a>
 <a class="vael-api-toc-item" href="#send"><div class="vael-api-toc-name"><code>send</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Send a signal to a single target PID (<code>pid &gt;= 1</code>).</div></a>
+<a class="vael-api-toc-item" href="#raise"><div class="vael-api-toc-name"><code>raise</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Deliver <code>signal</code> to the caller.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (2)</div>
@@ -182,6 +183,9 @@ try {
 
 Send a signal to a single target PID (`pid >= 1`).
 
+This is not limited to the caller or its children. Any task of the same
+UID can be signaled. `raise` delivers a signal to the caller.
+
 Defaults to `"SIGTERM"`. Signal `0` performs a liveness/permission probe.
 On Windows, supports `0`, `"SIGTERM"`, and `"SIGKILL"` via `OpenProcess`
 and `TerminateProcess`.
@@ -199,6 +203,24 @@ import { send } from "vael:os/signals";
 import { current } from "vael:os/proc";
 
 send(current().pid, 0);
+```
+
+### raise
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> raise(signal: <a class="vael-type-link" href="#signalname">SignalName</a> | <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Deliver `signal` to the caller.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>signal</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#signalname">SignalName</a> | <span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { raise } from "vael:os/signals";
+raise("SIGCONT");
 ```
 
 ## Interfaces

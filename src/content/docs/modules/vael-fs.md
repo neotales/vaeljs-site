@@ -32,7 +32,7 @@ VFS additionally enforces 128 file inodes, 128 directories, 1 MiB/file,
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (77)</div>
+<div class="vael-api-toc-cat">Functions (83)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#chmod"><div class="vael-api-toc-name"><code>chmod</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Change native permissions; Windows only maps readonly bits, not ACLs. VFS/wasm refuses explicit permission changes.</div></a>
 <a class="vael-api-toc-item" href="#chmodsync"><div class="vael-api-toc-name"><code>chmodSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously change native permissions; Windows only maps readonly bits.</div></a>
@@ -79,9 +79,13 @@ VFS additionally enforces 128 file inodes, 128 directories, 1 MiB/file,
 <a class="vael-api-toc-item" href="#movesync"><div class="vael-api-toc-name"><code>moveSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously move with atomic no-replace publication by default. Cross-device fallback copies no-follow then removes source; failures ma...</div></a>
 <a class="vael-api-toc-item" href="#open"><div class="vael-api-toc-name"><code>open</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Open a file with an independent cursor; defaults to read-only, without creation. Reserve a resource before side effects; creation mode af...</div></a>
 <a class="vael-api-toc-item" href="#opensync"><div class="vael-api-toc-name"><code>openSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously open a file with an independent cursor; read-only/no-create by default. Creation mode affects only new files; reserve resou...</div></a>
-<a class="vael-api-toc-item" href="#readfile"><div class="vael-api-toc-name"><code>readFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Read the whole file as bytes; maxBytes bounds incremental reading, including growth.</div></a>
+<a class="vael-api-toc-item" href="#readfile"><div class="vael-api-toc-name"><code>readFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Read the whole file as bytes; maxBytes bounds incremental reading, including growth. On <code>vjs-lite</code> (QuickJS), async FIFO reads are capped...</div></a>
 <a class="vael-api-toc-item" href="#readfilesync"><div class="vael-api-toc-name"><code>readFileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously read all bytes, enforcing maxBytes even if the file grows.</div></a>
-<a class="vael-api-toc-item" href="#readtextfile"><div class="vael-api-toc-name"><code>readTextFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Read and strictly decode UTF-8, preserving BOM contents and rejecting invalid bytes.</div></a>
+<a class="vael-api-toc-item" href="#readtextfile"><div class="vael-api-toc-name"><code>readTextFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Read and strictly decode UTF-8, preserving BOM contents and rejecting invalid bytes. On <code>vjs-lite</code> (QuickJS), async FIFO reads are capped...</div></a>
+<a class="vael-api-toc-item" href="#readjson"><div class="vael-api-toc-name"><code>readJson</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.20</span></span></div><div class="vael-api-toc-desc">Read a UTF-8 file and parse it as JSON.</div></a>
+<a class="vael-api-toc-item" href="#readjsonsync"><div class="vael-api-toc-name"><code>readJsonSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.20</span></span></div><div class="vael-api-toc-desc">Synchronously read a UTF-8 file and parse it as JSON.</div></a>
+<a class="vael-api-toc-item" href="#readtextfilelines"><div class="vael-api-toc-name"><code>readTextFileLines</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.20</span></span></div><div class="vael-api-toc-desc">Read a UTF-8 file and yield its lines.</div></a>
+<a class="vael-api-toc-item" href="#readtextfilelinessync"><div class="vael-api-toc-name"><code>readTextFileLinesSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.20</span></span></div><div class="vael-api-toc-desc">Synchronously read a UTF-8 file and return its lines.</div></a>
 <a class="vael-api-toc-item" href="#readtextfilesync"><div class="vael-api-toc-name"><code>readTextFileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously decode a whole file as strict UTF-8, preserving BOM contents.</div></a>
 <a class="vael-api-toc-item" href="#readdir"><div class="vael-api-toc-name"><code>readdir</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Enumerate a directory in case-sensitive UTF-8-byte order, excluding dot entries. Materialize at first next(), close the native enumeratio...</div></a>
 <a class="vael-api-toc-item" href="#readdirsync"><div class="vael-api-toc-name"><code>readdirSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously enumerate a UTF-8-byte-sorted directory snapshot, without dot entries. Materialize/close enumeration at first next(); no de...</div></a>
@@ -110,6 +114,8 @@ VFS additionally enforces 128 file inodes, 128 directories, 1 MiB/file,
 <a class="vael-api-toc-item" href="#writefileatomicsync"><div class="vael-api-toc-name"><code>writeFileAtomicSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously publish a fully written sibling temp, replacing the entry rather than following its terminal link. Defaults sync/overwrite...</div></a>
 <a class="vael-api-toc-item" href="#writefilesync"><div class="vael-api-toc-name"><code>writeFileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously write bytes, creating/truncating by default; failures can leave partial output.</div></a>
 <a class="vael-api-toc-item" href="#writetextfile"><div class="vael-api-toc-name"><code>writeTextFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Write strict UTF-8, creating/truncating by default; reject scalar unpaired surrogates before I/O. Text streams carry split surrogate pair...</div></a>
+<a class="vael-api-toc-item" href="#writejson"><div class="vael-api-toc-name"><code>writeJson</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.20</span></span></div><div class="vael-api-toc-desc">Atomically write <code>value</code> as JSON text.</div></a>
+<a class="vael-api-toc-item" href="#writejsonsync"><div class="vael-api-toc-name"><code>writeJsonSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.20</span></span></div><div class="vael-api-toc-desc">Synchronously and atomically write <code>value</code> as JSON text.</div></a>
 <a class="vael-api-toc-item" href="#writetextfilesync"><div class="vael-api-toc-name"><code>writeTextFileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></span></div><div class="vael-api-toc-desc">Synchronously write strict UTF-8, rejecting unpaired surrogates before file creation/truncation. Create/truncate by default; operational...</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -433,7 +439,7 @@ Missing directories are created recursively; terminal symlinks are refused.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Completion; concurrent writers and partial failures are not rolled back.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — Invalid path type.</li><li><code>Error</code> — VAEL_FS_INVALID_ARGUMENT for a terminal symlink; VAEL_FS_NOT_A_DIRECTORY, VAEL_FS_INVALID_PATH or VAEL_FS_PERMISSION_DENIED for path failures; VAEL_FS_TOO_LARGE for quotas; VAEL_FS_IO on deletion/creation failure.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — Invalid path type.</li><li><code>Error</code> — VAEL_FS_NOT_A_DIRECTORY for a terminal symlink; VAEL_FS_NOT_A_DIRECTORY, VAEL_FS_INVALID_PATH or VAEL_FS_PERMISSION_DENIED for path failures; VAEL_FS_TOO_LARGE for quotas; VAEL_FS_IO on deletion/creation failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -455,7 +461,7 @@ Create missing directories recursively; never traverse a terminal symlink.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing after completion; partial removals are not rolled back.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — Invalid path type.</li><li><code>Error</code> — VAEL_FS_INVALID_ARGUMENT for a terminal symlink; VAEL_FS_NOT_A_DIRECTORY, VAEL_FS_INVALID_PATH or VAEL_FS_PERMISSION_DENIED for path failures; VAEL_FS_TOO_LARGE for quotas; VAEL_FS_IO on deletion/creation failure.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — Invalid path type.</li><li><code>Error</code> — VAEL_FS_NOT_A_DIRECTORY for a terminal symlink; VAEL_FS_NOT_A_DIRECTORY, VAEL_FS_INVALID_PATH or VAEL_FS_PERMISSION_DENIED for path failures; VAEL_FS_TOO_LARGE for quotas; VAEL_FS_IO on deletion/creation failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1235,6 +1241,7 @@ finally { rmSync(path); }
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> readFile(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, options?: <a class="vael-type-link" href="#readfileoptions">ReadFileOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;</code></pre>
 
 Read the whole file as bytes; maxBytes bounds incremental reading, including growth.
+On `vjs-lite` (QuickJS), async FIFO reads are capped at 4 MiB per read and 2 concurrent FIFO reads, and reject with `VAEL_FS_TOO_LARGE` if exceeded.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>File path or local file URL, following terminal links.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readfileoptions">ReadFileOptions</a></code></td><td>Byte ceiling (unlimited by default within backend quotas) and async signal.</td></tr></tbody></table></div>
 
@@ -1283,6 +1290,7 @@ try {
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> readTextFile(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, options?: <a class="vael-type-link" href="#readfileoptions">ReadFileOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;;</code></pre>
 
 Read and strictly decode UTF-8, preserving BOM contents and rejecting invalid bytes.
+On `vjs-lite` (QuickJS), async FIFO reads are capped at 4 MiB per read and 2 concurrent FIFO reads, and reject with `VAEL_FS_TOO_LARGE` if exceeded.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>File path or local file URL, following terminal links.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readfileoptions">ReadFileOptions</a></code></td><td>Encoded-byte ceiling, unlimited by default within quotas; optional async signal.</td></tr></tbody></table></div>
 
@@ -1299,6 +1307,86 @@ try {
   await writeTextFile(path, "hello");
   const text = await readTextFile(path, { maxBytes: 1024 });
 } finally { await rm(path); }
+```
+
+### readJson
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> readJson(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, options?: <a class="vael-type-link" href="#readfileoptions">ReadFileOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;;</code></pre>
+
+Read a UTF-8 file and parse it as JSON.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>File path or local file URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readfileoptions">ReadFileOptions</a></code></td><td>Optional read limits.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code> — Parsed JSON value.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { readJson, writeJson, mktemp, rm } from "vael:fs";
+const path = await mktemp();
+try { await writeJson(path, { ok: true }); await readJson(path); }
+finally { await rm(path); }
+```
+
+### readJsonSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> readJsonSync(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, options?: <a class="vael-type-link" href="#readfileoptions">ReadFileOptions</a>): <span class="vael-tok-kw">unknown</span>;</code></pre>
+
+Synchronously read a UTF-8 file and parse it as JSON.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>File path or local file URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readfileoptions">ReadFileOptions</a></code></td><td>Optional read limits.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code> — Parsed JSON value.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { readJsonSync, writeJsonSync, mktempSync, rmSync } from "vael:fs";
+const path = mktempSync();
+try { writeJsonSync(path, { ok: true }); readJsonSync(path); }
+finally { rmSync(path); }
+```
+
+### readTextFileLines
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> readTextFileLines(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, options?: <a class="vael-type-link" href="#readfileoptions">ReadFileOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;<span class="vael-tok-kw">string</span>&gt;;</code></pre>
+
+Read a UTF-8 file and yield its lines.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>File path or local file URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readfileoptions">ReadFileOptions</a></code></td><td>Optional read limits.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;<span class="vael-tok-kw">string</span>&gt;</code> — Async iterator of lines without trailing newlines.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { readTextFileLines, writeTextFile, mktemp, rm } from "vael:fs";
+const path = await mktemp();
+try { await writeTextFile(path, "a\nb\n"); for await (const line of readTextFileLines(path)) { line; } }
+finally { await rm(path); }
+```
+
+### readTextFileLinesSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> readTextFileLinesSync(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, options?: <a class="vael-type-link" href="#readfileoptions">ReadFileOptions</a>): <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[];</code></pre>
+
+Synchronously read a UTF-8 file and return its lines.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>File path or local file URL.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#readfileoptions">ReadFileOptions</a></code></td><td>Optional read limits.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code> — Frozen array of lines without a trailing empty line.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { readTextFileLinesSync, writeTextFileSync, mktempSync, rmSync } from "vael:fs";
+const path = mktempSync();
+try { writeTextFileSync(path, "a\nb\n"); readTextFileLinesSync(path); }
+finally { rmSync(path); }
 ```
 
 ### readTextFileSync
@@ -1968,6 +2056,46 @@ try { await writeTextFile(path, "hello\n", { maxBytes: 1024 }); }
 finally { await rm(path); }
 ```
 
+### writeJson
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> writeJson(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, value: <span class="vael-tok-kw">unknown</span>, options?: <a class="vael-type-link" href="#atomicwriteoptions">AtomicWriteOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Atomically write `value` as JSON text.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>Destination path or local file URL.</td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>JSON-serializable value.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#atomicwriteoptions">AtomicWriteOptions</a></code></td><td>Atomic write options.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Resolves when the name is published.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { writeJson, mktemp, rm } from "vael:fs";
+const path = await mktemp();
+try { await writeJson(path, { ok: true }); }
+finally { await rm(path); }
+```
+
+### writeJsonSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> writeJsonSync(path: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a>, value: <span class="vael-tok-kw">unknown</span>, options?: <a class="vael-type-link" href="#atomicwriteoptions">AtomicWriteOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Synchronously and atomically write `value` as JSON text.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/API/URL" target="_blank" rel="noopener">URL</a></code></td><td>Destination path or local file URL.</td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>JSON-serializable value.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#atomicwriteoptions">AtomicWriteOptions</a></code></td><td>Atomic write options.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code> — Nothing after the name is published.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { writeJsonSync, mktempSync, rmSync } from "vael:fs";
+const path = mktempSync();
+try { writeJsonSync(path, { ok: true }); }
+finally { rmSync(path); }
+```
+
 ### writeTextFileSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -2401,7 +2529,7 @@ no permission enforcement. modifiedMs is whole epoch milliseconds.
 ### FsFile
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.15</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> FsFile <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/dispose" target="_blank" rel="noopener">Disposable</a> {
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> FsFile <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/dispose" target="_blank" rel="noopener">Disposable</a>, <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/asyncDispose" target="_blank" rel="noopener">AsyncDisposable</a> {
   <span class="vael-tok-kw">readonly</span> readable: ReadableStream&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
   <span class="vael-tok-kw">readonly</span> writable: WritableStream&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
   close(): <span class="vael-tok-kw">void</span>;
@@ -2420,6 +2548,13 @@ no permission enforcement. modifiedMs is whole epoch milliseconds.
   syncDataSync(): <span class="vael-tok-kw">void</span>;
   truncate(len?: <span class="vael-tok-kw">number</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
   truncateSync(len?: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">void</span>;
+  seek(position: <span class="vael-tok-kw">number</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span>&gt;;
+  seekSync(position: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">number</span>;
+  readAt(buffer: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, position: <span class="vael-tok-kw">number</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span>&gt;;
+  readAtSync(buffer: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, position: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">number</span>;
+  readAll(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
+  readAllSync(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+  [Symbol.asyncDispose](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
   utimes(atime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>, mtime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
   utimesSync(atime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>, mtime: <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <span class="vael-tok-kw">void</span>;
   lock(exclusive?: <span class="vael-tok-kw">boolean</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
@@ -2431,7 +2566,9 @@ no permission enforcement. modifiedMs is whole epoch milliseconds.
 Caller-owned open file; close/dispose on every exit, after awaiting active work.
 One operation may be in flight: concurrent calls fail VAEL_FS_BAD_RESOURCE.
 Streams share the cursor and own their direction until terminal/cancel/abort;
-EOF or stream close never closes this file. There is no seek or raw descriptor.
+EOF or stream close never closes this file. `seek` moves that shared cursor.
+`readAt` is positional and does not move it. There is no raw descriptor.
+Whole-file reads are capped at 32 MiB even when `maxBytes` is omitted.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>readable</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline">ReadableStream&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></td><td>Cached 64 KiB pull stream; requires read access. Caller still owns file disposal.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></td></tr><tr><td><code>writable</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline">WritableStream&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></td><td>Cached backpressured stream; requires write access and does not auto-close the file.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></td></tr></tbody></table></div>
 
@@ -2798,6 +2935,154 @@ import { mktempSync, openSync, rmSync } from "vael:fs";
 const path = mktempSync();
 try { using file = openSync(path, { write: true }); file.truncateSync(32); }
 finally { rmSync(path); }
+```
+
+#### FsFile.seek
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>seek(position: <span class="vael-tok-kw">number</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span>&gt;;</code></pre>
+
+Move the shared file cursor to an absolute byte offset.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>position</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Nonnegative safe-integer byte offset.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code> — The resulting cursor position.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — Position is not a number.</li><li><code>RangeError</code> — Position is negative, fractional, or not a safe integer.</li><li><code>Error</code> — VAEL_FS_BAD_RESOURCE for a closed, forged, or busy handle.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { mktemp, open, rm, writeFile } from "vael:fs";
+const path = await mktemp();
+try { await writeFile(path, "abcdef"); using file = await open(path); await file.seek(2); }
+finally { await rm(path); }
+```
+
+#### FsFile.seekSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>seekSync(position: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">number</span>;</code></pre>
+
+Synchronously move the shared file cursor.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>position</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Nonnegative safe-integer byte offset.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — The resulting cursor position.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — Position is not a number.</li><li><code>RangeError</code> — Position is negative, fractional, or not a safe integer.</li><li><code>Error</code> — VAEL_FS_BAD_RESOURCE for a closed, forged, or busy handle.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { mktempSync, openSync, rmSync, writeFileSync } from "vael:fs";
+const path = mktempSync();
+try { writeFileSync(path, "abcdef"); using file = openSync(path); file.seekSync(2); }
+finally { rmSync(path); }
+```
+
+#### FsFile.readAt
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>readAt(buffer: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, position: <span class="vael-tok-kw">number</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span>&gt;;</code></pre>
+
+Read into a buffer at an absolute offset without moving the shared cursor.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buffer</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Destination view, at most 1 MiB.</td></tr><tr><td><code>position</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Nonnegative safe-integer byte offset.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">number</span>&gt;</code> — Bytes copied, or 0 at EOF.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — Destination view or position is invalid.</li><li><code>RangeError</code> — Position is not a safe integer, or the buffer exceeds 1 MiB.</li><li><code>Error</code> — VAEL_FS_BAD_RESOURCE for a closed, non-readable, or busy handle.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { mktemp, open, rm, writeFile } from "vael:fs";
+const path = await mktemp();
+try { await writeFile(path, "abcdef"); using file = await open(path); await file.readAt(new Uint8Array(3), 2); }
+finally { await rm(path); }
+```
+
+#### FsFile.readAtSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>readAtSync(buffer: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, position: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">number</span>;</code></pre>
+
+Synchronously read at an absolute offset without moving the shared cursor.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>buffer</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Destination view, at most 1 MiB.</td></tr><tr><td><code>position</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Nonnegative safe-integer byte offset.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Bytes copied, or 0 at EOF.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — Destination view or position is invalid.</li><li><code>RangeError</code> — Position is not a safe integer, or the buffer exceeds 1 MiB.</li><li><code>Error</code> — VAEL_FS_BAD_RESOURCE for a closed, non-readable, or busy handle.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { mktempSync, openSync, rmSync, writeFileSync } from "vael:fs";
+const path = mktempSync();
+try { writeFileSync(path, "abcdef"); using file = openSync(path); file.readAtSync(new Uint8Array(3), 2); }
+finally { rmSync(path); }
+```
+
+#### FsFile.readAll
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>readAll(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;</code></pre>
+
+Read from the shared cursor until EOF, capped at 32 MiB.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code> — The bytes that were read.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — VAEL_FS_TOO_LARGE above 32 MiB, or VAEL_FS_BAD_RESOURCE when closed or busy.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { mktemp, open, rm, writeFile } from "vael:fs";
+const path = await mktemp();
+try { await writeFile(path, "hi"); using file = await open(path); await file.readAll(); }
+finally { await rm(path); }
+```
+
+#### FsFile.readAllSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>readAllSync(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+
+Synchronously read from the shared cursor until EOF, capped at 32 MiB.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code> — The bytes that were read.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — VAEL_FS_TOO_LARGE above 32 MiB, or VAEL_FS_BAD_RESOURCE when closed or busy.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { mktempSync, openSync, rmSync, writeFileSync } from "vael:fs";
+const path = mktempSync();
+try { writeFileSync(path, "hi"); using file = openSync(path); file.readAllSync(); }
+finally { rmSync(path); }
+```
+
+#### FsFile.[Symbol.asyncDispose]
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.20</span></div>
+<pre class="vael-sig"><code>[Symbol.asyncDispose](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Wait for in-flight work, then close this file.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code> — Nothing after the handle is closed.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Error</code> — VAEL_FS_BAD_RESOURCE for a forged or busy receiver.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { mktemp, open, rm } from "vael:fs";
+const path = await mktemp();
+try { const file = await open(path); await file[Symbol.asyncDispose](); }
+finally { await rm(path); }
 ```
 
 #### FsFile.utimes

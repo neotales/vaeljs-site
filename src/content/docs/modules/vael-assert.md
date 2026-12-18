@@ -8,6 +8,12 @@ Structural equality, identity, error, and rejection assertions.
 Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`) runtimes.
 Exports a callable default `assert` function with assertion methods attached.
 
+Strict contract (not a Node `node:assert` drop-in): assertions take
+`(actual, expected, message?)` with `message` as a string, enforce exact
+argument arity with `TypeError`, and accept only an error constructor or a
+`RegExp` as `expected` (`throws(fn, string)` is rejected — pass the message
+third). `assert` requires at least one argument.
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "vael:assert"</code></span>
@@ -54,6 +60,11 @@ assert.throws(() => {
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#assertionerroroptions"><div class="vael-api-toc-name"><code>AssertionErrorOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>new AssertionError(message, options)</code>.</div></a>
 <a class="vael-api-toc-item" href="#vaelassert"><div class="vael-api-toc-name"><code>VaelAssert</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Callable <code>assert</code> object exposing all assertion helpers as properties.</div></a>
+</div></div>
+<div class="vael-api-toc-group">
+<div class="vael-api-toc-cat">Type Aliases (1)</div>
+<div class="vael-api-toc-grid">
+<a class="vael-api-toc-item" href="#synccallback"><div class="vael-api-toc-name"><code>SyncCallback</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Callback that must not return a <code>PromiseLike</code>; async functions are rejected at the type level for synchronous assertions.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Constants (2)</div>
@@ -184,12 +195,12 @@ function assertNever(mode: never): never {
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> throws&lt;E&gt;(
-  callback: () =&gt; <span class="vael-tok-kw">unknown</span>,
+  callback: <a class="vael-type-link" href="#synccallback">SyncCallback</a>,
   expected: abstract <span class="vael-tok-kw">new</span> (...args: <span class="vael-tok-kw">any</span>[]) =&gt; E,
   message?: <span class="vael-tok-kw">string</span>,
 ): E;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> throws(
-  callback: () =&gt; <span class="vael-tok-kw">unknown</span>,
+  callback: <a class="vael-type-link" href="#synccallback">SyncCallback</a>,
   expected?: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp" target="_blank" rel="noopener">RegExp</a> | <span class="vael-tok-kw">null</span>,
   message?: <span class="vael-tok-kw">string</span>,
 ): <span class="vael-tok-kw">unknown</span>;</code></pre>
@@ -202,7 +213,7 @@ Returning a native `Promise` throws `TypeError` (use `rejects` instead).
 Assert that synchronous `callback` throws (optionally matching `expected`
 `RegExp`), returning the thrown value.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">unknown</span></code></td><td>Synchronous function expected to throw.</td></tr><tr><td><code>expected</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(abstract <span class="vael-tok-kw">new</span> (...args: <span class="vael-tok-kw">any</span>[]) =&gt; E) | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp" target="_blank" rel="noopener">RegExp</a> | <span class="vael-tok-kw">null</span></code></td><td>Constructor function or class the thrown value must match via <code>instanceof</code>.<br><br>Optional <code>RegExp</code> matched against the thrown value or error message.</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional failure message.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#synccallback">SyncCallback</a></code></td><td>Synchronous function expected to throw.</td></tr><tr><td><code>expected</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(abstract <span class="vael-tok-kw">new</span> (...args: <span class="vael-tok-kw">any</span>[]) =&gt; E) | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp" target="_blank" rel="noopener">RegExp</a> | <span class="vael-tok-kw">null</span></code></td><td>Constructor function or class the thrown value must match via <code>instanceof</code>.<br><br>Optional <code>RegExp</code> matched against the thrown value or error message.</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional failure message.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline">E</code> — The thrown error instance.</li><li><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code> — The thrown value.</li></ul></div>
 
@@ -228,14 +239,14 @@ throws(() => {
 ### doesNotThrow
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> doesNotThrow&lt;T&gt;(callback: () =&gt; T, message?: <span class="vael-tok-kw">string</span>): T;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> doesNotThrow&lt;T&gt;(callback: <a class="vael-type-link" href="#synccallback">SyncCallback</a>&lt;T&gt;, message?: <span class="vael-tok-kw">string</span>): T;</code></pre>
 
 Assert that synchronous `callback` returns without throwing, returning its
 result.
 
 Returning a native `Promise` throws `TypeError` (use `doesNotReject` instead).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline">() =&gt; T</code></td><td>Synchronous function expected not to throw.</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional failure message.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#synccallback">SyncCallback</a>&lt;T&gt;</code></td><td>Synchronous function expected not to throw.</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional failure message.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code> — The value returned by <code>callback</code>.</div></div>
 
@@ -272,9 +283,7 @@ matching `expected` `RegExp`, resolving with the rejection reason.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline">() =&gt; <span class="vael-tok-kw">unknown</span></code></td><td>Function returning a Promise/thenable expected to reject.</td></tr><tr><td><code>expected</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(abstract <span class="vael-tok-kw">new</span> (...args: <span class="vael-tok-kw">any</span>[]) =&gt; E) | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp" target="_blank" rel="noopener">RegExp</a> | <span class="vael-tok-kw">null</span></code></td><td>Constructor function or class the rejection reason must match via <code>instanceof</code>.<br><br>Optional <code>RegExp</code> matched against the rejection reason.</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional failure message.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;E&gt;</code> — Promise resolving to the rejection reason.</li><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code> — Promise resolving to the rejection reason.</li></ul></div>
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when arguments are invalid.</li><li><code>AssertionError</code> — (<code>code = &quot;VAEL_ASSERT&quot;</code>) when <code>callback</code> fulfills, returns non-thenable, or mismatches.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;E&gt;</code> — Rejects with <code>AssertionError</code> (<code>code = &quot;VAEL_ASSERT&quot;</code>) when <code>callback</code> fulfills, returns non-thenable, or mismatches.</li><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt;</code> — Rejects with <code>AssertionError</code> (<code>code = &quot;VAEL_ASSERT&quot;</code>) when <code>callback</code> fulfills, returns non-thenable, or mismatches.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -302,9 +311,7 @@ throwing or rejecting, resolving with its fulfillment value.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline">() =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;T&gt;</code></td><td>Function returning a Promise/thenable expected to fulfill.</td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional failure message.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;</code> — Promise resolving to the fulfillment value of <code>callback</code>.</div></div>
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when arguments are invalid.</li><li><code>AssertionError</code> — (<code>code = &quot;VAEL_ASSERT&quot;</code>) when <code>callback</code> throws, rejects, or returns non-thenable.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;</code> — Rejects with <code>AssertionError</code> (<code>code = &quot;VAEL_ASSERT&quot;</code>) when <code>callback</code> throws, rejects, or returns non-thenable.</div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -324,9 +331,11 @@ console.log(value); // 42
   <span class="vael-tok-kw">override</span> name: <span class="vael-tok-str">&quot;AssertionError&quot;</span>;
   code: <span class="vael-tok-str">&quot;VAEL_ASSERT&quot;</span>;
   operator: <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">readonly</span> _tag: <span class="vael-tok-str">&quot;AssertionError&quot;</span>;
   actual?: <span class="vael-tok-kw">unknown</span>;
   expected?: <span class="vael-tok-kw">unknown</span>;
   <span class="vael-tok-kw">constructor</span>(message?: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#assertionerroroptions">AssertionErrorOptions</a>);
+  <span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#assertionerroroptions">AssertionErrorOptions</a>);
 }</code></pre>
 
 Error thrown when a `vael:assert` assertion fails.
@@ -334,11 +343,14 @@ Error thrown when a `vael:assert` assertion fails.
 Carries `code = "VAEL_ASSERT"`, `name = "AssertionError"`, and `operator`.
 
 <div class="vael-api-sublabel">Constructor</div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(message?: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#assertionerroroptions">AssertionErrorOptions</a>);</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(message?: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#assertionerroroptions">AssertionErrorOptions</a>);
+<span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#assertionerroroptions">AssertionErrorOptions</a>);</code></pre>
 
 Construct an `AssertionError`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional failure message.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#assertionerroroptions">AssertionErrorOptions</a></code></td><td>Optional operator, actual, and expected metadata.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>new AssertionError(message?, options?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional failure message.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#assertionerroroptions">AssertionErrorOptions</a></code></td><td>Optional operator, actual, and expected metadata.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>new AssertionError(options?)</code></div><p>Node-style options-object constructor form.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#assertionerroroptions">AssertionErrorOptions</a></code></td><td>Failure message and comparison metadata.</td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -353,7 +365,7 @@ const err = new AssertionError("mismatch", {
 console.log(err.code, err.operator); // "VAEL_ASSERT" "strictEquals"
 ```
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;AssertionError&quot;</span></code></td><td>Error name (<code>&quot;AssertionError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>code</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;VAEL_ASSERT&quot;</span></code></td><td>Machine-readable error code (<code>&quot;VAEL_ASSERT&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>operator</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Assertion operator name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>actual</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Observed value, if applicable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>expected</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Expected value or matcher, if applicable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;AssertionError&quot;</span></code></td><td>Error name (<code>&quot;AssertionError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>code</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;VAEL_ASSERT&quot;</span></code></td><td>Machine-readable error code (<code>&quot;VAEL_ASSERT&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>operator</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Assertion operator name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>_tag</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;AssertionError&quot;</span></code></td><td>Discriminant tag (<code>&quot;AssertionError&quot;</code>), branded as a <code>TaggedError</code> so <code>isTaggedError</code>, <code>matchError</code>, <code>findCause</code>, and <code>formatError</code> accept it.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>actual</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Observed value, if applicable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>expected</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Expected value or matcher, if applicable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 ## Interfaces
 
@@ -361,6 +373,7 @@ console.log(err.code, err.operator); // "VAEL_ASSERT" "strictEquals"
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> AssertionErrorOptions {
+  message?: <span class="vael-tok-kw">string</span>;
   operator?: <span class="vael-tok-kw">string</span>;
   actual?: <span class="vael-tok-kw">unknown</span>;
   expected?: <span class="vael-tok-kw">unknown</span>;
@@ -368,7 +381,7 @@ console.log(err.code, err.operator); // "VAEL_ASSERT" "strictEquals"
 
 Options accepted by `new AssertionError(message, options)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>operator</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Assertion operator name (defaults to <code>&quot;assert&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>actual</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Observed value, if applicable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>expected</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Expected value or matcher, if applicable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional failure message when using the Node-style single-options form.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>operator</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Assertion operator name (defaults to <code>&quot;assert&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>actual</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Observed value, if applicable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>expected</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Expected value or matcher, if applicable.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 ### VaelAssert
 
@@ -412,6 +425,16 @@ console.log(port);
 ```
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>AssertionError</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#assertionerror">AssertionError</a></code></td><td><code>AssertionError</code> constructor reference.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>ok</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#vaelassert">VaelAssert</a></code></td><td>Alias for <code>assert</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>equals</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#equals">equals</a></code></td><td>Structural equality assertion helper.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>notEquals</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#notequals">notEquals</a></code></td><td>Structural inequality assertion helper.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>strictEquals</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#strictequals">strictEquals</a></code></td><td><code>Object.is</code> identity equality assertion helper.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>notStrictEquals</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#notstrictequals">notStrictEquals</a></code></td><td><code>Object.is</code> identity inequality assertion helper.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>fail</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#fail">fail</a></code></td><td>Unconditional failure helper.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>throws</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#throws">throws</a></code></td><td>Synchronous throw assertion helper.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>doesNotThrow</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#doesnotthrow">doesNotThrow</a></code></td><td>Synchronous non-throw assertion helper.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>rejects</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#rejects">rejects</a></code></td><td>Asynchronous rejection assertion helper.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>doesNotReject</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#doesnotreject">doesNotReject</a></code></td><td>Asynchronous fulfillment assertion helper.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+
+## Type Aliases
+
+### SyncCallback
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> SyncCallback&lt;T = <span class="vael-tok-kw">unknown</span>&gt; = () =&gt; T <span class="vael-tok-kw">extends</span> <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; ? <span class="vael-tok-kw">never</span> : T;</code></pre>
+
+Callback that must not return a `PromiseLike`; async functions are rejected
+at the type level for synchronous assertions.
 
 ## Constants
 

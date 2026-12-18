@@ -213,6 +213,10 @@ Parsed `.lnk` shortcut metadata returned by `read` / `readSync`.
 ### ShortcutShowCmd
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> ShortcutShowCmd = <span class="vael-tok-str">&quot;normal&quot;</span> | <span class="vael-tok-str">&quot;maximized&quot;</span> | <span class="vael-tok-str">&quot;minimized&quot;</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> ShortcutShowCmd =
+  | <span class="vael-tok-str">&quot;normal&quot;</span>
+  | <span class="vael-tok-str">&quot;maximized&quot;</span>
+  | <span class="vael-tok-str">&quot;minimized&quot;</span>
+  | <span class="vael-tok-str">&quot;minimized-active&quot;</span>;</code></pre>
 
 Initial show state stored inside a `.lnk` shell shortcut.

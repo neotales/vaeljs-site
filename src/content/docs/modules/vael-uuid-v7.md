@@ -53,7 +53,7 @@ Identical function object to `v7` from `"vael:uuid"`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Canonical 36-character lowercase RFC 9562 UUIDv7 string.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li><li><code>Error</code> — with <code>code</code> <code>&quot;VAEL_UUID_CLOCK&quot;</code> or <code>&quot;VAEL_UUID_RANDOM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when any argument is supplied.</li><li><code>import(&quot;vael:uuid&quot;).UuidError</code> — with <code>code</code> <code>&quot;VAEL_UUID_CLOCK&quot;</code> or <code>&quot;VAEL_UUID_RANDOM&quot;</code>.<br><br>The creation time is readable by anyone holding the ID; use <code>v4</code> for identifiers exposed to untrusted parties. Within one millisecond, a monotonic 12-bit counter keeps generation order (RFC 9562 §6.2 Method 1).</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 

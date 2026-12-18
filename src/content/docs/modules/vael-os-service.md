@@ -34,6 +34,17 @@ if (isAvailable()) {
 }
 ```
 
+`*Sync` methods are capped at 2 seconds and throw `VAEL_SERVICE_TIMEOUT`.
+A sync timeout only stops waiting: the backend service state is left
+indeterminate, and a restart whose stop already exceeded the deadline does
+not continue on to start the service. At most 16 synchronous helpers run at
+once; further sync calls throw `VAEL_SERVICE_BUSY` immediately.
+Prefer the async methods. This module is a normalizing facade over
+`vael:linux/systemd`, `vael:darwin/launchd`, `vael:freebsd/rc`, and Windows
+SCM; those modules keep the richer platform records and error codes.
+`list` defaults `scope` to `"system"`. Other methods take an explicit `scope` so the
+target is explicit. Sync methods block the caller.
+
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">

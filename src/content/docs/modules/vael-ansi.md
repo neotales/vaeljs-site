@@ -36,7 +36,7 @@ console.log(wrap(green("hello world"), 6));
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (92)</div>
+<div class="vael-api-toc-cat">Functions (96)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#bold"><div class="vael-api-toc-name"><code>bold</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Wrap <code>text</code> in bold SGR codes (<code>\x1b[1m...\x1b[22m</code>), restoring outer bold/dim state if nested.</div></a>
 <a class="vael-api-toc-item" href="#dim"><div class="vael-api-toc-name"><code>dim</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Wrap <code>text</code> in dim/faint SGR codes (<code>\x1b[2m...\x1b[22m</code>).</div></a>
@@ -87,6 +87,9 @@ console.log(wrap(green("hello world"), 6));
 <a class="vael-api-toc-item" href="#bgrgb24"><div class="vael-api-toc-name"><code>bgRgb24</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Style <code>text</code> with a 24-bit RGB truecolor background (<code>\x1b[48;2;r;g;bm</code>).</div></a>
 <a class="vael-api-toc-item" href="#hex"><div class="vael-api-toc-name"><code>hex</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Style <code>text</code> with a 24-bit foreground color parsed from <code>#rgb</code> or <code>#rrggbb</code>.</div></a>
 <a class="vael-api-toc-item" href="#bghex"><div class="vael-api-toc-name"><code>bgHex</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Style <code>text</code> with a 24-bit background color parsed from <code>#rgb</code> or <code>#rrggbb</code>.</div></a>
+<a class="vael-api-toc-item" href="#fg"><div class="vael-api-toc-name"><code>fg</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Apply a foreground color specification to <code>text</code>. The color may be a named 16-color identifier, an ANSI 256-color index, an RGB triple, o...</div></a>
+<a class="vael-api-toc-item" href="#bg"><div class="vael-api-toc-name"><code>bg</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Apply a background color specification to <code>text</code>.</div></a>
+<a class="vael-api-toc-item" href="#rgb"><div class="vael-api-toc-name"><code>rgb</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Apply a 24-bit RGB foreground color from an options object to <code>text</code>.</div></a>
 <a class="vael-api-toc-item" href="#style"><div class="vael-api-toc-name"><code>style</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Apply multiple SGR attributes and foreground/background colors to <code>text</code> in a single builder call.</div></a>
 <a class="vael-api-toc-item" href="#cursorup"><div class="vael-api-toc-name"><code>cursorUp</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Move the cursor up by <code>n</code> rows (<code>\x1b[&lt;n&gt;A</code>).</div></a>
 <a class="vael-api-toc-item" href="#cursordown"><div class="vael-api-toc-name"><code>cursorDown</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Move the cursor down by <code>n</code> rows (<code>\x1b[&lt;n&gt;B</code>).</div></a>
@@ -119,23 +122,25 @@ console.log(wrap(green("hello world"), 6));
 <a class="vael-api-toc-item" href="#enablelinewrap"><div class="vael-api-toc-name"><code>enableLineWrap</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Enable automatic terminal line wrapping (<code>\x1b[?7h</code>).</div></a>
 <a class="vael-api-toc-item" href="#disablelinewrap"><div class="vael-api-toc-name"><code>disableLineWrap</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Disable automatic terminal line wrapping (<code>\x1b[?7l</code>).</div></a>
 <a class="vael-api-toc-item" href="#settitle"><div class="vael-api-toc-name"><code>setTitle</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Build an OSC 0/2 terminal title sequence (<code>\x1b]0;&lt;title&gt;\x07</code> or ST), stripping control characters from <code>title</code> to prevent terminal inje...</div></a>
-<a class="vael-api-toc-item" href="#hyperlink"><div class="vael-api-toc-name"><code>hyperlink</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Build an OSC 8 clickable terminal hyperlink sequence, stripping control characters from <code>url</code> and optional <code>id</code> to prevent terminal injec...</div></a>
+<a class="vael-api-toc-item" href="#hyperlink"><div class="vael-api-toc-name"><code>hyperlink</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Build an OSC 8 clickable terminal hyperlink sequence, stripping control, C1, bidi, and ANSI escape characters from <code>url</code>, optional <code>id</code>...</div></a>
 <a class="vael-api-toc-item" href="#syncoutput"><div class="vael-api-toc-name"><code>syncOutput</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Wrap <code>content</code> in DEC 2026 synchronized output markers (<code>\x1b[?2026h&lt;content&gt;\x1b[?2026l</code>).</div></a>
 <a class="vael-api-toc-item" href="#syncoutputstart"><div class="vael-api-toc-name"><code>syncOutputStart</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Begin a DEC 2026 synchronized output frame (<code>\x1b[?2026h</code>).</div></a>
 <a class="vael-api-toc-item" href="#syncoutputend"><div class="vael-api-toc-name"><code>syncOutputEnd</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">End a DEC 2026 synchronized output frame (<code>\x1b[?2026l</code>).</div></a>
 <a class="vael-api-toc-item" href="#beep"><div class="vael-api-toc-name"><code>beep</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the terminal audible/visual bell character (<code>&quot;\x07&quot;</code>).</div></a>
-<a class="vael-api-toc-item" href="#stripansi"><div class="vael-api-toc-name"><code>stripAnsi</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Remove all ANSI CSI, OSC, and escape sequences from <code>text</code>.</div></a>
-<a class="vael-api-toc-item" href="#visiblewidth"><div class="vael-api-toc-name"><code>visibleWidth</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Compute the visible terminal column width of <code>text</code>, ignoring ANSI escape sequences, counting combining marks as width <code>0</code>, and counting...</div></a>
-<a class="vael-api-toc-item" href="#truncate"><div class="vael-api-toc-name"><code>truncate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Truncate <code>input</code> to fit within <code>maxWidth</code> visible columns while preserving ANSI escape sequences and closing any active SGR styles before...</div></a>
-<a class="vael-api-toc-item" href="#wrap"><div class="vael-api-toc-name"><code>wrap</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Word-wrap <code>input</code> to <code>maxWidth</code> visible columns while preserving active ANSI SGR styles across line breaks.</div></a>
-<a class="vael-api-toc-item" href="#detectcolorlevel"><div class="vael-api-toc-name"><code>detectColorLevel</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Detect the terminal's supported ANSI color level (<code>0</code>..<code>3</code>) from runtime environment and TTY capabilities.</div></a>
+<a class="vael-api-toc-item" href="#stripansi"><div class="vael-api-toc-name"><code>stripAnsi</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Remove all ANSI CSI, OSC, DCS/SOS/PM/APC, SGR, and 8-bit C1 escape and control sequences from <code>text</code>. Unlike byte-preserving strippers, a...</div></a>
+<a class="vael-api-toc-item" href="#visiblewidth"><div class="vael-api-toc-name"><code>visibleWidth</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Compute the visible terminal column width of <code>text</code>, ignoring ANSI escape sequences and measuring grapheme clusters: combining marks and...</div></a>
+<a class="vael-api-toc-item" href="#truncate"><div class="vael-api-toc-name"><code>truncate</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Truncate <code>input</code> to fit within <code>maxWidth</code> visible columns while preserving ANSI escape sequences. <code>ellipsis</code> is appended inside any activ...</div></a>
+<a class="vael-api-toc-item" href="#wrap"><div class="vael-api-toc-name"><code>wrap</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Word-wrap <code>input</code> to <code>maxWidth</code> visible columns while preserving active ANSI SGR styles and OSC 8 hyperlinks across line breaks (closing...</div></a>
+<a class="vael-api-toc-item" href="#detectcolorlevel"><div class="vael-api-toc-name"><code>detectColorLevel</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Detect the terminal's supported ANSI color level (<code>0</code>..<code>3</code>) from runtime environment and TTY capabilities. The result is cached per realm...</div></a>
 <a class="vael-api-toc-item" href="#iscolorenabled"><div class="vael-api-toc-name"><code>isColorEnabled</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> when ANSI color output is enabled in the current environment (<code>detectColorLevel() &gt; 0</code>).</div></a>
+<a class="vael-api-toc-item" href="#setcolorlevel"><div class="vael-api-toc-name"><code>setColorLevel</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Override the detected color level for this realm, or pass <code>undefined</code> to clear the override and recompute from the environment on the nex...</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (3)</div>
+<div class="vael-api-toc-cat">Interfaces (4)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#styleoptions"><div class="vael-api-toc-name"><code>StyleOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Combined SGR styling options accepted by <code>style</code>.</div></a>
 <a class="vael-api-toc-item" href="#truncateoptions"><div class="vael-api-toc-name"><code>TruncateOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>truncate</code>.</div></a>
+<a class="vael-api-toc-item" href="#hyperlinkoptions"><div class="vael-api-toc-name"><code>HyperlinkOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>hyperlink</code>.</div></a>
 <a class="vael-api-toc-item" href="#wrapoptions"><div class="vael-api-toc-name"><code>WrapOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>wrap</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -1192,6 +1197,71 @@ import { bgHex } from "vael:ansi";
 console.log(bgHex("#113355", "Panel"));
 ```
 
+### fg
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> fg(color: <a class="vael-type-link" href="#ansicolorvalue">AnsiColorValue</a>, text: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Apply a foreground color specification to `text`. The color may be a named
+16-color identifier, an ANSI 256-color index, an RGB triple, or a
+`#rgb`/`#rrggbb` hex string.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>color</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#ansicolorvalue">AnsiColorValue</a></code></td><td>Foreground color specification.</td></tr><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Text to style.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled text, restoring the outer foreground afterwards.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when the color or text has the wrong type.</li><li><code>RangeError</code> — when the color is invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { fg } from "vael:ansi";
+
+console.log(fg("red", "error"));
+```
+
+### bg
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> bg(color: <a class="vael-type-link" href="#ansicolorvalue">AnsiColorValue</a>, text: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Apply a background color specification to `text`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>color</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#ansicolorvalue">AnsiColorValue</a></code></td><td>Background color specification.</td></tr><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Text to style.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled text, restoring the outer background afterwards.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when the color or text has the wrong type.</li><li><code>RangeError</code> — when the color is invalid.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { bg } from "vael:ansi";
+
+console.log(bg("blue", "notice"));
+```
+
+### rgb
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> rgb(spec: { r: <span class="vael-tok-kw">number</span>; g: <span class="vael-tok-kw">number</span>; b: <span class="vael-tok-kw">number</span> }, text: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Apply a 24-bit RGB foreground color from an options object to `text`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>spec</code></td><td><code class="vael-type-inline">{ r: <span class="vael-tok-kw">number</span>; g: <span class="vael-tok-kw">number</span>; b: <span class="vael-tok-kw">number</span> }</code></td><td>RGB object with <code>r</code>, <code>g</code>, and <code>b</code> bytes (<code>0..=255</code>).</td></tr><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Text to style.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Styled text, restoring the outer foreground afterwards.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>spec</code> is not an object or <code>text</code> is not a string.</li><li><code>RangeError</code> — when a channel is not a byte.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { rgb } from "vael:ansi";
+
+console.log(rgb({ r: 255, g: 136, b: 0 }, "warn"));
+```
+
 ### style
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -1808,16 +1878,18 @@ console.log(setTitle("VaelJS Build").includes("VaelJS Build")); // true
 ### hyperlink
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> hyperlink(text: <span class="vael-tok-kw">string</span>, url: <span class="vael-tok-kw">string</span>, id?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> hyperlink(text: <span class="vael-tok-kw">string</span>, url: <span class="vael-tok-kw">string</span>, id?: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#hyperlinkoptions">HyperlinkOptions</a>): <span class="vael-tok-kw">string</span>;</code></pre>
 
-Build an OSC 8 clickable terminal hyperlink sequence, stripping control
-characters from `url` and optional `id` to prevent terminal injection.
+Build an OSC 8 clickable terminal hyperlink sequence, stripping control,
+C1, bidi, and ANSI escape characters from `url`, optional `id`, and the
+label `text` by default to prevent terminal injection. Pass
+`{ rawLabel: true }` to emit a pre-sanitized/styled label verbatim.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Visible link label text.</td></tr><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Target hyperlink URL.</td></tr><tr><td><code>id</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional OSC 8 <code>id</code> parameter grouping multi-span links.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Visible link label text (sanitized unless <code>rawLabel</code> is set).</td></tr><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Target hyperlink URL.</td></tr><tr><td><code>id</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional OSC 8 <code>id</code> parameter grouping multi-span links.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#hyperlinkoptions">HyperlinkOptions</a></code></td><td>Optional label handling settings.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Sanitized OSC 8 hyperlink sequence wrapping <code>text</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Sanitized OSC 8 hyperlink sequence wrapping the label.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code>, <code>url</code>, or defined <code>id</code> is not a string.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>text</code>, <code>url</code>, defined <code>id</code>, or <code>options</code> is invalid.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1906,7 +1978,15 @@ console.log(beep() === "\x07"); // true
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> stripAnsi(text: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;</code></pre>
 
-Remove all ANSI CSI, OSC, and escape sequences from `text`.
+Remove all ANSI CSI, OSC, DCS/SOS/PM/APC, SGR, and 8-bit C1 escape and
+control sequences from `text`. Unlike byte-preserving strippers, an
+unterminated escape introducer is dropped (its payload remains as literal
+text). Complete escape/control sequences and bare ESC/C1 controls
+(`0x80..0x9F`) are removed. The text controls TAB (`\x09`), LF (`\x0A`),
+CR (`\x0D`), BS (`\x08`), and DEL (`\x7F`) are preserved; other C0
+controls are removed so output is terminal-safe. `hyperlink` and
+`setTitle` additionally sanitize every C0/DEL/C1 and bidi control from
+their dynamic fields.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Input string potentially containing ANSI escape sequences.</td></tr></tbody></table></div>
 
@@ -1928,8 +2008,10 @@ console.log(stripAnsi(red("Hello"))); // "Hello"
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> visibleWidth(text: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">number</span>;</code></pre>
 
 Compute the visible terminal column width of `text`, ignoring ANSI escape
-sequences, counting combining marks as width `0`, and counting wide CJK /
-emoji graphemes as width `2`.
+sequences and measuring grapheme clusters: combining marks and ZWJ/skin
+tone/keycap/flag sequences count as one cluster, wide CJK/emoji count as
+width `2`, and TAB counts as width `0` (pre-expand tabs if you need tab
+stops).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>text</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Input string (may contain ANSI escape sequences).</td></tr></tbody></table></div>
 
@@ -1951,7 +2033,10 @@ console.log(visibleWidth(bold("hi"))); // 2
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> truncate(input: <span class="vael-tok-kw">string</span>, maxWidth: <span class="vael-tok-kw">number</span>, options?: <a class="vael-type-link" href="#truncateoptions">TruncateOptions</a>): <span class="vael-tok-kw">string</span>;</code></pre>
 
 Truncate `input` to fit within `maxWidth` visible columns while preserving
-ANSI escape sequences and closing any active SGR styles before `ellipsis`.
+ANSI escape sequences. `ellipsis` is appended inside any active SGR style
+and active SGR/OSC 8 state is closed afterwards; if `maxWidth` is no wider
+than `ellipsis`, the input is clipped to `maxWidth` columns without an
+ellipsis instead of returning an empty string. TAB counts as width `0`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>input</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Input string (may contain ANSI escape sequences).</td></tr><tr><td><code>maxWidth</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum visible column width (<code>&gt;= 0</code>).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#truncateoptions">TruncateOptions</a></code></td><td>Optional truncation settings (<code>ellipsis</code>).</td></tr></tbody></table></div>
 
@@ -1973,7 +2058,10 @@ console.log(truncate(green("hello world"), 8));
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> wrap(input: <span class="vael-tok-kw">string</span>, maxWidth: <span class="vael-tok-kw">number</span>, options?: <a class="vael-type-link" href="#wrapoptions">WrapOptions</a>): <span class="vael-tok-kw">string</span>;</code></pre>
 
 Word-wrap `input` to `maxWidth` visible columns while preserving active
-ANSI SGR styles across line breaks.
+ANSI SGR styles and OSC 8 hyperlinks across line breaks (closing before and
+re-opening after each break). Words longer than `maxWidth` are split by
+default (`hard: true`) on grapheme-cluster boundaries. TAB counts as width
+`0`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>input</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Input string (may contain ANSI escape sequences).</td></tr><tr><td><code>maxWidth</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum visible column width per line (<code>&gt;= 1</code>).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#wrapoptions">WrapOptions</a></code></td><td>Optional wrapping settings (<code>hard</code>).</td></tr></tbody></table></div>
 
@@ -1995,7 +2083,9 @@ console.log(wrap(cyan("alpha beta gamma"), 10));
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> detectColorLevel(): <a class="vael-type-link" href="#colorlevelvalue">ColorLevelValue</a>;</code></pre>
 
 Detect the terminal's supported ANSI color level (`0`..`3`) from runtime
-environment and TTY capabilities.
+environment and TTY capabilities. The result is cached per realm until
+`setColorLevel` is called. `TERM=dumb` is case-insensitive; `CLICOLOR`,
+`CLICOLOR_FORCE`, `ANSICON`, and `ConEmuANSI` are also honored.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#colorlevelvalue">ColorLevelValue</a></code> — Detected <code>ColorLevelValue</code> (<code>0</code>, <code>1</code>, <code>2</code>, or <code>3</code>).</div></div>
 
@@ -2026,6 +2116,30 @@ import { green, isColorEnabled } from "vael:ansi";
 
 const label = isColorEnabled() ? green("OK") : "OK";
 console.log(label);
+```
+
+### setColorLevel
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> setColorLevel(level: <a class="vael-type-link" href="#colorlevelvalue">ColorLevelValue</a> | <span class="vael-tok-kw">undefined</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Override the detected color level for this realm, or pass `undefined` to
+clear the override and recompute from the environment on the next call.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>level</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#colorlevelvalue">ColorLevelValue</a> | <span class="vael-tok-kw">undefined</span></code></td><td>Color level (<code>0</code>..<code>3</code>), or <code>undefined</code> to reset.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>level</code> is defined and not a number.</li><li><code>RangeError</code> — when <code>level</code> is not an integer between <code>0</code> and <code>3</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ColorLevel, detectColorLevel, setColorLevel } from "vael:ansi";
+
+setColorLevel(ColorLevel.BASIC);
+console.log(detectColorLevel()); // 1
+setColorLevel(undefined);
 ```
 
 ## Interfaces
@@ -2062,6 +2176,17 @@ Options accepted by `truncate`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>ellipsis</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Trailing indicator appended when text exceeds <code>maxWidth</code>. Defaults to <code>&quot;…&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
+### HyperlinkOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> HyperlinkOptions {
+  rawLabel?: <span class="vael-tok-kw">boolean</span>;
+}</code></pre>
+
+Options accepted by `hyperlink`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>rawLabel</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Emit the label verbatim instead of stripping ANSI/control/format characters from it. Defaults to <code>false</code> (label sanitized).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+
 ### WrapOptions
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -2071,7 +2196,7 @@ Options accepted by `truncate`.
 
 Options accepted by `wrap`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>hard</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Break words longer than <code>maxWidth</code> mid-word instead of overflowing. Defaults to <code>false</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>hard</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Break words longer than <code>maxWidth</code> mid-word instead of overflowing. Defaults to <code>true</code>; pass <code>false</code> to allow long words to exceed <code>maxWidth</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 ## Type Aliases
 
@@ -2124,7 +2249,7 @@ Named 16-color ANSI palette identifiers accepted by `StyleOptions.fg` and
 ### AnsiColorValue
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> AnsiColorValue = <a class="vael-type-link" href="#ansicolorname">AnsiColorName</a> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">readonly</span> [<span class="vael-tok-kw">number</span>, <span class="vael-tok-kw">number</span>, <span class="vael-tok-kw">number</span>] | <span class="vael-tok-kw">string</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> AnsiColorValue = <a class="vael-type-link" href="#ansicolorname">AnsiColorName</a> | <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">readonly</span> [<span class="vael-tok-kw">number</span>, <span class="vael-tok-kw">number</span>, <span class="vael-tok-kw">number</span>] | `#${<span class="vael-tok-kw">string</span>}`;</code></pre>
 
 Color specification accepted by `StyleOptions.fg` and `StyleOptions.bg`:
 a named 16-color identifier, an ANSI 256-color index (`0..=255`), an RGB

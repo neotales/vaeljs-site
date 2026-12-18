@@ -21,13 +21,13 @@ the Cargo feature `config-keepass` (enabled by default in `vjs` /
 ## Example
 
 ```ts
-import { loadConfig } from "vael:config";
-import { keepassSource } from "vael:config/keepass";
+import { buildConfig } from "vael:config";
+import { keepassFile } from "vael:config/keepass";
 
-const cfg = await loadConfig({ sources: [
-  keepassSource({ path: "secrets.kdbx", password: "…" }),
+const cfg = await buildConfig({ sources: [
+  keepassFile({ path: "secrets.kdbx", password: "…" }),
 ] });
-console.log(cfg.getSecret("database.primary").expose());
+console.log(cfg.getSecret("database.primary")?.expose());
 ```
 
 <div class="vael-api-toc">
@@ -35,25 +35,25 @@ console.log(cfg.getSecret("database.primary").expose());
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#keepasssource"><div class="vael-api-toc-name"><code>keepassSource</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Build a KeePass source descriptor for <code>loadConfig</code> / <code>loadConfigSync</code>. Tree mode maps each entry's <code>Password</code> field to <code>&lt;group&gt;.&lt;title&gt;</code>.</div></a>
+<a class="vael-api-toc-item" href="#keepassfile"><div class="vael-api-toc-name"><code>keepassFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Build a KeePass source descriptor for <code>buildConfig</code> / <code>buildConfigSync</code>. Tree mode maps each entry's <code>Password</code> field to <code>&lt;group&gt;.&lt;title&gt;</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (3)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#keepassmapping"><div class="vael-api-toc-name"><code>KeePassMapping</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">One explicit entry-field-to-config-path mapping.</div></a>
-<a class="vael-api-toc-item" href="#keepasssourceoptions"><div class="vael-api-toc-name"><code>KeePassSourceOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Options for <code>keepassSource</code>.</div></a>
-<a class="vael-api-toc-item" href="#keepasssourcedescriptor"><div class="vael-api-toc-name"><code>KeepassSourceDescriptor</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Descriptor returned by <code>keepassSource</code>. Credentials are stored in an opaque WeakMap handle and never appear as properties of this object...</div></a>
+<a class="vael-api-toc-item" href="#keepasssourceoptions"><div class="vael-api-toc-name"><code>KeePassSourceOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Options for <code>keepassFile</code>.</div></a>
+<a class="vael-api-toc-item" href="#keepasssourcedescriptor"><div class="vael-api-toc-name"><code>KeepassSourceDescriptor</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Descriptor returned by <code>keepassFile</code>. Credentials are stored in an opaque WeakMap handle and never appear as properties of this object, s...</div></a>
 </div></div>
 </div>
 
 ## Functions
 
-### keepassSource
+### keepassFile
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> keepassSource(options: <a class="vael-type-link" href="#keepasssourceoptions">KeePassSourceOptions</a>): <a class="vael-type-link" href="#keepasssourcedescriptor">KeepassSourceDescriptor</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> keepassFile(options: <a class="vael-type-link" href="#keepasssourceoptions">KeePassSourceOptions</a>): <a class="vael-type-link" href="#keepasssourcedescriptor">KeepassSourceDescriptor</a>;</code></pre>
 
-Build a KeePass source descriptor for `loadConfig` / `loadConfigSync`.
+Build a KeePass source descriptor for `buildConfig` / `buildConfigSync`.
 Tree mode maps each entry's `Password` field to `<group>.<title>`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssourceoptions">KeePassSourceOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
@@ -63,11 +63,11 @@ Tree mode maps each entry's `Password` field to `<group>.<title>`.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { loadConfig } from "vael:config";
-import { keepassSource } from "vael:config/keepass";
+import { buildConfig } from "vael:config";
+import { keepassFile } from "vael:config/keepass";
 
-const cfg = await loadConfig({ sources: [
-  keepassSource({ path: "secrets.kdbx", password: "…" }),
+const cfg = await buildConfig({ sources: [
+  keepassFile({ path: "secrets.kdbx", password: "…" }),
 ] });
 console.log(cfg.has("database.primary"));
 ```
@@ -110,7 +110,7 @@ One explicit entry-field-to-config-path mapping.
   <span class="vael-tok-kw">readonly</span> maxBytes?: <span class="vael-tok-kw">number</span>;
 }</code></pre>
 
-Options for `keepassSource`.
+Options for `keepassFile`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Source name (default <code>&quot;keepass&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>path</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path to the <code>.kdbx</code> vault.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>password</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Master password.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>keyFile</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Key-file path (alone or combined with <code>password</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>keyFilePath</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Alias of <code>keyFile</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>credentials</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> password?: <span class="vael-tok-kw">string</span>; <span class="vael-tok-kw">readonly</span> keyFile?: <span class="vael-tok-kw">string</span>; <span class="vael-tok-kw">readonly</span> keyFilePath?: <span class="vael-tok-kw">string</span> }</code></td><td>Credential object alternative to the flat fields.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>optional</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Absent vault becomes an empty source when true.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>rootGroup</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Tree-mode root group path.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>groupPrefix</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Alias of <code>rootGroup</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>includePaths</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>Tree-mode include-path prefixes.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>includeFields</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Expose all entry fields as <code>&lt;title&gt;#&lt;field&gt;</code> keys.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>allowFields</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>Allowlist of exact field keys to expose as <code>#&lt;field&gt;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>includeRecycleBin</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Include the recycle-bin group.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>mappings</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#keepassmapping">KeePassMapping</a>[]</code></td><td>Explicit UUID mappings; when present, tree mode is not used.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>secretPaths</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[])[]</code></td><td>Additional secret dot paths.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>secret</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Defaults to <code>true</code>: KeePass entries are always secret.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>maxBytes</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Per-source byte ceiling for the vault and keyfile (default 4 MiB, max 16 MiB).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr></tbody></table></div>
 
@@ -124,7 +124,7 @@ Options for `keepassSource`.
   <span class="vael-tok-kw">readonly</span> secret?: <span class="vael-tok-kw">boolean</span>;
 }</code></pre>
 
-Descriptor returned by `keepassSource`. Credentials are stored in an
+Descriptor returned by `keepassFile`. Credentials are stored in an
 opaque WeakMap handle and never appear as properties of this object,
 so serializing or logging the descriptor cannot expose them.
 

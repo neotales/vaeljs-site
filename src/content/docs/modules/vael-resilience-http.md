@@ -35,14 +35,15 @@ if (mayRetryMethod("GET") && retryStatus(429)) {
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (3)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#retrystatus"><div class="vael-api-toc-name"><code>retryStatus</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Return whether an HTTP response <code>status</code> code is retryable (<code>408</code>, <code>429</code>, or <code>500..=599</code>).</div></a>
+<a class="vael-api-toc-item" href="#retrystatus"><div class="vael-api-toc-name"><code>retryStatus</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Return whether an HTTP response <code>status</code> code is retryable (<code>408</code>, <code>429</code>, or <code>500..=599</code> by default; opt into the transient-only set with...</div></a>
 <a class="vael-api-toc-item" href="#retryafter"><div class="vael-api-toc-name"><code>retryAfter</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Parse an HTTP <code>Retry-After</code> header value (<code>delta-seconds</code> or IMF-fixdate / RFC 850 / <code>asctime</code> HTTP-date) into milliseconds clamped to...</div></a>
 <a class="vael-api-toc-item" href="#mayretrymethod"><div class="vael-api-toc-name"><code>mayRetryMethod</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Return whether an HTTP <code>method</code> may be safely retried: <code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code>, and <code>TRACE</code> unconditionally; <code>PUT</code> and <code>DELETE</code> only whe...</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (1)</div>
+<div class="vael-api-toc-cat">Interfaces (2)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#retryafteroptions"><div class="vael-api-toc-name"><code>RetryAfterOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>retryAfter(headerValue, options)</code>.</div></a>
+<a class="vael-api-toc-item" href="#retrystatusoptions"><div class="vael-api-toc-name"><code>RetryStatusOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>retryStatus(status, options)</code>.</div></a>
 </div></div>
 </div>
 
@@ -51,16 +52,17 @@ if (mayRetryMethod("GET") && retryStatus(429)) {
 ### retryStatus
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> retryStatus(status: <span class="vael-tok-kw">number</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> retryStatus(status: <span class="vael-tok-kw">number</span>, options?: <a class="vael-type-link" href="#retrystatusoptions">RetryStatusOptions</a>): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
 Return whether an HTTP response `status` code is retryable (`408`, `429`,
-or `500..=599`).
+or `500..=599` by default; opt into the transient-only set with
+`{ includeServerError: "transient" }`).
 
 Non-integer or non-numeric values return `false`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>status</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HTTP status code to classify.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>status</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>HTTP status code to classify.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#retrystatusoptions">RetryStatusOptions</a></code></td><td>Optional <code>{ includeServerError }</code> mode.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>status</code> is <code>408</code>, <code>429</code>, or <code>500..=599</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>status</code> is retryable under the chosen mode.</div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -140,4 +142,15 @@ console.log(mayRetryMethod("PUT", true)); // true
 
 Options accepted by `retryAfter(headerValue, options)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>nowMs</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Current epoch timestamp in milliseconds used to compute relative HTTP-date deltas (defaults to <code>Date.now()</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>maxMs</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum delay cap in milliseconds (<code>&gt;= 0</code> or <code>Infinity</code>, defaults to <code>Infinity</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>nowMs</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Current epoch timestamp in milliseconds used to compute relative HTTP-date deltas (defaults to <code>Date.now()</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>maxMs</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum delay cap in milliseconds (<code>&gt;= 0</code> or <code>Infinity</code>, defaults to <code>2147483647</code> to stay within the timer contract).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
+
+### RetryStatusOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> RetryStatusOptions {
+  <span class="vael-tok-kw">readonly</span> includeServerError?: <span class="vael-tok-str">&quot;all&quot;</span> | <span class="vael-tok-str">&quot;transient&quot;</span>;
+}</code></pre>
+
+Options accepted by `retryStatus(status, options)`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>includeServerError</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;all&quot;</span> | <span class="vael-tok-str">&quot;transient&quot;</span></code></td><td>Which 5xx range to retry: <code>&quot;all&quot;</code> (<code>500..=599</code>, default) or <code>&quot;transient&quot;</code> (<code>500</code>, <code>502</code>, <code>503</code>, <code>504</code> only).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>

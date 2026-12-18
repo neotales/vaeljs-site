@@ -6,8 +6,25 @@ description: "Standard console output methods mirroring `globalThis.console`."
 Standard console output methods mirroring `globalThis.console`.
 
 Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`) runtimes.
-Exports the same live `log`, `debug`, `info`, `warn`, and `error` function
-objects installed on `globalThis.console`.
+Exports the same `log`, `debug`, `info`, `warn`, and `error` function objects
+installed on `globalThis.console` at module evaluation time. Named exports
+are evaluation-time snapshots (not live bindings): replacing
+`globalThis.console.log` later is visible through the default export and the
+registry, not through an already-captured named import.
+
+Formatting is deterministic, type-aware, and bounded in depth, item count,
+string length, inspected keys, and total output. One call shares that work
+budget across every argument. Accessors and `toJSON` are never invoked.
+Proxies print as `[Proxy]` without running traps. Format-string substitution
+(`%s`, `%d`, ...) is not implemented: arguments are separated by spaces.
+
+Top-level string arguments keep newline (`\n`) and tab (`\t`) and escape
+other C0 controls, ESC/CSI/OSC/DCS, DEL, C1 controls, carriage return, and
+bidi overrides. Nested strings, object keys, error `name`/`message`/`stack`,
+URL text, symbol descriptions, regexp source, and function names escape
+those controls and also escape newline, carriage return, and tab.
+Writes are synchronous and flush before returning; a closed pipe or full
+descriptor is ignored rather than thrown.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
@@ -42,7 +59,7 @@ error("unexpected state");
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#vaelconsole"><div class="vael-api-toc-name"><code>VaelConsole</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Runtime console object installed on <code>globalThis.console</code> (<code>vjs</code> and <code>vjs-lite</code>).</div></a>
+<a class="vael-api-toc-item" href="#vaelconsole"><div class="vael-api-toc-name"><code>VaelConsole</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Runtime console object installed on <code>globalThis.console</code> (<code>vjs</code> and <code>vjs-lite</code>), with exactly the five documented methods.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
@@ -161,7 +178,8 @@ error("failed to bind port");
   error(...args: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;
 }</code></pre>
 
-Runtime console object installed on `globalThis.console` (`vjs` and `vjs-lite`).
+Runtime console object installed on `globalThis.console` (`vjs` and
+`vjs-lite`), with exactly the five documented methods.
 
 <div class="vael-api-sublabel">Methods</div>
 

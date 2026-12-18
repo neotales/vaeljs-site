@@ -1,15 +1,15 @@
 ---
 title: Modules Overview
-description: Complete index of all 132 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
+description: Complete index of all 140 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
 ---
 
 VaelJS exposes a canonical, explicit module surface across both the full V8 runtime (`vjs`) and the QuickJS runtime (`vjs-lite`). Built-in modules use the `vael:*` scheme, and opt-outable Node.js automation compatibility modules use the `node:*` scheme.
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0`–`v0.0.0-alpha.20` | `vjs` (V8: 132 total, 129 default) & `vjs-lite` (QuickJS: 124 default) | Per-module features; 3 messaging modules opt-in on V8 |
+| `v0.0.0-alpha.0`–`v0.0.0-alpha.20` | `vjs` (V8: 140 total, 136 default) & `vjs-lite` (QuickJS: 132 declared, 131 default) | Per-module features; 3 messaging modules + `vael:otel` opt-in on V8, `vael:otel` & `vael:db`/`vael:db/migrate` opt-in on Lite |
 
-Default counts: **123** on V8 (69 `vael:*` + 54 `node:*`), **118** on native Lite (64 + 54; 116 without `timers`), and **32** `vael:*` modules in the Wasm playground. Lite database modules are opt-in.
+Default counts: **136** on V8 (82 `vael:*` + 54 `node:*`), **131** on native Lite (77 + 54; 129 without `timers`), and **35** `vael:*` modules in the Wasm playground. `vael:otel` is opt-in on both runtimes; `vael:db`/`vael:db/migrate` are opt-in on Lite.
 
 ## Canonical `vael:*` Specifier Rules
 
@@ -45,29 +45,35 @@ vjs-lite types --profile v8 > vjs.d.ts
 vjs types --out-dir ./types
 ```
 
-## `vael:*` Standard Library (78 Modules)
+## `vael:*` Standard Library (86 Modules)
 
 | Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Summary | Since |
 | --- | --- | --- | --- | --- |
 | [`vael:age`](/modules/vael-age/) | Yes | No | Post-quantum hybrid (`mlkem768x25519`) and classical (`X25519`) binary age v1 encryption, decryption, header inspection, and keypair util... | `0.0.0-alpha.0` |
-| [`vael:amqp`](/modules/vael-amqp/) | Yes | No | Async AMQP 0-9-1 messaging client (`vael:amqp`). | `0.0.0-alpha.2` |
+| [`vael:amqp`](/modules/vael-amqp/) | Opt-in | No | Async AMQP 0-9-1 messaging client (`vael:amqp`). | `0.0.0-alpha.2` |
 | [`vael:ansi`](/modules/vael-ansi/) | Yes | Yes | Terminal ANSI escape sequences, SGR text styling, cursor and screen control, OSC 8 hyperlinks, synchronized output, and ANSI-aware text l... | `0.0.0-alpha.2` |
 | [`vael:archive`](/modules/vael-archive/) | Yes | Yes | Hardened archive creation, listing, reading, and extraction (`tar`, `tar.gz`, `tar.zst`, `zip`). | `0.0.0-alpha.2` |
 | [`vael:assert`](/modules/vael-assert/) | Yes | Yes | Structural equality, identity, error, and rejection assertions. | `0.0.0-alpha.0` |
 | [`vael:chars`](/modules/vael-chars/) | Yes | Yes | Unicode scalar character classification and single-code-point case conversion predicates. | `0.0.0-alpha.0` |
 | [`vael:concurrency`](/modules/vael-concurrency/) | Yes | Yes | Structured concurrency, cancellation tokens, synchronization primitives, bounded async queues, parallel combinators, and timer utilities. | `0.0.0-alpha.5` |
 | [`vael:config`](/modules/vael-config/) | Yes | Yes | Layered, immutable configuration snapshots for VaelJS. | `0.0.0-alpha.19` |
+| [`vael:config/dotenv`](/modules/vael-config-dotenv/) | Yes | Yes | Dotenv file configuration source for `vael:config`. | `0.0.0-alpha.19` |
+| [`vael:config/env`](/modules/vael-config-env/) | Yes | Yes | Environment configuration source for `vael:config`. | `0.0.0-alpha.19` |
+| [`vael:config/json`](/modules/vael-config-json/) | Yes | Yes | JSON file configuration source for `vael:config`. | `0.0.0-alpha.19` |
+| [`vael:config/jsonc`](/modules/vael-config-jsonc/) | Yes | Yes | JSONC file configuration source for `vael:config`. | `0.0.0-alpha.19` |
 | [`vael:config/keepass`](/modules/vael-config-keepass/) | Yes | Yes | KeePass KDBX configuration source for `vael:config`. | `0.0.0-alpha.19` |
+| [`vael:config/map`](/modules/vael-config-map/) | Yes | Yes | In-memory map configuration source for `vael:config`. | `0.0.0-alpha.19` |
+| [`vael:config/toml`](/modules/vael-config-toml/) | Yes | Yes | TOML file configuration source for `vael:config`. | `0.0.0-alpha.19` |
+| [`vael:config/yaml`](/modules/vael-config-yaml/) | Yes | Yes | YAML file configuration source for `vael:config`. | `0.0.0-alpha.19` |
 | [`vael:console`](/modules/vael-console/) | Yes | Yes | Standard console output methods mirroring `globalThis.console`. | `0.0.0-alpha.0` |
 | [`vael:cron`](/modules/vael-cron/) | Yes | No | UTC five-field cron scheduler and next-occurrence calculator. | `0.0.0-alpha.0` |
-| [`vael:crypto`](/modules/vael-crypto/) | Yes | Yes | Symmetric AES-256 encryption, SHA-2 hashes/HMACs, PBKDF2, bcrypt, and Shamir secret sharing. | `0.0.0-alpha.0` |
+| [`vael:crypto`](/modules/vael-crypto/) | Yes | Yes | Symmetric AES-256 encryption, SHA-2 hashes/HMACs, PBKDF2, scrypt, bcrypt, and Shamir secret sharing. | `0.0.0-alpha.0` |
 | [`vael:darwin/keychain`](/modules/vael-darwin-keychain/) | Yes | Yes | macOS Keychain Services (`Security.framework`) generic password storage. | `0.0.0-alpha.8` |
 | [`vael:darwin/launchd`](/modules/vael-darwin-launchd/) | Yes | Yes | macOS `launchd` LaunchAgent / LaunchDaemon management (`launchctl`) and plist generation. | `0.0.0-alpha.8` |
 | [`vael:darwin/plist`](/modules/vael-darwin-plist/) | Yes | Yes | Pure-Rust bounded Apple Property List (`XML` and binary `bplist00`) codec plus bounded filesystem helpers. | `0.0.0-alpha.8` |
 | [`vael:db`](/modules/vael-db/) | Yes | Opt-in | Zero-ORM fluent SQL query builder, safe tagged templates, savepoints, rich SQL types, and strict JSON configuration for `vael:db`. | `0.0.0-alpha.0` |
 | [`vael:db/migrate`](/modules/vael-db-migrate/) | Yes | Opt-in | Deterministic SQL migration loader, dry-run planner, multi-driver runner, and reconciliation API for `vael:db/migrate`. | `0.0.0-alpha.2` |
-| [`vael:dotenv`](/modules/vael-dotenv/) | Yes | Yes | Pure, zero-I/O dotenv parsing, source-preserving `DotenvDocument` construction and editing, expansion, and `vael:env` loading. | `0.0.0-alpha.8` |
-| [`vael:env`](/modules/vael-env/) | Yes | Yes | Process environment access, `PATH` composition, Bash/Windows variable expansion, bounded command substitution, and reversible shell diffs. | `0.0.0-alpha.8` |
+| [`vael:dotenv`](/modules/vael-dotenv/) | Yes | Yes | Pure, zero-I/O dotenv parsing, source-preserving `DotenvDocument` construction and editing, expansion, and `vael:os/env` loading. | `0.0.0-alpha.8` |
 | [`vael:error`](/modules/vael-error/) | Yes | Yes | Structured error modeling, unforgeable `TaggedError` and `Panic` branding, exhaustive `_tag` matching, and bounded cycle-safe cause chain... | `0.0.0-alpha.5` |
 | [`vael:exec`](/modules/vael-exec/) | Yes | Yes | Argv-only subprocess execution, PATH executable lookup, and OS advisory file locking. | `0.0.0-alpha.2` |
 | [`vael:fetch`](/modules/vael-fetch/) | Yes | Yes | SSRF-hardened HTTP/HTTPS client and streaming atomic file downloader. | `0.0.0-alpha.2` |
@@ -90,9 +96,10 @@ vjs types --out-dir ./types
 | [`vael:linux/systemd`](/modules/vael-linux-systemd/) | Yes | Yes | Pure-Rust systemd `sd_notify` datagram client (`$NOTIFY_SOCKET`) and fail-closed argv-only `systemctl` unit management. | `0.0.0-alpha.8` |
 | [`vael:log`](/modules/vael-log/) | Yes | Yes | Structured logging facade with pluggable providers, lazy level checks, dynamic (including function-valued) child bindings, two-stage secr... | `0.0.0-alpha.19` |
 | [`vael:metrics`](/modules/vael-metrics/) | Yes | Yes | Bounded typed metric instruments (counter, up-down counter, gauge, histogram, observable gauge) over a cardinality-guarded registry, with... | `0.0.0-alpha.19` |
-| [`vael:nats`](/modules/vael-nats/) | Yes | No | Async NATS messaging and JetStream client (`vael:nats`). | `0.0.0-alpha.2` |
+| [`vael:nats`](/modules/vael-nats/) | Opt-in | No | Async NATS messaging and JetStream client (`vael:nats`). | `0.0.0-alpha.2` |
 | [`vael:os`](/modules/vael-os/) | Yes | Yes | Pure compile-time operating system target constants. | `0.0.0-alpha.0` |
 | [`vael:os/dirs`](/modules/vael-os-dirs/) | Yes | Yes | Cross-platform user directories, XDG Base Directory Specification paths, and `.NET SpecialFolder` resolution. | `0.0.0-alpha.2` |
+| [`vael:os/env`](/modules/vael-os-env/) | Yes | Yes | Process environment access, `PATH` composition, Bash/Windows variable expansion, bounded command substitution, and reversible shell diffs. | `0.0.0-alpha.8` |
 | [`vael:os/keyring`](/modules/vael-os-keyring/) | Yes | Yes | Cross-platform operating system credential keyring facade. | `0.0.0-alpha.8` |
 | [`vael:os/proc`](/modules/vael-os-proc/) | Yes | Yes | Read-only operating system processes inspection. | `0.0.0-alpha.8` |
 | [`vael:os/release`](/modules/vael-os-release/) | Yes | Yes | Host operating system release detection and metadata parsers. | `0.0.0-alpha.8` |
@@ -100,8 +107,9 @@ vjs types --out-dir ./types
 | [`vael:os/signals`](/modules/vael-os-signals/) | Yes | Yes | Operating system signal handling, async signal waiting, and PID signaling. | `0.0.0-alpha.8` |
 | [`vael:os/sysinfo`](/modules/vael-os-sysinfo/) | Yes | Yes | Operating system hardware, memory, disk, load, and network interface queries. | `0.0.0-alpha.8` |
 | [`vael:os/user`](/modules/vael-os-user/) | Yes | Yes | Operating system user, group, and privilege elevation queries. | `0.0.0-alpha.8` |
+| [`vael:otel`](/modules/vael-otel/) | Opt-in | Opt-in | Opt-in native OTLP/HTTP exporter for logs, traces, and metrics. | `0.0.0-alpha.20` |
 | [`vael:path`](/modules/vael-path/) | Yes | Yes | Lexical POSIX and Windows path manipulation utilities. | `0.0.0-alpha.0` |
-| [`vael:redis`](/modules/vael-redis/) | Yes | No | Async Redis client, commands, and Pub/Sub subscriptions (`vael:redis`). | `0.0.0-alpha.2` |
+| [`vael:redis`](/modules/vael-redis/) | Opt-in | No | Async Redis client, commands, and Pub/Sub subscriptions (`vael:redis`). | `0.0.0-alpha.2` |
 | [`vael:resilience`](/modules/vael-resilience/) | Yes | Yes | Composable fault-tolerance primitives (`Policy`, `Pipeline`), retry loops (`retry`, `retrySync`, `Delay`), circuit breakers... | `0.0.0-alpha.5` |
 | [`vael:resilience/http`](/modules/vael-resilience-http/) | Yes | Yes | HTTP retry classification and `Retry-After` header parsing helpers. | `0.0.0-alpha.5` |
 | [`vael:results`](/modules/vael-results/) | Yes | Yes | Typed `Result` (`Ok | Fail`) values, error boundaries (`tryCatch`, `tryCatchSync`), deterministic generator short-circuiting (`gen`... | `0.0.0-alpha.5` |
@@ -178,7 +186,7 @@ All `node:*` modules require the `node-compat` Cargo feature (enabled by default
 | [`node:v8`](/modules/node-v8/) | Yes | Yes | Heap statistics and structured serialization for the current engine. | `0.0.0-alpha.13` |
 | [`node:vm`](/modules/node-vm/) | Yes | Yes | Synchronous JavaScript compilation and execution. QuickJS also supports fresh same-heap realms; V8 rejects cross-realm operations with... | `0.0.0-alpha.15` |
 | [`node:sys`](/modules/node-sys/) | Yes | Yes | Deprecated alias for `node:util` with the same runtime exports. | `0.0.0-alpha.16` |
-| [`node:punycode`](/modules/node-punycode/) | Yes | Yes | RFC 3492 Punycode conversion without WHATWG/IDNA normalization. Input exceeding 4,096 UTF-16 code units (or code points for `ucs2.encode`... | `0.0.0-alpha.16` |
+| [`node:punycode`](/modules/node-punycode/) | Yes | Yes | RFC 3492 Punycode conversion without WHATWG/IDNA normalization. Per-operation input limits (exceeding any of them throws RangeError)... | `0.0.0-alpha.16` |
 | [`node:test`](/modules/node-test/) | Yes | Yes | Node-compatible test registration, hooks, subtests, and function mocking. | `0.0.0-alpha.16` |
 | [`node:test/reporters`](/modules/node-test-reporters/) | Yes | Yes | Async-generator reporters for Node-style test event streams. | `0.0.0-alpha.16` |
 | [`node:sqlite`](/modules/node-sqlite/) | Yes | Yes | Synchronous SQLite shared by the V8 and QuickJS runtimes. Native builds provide this module on both engines; `wasm32` builds exclude it. | `0.0.0-alpha.16` |

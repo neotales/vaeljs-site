@@ -1,5 +1,5 @@
 ---
-title: "vael:env"
+title: "vael:os/env"
 description: "Process environment access, `PATH` composition, Bash/Windows variable expansion, bounded command substitution, and reversible shell diffs."
 ---
 
@@ -12,7 +12,7 @@ command substitution throws `VAEL_UNSUPPORTED_PLATFORM`).
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
-    <span class="vael-api-spec"><code>import ... from "vael:env"</code></span>
+    <span class="vael-api-spec"><code>import ... from "vael:os/env"</code></span>
     <div class="vael-api-pills"><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span> <span class="vael-pill vael-pill-v8">vjs (V8)</span> <span class="vael-pill vael-pill-lite">vjs-lite (QuickJS)</span></div>
   </div>
   <div class="vael-api-feature"><strong>Cargo feature:</strong> <code>vael-env</code> (enabled by default in <code>vaeljs-core</code> and <code>vaeljs-lite-core</code>)</div>
@@ -22,7 +22,7 @@ command substitution throws `VAEL_UNSUPPORTED_PLATFORM`).
 ## Example
 
 ```ts
-import { EnvDiff, expand, get, prependPath, set } from "vael:env";
+import { EnvDiff, expand, get, prependPath, set } from "vael:os/env";
 
 set("APP_MODE", "production");
 console.log(get("APP_MODE")); // "production"
@@ -45,7 +45,7 @@ console.log(diff.render("bash"));
 <a class="vael-api-toc-item" href="#toobject"><div class="vael-api-toc-name"><code>toObject</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Snapshot non-empty environment variables as a plain record object.</div></a>
 <a class="vael-api-toc-item" href="#merge"><div class="vael-api-toc-name"><code>merge</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Apply multiple environment updates; keys mapped to <code>undefined</code> are removed.</div></a>
 <a class="vael-api-toc-item" href="#union"><div class="vael-api-toc-name"><code>union</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Set non-<code>undefined</code> entries from <code>values</code> only for keys not already set.</div></a>
-<a class="vael-api-toc-item" href="#home"><div class="vael-api-toc-name"><code>home</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return the current user's home directory from environment variables (<code>HOME</code> on Unix, <code>USERPROFILE</code> / <code>HOMEDRIVE</code>+<code>HOMEPATH</code> on Windows).</div></a>
+<a class="vael-api-toc-item" href="#home"><div class="vael-api-toc-name"><code>home</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Untrusted environment-variable read for the home directory. Prefer <code>vael:os/user</code>. Return the current user's home directory from environm...</div></a>
 <a class="vael-api-toc-item" href="#hostname"><div class="vael-api-toc-name"><code>hostname</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return the host name from environment variables (<code>HOSTNAME</code> / <code>HOST</code> / <code>COMPUTERNAME</code>).</div></a>
 <a class="vael-api-toc-item" href="#shell"><div class="vael-api-toc-name"><code>shell</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return the configured shell executable from environment variables (<code>SHELL</code> on Unix, <code>COMSPEC</code> on Windows).</div></a>
 <a class="vael-api-toc-item" href="#os"><div class="vael-api-toc-name"><code>os</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return the operating system name from environment variables (<code>OS</code> / <code>OSTYPE</code>).</div></a>
@@ -106,7 +106,7 @@ Read the value of environment variable `key`, or `undefined` when unset.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { get, set } from "vael:env";
+import { get, set } from "vael:os/env";
 
 set("GREETING", "hello");
 console.log(get("GREETING")); // "hello"
@@ -128,7 +128,7 @@ Set environment variable `key` to `value`.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { get, set } from "vael:env";
+import { get, set } from "vael:os/env";
 
 set("LOG_LEVEL", "info");
 console.log(get("LOG_LEVEL"));
@@ -150,7 +150,7 @@ Check whether environment variable `key` is set (including empty strings).
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { has, set } from "vael:env";
+import { has, set } from "vael:os/env";
 
 set("FEATURE_X", "");
 console.log(has("FEATURE_X")); // true
@@ -172,7 +172,7 @@ Remove environment variable `key`.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { has, remove, set } from "vael:env";
+import { has, remove, set } from "vael:os/env";
 
 set("TEMP_KEY", "1");
 remove("TEMP_KEY");
@@ -191,7 +191,7 @@ Snapshot non-empty environment variables as a plain record object.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { set, toObject } from "vael:env";
+import { set, toObject } from "vael:os/env";
 
 set("APP_NAME", "vael");
 const snapshot = toObject();
@@ -214,7 +214,7 @@ Apply multiple environment updates; keys mapped to `undefined` are removed.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { get, merge } from "vael:env";
+import { get, merge } from "vael:os/env";
 
 merge({ A: "1", B: "2", OLD: undefined });
 console.log(get("A"), get("OLD"));
@@ -236,7 +236,7 @@ Set non-`undefined` entries from `values` only for keys not already set.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { get, set, union } from "vael:env";
+import { get, set, union } from "vael:os/env";
 
 set("PORT", "9000");
 union({ PORT: "3000", HOST: "localhost" });
@@ -248,6 +248,7 @@ console.log(get("PORT"), get("HOST")); // "9000" "localhost"
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> home(): <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span>;</code></pre>
 
+Untrusted environment-variable read for the home directory. Prefer `vael:os/user`.
 Return the current user's home directory from environment variables
 (`HOME` on Unix, `USERPROFILE` / `HOMEDRIVE`+`HOMEPATH` on Windows).
 
@@ -256,7 +257,7 @@ Return the current user's home directory from environment variables
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { home } from "vael:env";
+import { home } from "vael:os/env";
 
 console.log(home() ?? "/tmp");
 ```
@@ -274,7 +275,7 @@ Return the host name from environment variables (`HOSTNAME` / `HOST` /
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { hostname } from "vael:env";
+import { hostname } from "vael:os/env";
 
 console.log(hostname() ?? "localhost");
 ```
@@ -292,7 +293,7 @@ Return the configured shell executable from environment variables
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { shell } from "vael:env";
+import { shell } from "vael:os/env";
 
 console.log(shell() ?? "/bin/sh");
 ```
@@ -309,7 +310,7 @@ Return the operating system name from environment variables (`OS` / `OSTYPE`).
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { os } from "vael:env";
+import { os } from "vael:os/env";
 
 console.log(os() ?? "unknown");
 ```
@@ -327,7 +328,7 @@ Return the current user name from environment variables (`USER` /
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { user } from "vael:env";
+import { user } from "vael:os/env";
 
 console.log(user() ?? "nobody");
 ```
@@ -344,7 +345,7 @@ Return the current `PATH` environment string (or `""` if unset).
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { path } from "vael:env";
+import { path } from "vael:os/env";
 
 console.log(path());
 ```
@@ -361,7 +362,7 @@ Alias of `path()` returning the current `PATH` environment string.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { getPath } from "vael:env";
+import { getPath } from "vael:os/env";
 
 console.log(getPath());
 ```
@@ -382,7 +383,7 @@ Replace the `PATH` environment variable with `value`.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { getPath, setPath } from "vael:env";
+import { getPath, setPath } from "vael:os/env";
 
 setPath("/usr/local/bin:/usr/bin");
 console.log(getPath());
@@ -405,7 +406,7 @@ using the platform separator (`:` on Unix, `;` on Windows).
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { splitPath } from "vael:env";
+import { splitPath } from "vael:os/env";
 
 console.log(splitPath("/usr/bin:/bin")); // ["/usr/bin", "/bin"]
 ```
@@ -426,7 +427,7 @@ Join `entries` using the platform `PATH` separator (`:` on Unix, `;` on Windows)
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { joinPath } from "vael:env";
+import { joinPath } from "vael:os/env";
 
 console.log(joinPath(["/opt/bin", "/usr/bin"]));
 ```
@@ -447,7 +448,7 @@ Prepend `entry` to `PATH` unless it is already the first entry.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { hasPath, prependPath } from "vael:env";
+import { hasPath, prependPath } from "vael:os/env";
 
 prependPath("/opt/bin");
 console.log(hasPath("/opt/bin")); // true
@@ -469,7 +470,7 @@ Append `entry` to `PATH` unless it is already the last entry.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { appendPath, hasPath } from "vael:env";
+import { appendPath, hasPath } from "vael:os/env";
 
 appendPath("/usr/local/bin");
 console.log(hasPath("/usr/local/bin")); // true
@@ -491,7 +492,7 @@ Check whether `entry` is present in `PATH` using platform case rules.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { appendPath, hasPath } from "vael:env";
+import { appendPath, hasPath } from "vael:os/env";
 
 appendPath("/opt/tools");
 console.log(hasPath("/opt/tools")); // true
@@ -513,7 +514,7 @@ Remove all occurrences of `entry` from `PATH`.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { hasPath, prependPath, removePath } from "vael:env";
+import { hasPath, prependPath, removePath } from "vael:os/env";
 
 prependPath("/tmp/bin");
 removePath("/tmp/bin");
@@ -536,7 +537,7 @@ Replace occurrences of `oldEntry` in `PATH` with `newEntry`.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { hasPath, prependPath, replacePath } from "vael:env";
+import { hasPath, prependPath, replacePath } from "vael:os/env";
 
 prependPath("/tmp/v1");
 replacePath("/tmp/v1", "/tmp/v2");
@@ -556,12 +557,12 @@ and opt-in bounded `$(command)` substitutions.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Expanded string.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid arguments/options, non-string <code>options.get</code> return values, or combining <code>allowed</code> with <code>shell: true</code>.</li><li><code>RangeError</code> — when <code>commands.timeout</code> (<code>1..=86_400_000</code>) or <code>commands.maxSize</code> (<code>1..=67_108_864</code>) is outside the valid safe integer range.</li><li><code>UnpermittedCommandError</code> — (<code>code: &quot;VAEL_ENV_UNPERMITTED_COMMAND&quot;</code>) when a command violates <code>commands.allowed</code>.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_ENV_SYNTAX&quot;</code> (malformed template), <code>&quot;VAEL_ENV_REQUIRED&quot;</code> (<code>${VAR:?}</code> / <code>${VAR?}</code>), <code>&quot;VAEL_ENV_COMMAND_FAILED&quot;</code>, <code>&quot;VAEL_ENV_COMMAND_TIMEOUT&quot;</code>, <code>&quot;VAEL_ENV_OUTPUT_TOO_LARGE&quot;</code>, or <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid arguments/options, non-string <code>options.get</code> return values, or combining <code>allowed</code> with <code>shell: true</code>.</li><li><code>RangeError</code> — when <code>commands.timeout</code> (<code>1..=86_400_000</code>) or <code>commands.maxSize</code> (<code>1..=67_108_864</code>) is outside the valid safe integer range.</li><li><code>UnpermittedCommandError</code> — (<code>code: &quot;VAEL_ENV_UNPERMITTED_COMMAND&quot;</code>) when a command violates <code>commands.allowed</code>. Synchronous command substitution blocks the event loop, defaults to 1000 ms, and is capped at 5000 ms. <code>expandAsync</code> keeps the full timeout. Also throws <code>VAEL_ENV_SET_FAILED</code> and <code>VAEL_ENV_LIMIT_EXCEEDED</code>.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_ENV_SYNTAX&quot;</code> (malformed template), <code>&quot;VAEL_ENV_REQUIRED&quot;</code> (<code>${VAR:?}</code> / <code>${VAR?}</code>), <code>&quot;VAEL_ENV_SET_FAILED&quot;</code>, <code>&quot;VAEL_ENV_COMMAND_FAILED&quot;</code>, <code>&quot;VAEL_ENV_COMMAND_TIMEOUT&quot;</code>, <code>&quot;VAEL_ENV_OUTPUT_TOO_LARGE&quot;</code>, <code>&quot;VAEL_ENV_LIMIT_EXCEEDED&quot;</code>, or <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { expand } from "vael:env";
+import { expand } from "vael:os/env";
 
 const url = expand("https://${HOST:-localhost}:${PORT:-8080}", {
   get: (k) => (k === "PORT" ? "9090" : undefined),
@@ -587,7 +588,7 @@ command substitutions.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { expandAsync } from "vael:env";
+import { expandAsync } from "vael:os/env";
 
 const conn = await expandAsync("postgres://${DB_PASS}", {
   get: () => "vault://db/pass",
@@ -623,7 +624,7 @@ Create an `UnpermittedCommandError` for a rejected command.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { UnpermittedCommandError } from "vael:env";
+import { UnpermittedCommandError } from "vael:os/env";
 
 const err = new UnpermittedCommandError("curl https://example.com");
 console.log(err.code, err.command);
@@ -656,7 +657,7 @@ Create an empty `EnvDiff`.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { EnvDiff } from "vael:env";
+import { EnvDiff } from "vael:os/env";
 
 const diff = new EnvDiff().set("MODE", "release");
 console.log(diff.render("bash"));
@@ -680,7 +681,7 @@ Record setting `key` to `value`.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { EnvDiff } from "vael:env";
+import { EnvDiff } from "vael:os/env";
 
 const script = new EnvDiff().set("PORT", "8080").render("sh");
 console.log(script);
@@ -702,7 +703,7 @@ Record unsetting `key`.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { EnvDiff } from "vael:env";
+import { EnvDiff } from "vael:os/env";
 
 const script = new EnvDiff().unset("OLD_VAR").render("bash");
 console.log(script);
@@ -724,7 +725,7 @@ Record prepending `entry` to a `PATH`-style variable `key`.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { EnvDiff } from "vael:env";
+import { EnvDiff } from "vael:os/env";
 
 const script = new EnvDiff().pathPrepend("PATH", "/opt/bin").render("zsh");
 console.log(script);
@@ -746,7 +747,7 @@ Record appending `entry` to a `PATH`-style variable `key`.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { EnvDiff } from "vael:env";
+import { EnvDiff } from "vael:os/env";
 
 const script = new EnvDiff().pathAppend("PATH", "/usr/local/bin").render("fish");
 console.log(script);
@@ -768,7 +769,7 @@ Render all recorded changes as properly quoted commands for `shell`.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { EnvDiff } from "vael:env";
+import { EnvDiff } from "vael:os/env";
 
 const diff = new EnvDiff().set("APP_ENV", "prod").unset("DEBUG");
 console.log(diff.render("pwsh"));
@@ -780,7 +781,7 @@ console.log(diff.render("pwsh"));
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> CommandSubstitutionOptions {
-  enabled: <span class="vael-tok-kw">boolean</span>;
+  enabled?: <span class="vael-tok-kw">boolean</span>;
   allowed?: <span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[])[];
   shell?: <span class="vael-tok-kw">boolean</span>;
   timeout?: <span class="vael-tok-kw">number</span>;
@@ -790,7 +791,7 @@ console.log(diff.render("pwsh"));
 Command-substitution policy and resource bounds for `expand` and
 `expandAsync`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>enabled</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Enables <code>$(command)</code> substitution when <code>true</code>. Leaving this <code>false</code> keeps command substitution disabled even when <code>allowed</code> is provided.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>allowed</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[])[]</code></td><td>Optional allowlist of permitted executables (string matching <code>argv[0]</code>) or initial argv token prefixes (<code>readonly string[]</code>). Cannot be combined with <code>shell: true</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>shell</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Execute commands through the system shell (<code>sh -c</code> / <code>cmd.exe /c</code>) when <code>true</code> (default: <code>false</code>). Combining <code>shell: true</code> with <code>allowed</code> throws <code>TypeError</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>timeout</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum command execution time in milliseconds (default: <code>30_000</code>, valid range: positive safe integer <code>1..=86_400_000</code> [24 hours]).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>maxSize</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum command stdout size in bytes (default: <code>1_048_576</code>, valid range: positive safe integer <code>1..=67_108_864</code> [64 MiB]).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>enabled</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Enables <code>$(command)</code> substitution when <code>true</code>. Leaving this <code>false</code> keeps command substitution disabled even when <code>allowed</code> is provided.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>allowed</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> (<span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[])[]</code></td><td>Optional allowlist of permitted executables (string matching <code>argv[0]</code>) or initial argv token prefixes (<code>readonly string[]</code>). Cannot be combined with <code>shell: true</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>shell</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Execute commands through the system shell (<code>sh -c</code> / <code>cmd.exe /c</code>) when <code>true</code> (default: <code>false</code>). Combining <code>shell: true</code> with <code>allowed</code> throws <code>TypeError</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>timeout</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum command execution time in milliseconds (default: <code>30_000</code>, valid range: positive safe integer <code>1..=86_400_000</code> [24 hours]).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>maxSize</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum command stdout size in bytes (default: <code>1_048_576</code>, valid range: positive safe integer <code>1..=67_108_864</code> [64 MiB]).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
 
 ### ExpandOptions
 
@@ -801,12 +802,13 @@ Command-substitution policy and resource bounds for `expand` and
   windowsVariables?: <span class="vael-tok-kw">boolean</span>;
   unixAssignment?: <span class="vael-tok-kw">boolean</span>;
   commands?: <span class="vael-tok-kw">boolean</span> | <a class="vael-type-link" href="#commandsubstitutionoptions">CommandSubstitutionOptions</a>;
+  maxOutputSize?: <span class="vael-tok-kw">number</span>;
 }</code></pre>
 
 Options controlling variable lookup, assignment, Windows syntax, and
 command substitution in `expand`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>get</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(key: <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span></code></td><td>Custom variable lookup callback replacing host/store reads.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>set</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(key: <span class="vael-tok-kw">string</span>, value: <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Custom assignment callback invoked by <code>${VAR:=default}</code> and <code>${VAR=default}</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>windowsVariables</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Enable <code>%VAR%</code> Windows-style variable expansion (default: <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>unixAssignment</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Enable <code>${VAR:=default}</code> and <code>${VAR=default}</code> assignments (default: <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>commands</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span> | <a class="vael-type-link" href="#commandsubstitutionoptions">CommandSubstitutionOptions</a></code></td><td>Enable <code>$(command)</code> substitution (<code>boolean</code> or detailed policy options, default: <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>get</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(key: <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span></code></td><td>Custom variable lookup callback replacing host/store reads.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>set</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(key: <span class="vael-tok-kw">string</span>, value: <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Custom assignment callback invoked by <code>${VAR:=default}</code> and <code>${VAR=default}</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>windowsVariables</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Enable <code>%VAR%</code> Windows-style variable expansion (default: <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>unixAssignment</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Enable <code>${VAR:=default}</code> and <code>${VAR=default}</code> assignments (default: <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>commands</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span> | <a class="vael-type-link" href="#commandsubstitutionoptions">CommandSubstitutionOptions</a></code></td><td>Enable <code>$(command)</code> substitution (<code>boolean</code> or detailed policy options, default: <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>maxOutputSize</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Expansion output cap in bytes. Default 16 MiB, hard ceiling 64 MiB.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
 
 ### ExpandAsyncOptions
 

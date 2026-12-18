@@ -36,11 +36,13 @@ if (isAvailable()) {
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (38)</div>
+<div class="vael-api-toc-cat">Functions (40)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#isavailable"><div class="vael-api-toc-name"><code>isAvailable</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> when systemd (<code>systemctl</code> and <code>/run/systemd/system</code>) is active on this Linux host.</div></a>
 <a class="vael-api-toc-item" href="#notify"><div class="vael-api-toc-name"><code>notify</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Asynchronously send an <code>sd_notify</code> state payload over <code>$NOTIFY_SOCKET</code> (supporting both filesystem paths and Linux <code>@abstract</code> sockets).</div></a>
 <a class="vael-api-toc-item" href="#notifysync"><div class="vael-api-toc-name"><code>notifySync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Synchronously send an <code>sd_notify</code> state payload over <code>$NOTIFY_SOCKET</code>.</div></a>
+<a class="vael-api-toc-item" href="#notifyraw"><div class="vael-api-toc-name"><code>notifyRaw</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Asynchronously send a raw <code>sd_notify</code> payload without <code>KEY=VALUE</code> validation (only NUL/length checks apply). Prefer <code>notify</code> unless the c...</div></a>
+<a class="vael-api-toc-item" href="#notifyrawsync"><div class="vael-api-toc-name"><code>notifyRawSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Synchronously send a raw <code>sd_notify</code> payload without <code>KEY=VALUE</code> validation. See <code>notifyRaw</code>.</div></a>
 <a class="vael-api-toc-item" href="#ready"><div class="vael-api-toc-name"><code>ready</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Asynchronously send <code>&quot;READY=1&quot;</code> over <code>$NOTIFY_SOCKET</code>.</div></a>
 <a class="vael-api-toc-item" href="#readysync"><div class="vael-api-toc-name"><code>readySync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Synchronously send <code>&quot;READY=1&quot;</code> over <code>$NOTIFY_SOCKET</code>.</div></a>
 <a class="vael-api-toc-item" href="#reloading"><div class="vael-api-toc-name"><code>reloading</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Asynchronously send <code>&quot;RELOADING=1&quot;</code> over <code>$NOTIFY_SOCKET</code>.</div></a>
@@ -78,8 +80,9 @@ if (isAvailable()) {
 <a class="vael-api-toc-item" href="#parsesystemctllist"><div class="vael-api-toc-name"><code>parseSystemctlList</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Pure parser for <code>systemctl list-units --plain --no-legend --all</code> output.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (2)</div>
+<div class="vael-api-toc-cat">Interfaces (3)</div>
 <div class="vael-api-toc-grid">
+<a class="vael-api-toc-item" href="#systemctloptions"><div class="vael-api-toc-name"><code>SystemctlOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Per-call options for <code>systemctl</code> invocations.</div></a>
 <a class="vael-api-toc-item" href="#systemdunitsummary"><div class="vael-api-toc-name"><code>SystemdUnitSummary</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Unit summary row parsed from <code>systemctl list-units</code>.</div></a>
 <a class="vael-api-toc-item" href="#systemdunitstatus"><div class="vael-api-toc-name"><code>SystemdUnitStatus</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Detailed unit status parsed from <code>systemctl show</code>.</div></a>
 </div></div>
@@ -120,7 +123,7 @@ Asynchronously send an `sd_notify` state payload over `$NOTIFY_SOCKET`
 
 Resolves to `false` when `$NOTIFY_SOCKET` is unset, or `true` when sent.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>state</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Systemd notify key/value lines (for example <code>&quot;READY=1&quot;</code>).</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>state</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>A single <code>KEY=VALUE</code> assignment (<code>KEY</code> matches <code>[A-Z][A-Z0-9_]*</code>), e.g. <code>&quot;READY=1&quot;</code>. Non-assignment lines, empty lines, embedded newlines, and control characters are rejected with <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code> so untrusted text cannot forge extra keys (<code>READY</code>, <code>WATCHDOG</code>, <code>MAINPID</code>, ...). Use <code>notifyRaw</code> for caller-controlled multi-line payloads.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code> — Promise resolving to <code>true</code> if sent, <code>false</code> if <code>$NOTIFY_SOCKET</code> is unset.</div></div>
 
@@ -142,7 +145,7 @@ console.log("Notified:", sent);
 
 Synchronously send an `sd_notify` state payload over `$NOTIFY_SOCKET`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>state</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Systemd notify key/value lines.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>state</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><code>KEY=VALUE</code> lines (see <code>notify</code>).</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if sent, <code>false</code> if <code>$NOTIFY_SOCKET</code> is unset.</div></div>
 
@@ -154,6 +157,52 @@ Synchronously send an `sd_notify` state payload over `$NOTIFY_SOCKET`.
 import { notifySync } from "vael:linux/systemd";
 
 console.log(notifySync("READY=1"));
+```
+
+### notifyRaw
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> notifyRaw(state: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;</code></pre>
+
+Asynchronously send a raw `sd_notify` payload without
+`KEY=VALUE` validation (only NUL/length checks apply). Prefer
+`notify` unless the caller intentionally needs arbitrary
+multi-line state.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>state</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Raw notify payload.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code> — Promise resolving to <code>true</code> if sent, <code>false</code> if <code>$NOTIFY_SOCKET</code> is unset.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>state</code> is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_NOT_FOUND&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { notifyRaw } from "vael:linux/systemd";
+
+console.log(await notifyRaw("READY=1\nSTATUS=Listening"));
+```
+
+### notifyRawSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> notifyRawSync(state: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Synchronously send a raw `sd_notify` payload without
+`KEY=VALUE` validation. See `notifyRaw`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>state</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Raw notify payload.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if sent, <code>false</code> if <code>$NOTIFY_SOCKET</code> is unset.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>state</code> is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_NOT_FOUND&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { notifyRawSync } from "vael:linux/systemd";
+
+console.log(notifyRawSync("READY=1"));
 ```
 
 ### ready
@@ -375,11 +424,11 @@ console.log("Watchdog usec:", usec);
 ### list
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> list(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#systemdunitsummary">SystemdUnitSummary</a>[]&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> list(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#systemdunitsummary">SystemdUnitSummary</a>[]&gt;;</code></pre>
 
 Asynchronously list systemd units in `scope` (`systemctl list-units`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#systemdunitsummary">SystemdUnitSummary</a>[]&gt;</code> — Promise resolving to an array of <code>SystemdUnitSummary</code> records.</div></div>
 
@@ -398,11 +447,11 @@ if (isAvailable()) {
 ### listSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> listSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>): <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#systemdunitsummary">SystemdUnitSummary</a>[];</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> listSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#systemdunitsummary">SystemdUnitSummary</a>[];</code></pre>
 
 Synchronously list systemd units in `scope` (`systemctl list-units`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#systemdunitsummary">SystemdUnitSummary</a>[]</code> — Frozen array of <code>SystemdUnitSummary</code> records.</div></div>
 
@@ -421,11 +470,11 @@ if (isAvailable()) {
 ### unitStatus
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> unitStatus(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#systemdunitstatus">SystemdUnitStatus</a>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> unitStatus(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#systemdunitstatus">SystemdUnitStatus</a>&gt;;</code></pre>
 
 Asynchronously query detailed unit properties (`systemctl show`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#systemdunitstatus">SystemdUnitStatus</a>&gt;</code> — Promise resolving to a <code>SystemdUnitStatus</code> descriptor.</div></div>
 
@@ -444,11 +493,11 @@ if (isAvailable()) {
 ### unitStatusSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> unitStatusSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#systemdunitstatus">SystemdUnitStatus</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> unitStatusSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <a class="vael-type-link" href="#systemdunitstatus">SystemdUnitStatus</a>;</code></pre>
 
 Synchronously query detailed unit properties (`systemctl show`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#systemdunitstatus">SystemdUnitStatus</a></code> — <code>SystemdUnitStatus</code> descriptor.</div></div>
 
@@ -467,13 +516,13 @@ if (isAvailable()) {
 ### isActive
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isActive(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isActive(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;</code></pre>
 
 Asynchronously check whether `unit` is active (`systemctl is-active`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code> — Promise resolving to <code>true</code> if active, <code>false</code> otherwise.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code> — Promise resolving to <code>true</code> if active, <code>false</code> only for a genuinely inactive unit (exit code 3). Bus/auth failures reject with <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code> / <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code> instead of reporting <code>false</code>; unknown units reject with <code>&quot;VAEL_LINUX_NOT_FOUND&quot;</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>scope</code> is not <code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>, or <code>unit</code> is not a string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code>, <code>&quot;VAEL_LINUX_TIMEOUT&quot;</code>, or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
 
@@ -490,11 +539,11 @@ if (isAvailable()) {
 ### isActiveSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isActiveSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isActiveSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
 Synchronously check whether `unit` is active (`systemctl is-active`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if active, <code>false</code> otherwise.</div></div>
 
@@ -513,11 +562,11 @@ if (isAvailable()) {
 ### isEnabled
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isEnabled(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isEnabled(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;;</code></pre>
 
 Asynchronously check whether `unit` is enabled (`systemctl is-enabled`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">boolean</span>&gt;</code> — Promise resolving to <code>true</code> if enabled, <code>false</code> otherwise.</div></div>
 
@@ -536,11 +585,11 @@ if (isAvailable()) {
 ### isEnabledSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isEnabledSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isEnabledSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
 Synchronously check whether `unit` is enabled (`systemctl is-enabled`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if enabled, <code>false</code> otherwise.</div></div>
 
@@ -559,11 +608,11 @@ if (isAvailable()) {
 ### start
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> start(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> start(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Asynchronously start `unit` (`systemctl start`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
@@ -582,11 +631,11 @@ if (isAvailable()) {
 ### startSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> startSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> startSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously start `unit` (`systemctl start`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -605,11 +654,11 @@ if (isAvailable()) {
 ### stop
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> stop(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> stop(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Asynchronously stop `unit` (`systemctl stop`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
@@ -628,11 +677,11 @@ if (isAvailable()) {
 ### stopSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> stopSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> stopSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously stop `unit` (`systemctl stop`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -651,11 +700,11 @@ if (isAvailable()) {
 ### restart
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> restart(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> restart(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Asynchronously restart `unit` (`systemctl restart`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
@@ -674,11 +723,11 @@ if (isAvailable()) {
 ### restartSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> restartSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> restartSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously restart `unit` (`systemctl restart`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -697,11 +746,11 @@ if (isAvailable()) {
 ### reload
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> reload(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> reload(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Asynchronously reload `unit` (`systemctl reload`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
@@ -720,11 +769,11 @@ if (isAvailable()) {
 ### reloadSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> reloadSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> reloadSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously reload `unit` (`systemctl reload`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -743,11 +792,11 @@ if (isAvailable()) {
 ### enable
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> enable(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> enable(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Asynchronously enable `unit` (`systemctl enable`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
@@ -766,11 +815,11 @@ if (isAvailable()) {
 ### enableSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> enableSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> enableSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously enable `unit` (`systemctl enable`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -789,11 +838,11 @@ if (isAvailable()) {
 ### disable
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> disable(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> disable(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Asynchronously disable `unit` (`systemctl disable`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
@@ -812,11 +861,11 @@ if (isAvailable()) {
 ### disableSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> disableSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> disableSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, unit: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously disable `unit` (`systemctl disable`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>unit</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Validated systemd unit name.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -835,12 +884,12 @@ if (isAvailable()) {
 ### daemonReload
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> daemonReload(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> daemonReload(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
 Asynchronously reload the systemd manager unit definitions
 (`systemctl daemon-reload`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
@@ -859,12 +908,12 @@ if (isAvailable()) {
 ### daemonReloadSync
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> daemonReloadSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> daemonReloadSync(scope: <a class="vael-type-link" href="#systemdscope">SystemdScope</a>, options?: <a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Synchronously reload the systemd manager unit definitions
 (`systemctl daemon-reload`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>scope</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemdscope">SystemdScope</a></code></td><td><code>&quot;system&quot;</code> or <code>&quot;user&quot;</code>.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#systemctloptions">SystemctlOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -925,6 +974,23 @@ console.log(rows[0].unit, rows[0].sub);
 ```
 
 ## Interfaces
+
+### SystemctlOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SystemctlOptions {
+  timeoutMs?: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Per-call options for `systemctl` invocations.
+
+Note on timeouts: on expiry the `systemctl` client program is
+killed, which does **not** cancel a job already queued in PID 1.
+Lifecycle verbs (`start`, `restart`, ...) may therefore still
+converge after a `"VAEL_LINUX_TIMEOUT"` error; re-check unit
+state instead of assuming failure.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>timeoutMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Deadline in milliseconds (default 30000; <code>0</code> disables).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
 
 ### SystemdUnitSummary
 

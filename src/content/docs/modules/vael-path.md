@@ -42,7 +42,7 @@ console.log(posix.join("/etc", "nginx", "..", "hosts")); // "/etc/hosts"
 <a class="vael-api-toc-item" href="#isabsolute"><div class="vael-api-toc-name"><code>isAbsolute</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>path</code> is absolute in the host dialect.</div></a>
 <a class="vael-api-toc-item" href="#parse"><div class="vael-api-toc-name"><code>parse</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Split <code>path</code> into <code>{ root, dir, base, ext, name }</code>.</div></a>
 <a class="vael-api-toc-item" href="#format"><div class="vael-api-toc-name"><code>format</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Format a <code>{ root, dir, base, ext, name }</code> object into a path string.</div></a>
-<a class="vael-api-toc-item" href="#common"><div class="vael-api-toc-name"><code>common</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Return the shared prefix at component boundaries across <code>paths</code> without normalizing or folding case.</div></a>
+<a class="vael-api-toc-item" href="#common"><div class="vael-api-toc-name"><code>common</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Return the shared lexical prefix at component boundaries across <code>paths</code> without normalizing or resolving <code>..</code>. This is not a containment...</div></a>
 <a class="vael-api-toc-item" href="#resolve"><div class="vael-api-toc-name"><code>resolve</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Resolve a sequence of paths into an absolute path using the host dialect.</div></a>
 <a class="vael-api-toc-item" href="#relative"><div class="vael-api-toc-name"><code>relative</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Compute the relative path from <code>from</code> to <code>to</code> in the host dialect.</div></a>
 <a class="vael-api-toc-item" href="#tonamespacedpath"><div class="vael-api-toc-name"><code>toNamespacedPath</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Convert <code>path</code> to a Windows <code>\\?\</code> namespaced path on Windows, or return <code>path</code> unchanged on POSIX.</div></a>
@@ -57,16 +57,18 @@ console.log(posix.join("/etc", "nginx", "..", "hosts")); // "/etc/hosts"
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#patherrorcode"><div class="vael-api-toc-name"><code>PathErrorCode</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Error codes thrown by <code>vael:path</code> on <code>PathError.code</code> when resolving against the working directory or invalid Windows roots.</div></a>
+<a class="vael-api-toc-item" href="#patherrorcode"><div class="vael-api-toc-name"><code>PathErrorCode</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Error codes thrown by <code>vael:path</code> on <code>PathError.code</code> when resolving against the working directory or invalid Windows roots. On Windows...</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Constants (5)</div>
+<div class="vael-api-toc-cat">Constants (7)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#posix"><div class="vael-api-toc-name"><code>posix</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Frozen POSIX lexical path dialect.</div></a>
 <a class="vael-api-toc-item" href="#win32"><div class="vael-api-toc-name"><code>win32</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Frozen Windows lexical path dialect.</div></a>
 <a class="vael-api-toc-item" href="#separator"><div class="vael-api-toc-name"><code>SEPARATOR</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Host path component separator (<code>&quot;/&quot;</code> on POSIX, <code>&quot;\\&quot;</code> on Windows).</div></a>
 <a class="vael-api-toc-item" href="#delimiter"><div class="vael-api-toc-name"><code>DELIMITER</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Host path list delimiter (<code>&quot;:&quot;</code> on POSIX, <code>&quot;;&quot;</code> on Windows).</div></a>
-<a class="vael-api-toc-item" href="#separator_pattern"><div class="vael-api-toc-name"><code>SEPARATOR_PATTERN</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Host path separator pattern (<code>/\/+/</code> on POSIX, <code>/[\\/]+/</code> on Windows).</div></a>
+<a class="vael-api-toc-item" href="#separator_pattern"><div class="vael-api-toc-name"><code>SEPARATOR_PATTERN</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Host path separator pattern (<code>/\/+/</code> on POSIX, <code>/[\\/]+/</code> on Windows). Each property access returns a fresh genuine <code>RegExp</code>, so every...</div></a>
+<a class="vael-api-toc-item" href="#sep"><div class="vael-api-toc-name"><code>sep</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Alias of <code>SEPARATOR</code> using the <code>node:path</code> spelling.</div></a>
+<a class="vael-api-toc-item" href="#delimiter-1"><div class="vael-api-toc-name"><code>delimiter</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Alias of <code>DELIMITER</code> using the <code>node:path</code> spelling.</div></a>
 </div></div>
 </div>
 
@@ -121,6 +123,8 @@ console.log(normalize("src/utils/../main.ts"));
 
 Return the final path component, optionally stripping `suffix`.
 
+On Windows a complete UNC root-only path returns `""`, matching `parse`.
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path string.</td></tr><tr><td><code>suffix</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional trailing suffix to strip when matched.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Final path component.</div></div>
@@ -162,6 +166,8 @@ console.log(dirname("/srv/app/config.json")); // "/srv/app"
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> extname(path: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;</code></pre>
 
 Return the extension (including leading `"."`) of the last component, or `""`.
+
+On a Windows complete UNC root-only path returns `""`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path string.</td></tr></tbody></table></div>
 
@@ -245,21 +251,24 @@ console.log(format({ dir: "/etc/nginx", base: "nginx.conf" }));
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> common(paths: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]): <span class="vael-tok-kw">string</span>;</code></pre>
 
-Return the shared prefix at component boundaries across `paths` without
-normalizing or folding case.
+Return the shared lexical prefix at component boundaries across `paths`
+without normalizing or resolving `..`. This is not a containment check;
+resolve or normalize targets first. A trailing separator is included only
+when the comparison diverges inside a directory prefix; the `win32` dialect
+splits on `\` only. At most `1 << 20` path entries are accepted.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>paths</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>Array of path strings to compare.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Shared component-boundary prefix string.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid array or path strings.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid array or path strings.</li><li><code>RangeError</code> — when <code>paths.length</code> exceeds <code>1048576</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { common } from "vael:path";
 
-console.log(common(["/srv/app/a.ts", "/srv/app/b.ts"]));
+console.log(common(["/srv/app/a.ts", "/srv/app/b.ts"])); // "/srv/app/"
 ```
 
 ### resolve
@@ -270,6 +279,8 @@ console.log(common(["/srv/app/a.ts", "/srv/app/b.ts"]));
 Resolve a sequence of paths into an absolute path using the host dialect.
 
 Reads the working directory at most once if inputs lack an absolute base.
+On Windows a drive-relative input on a different drive throws
+`PATH_WINDOWS_ROOT`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...paths</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td>Path segments resolved right-to-left.</td></tr></tbody></table></div>
 
@@ -367,6 +378,9 @@ Input object accepted by `format(pathObject)`.
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> PathDialect {
   <span class="vael-tok-kw">readonly</span> sep: <span class="vael-tok-kw">string</span>;
   <span class="vael-tok-kw">readonly</span> delimiter: <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">readonly</span> SEPARATOR: <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">readonly</span> DELIMITER: <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">readonly</span> SEPARATOR_PATTERN: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp" target="_blank" rel="noopener">RegExp</a>;
   join(...paths: <span class="vael-tok-kw">string</span>[]): <span class="vael-tok-kw">string</span>;
   normalize(path: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;
   basename(path: <span class="vael-tok-kw">string</span>, suffix?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;
@@ -387,7 +401,7 @@ All arguments must be strings without NUL (`\0`) characters; performs no
 filesystem I/O (only `resolve`, `relative`, and Windows `toNamespacedPath`
 read the working directory when inputs lack an absolute base).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>sep</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path component separator (<code>&quot;/&quot;</code> for <code>posix</code>, <code>&quot;\\&quot;</code> for <code>win32</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>delimiter</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path list delimiter (<code>&quot;:&quot;</code> for <code>posix</code>, <code>&quot;;&quot;</code> for <code>win32</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>sep</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path component separator (<code>&quot;/&quot;</code> for <code>posix</code>, <code>&quot;\\&quot;</code> for <code>win32</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>delimiter</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path list delimiter (<code>&quot;:&quot;</code> for <code>posix</code>, <code>&quot;;&quot;</code> for <code>win32</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>SEPARATOR</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Alias of <code>sep</code> using the <code>@std/path</code> spelling.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>DELIMITER</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Alias of <code>delimiter</code> using the <code>@std/path</code> spelling.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>SEPARATOR_PATTERN</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp" target="_blank" rel="noopener">RegExp</a></code></td><td>Dialect separator pattern (<code>/\/+/</code> or <code>/[\\/]+/</code>). Each access returns a fresh genuine <code>RegExp</code>, so mutating or recompiling an instance cannot affect later reads.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -441,6 +455,10 @@ console.log(posix.normalize("/var/log/../lib//app/")); // "/var/lib/app/"
 
 Return the final path component, optionally stripping `suffix`.
 
+For a Windows complete UNC root-only path (`\\server\share` or
+`\\server\share.txt`), returns `""` (the share is the root, not a file
+component), matching `parse`.
+
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path string.</td></tr><tr><td><code>suffix</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional trailing suffix to strip when matched.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Final path component.</div></div>
@@ -482,6 +500,9 @@ console.log(posix.dirname("/srv/app/server.ts")); // "/srv/app"
 <pre class="vael-sig"><code>extname(path: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;</code></pre>
 
 Return the extension (including leading `"."`) of the last component, or `""`.
+
+For a Windows complete UNC root-only path returns `""` even when the
+share name contains a dot.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Path string.</td></tr></tbody></table></div>
 
@@ -566,20 +587,26 @@ console.log(posix.format({ dir: "/var/log", name: "app", ext: ".log" }));
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span></div>
 <pre class="vael-sig"><code>common(paths: <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]): <span class="vael-tok-kw">string</span>;</code></pre>
 
-Return the shared prefix at component boundaries across `paths`.
+Return the shared lexical prefix at component boundaries across `paths`,
+without normalizing or folding case. This is not a containment check:
+`common(["/srv/app", "/srv/app/../secret"]) === "/srv/app"`, so resolve or
+normalize targets first. A trailing separator is included only when the
+comparison diverges inside a directory prefix; the `win32` dialect splits
+on `\` only (so `C:/a/b` and `C:/a/c` share only `""`). At most `1 << 20`
+path entries are accepted.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>paths</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td>Array of path strings to compare.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Common directory prefix string.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Common lexical prefix string.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid array or path strings.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid array or path strings.</li><li><code>RangeError</code> — when <code>paths.length</code> exceeds <code>1048576</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
 import { posix } from "vael:path";
 
-console.log(posix.common(["/srv/app/a.ts", "/srv/app/b/c.ts"])); // "/srv/app"
+console.log(posix.common(["/srv/app/a.ts", "/srv/app/b/c.ts"])); // "/srv/app/"
 ```
 
 #### PathDialect.resolve
@@ -588,6 +615,10 @@ console.log(posix.common(["/srv/app/a.ts", "/srv/app/b/c.ts"])); // "/srv/app"
 <pre class="vael-sig"><code>resolve(...paths: <span class="vael-tok-kw">string</span>[]): <span class="vael-tok-kw">string</span>;</code></pre>
 
 Resolve a sequence of paths into an absolute path in this dialect.
+
+On `win32`, a drive-relative path (for example `D:foo`) is resolved only
+when its drive matches the current working directory's drive; otherwise
+`PATH_WINDOWS_ROOT` is thrown because no per-drive cwd lookup exists.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>...paths</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code></td><td>Sequence of path segments resolved right-to-left.</td></tr></tbody></table></div>
 
@@ -653,7 +684,10 @@ console.log(win32.toNamespacedPath("C:\\data\\file.txt"));
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> PathErrorCode = <span class="vael-tok-str">&quot;PATH_CWD&quot;</span> | <span class="vael-tok-str">&quot;PATH_CWD_DIALECT&quot;</span> | <span class="vael-tok-str">&quot;PATH_WINDOWS_ROOT&quot;</span>;</code></pre>
 
 Error codes thrown by `vael:path` on `PathError.code` when resolving against
-the working directory or invalid Windows roots.
+the working directory or invalid Windows roots. On Windows, a drive-relative
+input such as `D:foo` whose drive differs from the current working directory throws
+`PATH_WINDOWS_ROOT` because there is no per-drive cwd lookup; pass an
+absolute base on that drive instead.
 
 ## Constants
 
@@ -691,3 +725,20 @@ Host path list delimiter (`":"` on POSIX, `";"` on Windows).
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> SEPARATOR_PATTERN: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp" target="_blank" rel="noopener">RegExp</a>;</code></pre>
 
 Host path separator pattern (`/\/+/` on POSIX, `/[\\/]+/` on Windows).
+Each property access returns a fresh genuine `RegExp`, so every `RegExp`
+and string method works and mutating or `compile`-ing one instance cannot
+change what a later access sees.
+
+### sep
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> sep: <span class="vael-tok-str">&quot;/&quot;</span> | <span class="vael-tok-str">&quot;\\&quot;</span>;</code></pre>
+
+Alias of `SEPARATOR` using the `node:path` spelling.
+
+### delimiter
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> delimiter: <span class="vael-tok-str">&quot;:&quot;</span> | <span class="vael-tok-str">&quot;;&quot;</span>;</code></pre>
+
+Alias of `DELIMITER` using the `node:path` spelling.

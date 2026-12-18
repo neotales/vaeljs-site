@@ -56,6 +56,11 @@ if (isAvailable()) {
 <a class="vael-api-toc-item" href="#keychainoptions"><div class="vael-api-toc-name"><code>KeychainOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Optional Keychain Services item attributes.</div></a>
 <a class="vael-api-toc-item" href="#keychainitem"><div class="vael-api-toc-name"><code>KeychainItem</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Keychain generic password metadata record returned by <code>listSecrets</code> / <code>listSecretsSync</code> (never contains secret bytes).</div></a>
 </div></div>
+<div class="vael-api-toc-group">
+<div class="vael-api-toc-cat">Type Aliases (1)</div>
+<div class="vael-api-toc-grid">
+<a class="vael-api-toc-item" href="#keychainaccessible"><div class="vael-api-toc-name"><code>KeychainAccessible</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Keychain accessibility class (<code>kSecAttrAccessible</code>), accepted by <code>saveSecret</code> via <code>KeychainOptions.accessible</code>.</div></a>
+</div></div>
 </div>
 
 ## Functions
@@ -312,7 +317,7 @@ Asynchronously list generic password metadata in the Keychain.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#keychainitem">KeychainItem</a>[]&gt;</code> — Promise resolving to an array of <code>KeychainItem</code> metadata records.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> is provided and not a string, or <code>options</code> has invalid field types.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_DARWIN_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_DARWIN_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_DARWIN_INTERACTION_REQUIRED&quot;</code>, <code>&quot;VAEL_DARWIN_LIMIT_EXCEEDED&quot;</code> (listing exceeds <code>4096</code> entries), or <code>&quot;VAEL_DARWIN_SYSTEM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> is provided and not a string, or <code>options</code> has invalid field types.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_DARWIN_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_DARWIN_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_DARWIN_INTERACTION_REQUIRED&quot;</code>, <code>&quot;VAEL_DARWIN_LIMIT_EXCEEDED&quot;</code> (listing exceeds <code>16_384</code> entries), or <code>&quot;VAEL_DARWIN_SYSTEM&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -338,7 +343,7 @@ Synchronously list generic password metadata in the Keychain.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#keychainitem">KeychainItem</a>[]</code> — Frozen array of <code>KeychainItem</code> metadata records.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> is provided and not a string, or <code>options</code> has invalid field types.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_DARWIN_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_DARWIN_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_DARWIN_INTERACTION_REQUIRED&quot;</code>, <code>&quot;VAEL_DARWIN_LIMIT_EXCEEDED&quot;</code> (listing exceeds <code>4096</code> entries), or <code>&quot;VAEL_DARWIN_SYSTEM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>service</code> is provided and not a string, or <code>options</code> has invalid field types.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_DARWIN_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_DARWIN_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_DARWIN_INTERACTION_REQUIRED&quot;</code>, <code>&quot;VAEL_DARWIN_LIMIT_EXCEEDED&quot;</code> (listing exceeds <code>16_384</code> entries), or <code>&quot;VAEL_DARWIN_SYSTEM&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -411,11 +416,22 @@ if (isAvailable()) {
   label?: <span class="vael-tok-kw">string</span>;
   comment?: <span class="vael-tok-kw">string</span>;
   accessGroup?: <span class="vael-tok-kw">string</span>;
+  accessible?: <a class="vael-type-link" href="#keychainaccessible">KeychainAccessible</a>;
 }</code></pre>
 
 Optional Keychain Services item attributes.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>label</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable item label (<code>kSecAttrLabel</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>comment</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional item comment (<code>kSecAttrComment</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>accessGroup</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional Keychain access group (<code>kSecAttrAccessGroup</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
+`label` and `comment` are save-only: passing them to
+`getSecret*` / `removeSecret*` / `listSecrets*` /
+`listAccounts*` rejects with `"VAEL_DARWIN_INVALID_INPUT"`
+instead of being silently ignored. `accessGroup` is a lookup
+filter, and `accessible` is accepted on EVERY operation
+(`saveSecret*`, `getSecret*`, `removeSecret*`, `listSecrets*`,
+`listAccounts*`) as a Data Protection keychain selector, so
+the exact options used for save work symmetrically for
+get/remove/list.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>label</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Human-readable item label (<code>kSecAttrLabel</code>). Save-only.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>comment</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional item comment (<code>kSecAttrComment</code>). Save-only.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>accessGroup</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional Keychain access group (<code>kSecAttrAccessGroup</code>).<br><br>Whenever <code>accessGroup</code> (or an explicit <code>accessible</code>) is present on ANY operation (<code>saveSecret*</code>, <code>getSecret*</code>, <code>removeSecret*</code>, <code>listSecrets*</code>, <code>listAccounts*</code>), the operation sets <code>kSecUseDataProtectionKeychain = true</code>: macOS silently strips <code>kSecAttrAccessGroup</code> on the legacy file-based keychain unless the data-protection keychain is selected, so an unscoped query could otherwise silently hit unscoped legacy items instead of the scoped ones. The data-protection keychain requires a code-signed entitlement on macOS; an unsigned CLI binary fails with <code>errSecMissingEntitlement</code> (<code>-34018</code>), surfaced as <code>&quot;VAEL_DARWIN_PERMISSION_DENIED&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>accessible</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keychainaccessible">KeychainAccessible</a></code></td><td>Accessibility class (<code>kSecAttrAccessible</code>). Accepted on every operation: on save it sets the item's accessibility class (when omitted, <code>&quot;whenUnlockedThisDeviceOnly&quot;</code> is applied explicitly on add — device-bound, unlocked-only — and updates leave accessibility unchanged unless this is set; background agents that must read after reboot typically need <code>&quot;afterFirstUnlockThisDeviceOnly&quot;</code>); on <code>get</code>/<code>remove</code>/ <code>list</code>/<code>list_accounts</code> it selects the Data Protection keychain exactly as on save, so symmetric options round-trip.<br><br>When explicitly set, the operation also sets <code>kSecUseDataProtectionKeychain = true</code>, because macOS's legacy file-based keychain ignores accessibility classes entirely (and silently strips <code>accessGroup</code> — see <code>accessGroup</code>). The data-protection keychain requires a code-signed entitlement on macOS; an unsigned CLI binary fails with <code>errSecMissingEntitlement</code> (<code>-34018</code>), surfaced as <code>&quot;VAEL_DARWIN_PERMISSION_DENIED&quot;</code>. Omit <code>accessible</code> (the default, with no <code>accessGroup</code>) to stay on the legacy keychain, which works unsigned but does not enforce the accessibility class.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
 
 ### KeychainItem
 
@@ -432,3 +448,17 @@ Keychain generic password metadata record returned by `listSecrets` /
 `listSecretsSync` (never contains secret bytes).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>service</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Service attribute (<code>kSecAttrService</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>account</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Account attribute (<code>kSecAttrAccount</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>label</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Optional label (<code>kSecAttrLabel</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>comment</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Optional comment (<code>kSecAttrComment</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>accessGroup</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Optional access group (<code>kSecAttrAccessGroup</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
+
+## Type Aliases
+
+### KeychainAccessible
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> KeychainAccessible =
+  | <span class="vael-tok-str">&quot;whenUnlocked&quot;</span>
+  | <span class="vael-tok-str">&quot;whenUnlockedThisDeviceOnly&quot;</span>
+  | <span class="vael-tok-str">&quot;afterFirstUnlock&quot;</span>
+  | <span class="vael-tok-str">&quot;afterFirstUnlockThisDeviceOnly&quot;</span>;</code></pre>
+
+Keychain accessibility class (`kSecAttrAccessible`), accepted by
+`saveSecret` via `KeychainOptions.accessible`.

@@ -10,6 +10,19 @@ on Linux hosts where kernel keyrings are permitted. On non-Linux hosts,
 `isAvailable()` returns `false` and operations reject/throw with `.code`
 `"VAEL_UNSUPPORTED_PLATFORM"`. Installs no globals.
 
+Scope guarantees (all scopes support save/get/remove/timeout
+symmetrically):
+
+| Scope | Lifetime | Sharing | Typical availability |
+| --- | --- | --- | --- |
+| `"process"` | Dies with the owning program | Thread group only | Always; the portable default used below |
+| `"session"` | Dies with the session | Processes in the same session | Only when a session keyring was installed (e.g. by `pam_keyinit`); absent in many containers/systemd units, where session saves fail with `"VAEL_LINUX_UNAVAILABLE"` |
+| `"user"` | Persists until removed or reboot | All processes of the same UID | Always (kernel permitting) |
+
+Payloads are capped at 32 767 bytes by the kernel `"user"` key
+type; an empty payload is rejected with
+`"VAEL_LINUX_INVALID_INPUT"` (use `removeSecret` to delete).
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "vael:linux/keyring"</code></span>
@@ -25,9 +38,9 @@ on Linux hosts where kernel keyrings are permitted. On non-Linux hosts,
 import { getSecretString, isAvailable, removeSecret, saveSecret } from "vael:linux/keyring";
 
 if (isAvailable()) {
-  await saveSecret("session", "my-app", "alice", "ephemeral-secret");
-  console.log(await getSecretString("session", "my-app", "alice"));
-  await removeSecret("session", "my-app", "alice");
+  await saveSecret("process", "my-app", "alice", "ephemeral-secret");
+  console.log(await getSecretString("process", "my-app", "alice"));
+  await removeSecret("process", "my-app", "alice");
 }
 ```
 
@@ -58,7 +71,7 @@ if (isAvailable()) {
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (1)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#keyringscope"><div class="vael-api-toc-name"><code>KeyringScope</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Target Linux kernel keyring scope.</div></a>
+<a class="vael-api-toc-item" href="#keyringscope"><div class="vael-api-toc-name"><code>KeyringScope</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></span></div><div class="vael-api-toc-desc">Target Linux kernel keyring scope. See the module header for per-scope lifetime/sharing/availability guarantees.</div></a>
 </div></div>
 </div>
 
@@ -97,7 +110,7 @@ Asynchronously read secret bytes for `(service, account)` from `scope`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">null</span>&gt;</code> — Promise resolving to a <code>Uint8Array</code>, or <code>null</code> if absent.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>scope</code>, <code>service</code>, or <code>account</code> is not a valid string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code> (kernel <code>keyctl</code> unavailable), <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (payload exceeds <code>1 MiB</code>), <code>&quot;VAEL_LINUX_INVALID_FORMAT&quot;</code>, or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>scope</code>, <code>service</code>, or <code>account</code> is not a valid string.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code> (kernel <code>keyctl</code> unavailable), <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (payload exceeds 32 767 bytes), <code>&quot;VAEL_LINUX_INVALID_FORMAT&quot;</code>, or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -208,7 +221,7 @@ in `scope`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>scope</code>, <code>service</code>, or <code>account</code> is not a valid string, or <code>secret</code> is neither a string nor a <code>Uint8Array</code>.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (payload exceeds <code>1 MiB</code> or <code>EDQUOT</code>), <code>&quot;VAEL_LINUX_INVALID_FORMAT&quot;</code>, or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>scope</code>, <code>service</code>, or <code>account</code> is not a valid string, or <code>secret</code> is neither a string nor a <code>Uint8Array</code>.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (payload exceeds 32 767 bytes, the kernel <code>&quot;user&quot;</code> key cap, or <code>EDQUOT</code> quota), <code>&quot;VAEL_LINUX_INVALID_FORMAT&quot;</code>, or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -237,7 +250,7 @@ in `scope`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>scope</code>, <code>service</code>, or <code>account</code> is not a valid string, or <code>secret</code> is neither a string nor a <code>Uint8Array</code>.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (payload exceeds <code>1 MiB</code> or <code>EDQUOT</code>), <code>&quot;VAEL_LINUX_INVALID_FORMAT&quot;</code>, or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>scope</code>, <code>service</code>, or <code>account</code> is not a valid string, or <code>secret</code> is neither a string nor a <code>Uint8Array</code>.</li><li><code>Error</code> — with <code>.code</code> <code>&quot;VAEL_UNSUPPORTED_PLATFORM&quot;</code>, <code>&quot;VAEL_LINUX_UNAVAILABLE&quot;</code>, <code>&quot;VAEL_LINUX_INVALID_INPUT&quot;</code>, <code>&quot;VAEL_LINUX_PERMISSION_DENIED&quot;</code>, <code>&quot;VAEL_LINUX_LIMIT_EXCEEDED&quot;</code> (payload exceeds 32 767 bytes, the kernel <code>&quot;user&quot;</code> key cap, or <code>EDQUOT</code> quota), <code>&quot;VAEL_LINUX_INVALID_FORMAT&quot;</code>, or <code>&quot;VAEL_LINUX_SYSTEM&quot;</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -426,7 +439,7 @@ if (isAvailable()) {
 Metadata entry returned by `listKeys` / `listKeysSync` (never contains
 secret payload bytes).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>id</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Kernel key serial number.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>keyType</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Kernel key type (typically <code>&quot;user&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>uid</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Owning UID.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>gid</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Owning GID.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>permissions</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Kernel key permission bitmask.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>description</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Full kernel key description.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>service</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Parsed service name when description follows <code>&quot;{service}:{account}&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>account</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Parsed account name when description follows <code>&quot;{service}:{account}&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>id</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Kernel key serial number.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>keyType</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Kernel key type (typically <code>&quot;user&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>uid</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Owning UID.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>gid</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Owning GID.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>permissions</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Kernel key permission bitmask.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>description</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Full kernel key description.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>service</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Parsed service name. Descriptions written by this module use the unambiguous length-prefixed form <code>&quot;vael:&lt;service_len&gt;:&lt;service&gt;:&lt;account&gt;&quot;</code> (legacy <code>&quot;{service}:{account}&quot;</code> descriptions are also parsed).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr><tr><td><code>account</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td>Parsed account name (see KeyEntry.service).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.8</span></td></tr></tbody></table></div>
 
 ## Type Aliases
 
@@ -435,4 +448,5 @@ secret payload bytes).
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.8</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> KeyringScope = <span class="vael-tok-str">&quot;session&quot;</span> | <span class="vael-tok-str">&quot;user&quot;</span> | <span class="vael-tok-str">&quot;process&quot;</span>;</code></pre>
 
-Target Linux kernel keyring scope.
+Target Linux kernel keyring scope. See the module header for
+per-scope lifetime/sharing/availability guarantees.

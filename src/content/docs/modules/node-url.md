@@ -8,6 +8,10 @@ Node-compatible WHATWG `URL`, `URLSearchParams`, and `file://` path conversion h
 Available in both `vjs` and `vjs-lite` runtimes. Enabled by default unless
 `--no-node-compat` is passed.
 
+Residual non-goal (NURL-18): the WHATWG `URLPattern` global is intentionally
+not provided by either runtime; there is no stub or partial implementation.
+Use `URL`/`URLSearchParams` and the helpers in this module instead.
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "node:url"</code></span>
@@ -33,13 +37,15 @@ console.log(fileUrl.href, fileURLToPath(fileUrl));
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (8)</div>
+<div class="vael-api-toc-cat">Functions (10)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#fileurltopath"><div class="vael-api-toc-name"><code>fileURLToPath</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Convert a <code>file://</code> URL string or <code>URL</code> object to a platform filesystem path.</div></a>
+<a class="vael-api-toc-item" href="#fileurltopathbuffer"><div class="vael-api-toc-name"><code>fileURLToPathBuffer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Convert a <code>file://</code> URL to a <code>Buffer</code> containing the filesystem path bytes, with the same validation as fileURLToPath. Percent decoding i...</div></a>
 <a class="vael-api-toc-item" href="#pathtofileurl"><div class="vael-api-toc-name"><code>pathToFileURL</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Convert a filesystem <code>path</code> to a <code>file://</code> <code>URL</code> object.</div></a>
 <a class="vael-api-toc-item" href="#parse"><div class="vael-api-toc-name"><code>parse</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Parse a URL with the legacy Node.js <code>url.parse</code> algorithm.</div></a>
 <a class="vael-api-toc-item" href="#format"><div class="vael-api-toc-name"><code>format</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Serialize a WHATWG <code>URL</code> or a legacy URL object.</div></a>
 <a class="vael-api-toc-item" href="#resolve"><div class="vael-api-toc-name"><code>resolve</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.12</span></span></div><div class="vael-api-toc-desc">Resolve <code>to</code> against <code>from</code> using legacy Node.js URL resolution.</div></a>
+<a class="vael-api-toc-item" href="#resolveobject"><div class="vael-api-toc-name"><code>resolveObject</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Resolve <code>relative</code> against <code>from</code> into a legacy <code>Url</code> object, without serializing it to a string.</div></a>
 <a class="vael-api-toc-item" href="#domaintoascii"><div class="vael-api-toc-name"><code>domainToASCII</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Convert an internationalized <code>domain</code> name to its Punycode ASCII form.</div></a>
 <a class="vael-api-toc-item" href="#domaintounicode"><div class="vael-api-toc-name"><code>domainToUnicode</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Convert a Punycode ASCII or internationalized <code>domain</code> name to Unicode.</div></a>
 <a class="vael-api-toc-item" href="#urltohttpoptions"><div class="vael-api-toc-name"><code>urlToHttpOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.14</span></span></div><div class="vael-api-toc-desc">Convert a WHATWG <code>URL</code> instance into an options object for <code>node:http</code> / <code>node:https</code>.</div></a>
@@ -69,18 +75,19 @@ console.log(fileUrl.href, fileURLToPath(fileUrl));
 ### fileURLToPath
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> fileURLToPath(url: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a>): <span class="vael-tok-kw">string</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> fileURLToPath(url: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a>, options?: { windows?: <span class="vael-tok-kw">boolean</span> }): <span class="vael-tok-kw">string</span>;</code></pre>
 
 Convert a `file://` URL string or `URL` object to a platform filesystem path.
 
 Enforces strict `file:` scheme, host, NUL-byte, and percent-encoded
-separator (`%2f` / `%5c`) validation (max 64 KiB).
+separator validation (max 64 KiB): POSIX rejects `%2f` but permits
+`%5c` (a literal backslash); Windows rejects both.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td><code>file://</code> URL string or <code>URL</code> instance.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td><code>file://</code> URL string or <code>URL</code> instance.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ windows?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Optional <code>{ windows }</code> flag forcing the Windows (<code>true</code>) or POSIX (<code>false</code>) interpretation.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Platform-native filesystem path string.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>url</code> is not a string or <code>URL</code>.</li><li><code>Error</code> — with <code>code = &quot;ERR_INVALID_URL&quot;</code> when <code>url</code> is malformed, uses a non-<code>file:</code> scheme, specifies an invalid host, or contains encoded path separators.</li><li><code>RangeError</code> — with <code>code = &quot;ERR_OUT_OF_RANGE&quot;</code> when <code>url</code> exceeds 64 KiB.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>url</code> is not a string or <code>URL</code>.<br><br>with <code>code = &quot;ERR_INVALID_URL&quot;</code> when <code>url</code> is malformed.<br><br>with <code>code = &quot;ERR_INVALID_URL_SCHEME&quot;</code> when the scheme is not <code>file:</code>.<br><br>with <code>code = &quot;ERR_INVALID_FILE_URL_HOST&quot;</code> when the host is not empty or <code>localhost</code>.<br><br>with <code>code = &quot;ERR_INVALID_FILE_URL_PATH&quot;</code> when the path is not absolute or contains encoded separators.</li><li><code>RangeError</code> — with <code>code = &quot;ERR_OUT_OF_RANGE&quot;</code> when <code>url</code> exceeds 64 KiB.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -90,18 +97,42 @@ import { fileURLToPath } from "node:url";
 console.log(fileURLToPath("file:///tmp/demo.txt"));
 ```
 
+### fileURLToPathBuffer
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> fileURLToPathBuffer(url: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a>, options?: { windows?: <span class="vael-tok-kw">boolean</span> }): <a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a>;</code></pre>
+
+Convert a `file://` URL to a `Buffer` containing the filesystem path
+bytes, with the same validation as fileURLToPath. Percent
+decoding is raw byte-oriented, so non-UTF-8 POSIX filenames round-trip
+(for example `file:///tmp/%FF` yields a trailing `0xFF` byte).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td><code>file://</code> URL string or <code>URL</code> instance.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ windows?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Optional <code>{ windows }</code> flag forcing the Windows or POSIX interpretation.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="/modules/node-buffer/#buffer">Buffer</a></code> — <code>Buffer</code> with the raw bytes of the filesystem path.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>url</code> is invalid (see fileURLToPath codes).</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { fileURLToPathBuffer } from "node:url";
+
+console.log(fileURLToPathBuffer("file:///tmp/demo.txt").toString());
+```
+
 ### pathToFileURL
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> pathToFileURL(path: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#url">URL</a>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> pathToFileURL(path: <span class="vael-tok-kw">string</span>, options?: { windows?: <span class="vael-tok-kw">boolean</span> }): <a class="vael-type-link" href="#url">URL</a>;</code></pre>
 
 Convert a filesystem `path` to a `file://` `URL` object.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Filesystem path string (max 64 KiB).</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Filesystem path string (max 64 KiB); relative and empty paths resolve against the current working directory.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ windows?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Optional <code>{ windows }</code> flag forcing the Windows (<code>true</code>) or POSIX (<code>false</code>) interpretation regardless of host; absent or <code>undefined</code> uses the native platform.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#url">URL</a></code> — <code>URL</code> instance representing the <code>file://</code> URL for <code>path</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>path</code> is not a string.</li><li><code>Error</code> — with <code>code = &quot;EINVAL&quot;</code> when <code>path</code> is invalid or contains a NUL byte.</li><li><code>RangeError</code> — with <code>code = &quot;ERR_OUT_OF_RANGE&quot;</code> when <code>path</code> exceeds 64 KiB.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code = &quot;ERR_INVALID_ARG_TYPE&quot;</code> when <code>path</code> is not a string.</li><li><code>Error</code> — with <code>code = &quot;EINVAL&quot;</code> when <code>path</code> contains a NUL byte.</li><li><code>RangeError</code> — with <code>code = &quot;ERR_OUT_OF_RANGE&quot;</code> when <code>path</code> exceeds 64 KiB.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -110,6 +141,8 @@ import { pathToFileURL } from "node:url";
 
 const u = pathToFileURL("/tmp/demo.txt");
 console.log(u.href);
+// Force Windows interpretation on any host:
+console.log(pathToFileURL("C:\\x", { windows: true }).href); // "file:///C:/x"
 ```
 
 ### parse
@@ -144,7 +177,7 @@ console.log(hostRelative.hostname, hostRelative.pathname);
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> format(
   urlObject: <a class="vael-type-link" href="#url">URL</a> | <a class="vael-type-link" href="#url-1">Url</a> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype" target="_blank" rel="noopener">Partial</a>&lt;<a class="vael-type-link" href="#urlobject">UrlObject</a>&gt; | <span class="vael-tok-kw">string</span>,
-  options?: { auth?: <span class="vael-tok-kw">boolean</span>; fragment?: <span class="vael-tok-kw">boolean</span>; search?: <span class="vael-tok-kw">boolean</span> },
+  options?: { auth?: <span class="vael-tok-kw">boolean</span>; fragment?: <span class="vael-tok-kw">boolean</span>; search?: <span class="vael-tok-kw">boolean</span>; unicode?: <span class="vael-tok-kw">boolean</span> },
 ): <span class="vael-tok-kw">string</span>;</code></pre>
 
 Serialize a WHATWG `URL` or a legacy URL object.
@@ -152,7 +185,7 @@ Serialize a WHATWG `URL` or a legacy URL object.
 Available in both `vjs` and `vjs-lite`, including `wasm32`. Only own
 properties of a legacy object are read.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>urlObject</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#url">URL</a> | <a class="vael-type-link" href="#url-1">Url</a> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype" target="_blank" rel="noopener">Partial</a>&lt;<a class="vael-type-link" href="#urlobject">UrlObject</a>&gt; | <span class="vael-tok-kw">string</span></code></td><td>WHATWG <code>URL</code> or legacy URL object.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ auth?: <span class="vael-tok-kw">boolean</span>; fragment?: <span class="vael-tok-kw">boolean</span>; search?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Optional WHATWG formatting flags.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>urlObject</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#url">URL</a> | <a class="vael-type-link" href="#url-1">Url</a> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype" target="_blank" rel="noopener">Partial</a>&lt;<a class="vael-type-link" href="#urlobject">UrlObject</a>&gt; | <span class="vael-tok-kw">string</span></code></td><td>WHATWG <code>URL</code> or legacy URL object.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ auth?: <span class="vael-tok-kw">boolean</span>; fragment?: <span class="vael-tok-kw">boolean</span>; search?: <span class="vael-tok-kw">boolean</span>; unicode?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Optional WHATWG formatting flags.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Serialized URL string.</div></div>
 
@@ -188,6 +221,26 @@ Available in both `vjs` and `vjs-lite`, including `wasm32`.
 import { resolve } from "node:url";
 
 console.log(resolve("http://example.com/a/b", "../c"));
+```
+
+### resolveObject
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> resolveObject(from: <span class="vael-tok-kw">string</span>, to: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url-1">Url</a>): <a class="vael-type-link" href="#url-1">Url</a>;</code></pre>
+
+Resolve `relative` against `from` into a legacy `Url` object, without
+serializing it to a string.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>from</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Base URL string.</td></tr><tr><td><code>to</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url-1">Url</a></code></td><td>Relative or absolute URL string.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#url-1">Url</a></code> — Resolved legacy {Url} object.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { resolveObject } from "node:url";
+
+console.log(resolveObject("http://example.com/a/b", "../c").pathname);
 ```
 
 ### domainToASCII
@@ -610,6 +663,8 @@ for (const [k, v] of new URLSearchParams("x=1&y=2")) {
   toJSON(): <span class="vael-tok-kw">string</span>;
   <span class="vael-tok-kw">static</span> canParse(url: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a>, base?: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a>): <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">static</span> parse(url: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a>, base?: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a>): <a class="vael-type-link" href="#url">URL</a> | <span class="vael-tok-kw">null</span>;
+  <span class="vael-tok-kw">static</span> createObjectURL(obj: Blob): <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">static</span> revokeObjectURL(url: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;
 }</code></pre>
 
 WHATWG URL parser and serializer.
@@ -632,7 +687,7 @@ Construct a `URL` from `url` and optional `base`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td>Absolute or relative URL string or <code>URL</code> instance.</td></tr><tr><td><code>base</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url">URL</a></code></td><td>Optional base URL used when <code>url</code> is relative.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code = &quot;ERR_INVALID_URL&quot;</code> when <code>url</code> or <code>base</code> is invalid or contains NUL, or when called with no arguments.</li><li><code>RangeError</code> — with <code>code = &quot;ERR_OUT_OF_RANGE&quot;</code> when <code>url</code> or <code>base</code> exceeds 64 KiB.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code = &quot;ERR_INVALID_URL&quot;</code> when <code>url</code> or <code>base</code> is invalid, contains NUL, exceeds 64 KiB, or when called with no arguments.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -730,6 +785,51 @@ const maybeUrl = URL.parse("/path", "https://vaeljs.dev");
 console.log(maybeUrl?.href);
 ```
 
+#### URL.createObjectURL
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">static</span> createObjectURL(obj: Blob): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Create an opaque `blob:nodedata:` object URL for `obj`, registered
+until revokeObjectURL is called.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>obj</code></td><td><code class="vael-type-inline">Blob</code></td><td><code>Blob</code> (or <code>File</code>) instance to register.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code> — Opaque object URL string.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — with <code>code = &quot;ERR_INVALID_ARG_TYPE&quot;</code> when <code>obj</code> is not a <code>Blob</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { URL } from "node:url";
+
+const objectUrl = URL.createObjectURL(new Blob(["hello"]));
+console.log(objectUrl.startsWith("blob:"));
+```
+
+#### URL.revokeObjectURL
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">static</span> revokeObjectURL(url: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Revoke a URL previously returned by createObjectURL. Unknown
+strings are ignored.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>url</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Object URL string to revoke.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when called with no arguments.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { URL } from "node:url";
+
+URL.revokeObjectURL(URL.createObjectURL(new Blob(["hello"])));
+```
+
 ### Url
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.12</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -750,6 +850,7 @@ console.log(maybeUrl?.href);
   parse(urlString: <span class="vael-tok-kw">string</span>, parseQueryString?: <span class="vael-tok-kw">boolean</span>, slashesDenoteHost?: <span class="vael-tok-kw">boolean</span>): <span class="vael-tok-kw">this</span>;
   format(): <span class="vael-tok-kw">string</span>;
   resolve(relative: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>;
+  resolveObject(relative: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url-1">Url</a>): <a class="vael-type-link" href="#url-1">Url</a>;
 }</code></pre>
 
 Legacy Node.js `Url` constructor.
@@ -846,6 +947,25 @@ import { parse } from "node:url";
 console.log(parse("http://example.com/a/b").resolve("c"));
 ```
 
+#### Url.resolveObject
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>resolveObject(relative: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url-1">Url</a>): <a class="vael-type-link" href="#url-1">Url</a>;</code></pre>
+
+Resolve `relative` against this URL into a new legacy `Url` object.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>relative</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#url-1">Url</a></code></td><td>Relative or absolute URL string or <code>Url</code> object.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#url-1">Url</a></code> — Resolved legacy <code>Url</code> object.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { parse } from "node:url";
+
+console.log(parse("http://example.com/a/b").resolveObject("../c").href);
+```
+
 ## Interfaces
 
 ### UrlObject
@@ -899,6 +1019,8 @@ Plain options object returned by urlToHttpOptions.
 <pre class="vael-sig"><code><span class="vael-tok-kw">const</span> _default: {
   <span class="vael-tok-cmt">/** Convert a `file://` URL to a platform filesystem path. @since 0.0.0-alpha.0 */</span>
   fileURLToPath: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#fileurltopath">fileURLToPath</a>;
+  <span class="vael-tok-cmt">/** Convert a `file://` URL to a Buffer of path bytes. @since 0.0.0-alpha.19 */</span>
+  fileURLToPathBuffer: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#fileurltopathbuffer">fileURLToPathBuffer</a>;
   <span class="vael-tok-cmt">/** Convert a filesystem path to a `file://` `URL`. @since 0.0.0-alpha.0 */</span>
   pathToFileURL: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#pathtofileurl">pathToFileURL</a>;
   <span class="vael-tok-cmt">/** WHATWG `URL` parser and serializer class. @since 0.0.0-alpha.0 */</span>
@@ -911,6 +1033,8 @@ Plain options object returned by urlToHttpOptions.
   format: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#format">format</a>;
   <span class="vael-tok-cmt">/** Legacy URL resolver. @since 0.0.0-alpha.12 */</span>
   resolve: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#resolve">resolve</a>;
+  <span class="vael-tok-cmt">/** Legacy URL resolver returning a `Url` object. @since 0.0.0-alpha.19 */</span>
+  resolveObject: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#resolveobject">resolveObject</a>;
   <span class="vael-tok-cmt">/** Legacy `Url` constructor. @since 0.0.0-alpha.12 */</span>
   Url: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#url-1">Url</a>;
   <span class="vael-tok-cmt">/** Convert an internationalized domain name to ASCII. @since 0.0.0-alpha.14 */</span>

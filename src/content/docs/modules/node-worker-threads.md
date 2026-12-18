@@ -29,7 +29,7 @@ and 16 MiB pending delivery bytes). Cross-thread `MessagePort` transfer works
 on `vjs-lite` and is rejected on `vjs`, while in-isolate `MessagePort`
 transfer works on both engines. `SharedArrayBuffer` cannot be sent or
 transferred. `env` is explicitly
-isolated via cloned snapshots (including per-worker `vael:env` stores);
+isolated via cloned snapshots (including per-worker `vael:os/env` stores);
 `SHARE_ENV`, `locks.request()`, `moveMessagePortToContext()`, and
 `postMessageToThread()` fail closed with `ERR_NOT_IMPLEMENTED`; worker stdio
 piping is not implemented.

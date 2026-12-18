@@ -45,7 +45,7 @@ try {
 <a class="vael-api-toc-item" href="#natserror"><div class="vael-api-toc-name"><code>NatsError</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Redacted NATS client error carrying a stable <code>NatsErrorCode</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (11)</div>
+<div class="vael-api-toc-cat">Interfaces (12)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#natsconnectoptions"><div class="vael-api-toc-name"><code>NatsConnectOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Connection configuration accepted by <code>connect(options)</code>.</div></a>
 <a class="vael-api-toc-item" href="#natspublishoptions"><div class="vael-api-toc-name"><code>NatsPublishOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>NatsClient.publish()</code> and <code>NatsMessage.respond()</code>.</div></a>
@@ -55,6 +55,7 @@ try {
 <a class="vael-api-toc-item" href="#natssubscription"><div class="vael-api-toc-name"><code>NatsSubscription</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Active NATS subscription returned by <code>NatsClient.subscribe()</code>.</div></a>
 <a class="vael-api-toc-item" href="#jetstreampublishoptions"><div class="vael-api-toc-name"><code>JetStreamPublishOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>JetStreamClient.publish()</code>.</div></a>
 <a class="vael-api-toc-item" href="#jetstreamfetchoptions"><div class="vael-api-toc-name"><code>JetStreamFetchOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>JetStreamClient.fetch()</code>.</div></a>
+<a class="vael-api-toc-item" href="#jetstreamconsumeoptions"><div class="vael-api-toc-name"><code>JetStreamConsumeOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Options accepted by <code>JetStreamClient.consume()</code>.</div></a>
 <a class="vael-api-toc-item" href="#jetstreamack"><div class="vael-api-toc-name"><code>JetStreamAck</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Server acknowledgment returned by <code>JetStreamClient.publish()</code>.</div></a>
 <a class="vael-api-toc-item" href="#jetstreamclient"><div class="vael-api-toc-name"><code>JetStreamClient</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">JetStream client facade returned by <code>NatsClient.jetstream()</code>.</div></a>
 <a class="vael-api-toc-item" href="#natsclient"><div class="vael-api-toc-name"><code>NatsClient</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Connected async NATS client handle returned by <code>connect()</code>.</div></a>
@@ -74,6 +75,11 @@ try {
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> connect(options: <a class="vael-type-link" href="#natsconnectoptions">NatsConnectOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natsclient">NatsClient</a>&gt;;</code></pre>
 
 Connect asynchronously to a NATS server (`vael-nats` feature required).
+
+Deliberate non-goals: automatic reconnect/server failover and
+NKey/JWT authentication are not implemented (use `closed()` /
+`lastError()` to supervise and reconnect at the application level,
+and username/password/token authentication).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#natsconnectoptions">NatsConnectOptions</a></code></td><td>NATS connection options.</td></tr></tbody></table></div>
 
@@ -145,17 +151,24 @@ console.log(err.name, err.code, err.message);
   host: <span class="vael-tok-kw">string</span>;
   port?: <span class="vael-tok-kw">number</span>;
   user?: <span class="vael-tok-kw">string</span>;
+  username?: <span class="vael-tok-kw">string</span>;
   pass?: <span class="vael-tok-kw">string</span>;
+  password?: <span class="vael-tok-kw">string</span>;
+  ca?: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">ReadonlyArray</a>&lt;<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
+  cert?: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+  key?: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+  serverName?: <span class="vael-tok-kw">string</span>;
   token?: <span class="vael-tok-kw">string</span>;
   name?: <span class="vael-tok-kw">string</span>;
   tls?: <span class="vael-tok-kw">boolean</span>;
   connectTimeoutMs?: <span class="vael-tok-kw">number</span>;
   requestTimeoutMs?: <span class="vael-tok-kw">number</span>;
+  commandTimeoutMs?: <span class="vael-tok-kw">number</span>;
 }</code></pre>
 
 Connection configuration accepted by `connect(options)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>host</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Server hostname or IP address (required).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>port</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Server TCP port (<code>1..=65535</code>, default <code>4222</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>user</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional username for <code>CONNECT</code> authentication.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>pass</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional password for <code>CONNECT</code> authentication.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>token</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional bearer auth token for <code>CONNECT</code> authentication.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional client name sent in <code>CONNECT</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>tls</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Enable fail-closed rustls TLS upgrade (default <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>connectTimeoutMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>TCP/TLS connect timeout in milliseconds (<code>1..=300000</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>requestTimeoutMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default timeout in milliseconds for <code>request()</code> and <code>flush()</code> (<code>1..=300000</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>host</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Server hostname or IP address (required).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>port</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Server TCP port (<code>1..=65535</code>, default <code>4222</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>user</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional username for <code>CONNECT</code> authentication.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>username</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Alias of <code>user</code> (accepted for cross-client consistency with <code>vael:redis</code>/<code>vael:amqp</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>pass</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional password for <code>CONNECT</code> authentication.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>password</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Alias of <code>pass</code> (accepted for cross-client consistency); <code>pass</code> wins when both are set.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>ca</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">ReadonlyArray</a>&lt;<span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></td><td>Extra CA certificates (PEM string or DER bytes) added to the bundled webpki roots. Verification remains fail-closed; there is deliberately no option to disable it.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>cert</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Client certificate (PEM string or DER bytes) for mTLS; requires <code>key</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>key</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Client private key (PEM string or DER bytes) for mTLS; requires <code>cert</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>serverName</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>TLS SNI / verification name overriding <code>host</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>token</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional bearer auth token for <code>CONNECT</code> authentication.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional client name sent in <code>CONNECT</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>tls</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Enable fail-closed rustls TLS upgrade (default <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>connectTimeoutMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>TCP/TLS connect timeout in milliseconds (<code>1..=300000</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>requestTimeoutMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default timeout in milliseconds for <code>request()</code> and <code>flush()</code> (<code>1..=300000</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>commandTimeoutMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Alias of <code>requestTimeoutMs</code> (accepted for cross-client consistency).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 ### NatsPublishOptions
 
@@ -384,9 +397,14 @@ for (const msg of msgs) {
   next(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a> | <span class="vael-tok-kw">null</span>&gt;;
   unsubscribe(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
   [Symbol.asyncIterator](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a>&gt;;
+  <span class="vael-tok-kw">readonly</span> closed: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  <span class="vael-tok-kw">readonly</span> lastError: <span class="vael-tok-kw">unknown</span>;
+  [Symbol.asyncDispose](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
 }</code></pre>
 
 Active NATS subscription returned by `NatsClient.subscribe()`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></td><td>Resolves on clean unsubscribe/exhaustion; rejects with the terminal <code>NatsError</code> on connection loss or slow-consumer overflow.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>lastError</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Terminal error recorded by this subscription, or <code>null</code> while healthy.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -395,11 +413,14 @@ Active NATS subscription returned by `NatsClient.subscribe()`.
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
 <pre class="vael-sig"><code>next(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a> | <span class="vael-tok-kw">null</span>&gt;;</code></pre>
 
-Await the next delivered message, or `null` once unsubscribed or exhausted.
+Await the next delivered message, or `null` once unsubscribed, exhausted
+(`max`), or cleanly closed. Abnormal termination (connection loss,
+protocol failure, slow-consumer overflow) throws instead of returning
+`null`, so a dead connection is distinguishable from a drained queue.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a> | <span class="vael-tok-kw">null</span>&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_LIMIT&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on subscription stream error.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_LIMIT&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>, <code>&quot;VAEL_NATS_CLOSED&quot;</code>) on subscription stream error.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -417,7 +438,11 @@ console.log(msg?.string());
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
 <pre class="vael-sig"><code>unsubscribe(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
-Unsubscribe and stop receiving further messages.
+Unsubscribe and stop receiving further messages. External callers
+always wait for any in-flight callback handler to finish (even
+concurrent calls). From inside a `consume()` handler, prefer the
+second handler argument's `unsubscribe()` — see `consume()` — so
+async self-unsubscribe after an `await` cannot deadlock.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
@@ -454,6 +479,25 @@ for await (const msg of sub) {
 }
 ```
 
+#### NatsSubscription.[Symbol.asyncDispose]
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>[Symbol.asyncDispose](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Unsubscribe asynchronously when disposed via `await using`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+await using sub = nc.subscribe("events.*");
+console.log(typeof sub.unsubscribe);
+```
+
 ### JetStreamPublishOptions
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
@@ -476,7 +520,20 @@ Options accepted by `JetStreamClient.publish()`.
 
 Options accepted by `JetStreamClient.fetch()`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxMessages</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum number of messages to pull (<code>1..=1024</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>expiresMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Pull expiration timeout in milliseconds (<code>1..=300000</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>maxMessages</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum number of messages to pull (<code>1..=10000</code>; the whole batch is materialised in memory).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>expiresMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Pull expiration timeout in milliseconds (<code>1..=300000</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+
+### JetStreamConsumeOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> JetStreamConsumeOptions {
+  batchSize?: <span class="vael-tok-kw">number</span>;
+  expiresMs?: <span class="vael-tok-kw">number</span>;
+  max?: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Options accepted by `JetStreamClient.consume()`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>batchSize</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Messages pulled per batch (<code>1..=10000</code>, default <code>10</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>expiresMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Per-pull expiration timeout in milliseconds (<code>1..=300000</code>, default <code>5000</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>max</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Stop after this many messages in total (unbounded when omitted).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 ### JetStreamAck
 
@@ -507,6 +564,9 @@ Server acknowledgment returned by `JetStreamClient.publish()`.
       stream: <span class="vael-tok-kw">string</span>,
       config: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;,
     ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;;
+  deleteConsumer(stream: <span class="vael-tok-kw">string</span>, consumer: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;;
+  getMsg(stream: <span class="vael-tok-kw">string</span>, seq: <span class="vael-tok-kw">number</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;;
+  consume(stream: <span class="vael-tok-kw">string</span>, consumer: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#jetstreamconsumeoptions">JetStreamConsumeOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a>&gt;;
   fetch(
       stream: <span class="vael-tok-kw">string</span>,
       consumer: <span class="vael-tok-kw">string</span>,
@@ -646,6 +706,78 @@ await nc.jetstream().createConsumer("ORDERS", {
 });
 ```
 
+#### JetStreamClient.deleteConsumer
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>deleteConsumer(stream: <span class="vael-tok-kw">string</span>, consumer: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;;</code></pre>
+
+Delete a JetStream consumer via `$JS.API.CONSUMER.DELETE`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>consumer</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>stream</code> or <code>consumer</code> is not a string.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_SERVER&quot;</code>, <code>&quot;VAEL_NATS_NOT_FOUND&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+await nc.jetstream().deleteConsumer("ORDERS", "worker");
+```
+
+#### JetStreamClient.getMsg
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>getMsg(stream: <span class="vael-tok-kw">string</span>, seq: <span class="vael-tok-kw">number</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;;</code></pre>
+
+Fetch one JetStream message by sequence via `$JS.API.STREAM.MSG.GET`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>seq</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>stream</code> is not a string or <code>seq</code> is not a non-negative integer.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_SERVER&quot;</code>, <code>&quot;VAEL_NATS_NOT_FOUND&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const msg = await nc.jetstream().getMsg("ORDERS", 1);
+console.log(msg);
+```
+
+#### JetStreamClient.consume
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>consume(stream: <span class="vael-tok-kw">string</span>, consumer: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#jetstreamconsumeoptions">JetStreamConsumeOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a>&gt;;</code></pre>
+
+Pull-consume as an async iterator over repeated batches
+(`for await (const msg of js.consume(...))`); breaking the loop
+stops pulling without fetching further batches.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>stream</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>consumer</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#jetstreamconsumeoptions">JetStreamConsumeOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AsyncIterator" target="_blank" rel="noopener">AsyncIterableIterator</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>stream</code>, <code>consumer</code>, or <code>options</code> types.</li><li><code>RangeError</code> — when <code>options.batchSize</code> is outside <code>1..=10000</code>.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_NOT_FOUND&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+for await (const msg of nc.jetstream().consume("ORDERS", "worker", { max: 3 })) {
+  console.log(msg.string());
+  await msg.ack();
+}
+```
+
 #### JetStreamClient.fetch
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
@@ -661,7 +793,7 @@ Pull up to `options.maxMessages` messages from a JetStream pull consumer.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natsmessage">NatsMessage</a>[]&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>stream</code>, <code>consumer</code>, or <code>options</code> types.</li><li><code>RangeError</code> — when <code>options.maxMessages</code> (<code>1..=1024</code>) or <code>options.expiresMs</code> (<code>1..=300000</code>) is out of range.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_SERVER&quot;</code>, <code>&quot;VAEL_NATS_NOT_FOUND&quot;</code>, <code>&quot;VAEL_NATS_LIMIT&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — on invalid <code>stream</code>, <code>consumer</code>, or <code>options</code> types.</li><li><code>RangeError</code> — when <code>options.maxMessages</code> (<code>1..=10000</code>) or <code>options.expiresMs</code> (<code>1..=300000</code>) is out of range.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_SERVER&quot;</code>, <code>&quot;VAEL_NATS_NOT_FOUND&quot;</code>, <code>&quot;VAEL_NATS_LIMIT&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -696,6 +828,18 @@ for (const msg of batch) {
   subscribe(subject: <span class="vael-tok-kw">string</span>, options?: <a class="vael-type-link" href="#natssubscribeoptions">NatsSubscribeOptions</a>): <a class="vael-type-link" href="#natssubscription">NatsSubscription</a>;
   flush(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
   jetstream(): <a class="vael-type-link" href="#jetstreamclient">JetStreamClient</a>;
+  ping(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  consume(
+      subject: <span class="vael-tok-kw">string</span>,
+      onMessage: (
+        message: <a class="vael-type-link" href="#natsmessage">NatsMessage</a>,
+        handlerSub: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;<a class="vael-type-link" href="#natssubscription">NatsSubscription</a>, <span class="vael-tok-str">&quot;unsubscribe&quot;</span>&gt;,
+      ) =&gt; <span class="vael-tok-kw">void</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;,
+      options?: <a class="vael-type-link" href="#natssubscribeoptions">NatsSubscribeOptions</a>,
+    ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natssubscription">NatsSubscription</a>&gt;;
+  drain(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  closed(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  lastError(): <a class="vael-type-link" href="#natserror">NatsError</a> | <span class="vael-tok-kw">null</span>;
   close(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
   [Symbol.asyncDispose](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
 }</code></pre>
@@ -824,12 +968,166 @@ const js = nc.jetstream();
 await js.publish("orders.paid", "order-1");
 ```
 
+#### NatsClient.ping
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>ping(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Flush pending frames (`PING`/`PONG` round-trip); alias of `flush()`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+await nc.publish("heartbeat", "ok");
+await nc.ping();
+```
+
+#### NatsClient.consume
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>consume(
+  subject: <span class="vael-tok-kw">string</span>,
+  onMessage: (
+    message: <a class="vael-type-link" href="#natsmessage">NatsMessage</a>,
+    handlerSub: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;<a class="vael-type-link" href="#natssubscription">NatsSubscription</a>, <span class="vael-tok-str">&quot;unsubscribe&quot;</span>&gt;,
+  ) =&gt; <span class="vael-tok-kw">void</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;,
+  options?: <a class="vael-type-link" href="#natssubscribeoptions">NatsSubscribeOptions</a>,
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natssubscription">NatsSubscription</a>&gt;;</code></pre>
+
+Callback-consume from `subject`; handler errors terminate the
+subscription and are recorded on `sub.lastError` / rejected from
+`sub.closed` (never an unobserved rejection). Do not also poll
+`sub.next()` while a callback consumer is running.
+
+The handler is invoked as `onMessage(message, handlerSub)`. The
+second argument is a deadlock-free self-unsubscribe handle: in
+BOTH sync and async handlers (including after an `await` inside
+the handler), call `await handlerSub.unsubscribe()` to stop the
+subscription without awaiting the dispatch pump that is awaiting
+the handler itself. External callers should instead await
+`sub.unsubscribe()` on the returned subscription, which always
+waits for any in-flight handler to finish; an async handler that
+must self-unsubscribe after an `await` should call
+`handlerSub.unsubscribe()` (or fire-and-forget
+`void sub.unsubscribe()` on the outer handle) rather than awaiting
+the outer handle inline, which would deadlock. By contrast,
+`nc.close()` and `nc.drain()` ARE safe to await directly from
+inside a handler (even after an `await`): they tear every
+subscription down via its native unsubscribe without awaiting
+the dispatch pump.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>subject</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>onMessage</code></td><td><code class="vael-type-inline">(
+        message: <a class="vael-type-link" href="#natsmessage">NatsMessage</a>,
+        handlerSub: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys" target="_blank" rel="noopener">Pick</a>&lt;<a class="vael-type-link" href="#natssubscription">NatsSubscription</a>, <span class="vael-tok-str">&quot;unsubscribe&quot;</span>&gt;,
+      ) =&gt; <span class="vael-tok-kw">void</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#natssubscribeoptions">NatsSubscribeOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#natssubscription">NatsSubscription</a>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>onMessage</code> is not a function.</li><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_CONFIG&quot;</code>, <code>&quot;VAEL_NATS_LIMIT&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+await using nc = await connect({ host: "127.0.0.1" });
+const sub = await nc.consume("jobs.*", async (msg, handlerSub) => {
+  console.log(msg.subject, msg.string());
+  if (msg.string() === "stop") await handlerSub.unsubscribe();
+});
+await sub.unsubscribe();
+```
+
+#### NatsClient.drain
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>drain(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Flush queued frames, then close. Equivalent to `flush()` + `close()`.
+
+Safe to call from inside an active `consume()` handler (even
+after an `await` in that handler): pending outbound messages
+are flushed, every subscription is torn down via its native
+unsubscribe (without awaiting the dispatch pump that is
+awaiting the handler), and the native connection is closed
+cleanly — no deadlock.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_TIMEOUT&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>) on flush failure.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+const nc = await connect({ host: "127.0.0.1" });
+await nc.publish("audit.events", "shutdown");
+await nc.drain();
+```
+
+#### NatsClient.closed
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>closed(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Wait for connection termination: resolves on clean `close()`/`drain()`,
+rejects with the terminal `NatsError` on abnormal loss.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>NatsError</code> — (<code>&quot;VAEL_NATS_CLOSED&quot;</code>, <code>&quot;VAEL_NATS_IO&quot;</code>, <code>&quot;VAEL_NATS_PROTOCOL&quot;</code>) when the connection died abnormally.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+const nc = await connect({ host: "127.0.0.1" });
+try { await nc.closed(); } catch (e) { console.log("connection lost", e); }
+```
+
+#### NatsClient.lastError
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>lastError(): <a class="vael-type-link" href="#natserror">NatsError</a> | <span class="vael-tok-kw">null</span>;</code></pre>
+
+Return the most recent asynchronous server/terminal error, or `null`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#natserror">NatsError</a> | <span class="vael-tok-kw">null</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { connect } from "vael:nats";
+
+const nc = await connect({ host: "127.0.0.1" });
+await nc.publish("jobs.created", "x");
+console.log(nc.lastError());
+await nc.close();
+```
+
 #### NatsClient.close
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
 <pre class="vael-sig"><code>close(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
-Close the NATS connection immediately. Idempotent.
+Flush queued frames (bounded drain), then close the NATS connection. Idempotent.
+Frames accepted by `publish()` before closing are written before the
+writer stops; new publishes are refused once closing begins.
+
+Safe to call from inside an active `consume()` handler (even
+after an `await` in that handler): all subscriptions are
+closed via their native unsubscribe — without awaiting the
+dispatch pump that is awaiting the handler — and the native
+connection is then closed, so this cannot deadlock.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 

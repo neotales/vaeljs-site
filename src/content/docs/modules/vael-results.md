@@ -8,8 +8,11 @@ Typed `Result` (`Ok | Fail`) values, error boundaries (`tryCatch`,
 and sync/async combinators (`all`, `allSettled`, `partition`).
 
 Available in both `vjs` (`vaeljs`) and `vjs-lite` (`vaeljs-lite`) runtimes.
-`Result` deliberately defines no `.then` property (`"then" in result === false`)
-so `async`/`await` never unwraps or conflates a `Result` with a `Promise`.
+`Result` deliberately defines no `.then` property (`typeof result.then === "undefined"`
+and `"then" in result === false` because its prototypes are null-prototype)
+so `async`/`await` never unwraps or conflates a `Result` with a `Promise`,
+even if `Object.prototype.then` is poisoned. Prefer `isOk`/`isFail` (or
+`.ok`/`.failed`) for branching; `instanceof Ok`/`Fail` are also unforgeable.
 Programmer defects (`Panic`) and unexpected throws inside mapping/generator
 callbacks propagate rather than being captured as `Fail`.
 
@@ -86,10 +89,11 @@ console.log(res.valueOr(3000));
 <a class="vael-api-toc-item" href="#stephelper"><div class="vael-api-toc-name"><code>StepHelper</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Callable <code>$</code> adapter passed to <code>gen()</code> bodies (and exported as <code>step</code>).</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Type Aliases (9)</div>
+<div class="vael-api-toc-cat">Type Aliases (10)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#resulttuple"><div class="vael-api-toc-name"><code>ResultTuple</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Go-style tuple representation of a <code>Result&lt;T, E&gt;</code>: <code>[null, T]</code> on <code>Ok</code> or <code>[E, undefined]</code> on <code>Fail</code>.</div></a>
 <a class="vael-api-toc-item" href="#result"><div class="vael-api-toc-name"><code>Result</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Discriminated union representing either success (<code>Ok&lt;T, E&gt;</code>) or failure (<code>Fail&lt;T, E&gt;</code>).</div></a>
+<a class="vael-api-toc-item" href="#resulttasksignal"><div class="vael-api-toc-name"><code>ResultTaskSignal</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Structural cancellation signal handed to lazy tasks in <code>all</code>, <code>allSettled</code>, and <code>partition</code>. It is not an <code>instanceof CancellationSignal</code>...</div></a>
 <a class="vael-api-toc-item" href="#alloktuple"><div class="vael-api-toc-name"><code>AllOkTuple</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Mapped tuple of success values extracted from a tuple of <code>Result</code> values.</div></a>
 <a class="vael-api-toc-item" href="#allerrunion"><div class="vael-api-toc-name"><code>AllErrUnion</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Union of error types extracted from a tuple of <code>Result</code> values.</div></a>
 <a class="vael-api-toc-item" href="#asyncresulttaskfn"><div class="vael-api-toc-name"><code>AsyncResultTaskFn</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></span></div><div class="vael-api-toc-desc">Lazy async task function accepted by <code>all</code>, <code>allSettled</code>, and <code>partition</code>.</div></a>
@@ -370,9 +374,18 @@ console.log(text); // "value=42"
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> tryCatch&lt;R&gt;(
   fn: () =&gt; R,
 ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;Awaited&lt;R&gt;, import(<span class="vael-tok-str">&quot;vael:error&quot;</span>).UnhandledError&gt;&gt;;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> tryCatch&lt;R&gt;(
+  fn: (signal: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike | <span class="vael-tok-kw">undefined</span>) =&gt; R,
+  options?: { <span class="vael-tok-kw">readonly</span> signal?: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike },
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;Awaited&lt;R&gt;, import(<span class="vael-tok-str">&quot;vael:error&quot;</span>).UnhandledError&gt;&gt;;
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> tryCatch&lt;R, E&gt;(
   fn: () =&gt; R,
   mapError: (thrown: <span class="vael-tok-kw">unknown</span>) =&gt; NonNullable&lt;E&gt;,
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;Awaited&lt;R&gt;, NonNullable&lt;E&gt;&gt;&gt;;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> tryCatch&lt;R, E&gt;(
+  fn: (signal: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike | <span class="vael-tok-kw">undefined</span>) =&gt; R,
+  mapError: (thrown: <span class="vael-tok-kw">unknown</span>) =&gt; NonNullable&lt;E&gt;,
+  options?: { <span class="vael-tok-kw">readonly</span> signal?: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike },
 ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;Awaited&lt;R&gt;, NonNullable&lt;E&gt;&gt;&gt;;</code></pre>
 
 Async-first error boundary: execute `fn()`, await any returned `PromiseLike`,
@@ -380,15 +393,20 @@ and convert thrown/rejected values into `Fail<never, UnhandledError>`.
 
 `Panic` defects are never caught and always reject through unchanged.
 
-Async-first error boundary with custom `mapError` error mapping.
+The returned `Promise` rejects for invalid arguments (`TypeError`) rather
+than throwing synchronously. A `Result` returned by `fn` is wrapped as a
+value (`Ok<Result<...>>`), not flattened; use `flatMap`/`flatMapAsync` to
+chain `Result`-returning operations.
 
-`Panic` defects and throws inside `mapError` propagate as rejected `Panic`.
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>tryCatch(fn)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">() =&gt; R</code></td><td>Sync or async operation to execute. Receives the optional signal from <code>options.signal</code> when the options overload is used.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;Awaited&lt;R&gt;, import(<span class="vael-tok-str">&quot;vael:error&quot;</span>).UnhandledError&gt;&gt;</code> — Promise resolving to <code>Ok&lt;Awaited&lt;R&gt;&gt;</code> or <code>Fail&lt;never, UnhandledError&gt;</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">() =&gt; R</code></td><td>Sync or async operation to execute.</td></tr><tr><td><code>mapError</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(thrown: <span class="vael-tok-kw">unknown</span>) =&gt; NonNullable&lt;E&gt;</code></td><td>Mapper converting thrown/rejected values to non-nullish typed error <code>NonNullable&lt;E&gt;</code>.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>tryCatch(fn, options?)</code></div><p>Async-first error boundary that passes <code>options.signal</code> to <code>fn</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">(signal: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike | <span class="vael-tok-kw">undefined</span>) =&gt; R</code></td><td>Operation receiving the supplied <code>AbortSignalLike</code> (or <code>undefined</code>).</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> signal?: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike }</code></td><td>Optional cancellation signal forwarded to <code>fn</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;Awaited&lt;R&gt;, import(<span class="vael-tok-str">&quot;vael:error&quot;</span>).UnhandledError&gt;&gt;</code> — Promise resolving to <code>Ok&lt;Awaited&lt;R&gt;&gt;</code> or <code>Fail&lt;never, UnhandledError&gt;</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><ul class="vael-api-throws"><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;Awaited&lt;R&gt;, import(<span class="vael-tok-str">&quot;vael:error&quot;</span>).UnhandledError&gt;&gt;</code> — Promise resolving to <code>Ok&lt;Awaited&lt;R&gt;&gt;</code> or <code>Fail&lt;never, UnhandledError&gt;</code>.</li><li><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;Awaited&lt;R&gt;, NonNullable&lt;E&gt;&gt;&gt;</code> — Promise resolving to <code>Ok&lt;Awaited&lt;R&gt;&gt;</code> or <code>Fail&lt;never, NonNullable&lt;E&gt;&gt;</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>tryCatch(fn, mapError)</code></div><p>Async-first error boundary with custom <code>mapError</code> error mapping.<br><br><code>Panic</code> defects and throws inside <code>mapError</code> propagate as rejected <code>Panic</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">() =&gt; R</code></td><td>Sync or async operation to execute.</td></tr><tr><td><code>mapError</code></td><td><code class="vael-type-inline">(thrown: <span class="vael-tok-kw">unknown</span>) =&gt; NonNullable&lt;E&gt;</code></td><td>Mapper converting thrown/rejected values to non-nullish typed error <code>NonNullable&lt;E&gt;</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;Awaited&lt;R&gt;, NonNullable&lt;E&gt;&gt;&gt;</code> — Promise resolving to <code>Ok&lt;Awaited&lt;R&gt;&gt;</code> or <code>Fail&lt;never, NonNullable&lt;E&gt;&gt;</code>; rejects with <code>TypeError</code> for invalid arguments.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>fn</code> is not a function.<br><br>when <code>fn</code> or <code>mapError</code> is not a function, or <code>mapError</code> returns nullish.</li><li><code>Panic</code> — when <code>fn</code> throws or rejects with a <code>Panic</code>.<br><br>when <code>fn</code> throws a <code>Panic</code> or <code>mapError</code> throws.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 4 — <code>tryCatch(fn, mapError, options?)</code></div><p>Async-first error boundary with custom <code>mapError</code> and optional signal.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">(signal: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike | <span class="vael-tok-kw">undefined</span>) =&gt; R</code></td><td>Operation receiving the supplied <code>AbortSignalLike</code> (or <code>undefined</code>).</td></tr><tr><td><code>mapError</code></td><td><code class="vael-type-inline">(thrown: <span class="vael-tok-kw">unknown</span>) =&gt; NonNullable&lt;E&gt;</code></td><td>Mapper converting thrown/rejected values to <code>NonNullable&lt;E&gt;</code>.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> signal?: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike }</code></td><td>Optional cancellation signal forwarded to <code>fn</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;Awaited&lt;R&gt;, NonNullable&lt;E&gt;&gt;&gt;</code> — Promise resolving to <code>Ok&lt;Awaited&lt;R&gt;&gt;</code> or <code>Fail&lt;never, NonNullable&lt;E&gt;&gt;</code>.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Panic</code> — when <code>fn</code> throws or rejects with a <code>Panic</code>.<br><br>when <code>fn</code> throws a <code>Panic</code> or <code>mapError</code> throws.<br><br>when <code>fn</code> throws a <code>Panic</code>, <code>mapError</code> throws, or <code>mapError</code> returns nullish.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -428,7 +446,9 @@ Synchronous error boundary: execute `fn()` synchronously and convert thrown
 values into `Fail<never, UnhandledError>`.
 
 Rejects `Promise`/`PromiseLike` return values at both compile time and
-runtime, and propagates `Panic` defects by throwing `Panic`.
+runtime, and propagates `Panic` defects by throwing `Panic`. Invalid
+arguments throw `TypeError` synchronously. A `Result` returned by `fn` is
+wrapped as a value (`Ok<Result<...>>`), not flattened.
 
 Synchronous error boundary with custom `mapError` error mapping.
 
@@ -598,12 +618,12 @@ short-circuiting and cancelling siblings on the first `Fail`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>all(tasks, options?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>tasks</code></td><td><code class="vael-type-inline">T</code></td><td>Tuple of lazy task functions returning <code>Result</code> or <code>PromiseLike&lt;Result&gt;</code>.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{
       <span class="vael-tok-kw">readonly</span> concurrency?: <span class="vael-tok-kw">number</span>;
       <span class="vael-tok-kw">readonly</span> signal?: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike;
-    }</code></td><td>Optional <code>concurrency</code> cap and <code>signal</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;<a class="vael-type-link" href="#allfnoktuple">AllFnOkTuple</a>&lt;T&gt;, <a class="vael-type-link" href="#allfnerrunion">AllFnErrUnion</a>&lt;T&gt;&gt;&gt;</code> — Promise resolving to <code>Ok</code> of tuple values or the first <code>Fail</code>.</div></div>
+    }</code></td><td>Optional <code>concurrency</code> cap and <code>signal</code>. The default <code>concurrency</code> is <code>Infinity</code> (every lazy task starts immediately); pass a positive integer to bound in-flight work.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;<a class="vael-type-link" href="#allfnoktuple">AllFnOkTuple</a>&lt;T&gt;, <a class="vael-type-link" href="#allfnerrunion">AllFnErrUnion</a>&lt;T&gt;&gt;&gt;</code> — Rejects with <code>RangeError</code> when <code>concurrency</code> is not a positive integer or <code>Infinity</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>all(tasks, options?)</code></div><p>Run a plain record of lazy <code>Result</code> task functions concurrently and combine results, short-circuiting and cancelling siblings on the first <code>Fail</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>tasks</code></td><td><code class="vael-type-inline">T</code></td><td>Plain object mapping keys to lazy task functions.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{
       <span class="vael-tok-kw">readonly</span> concurrency?: <span class="vael-tok-kw">number</span>;
       <span class="vael-tok-kw">readonly</span> signal?: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike;
-    }</code></td><td>Optional <code>concurrency</code> cap and <code>signal</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;
+    }</code></td><td>Optional <code>concurrency</code> cap and <code>signal</code>. Default <code>concurrency</code> is <code>Infinity</code> (all tasks start immediately).</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;
     <a class="vael-type-link" href="#result">Result</a>&lt;
       { -<span class="vael-tok-kw">readonly</span> [K in <span class="vael-tok-kw">keyof</span> T]: T[K] <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#asyncresulttaskfn">AsyncResultTaskFn</a>&lt;<span class="vael-tok-kw">infer</span> V, <span class="vael-tok-kw">unknown</span>&gt; ? V : <span class="vael-tok-kw">never</span> },
       { [K in <span class="vael-tok-kw">keyof</span> T]: T[K] <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#asyncresulttaskfn">AsyncResultTaskFn</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">infer</span> E&gt; ? E : <span class="vael-tok-kw">never</span> }[<span class="vael-tok-kw">keyof</span> T]
@@ -613,7 +633,7 @@ short-circuiting and cancelling siblings on the first `Fail`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>all(tasks, options?)</code></div><p>Run an iterable of lazy <code>Result</code> task functions concurrently and combine results, short-circuiting and cancelling siblings on the first <code>Fail</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>tasks</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<a class="vael-type-link" href="#asyncresulttaskfn">AsyncResultTaskFn</a>&lt;T, E&gt;&gt;</code></td><td>Iterable of lazy task functions.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{
       <span class="vael-tok-kw">readonly</span> concurrency?: <span class="vael-tok-kw">number</span>;
       <span class="vael-tok-kw">readonly</span> signal?: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike;
-    }</code></td><td>Optional <code>concurrency</code> cap and <code>signal</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T[], E&gt;&gt;</code> — Promise resolving to <code>Ok&lt;T[]&gt;</code> or the first <code>Fail&lt;never, E&gt;</code>.</div></div>
+    }</code></td><td>Optional <code>concurrency</code> cap and <code>signal</code>. Default <code>concurrency</code> is <code>Infinity</code> (all tasks start immediately).</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T[], E&gt;&gt;</code> — Promise resolving to <code>Ok&lt;T[]&gt;</code> or the first <code>Fail&lt;never, E&gt;</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 4 — <code>all(promises, options?)</code></div><p>Await a tuple of pre-started <code>PromiseLike&lt;Result&gt;</code> values, short-circuiting on the first <code>Fail</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>promises</code></td><td><code class="vael-type-inline">T</code></td><td>Tuple of <code>PromiseLike&lt;Result&gt;</code> values.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{
       <span class="vael-tok-kw">readonly</span> signal?: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike;
@@ -635,7 +655,7 @@ short-circuiting and cancelling siblings on the first `Fail`.
       <span class="vael-tok-kw">readonly</span> concurrency?: <span class="vael-tok-kw">never</span>;
     }</code></td><td>Optional cancellation <code>signal</code> (<code>concurrency</code> is disallowed).</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T[], E&gt;&gt;</code> — Promise resolving to <code>Ok&lt;T[]&gt;</code> or the first <code>Fail&lt;never, E&gt;</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when inputs mix tasks and promises or options are invalid.</li><li><code>RangeError</code> — when <code>concurrency</code> is not a positive integer or <code>Infinity</code>.</li><li><code>Panic</code> — when a task throws/rejects or resolves to a non-<code>Result</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Panic</code> — rejecting when a task throws/rejects or resolves to a non-<code>Result</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -732,14 +752,14 @@ short-circuiting on `Fail`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>allSettled(tasks, options?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>tasks</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<a class="vael-type-link" href="#asyncresulttaskfn">AsyncResultTaskFn</a>&lt;T, E&gt;&gt;</code></td><td>Iterable of lazy task functions.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{
       <span class="vael-tok-kw">readonly</span> concurrency?: <span class="vael-tok-kw">number</span>;
       <span class="vael-tok-kw">readonly</span> signal?: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike;
-    }</code></td><td>Optional <code>concurrency</code> cap and <code>signal</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T, E&gt;[]&gt;</code> — Promise resolving to an array of <code>Result&lt;T, E&gt;</code> in input order.</div></div>
+    }</code></td><td>Optional <code>concurrency</code> cap and <code>signal</code>. Default <code>concurrency</code> is <code>Infinity</code> (all tasks start immediately).</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T, E&gt;[]&gt;</code> — Validation failures reject the returned Promise with <code>TypeError</code>/<code>RangeError</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>allSettled(promises, options?)</code></div><p>Await an iterable of pre-started <code>PromiseLike&lt;Result&gt;</code> values without short-circuiting on <code>Fail</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>promises</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T, E&gt;&gt;&gt;</code></td><td>Iterable of <code>PromiseLike&lt;Result&gt;</code> values.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{
       <span class="vael-tok-kw">readonly</span> signal?: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike;
       <span class="vael-tok-kw">readonly</span> concurrency?: <span class="vael-tok-kw">never</span>;
     }</code></td><td>Optional cancellation <code>signal</code> (<code>concurrency</code> is disallowed).</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T, E&gt;[]&gt;</code> — Promise resolving to an array of <code>Result&lt;T, E&gt;</code> in input order.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>tasks</code> is not iterable or <code>options</code> is invalid.</li><li><code>ConcurrencyError</code> — (<code>&quot;VAEL_CONCURRENCY_INVALID_ARGUMENT&quot;</code>) when <code>options.concurrency</code> is invalid.</li><li><code>Panic</code> — when a task throws or returns a non-<code>Result</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Panic</code> — rejecting when a task throws or returns a non-<code>Result</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -807,14 +827,14 @@ their settled outcomes into `{ ok, errors }`.
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>partition(tasks, options?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>tasks</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<a class="vael-type-link" href="#asyncresulttaskfn">AsyncResultTaskFn</a>&lt;T, E&gt;&gt;</code></td><td>Iterable of lazy task functions.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{
       <span class="vael-tok-kw">readonly</span> concurrency?: <span class="vael-tok-kw">number</span>;
       <span class="vael-tok-kw">readonly</span> signal?: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike;
-    }</code></td><td>Optional <code>concurrency</code> cap and <code>signal</code>.</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ <span class="vael-tok-kw">readonly</span> ok: T[]; <span class="vael-tok-kw">readonly</span> errors: E[] }&gt;</code> — Promise resolving to <code>{ readonly ok: T[]; readonly errors: E[] }</code>.</div></div>
+    }</code></td><td>Optional <code>concurrency</code> cap and <code>signal</code>. Default <code>concurrency</code> is <code>Infinity</code> (all tasks start immediately).</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ <span class="vael-tok-kw">readonly</span> ok: T[]; <span class="vael-tok-kw">readonly</span> errors: E[] }&gt;</code> — Validation failures reject the returned Promise with <code>TypeError</code>/<code>RangeError</code>.</div></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>partition(promises, options?)</code></div><p>Await an iterable of pre-started <code>PromiseLike&lt;Result&gt;</code> values and partition their settled outcomes into <code>{ ok, errors }</code>.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>promises</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T, E&gt;&gt;&gt;</code></td><td>Iterable of <code>PromiseLike&lt;Result&gt;</code> values.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{
       <span class="vael-tok-kw">readonly</span> signal?: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike;
       <span class="vael-tok-kw">readonly</span> concurrency?: <span class="vael-tok-kw">never</span>;
     }</code></td><td>Optional cancellation <code>signal</code> (<code>concurrency</code> is disallowed).</td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;{ <span class="vael-tok-kw">readonly</span> ok: T[]; <span class="vael-tok-kw">readonly</span> errors: E[] }&gt;</code> — Promise resolving to <code>{ readonly ok: T[]; readonly errors: E[] }</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>tasks</code> is not iterable or <code>options</code> is invalid.</li><li><code>ConcurrencyError</code> — (<code>&quot;VAEL_CONCURRENCY_INVALID_ARGUMENT&quot;</code>) when <code>options.concurrency</code> is invalid.</li><li><code>Panic</code> — when a task throws or returns a non-<code>Result</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Panic</code> — rejecting when a task throws or returns a non-<code>Result</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -868,6 +888,7 @@ console.log(values, errors); // [10, 20] ["E1"]
   <span class="vael-tok-kw">constructor</span>(message?: <span class="vael-tok-kw">string</span>, options?: ErrorOptions);
   <span class="vael-tok-kw">override</span> <span class="vael-tok-kw">readonly</span> name: <span class="vael-tok-str">&quot;ResultError&quot;</span>;
   <span class="vael-tok-kw">readonly</span> code: <span class="vael-tok-str">&quot;VAEL_RESULTS_FAILED&quot;</span>;
+  <span class="vael-tok-kw">readonly</span> _tag: <span class="vael-tok-str">&quot;ResultError&quot;</span>;
 }</code></pre>
 
 Error thrown when unwrapping a failed `Result` carrying a non-`Error`
@@ -894,7 +915,7 @@ const err = new ResultError("missing config", { cause: "ENOENT" });
 console.log(err.code, err.cause); // "VAEL_RESULTS_FAILED" "ENOENT"
 ```
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;ResultError&quot;</span></code></td><td>Error class name (<code>&quot;ResultError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;VAEL_RESULTS_FAILED&quot;</span></code></td><td>Machine-readable error code (<code>&quot;VAEL_RESULTS_FAILED&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;ResultError&quot;</span></code></td><td>Error class name (<code>&quot;ResultError&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>code</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;VAEL_RESULTS_FAILED&quot;</span></code></td><td>Machine-readable error code (<code>&quot;VAEL_RESULTS_FAILED&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr><tr><td><code>_tag</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;ResultError&quot;</span></code></td><td>Discriminant tag (<code>&quot;ResultError&quot;</code>), branded as a <code>TaggedError</code> so <code>isTaggedError</code>, <code>matchError</code>, <code>findCause</code>, and <code>formatError</code> accept it.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.5</span></td></tr></tbody></table></div>
 
 ### Ok
 
@@ -1298,7 +1319,7 @@ console.log(JSON.stringify(ok({ id: 1 }))); // '{"ok":true,"value":{"id":1}}'
   onOk(fn: (value: T) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">this</span>;
   onError(fn: (error: E) =&gt; <span class="vael-tok-kw">void</span>): <span class="vael-tok-kw">this</span>;
   toPromise(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">never</span>&gt;;
-  toJSON(): { <span class="vael-tok-kw">readonly</span> ok: <span class="vael-tok-kw">false</span>; <span class="vael-tok-kw">readonly</span> error: E };
+  toJSON(): { <span class="vael-tok-kw">readonly</span> ok: <span class="vael-tok-kw">false</span>; <span class="vael-tok-kw">readonly</span> error: E | <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt; };
 }</code></pre>
 
 Failed `Result` variant wrapping a non-nullish error of type `E`.
@@ -1639,11 +1660,13 @@ await fail(new Error("bad request")).toPromise().catch((err) => {
 #### Fail.toJSON
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span></div>
-<pre class="vael-sig"><code>toJSON(): { <span class="vael-tok-kw">readonly</span> ok: <span class="vael-tok-kw">false</span>; <span class="vael-tok-kw">readonly</span> error: E };</code></pre>
+<pre class="vael-sig"><code>toJSON(): { <span class="vael-tok-kw">readonly</span> ok: <span class="vael-tok-kw">false</span>; <span class="vael-tok-kw">readonly</span> error: E | <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt; };</code></pre>
 
-Serialize this `Fail` as `{ ok: false, error }`.
+Serialize this `Fail` as `{ ok: false, error }`. `Error` payloads are
+serialized through their `toJSON()` or `formatError()` so the message is
+preserved in structured logs.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> ok: <span class="vael-tok-kw">false</span>; <span class="vael-tok-kw">readonly</span> error: E }</code> — Plain JSON representation.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> ok: <span class="vael-tok-kw">false</span>; <span class="vael-tok-kw">readonly</span> error: E | <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt; }</code> — Plain JSON representation.</div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -1686,7 +1709,7 @@ inside `gen()`.
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> StepHelper {
   &lt;Input <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#result">Result</a>&lt;<span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>&gt; | import(<span class="vael-tok-str">&quot;vael:error&quot;</span>).TaggedErrorInstance&gt;(
       input: Input,
-    ): Generator&lt;
+    ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;
       <a class="vael-type-link" href="#genyield">GenYield</a>&lt;
         | (Input <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#result">Result</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">infer</span> E&gt; ? E : <span class="vael-tok-kw">never</span>)
         | (Input <span class="vael-tok-kw">extends</span> import(<span class="vael-tok-str">&quot;vael:error&quot;</span>).TaggedErrorInstance ? Input : <span class="vael-tok-kw">never</span>)
@@ -1694,7 +1717,7 @@ inside `gen()`.
       Input <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#result">Result</a>&lt;<span class="vael-tok-kw">infer</span> T, <span class="vael-tok-kw">unknown</span>&gt; ? T : <span class="vael-tok-kw">never</span>,
       <span class="vael-tok-kw">unknown</span>
     &gt;;
-  &lt;T, E&gt;(promise: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T, E&gt;&gt;): AsyncGenerator&lt;<a class="vael-type-link" href="#genyield">GenYield</a>&lt;E&gt;, T, <span class="vael-tok-kw">unknown</span>&gt;;
+  &lt;T, E&gt;(promise: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T, E&gt;&gt;): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">AsyncIterable</a>&lt;<a class="vael-type-link" href="#genyield">GenYield</a>&lt;E&gt;, T, <span class="vael-tok-kw">unknown</span>&gt;;
 }</code></pre>
 
 Callable `$` adapter passed to `gen()` bodies (and exported as `step`).
@@ -1704,7 +1727,7 @@ Supports `Result`, branded `TaggedErrorInstance`, and `PromiseLike<Result>`.
 <div class="vael-api-sublabel">Call Signature</div>
 <pre class="vael-sig"><code>&lt;Input <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#result">Result</a>&lt;<span class="vael-tok-kw">any</span>, <span class="vael-tok-kw">any</span>&gt; | import(<span class="vael-tok-str">&quot;vael:error&quot;</span>).TaggedErrorInstance&gt;(
   input: Input,
-): Generator&lt;
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;
   <a class="vael-type-link" href="#genyield">GenYield</a>&lt;
     | (Input <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#result">Result</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">infer</span> E&gt; ? E : <span class="vael-tok-kw">never</span>)
     | (Input <span class="vael-tok-kw">extends</span> import(<span class="vael-tok-str">&quot;vael:error&quot;</span>).TaggedErrorInstance ? Input : <span class="vael-tok-kw">never</span>)
@@ -1718,7 +1741,7 @@ Unwrap a synchronous `Result` or short-circuit directly with a branded
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>input</code></td><td><code class="vael-type-inline">Input</code></td><td><code>Result</code> value to unwrap or <code>TaggedErrorInstance</code> to fail with.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">Generator&lt;
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">Iterable</a>&lt;
       <a class="vael-type-link" href="#genyield">GenYield</a>&lt;
         | (Input <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#result">Result</a>&lt;<span class="vael-tok-kw">unknown</span>, <span class="vael-tok-kw">infer</span> E&gt; ? E : <span class="vael-tok-kw">never</span>)
         | (Input <span class="vael-tok-kw">extends</span> import(<span class="vael-tok-str">&quot;vael:error&quot;</span>).TaggedErrorInstance ? Input : <span class="vael-tok-kw">never</span>)
@@ -1760,15 +1783,15 @@ console.log(res.valueOr(0)); // 42
 ```
 
 <div class="vael-api-sublabel">Call Signature</div>
-<pre class="vael-sig"><code>&lt;T, E&gt;(promise: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T, E&gt;&gt;): AsyncGenerator&lt;<a class="vael-type-link" href="#genyield">GenYield</a>&lt;E&gt;, T, <span class="vael-tok-kw">unknown</span>&gt;;</code></pre>
+<pre class="vael-sig"><code>&lt;T, E&gt;(promise: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T, E&gt;&gt;): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">AsyncIterable</a>&lt;<a class="vael-type-link" href="#genyield">GenYield</a>&lt;E&gt;, T, <span class="vael-tok-kw">unknown</span>&gt;;</code></pre>
 
 Await and unwrap a `PromiseLike<Result>`, short-circuiting on `Fail`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>promise</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T, E&gt;&gt;</code></td><td>Promise resolving to a <code>Result</code>.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">AsyncGenerator&lt;<a class="vael-type-link" href="#genyield">GenYield</a>&lt;E&gt;, T, <span class="vael-tok-kw">unknown</span>&gt;</code> — Async generator yielding <code>GenYield&lt;E&gt;</code> on failure or returning <code>T</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols" target="_blank" rel="noopener">AsyncIterable</a>&lt;<a class="vael-type-link" href="#genyield">GenYield</a>&lt;E&gt;, T, <span class="vael-tok-kw">unknown</span>&gt;</code> — Async iterable yielding <code>GenYield&lt;E&gt;</code> on failure or returning <code>T</code>. Single-use and forward-only; not a full <code>AsyncGenerator</code> with <code>return()</code>/<code>throw()</code>.</div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Panic</code> — when the promise rejects or resolves to a non-<code>Result</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>Panic</code> — when the promise rejects or resolves to a non-<code>Result</code>, or when stepped from a synchronous <code>gen(function* ...)</code> body.</li></ul></div>
 
 ## Type Aliases
 
@@ -1789,6 +1812,19 @@ Discriminated union representing either success (`Ok<T, E>`) or failure
 (`Fail<T, E>`).
 
 Never implements `.then`, so `await` leaves `Result` values intact.
+
+### ResultTaskSignal
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> ResultTaskSignal = import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).AbortSignalLike &amp; {
+  <span class="vael-tok-kw">readonly</span> reason: <span class="vael-tok-kw">unknown</span>;
+  onCancel(listener: (reason: <span class="vael-tok-kw">unknown</span>) =&gt; <span class="vael-tok-kw">void</span>): () =&gt; <span class="vael-tok-kw">void</span>;
+  throwIfAborted(): <span class="vael-tok-kw">void</span>;
+};</code></pre>
+
+Structural cancellation signal handed to lazy tasks in `all`,
+`allSettled`, and `partition`. It is not an `instanceof CancellationSignal`;
+use its `AbortSignalLike`, `onCancel`, and `throwIfAborted` members.
 
 ### AllOkTuple
 
@@ -1812,7 +1848,7 @@ Union of error types extracted from a tuple of `Result` values.
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.5</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> AsyncResultTaskFn&lt;T, E&gt; = (
-  signal: import(<span class="vael-tok-str">&quot;vael:concurrency&quot;</span>).CancellationSignal,
+  signal: <a class="vael-type-link" href="#resulttasksignal">ResultTaskSignal</a>,
 ) =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">PromiseLike</a>&lt;<a class="vael-type-link" href="#result">Result</a>&lt;T, E&gt;&gt; | <a class="vael-type-link" href="#result">Result</a>&lt;T, E&gt;;</code></pre>
 
 Lazy async task function accepted by `all`, `allSettled`, and `partition`.
