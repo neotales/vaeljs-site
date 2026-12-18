@@ -39,7 +39,7 @@ for (const modName of [
   "vael:concurrency",
   "vael:resilience",
   "vael:resilience/http",
-  "vael:env",
+  "vael:os/env",
   "vael:dotenv",
   "vael:win32/pe",
   "vael:darwin/plist",
@@ -635,7 +635,7 @@ assert.ok(rMatches.some((m) => m.moduleSpec === "vael:html" && m.memberName === 
 const bMatches = filterDocsIndex(docsIndex, "blake3");
 assert.ok(bMatches.some((m) => m.moduleSpec === "vael:crypto" && m.symbolName === "blake3"));
 const envErrMatches = filterDocsIndex(docsIndex, "VAEL_ENV");
-assert.ok(envErrMatches.some((m) => m.moduleSpec === "vael:env"));
+assert.ok(envErrMatches.some((m) => m.moduleSpec === "vael:os/env"));
 const globalMatches = filterDocsIndex(docsIndex, "getBuiltInModule");
 assert.ok(globalMatches.some((m) => m.moduleSpec === "globals" && m.memberName === "getBuiltInModule"));
 

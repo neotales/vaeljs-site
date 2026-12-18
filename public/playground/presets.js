@@ -8,12 +8,13 @@ export const PRESETS = [
     files: {
       "/main.ts": `import * as ansi from "vael:ansi";
 import { inspect, sprintf } from "vael:fmt";
+import { printf } from "vael:fmt/printf";
 import { format as formatBytes } from "vael:fmt/bytes";
 import { format as formatDuration } from "vael:fmt/duration";
 import { formatBanner } from "./greet.ts";
 
-console.log(formatBanner({ target: "wasm32-unknown-unknown", version: "vael-lite" }));
-console.log(ansi.rgb24(182, 147, 247, "TypeScript stripped & executed 100% client-side!"));
+printf("%s\\n", formatBanner({ target: "wasm32-unknown-unknown", version: "vael-lite" }));
+printf("%s\\n", ansi.rgb24(182, 147, 247, "TypeScript stripped & executed 100% client-side!"));
 console.log(sprintf("Bundle size: %s (%s)", formatBytes(1_737_869), formatBytes(1_737_869, { binary: true })));
 console.log(sprintf("Cold start:  %s", formatDuration(42, { ignoreZero: true })));
 console.log("Inspect:", inspect({ engine: "QuickJS-NG", sandbox: "WebWorker", modules: 35 }));
@@ -159,7 +160,7 @@ console.log("Contents:\\n" + readTextFileSync(notePath));
   {
     id: "testing",
     label: "5. Testing (vael:test + vael:assert)",
-    description: "Run an interactive vael:test suite with strictEquals, equals, throws, and async assertions.",
+    description: "Run an interactive vael:test suite with strictEquals, equals, throws, and Unicode case-folding assertions.",
     entry: "/main.test.ts",
     mode: "test",
     files: {
@@ -184,9 +185,8 @@ test("throws catches invalid JSON parse", () => {
   assert.throws(() => JSON.parse("{bad"), SyntaxError);
 });
 
-test("async test resolves Unicode case-folding", async () => {
-  const matched = await Promise.resolve(equalFold("Kelvin", "\\u212aelvin"));
-  assert.strictEquals(matched, true);
+test("Unicode case-folding resolves Kelvin sign", () => {
+  assert.strictEquals(equalFold("Kelvin", "\\u212aelvin"), true);
 });
 `,
     },
@@ -330,15 +330,15 @@ try {
   },
   {
     id: "env-dotenv-html",
-    label: "8. Env, Dotenv & HTML (vael:env + vael:dotenv + vael:html)",
-    description: "Compile-time vael:os constants, /.env parsing and expansion via vael:dotenv, isolated vael:env store, and vael:html DOM querying and URL resolution.",
+    label: "8. Env, Dotenv & HTML (vael:os/env + vael:dotenv + vael:html)",
+    description: "Compile-time vael:os constants, /.env parsing and expansion via vael:dotenv, isolated vael:os/env store, and vael:html DOM querying and URL resolution.",
     entry: "/main.ts",
     mode: "run",
     files: {
       "/main.ts": `import { readTextFileSync } from "vael:fs";
 import { arch, DARWIN, DIR_SEP, LINUX, PATH_SEP, platform, WINDOWS } from "vael:os";
 import { expand as expandDotenv, parse as parseDotenv } from "vael:dotenv";
-import { expand as expandEnv, get as getEnv, set as setEnv } from "vael:env";
+import { expand as expandEnv, get as getEnv, set as setEnv } from "vael:os/env";
 import { parse as parseHtml } from "vael:html";
 
 console.log(
