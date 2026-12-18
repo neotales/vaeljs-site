@@ -32,7 +32,7 @@ timeEnd("work");
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (18)</div>
+<div class="vael-api-toc-cat">Functions (24)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#assert"><div class="vael-api-toc-name"><code>assert</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Write an assertion failure message to stderr when <code>value</code> is falsy.</div></a>
 <a class="vael-api-toc-item" href="#clear"><div class="vael-api-toc-name"><code>clear</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Clear console output when connected to a TTY.</div></a>
@@ -52,6 +52,12 @@ timeEnd("work");
 <a class="vael-api-toc-item" href="#timelog"><div class="vael-api-toc-name"><code>timeLog</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Log current elapsed time for active timer <code>label</code> along with <code>data</code>.</div></a>
 <a class="vael-api-toc-item" href="#trace"><div class="vael-api-toc-name"><code>trace</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Write <code>&quot;Trace: ...&quot;</code> and the current stack trace to stderr.</div></a>
 <a class="vael-api-toc-item" href="#warn"><div class="vael-api-toc-name"><code>warn</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Format and write warning output to stderr.</div></a>
+<a class="vael-api-toc-item" href="#context"><div class="vael-api-toc-name"><code>context</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Create a contextual console sharing the global console's streams.</div></a>
+<a class="vael-api-toc-item" href="#createtask"><div class="vael-api-toc-name"><code>createTask</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Create a task whose <code>run</code> invokes a callback synchronously.</div></a>
+<a class="vael-api-toc-item" href="#dirxml"><div class="vael-api-toc-name"><code>dirxml</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Alias of <code>log()</code>, writing formatted arguments to <code>stdout</code>.</div></a>
+<a class="vael-api-toc-item" href="#profile"><div class="vael-api-toc-name"><code>profile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Start a CPU profile (no-op without an inspector attached).</div></a>
+<a class="vael-api-toc-item" href="#profileend"><div class="vael-api-toc-name"><code>profileEnd</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Stop a CPU profile (no-op without an inspector attached).</div></a>
+<a class="vael-api-toc-item" href="#timestamp"><div class="vael-api-toc-name"><code>timeStamp</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Record a timestamp mark (no-op without an inspector attached).</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Classes (1)</div>
@@ -59,11 +65,17 @@ timeEnd("work");
 <a class="vael-api-toc-item" href="#console"><div class="vael-api-toc-name"><code>Console</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Configurable <code>Console</code> logger writing formatted output to <code>stdout</code> and <code>stderr</code> streams.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (3)</div>
+<div class="vael-api-toc-cat">Interfaces (4)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#consolewritablestream"><div class="vael-api-toc-name"><code>ConsoleWritableStream</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Minimal writable stream interface accepted by <code>new Console(stdout, stderr)</code>.</div></a>
 <a class="vael-api-toc-item" href="#consoleinspectoptions"><div class="vael-api-toc-name"><code>ConsoleInspectOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Formatting options accepted by <code>dir()</code> and <code>new Console({ inspectOptions })</code>.</div></a>
 <a class="vael-api-toc-item" href="#consoleconstructoroptions"><div class="vael-api-toc-name"><code>ConsoleConstructorOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Configuration object accepted by <code>new Console(options)</code>.</div></a>
+<a class="vael-api-toc-item" href="#consoletask"><div class="vael-api-toc-name"><code>ConsoleTask</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Task object returned by createTask.</div></a>
+</div></div>
+<div class="vael-api-toc-group">
+<div class="vael-api-toc-cat">Type Aliases (1)</div>
+<div class="vael-api-toc-grid">
+<a class="vael-api-toc-item" href="#consolecontext"><div class="vael-api-toc-name"><code>ConsoleContext</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Contextual console returned by context.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
@@ -77,11 +89,11 @@ timeEnd("work");
 ### assert
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> assert(value: <span class="vael-tok-kw">unknown</span>, message?: <span class="vael-tok-kw">string</span>, ...optionalParams: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> assert(value: <span class="vael-tok-kw">unknown</span>, message?: <span class="vael-tok-kw">unknown</span>, ...optionalParams: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Write an assertion failure message to stderr when `value` is falsy.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...optionalParams</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...optionalParams</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -423,6 +435,122 @@ import { warn } from "node:console";
 warn("low disk space");
 ```
 
+### context
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> context(label?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#consolecontext">ConsoleContext</a>;</code></pre>
+
+Create a contextual console sharing the global console's streams.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>label</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional context label.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#consolecontext">ConsoleContext</a></code> — Contextual console object.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { context } from "node:console";
+
+const ctx = context("request");
+ctx.log("handled");
+```
+
+### createTask
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> createTask(name?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#consoletask">ConsoleTask</a>;</code></pre>
+
+Create a task whose `run` invokes a callback synchronously.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Task name.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#consoletask">ConsoleTask</a></code> — Task object with a <code>run(callback)</code> method.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createTask } from "node:console";
+
+const task = createTask("work");
+console.log(task.run(() => 42)); // 42
+```
+
+### dirxml
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> dirxml(message?: <span class="vael-tok-kw">unknown</span>, ...optionalParams: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Alias of `log()`, writing formatted arguments to `stdout`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...optionalParams</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { dirxml } from "node:console";
+
+dirxml("value", { a: 1 });
+```
+
+### profile
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> profile(label?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Start a CPU profile (no-op without an inspector attached).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>label</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Profile label.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { profile } from "node:console";
+
+profile("main");
+```
+
+### profileEnd
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> profileEnd(label?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Stop a CPU profile (no-op without an inspector attached).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>label</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Profile label.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { profileEnd } from "node:console";
+
+profileEnd("main");
+```
+
+### timeStamp
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> timeStamp(label?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Record a timestamp mark (no-op without an inspector attached).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>label</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Timestamp label.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { timeStamp } from "node:console";
+
+timeStamp("checkpoint");
+```
+
 ## Classes
 
 ### Console
@@ -435,12 +563,13 @@ warn("low disk space");
       ignoreErrors?: <span class="vael-tok-kw">boolean</span>,
     );
   <span class="vael-tok-kw">constructor</span>(options: <a class="vael-type-link" href="#consoleconstructoroptions">ConsoleConstructorOptions</a>);
-  assert(value: <span class="vael-tok-kw">unknown</span>, message?: <span class="vael-tok-kw">string</span>, ...optionalParams: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;
+  assert(value: <span class="vael-tok-kw">unknown</span>, message?: <span class="vael-tok-kw">unknown</span>, ...optionalParams: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;
   clear(): <span class="vael-tok-kw">void</span>;
   count(label?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;
   countReset(label?: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">void</span>;
   debug(message?: <span class="vael-tok-kw">unknown</span>, ...optionalParams: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;
   dir(item?: <span class="vael-tok-kw">unknown</span>, options?: <a class="vael-type-link" href="#consoleinspectoptions">ConsoleInspectOptions</a>): <span class="vael-tok-kw">void</span>;
+  dirxml(message?: <span class="vael-tok-kw">unknown</span>, ...optionalParams: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;
   error(message?: <span class="vael-tok-kw">unknown</span>, ...optionalParams: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;
   group(...label: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;
   groupCollapsed(...label: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;
@@ -498,11 +627,11 @@ logger.info("configured");
 #### Console.assert
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
-<pre class="vael-sig"><code>assert(value: <span class="vael-tok-kw">unknown</span>, message?: <span class="vael-tok-kw">string</span>, ...optionalParams: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code>assert(value: <span class="vael-tok-kw">unknown</span>, message?: <span class="vael-tok-kw">unknown</span>, ...optionalParams: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
 
 Log an assertion failure to `stderr` when `value` is falsy.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...optionalParams</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...optionalParams</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -618,6 +747,27 @@ import process from "node:process";
 
 const logger = new Console(process.stdout);
 logger.dir({ a: { b: 1 } }, { depth: 2 });
+```
+
+#### Console.dirxml
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
+<pre class="vael-sig"><code>dirxml(message?: <span class="vael-tok-kw">unknown</span>, ...optionalParams: <span class="vael-tok-kw">unknown</span>[]): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Alias of `log()`, writing formatted arguments to `stdout`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...optionalParams</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span>[]</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Console } from "node:console";
+import process from "node:process";
+
+const logger = new Console(process.stdout);
+logger.dirxml("value", { a: 1 });
 ```
 
 #### Console.error
@@ -947,13 +1097,62 @@ Formatting options accepted by `dir()` and `new Console({ inspectOptions })`.
   stderr?: <a class="vael-type-link" href="#consolewritablestream">ConsoleWritableStream</a>;
   ignoreErrors?: <span class="vael-tok-kw">boolean</span>;
   colorMode?: <span class="vael-tok-kw">boolean</span> | <span class="vael-tok-str">&quot;auto&quot;</span>;
-  inspectOptions?: <a class="vael-type-link" href="#consoleinspectoptions">ConsoleInspectOptions</a>;
+  inspectOptions?: <a class="vael-type-link" href="#consoleinspectoptions">ConsoleInspectOptions</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map" target="_blank" rel="noopener">Map</a>&lt;<a class="vael-type-link" href="#consolewritablestream">ConsoleWritableStream</a>, <a class="vael-type-link" href="#consoleinspectoptions">ConsoleInspectOptions</a>&gt;;
   groupIndentation?: <span class="vael-tok-kw">number</span>;
 }</code></pre>
 
 Configuration object accepted by `new Console(options)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>stdout</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#consolewritablestream">ConsoleWritableStream</a></code></td><td>Destination stream for <code>log</code>, <code>info</code>, <code>debug</code>, <code>dir</code>, <code>table</code>, and <code>count</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>stderr</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#consolewritablestream">ConsoleWritableStream</a></code></td><td>Destination stream for <code>warn</code>, <code>error</code>, <code>trace</code>, and <code>assert</code> failures (defaults to <code>stdout</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>ignoreErrors</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Suppress stream write errors when writing to <code>stdout</code> or <code>stderr</code> (default <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>colorMode</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span> | <span class="vael-tok-str">&quot;auto&quot;</span></code></td><td>ANSI color mode (<code>true</code>, <code>false</code>, or <code>&quot;auto&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>inspectOptions</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#consoleinspectoptions">ConsoleInspectOptions</a></code></td><td>Default inspection options applied to object arguments.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>groupIndentation</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of spaces per <code>group()</code> indentation level (default <code>2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>stdout</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#consolewritablestream">ConsoleWritableStream</a></code></td><td>Destination stream for <code>log</code>, <code>info</code>, <code>debug</code>, <code>dir</code>, <code>table</code>, and <code>count</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>stderr</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#consolewritablestream">ConsoleWritableStream</a></code></td><td>Destination stream for <code>warn</code>, <code>error</code>, <code>trace</code>, and <code>assert</code> failures (defaults to <code>stdout</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>ignoreErrors</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Suppress stream write errors when writing to <code>stdout</code> or <code>stderr</code> (default <code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>colorMode</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span> | <span class="vael-tok-str">&quot;auto&quot;</span></code></td><td>ANSI color mode (<code>true</code>, <code>false</code>, or <code>&quot;auto&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>inspectOptions</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#consoleinspectoptions">ConsoleInspectOptions</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map" target="_blank" rel="noopener">Map</a>&lt;<a class="vael-type-link" href="#consolewritablestream">ConsoleWritableStream</a>, <a class="vael-type-link" href="#consoleinspectoptions">ConsoleInspectOptions</a>&gt;</code></td><td>Default inspection options applied to object arguments, or a per-stream map.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>groupIndentation</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of spaces per <code>group()</code> indentation level (default <code>2</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+
+### ConsoleTask
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ConsoleTask {
+  run&lt;TArgs <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">any</span>[], TResult&gt;(callback: (...args: TArgs) =&gt; TResult, ...args: TArgs): TResult;
+}</code></pre>
+
+Task object returned by createTask.
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### ConsoleTask.run
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span></div>
+<pre class="vael-sig"><code>run&lt;TArgs <span class="vael-tok-kw">extends</span> <span class="vael-tok-kw">any</span>[], TResult&gt;(callback: (...args: TArgs) =&gt; TResult, ...args: TArgs): TResult;</code></pre>
+
+Run `callback` with `args`, returning its result.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>callback</code></td><td><code class="vael-type-inline">(...args: TArgs) =&gt; TResult</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>...args</code></td><td><code class="vael-type-inline">TArgs</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">TResult</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { createTask } from "node:console";
+
+const task = createTask("work");
+console.log(task.run(() => 42)); // 42
+```
+
+## Type Aliases
+
+### ConsoleContext
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> ConsoleContext = <a class="vael-type-link" href="#console">Console</a> &amp; {
+  <span class="vael-tok-cmt">/** Alias of `dirxml` exposed on contextual consoles. @since Unreleased */</span>
+  dirXml: <a class="vael-type-link" href="#console">Console</a>[<span class="vael-tok-str">&quot;dirxml&quot;</span>];
+  <span class="vael-tok-cmt">/** Start a CPU profile (no-op without an inspector). @since Unreleased */</span>
+  profile: (label?: <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">void</span>;
+  <span class="vael-tok-cmt">/** Stop a CPU profile (no-op without an inspector). @since Unreleased */</span>
+  profileEnd: (label?: <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">void</span>;
+  <span class="vael-tok-cmt">/** Stamp a timing mark (no-op without an inspector). @since Unreleased */</span>
+  timeStamp: (label?: <span class="vael-tok-kw">string</span>) =&gt; <span class="vael-tok-kw">void</span>;
+};</code></pre>
+
+Contextual console returned by context.
 
 ## Default Export
 
@@ -999,6 +1198,18 @@ Configuration object accepted by `new Console(options)`.
   trace: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#trace">trace</a>;
   <span class="vael-tok-cmt">/** Write warning output. @since 0.0.0-alpha.2 */</span>
   warn: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#warn">warn</a>;
+  <span class="vael-tok-cmt">/** Create a contextual console. @since Unreleased */</span>
+  context: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#context">context</a>;
+  <span class="vael-tok-cmt">/** Create a task object. @since Unreleased */</span>
+  createTask: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#createtask">createTask</a>;
+  <span class="vael-tok-cmt">/** Alias of `log()`. @since Unreleased */</span>
+  dirxml: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#dirxml">dirxml</a>;
+  <span class="vael-tok-cmt">/** Start a CPU profile. @since Unreleased */</span>
+  profile: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#profile">profile</a>;
+  <span class="vael-tok-cmt">/** Stop a CPU profile. @since Unreleased */</span>
+  profileEnd: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#profileend">profileEnd</a>;
+  <span class="vael-tok-cmt">/** Record a timestamp mark. @since Unreleased */</span>
+  timeStamp: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#timestamp">timeStamp</a>;
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
 

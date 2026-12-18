@@ -8,6 +8,11 @@ Node-compatible stream consumption utilities (`node:stream/consumers`).
 Available in both `vjs` and `vjs-lite` runtimes. Enabled by default unless
 `--no-node-compat` is passed.
 
+Policy divergence from Node: consumption is bounded to guard memory. Each
+helper rejects with `ERR_OUT_OF_RANGE` when the collected output exceeds
+64 MiB or the stream yields more than 65,536 chunks. `blob()` applies the
+same 64 MiB byte budget.
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "node:stream/consumers"</code></span>
@@ -198,11 +203,13 @@ console.log(out); // "hello world"
   bytes(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
   text(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">string</span>&gt;;
   slice(start?: <span class="vael-tok-kw">number</span>, end?: <span class="vael-tok-kw">number</span>, contentType?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#bloblike">BlobLike</a>;
+  stream(): <span class="vael-tok-kw">unknown</span>;
+  <span class="vael-tok-kw">readonly</span> [Symbol.toStringTag]: <span class="vael-tok-kw">string</span>;
 }</code></pre>
 
 Minimal `Blob` structural interface returned by `blob()`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>size</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Total size of the blob in bytes.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>type</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>MIME media type string (empty string if unspecified).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>size</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Total size of the blob in bytes.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>type</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>MIME media type string (empty string if unspecified).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>[Symbol.toStringTag]</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Brand string for <code>Object.prototype.toString.call(blob)</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -283,6 +290,25 @@ import { blob } from "node:stream/consumers";
 
 const b = await blob(Readable.from(["abcdef"]));
 console.log(await b.slice(0, 3).text()); // "abc"
+```
+
+#### BlobLike.stream
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>stream(): <span class="vael-tok-kw">unknown</span>;</code></pre>
+
+Stream blob contents as byte chunks.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Readable } from "node:stream";
+import { blob } from "node:stream/consumers";
+
+const b = await blob(Readable.from(["hello"]));
+console.log(typeof b.stream().getReader);
 ```
 
 ## Type Aliases

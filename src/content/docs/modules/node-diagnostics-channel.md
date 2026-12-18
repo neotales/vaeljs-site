@@ -32,26 +32,29 @@ channel("app:events").publish({ ok: true });
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (5)</div>
+<div class="vael-api-toc-cat">Functions (6)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#channel"><div class="vael-api-toc-name"><code>channel</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Look up or create the shared <code>Channel</code> registered under <code>name</code>.</div></a>
-<a class="vael-api-toc-item" href="#hassubscribers"><div class="vael-api-toc-name"><code>hasSubscribers</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if the named channel currently has any subscribers.</div></a>
+<a class="vael-api-toc-item" href="#hassubscribers"><div class="vael-api-toc-name"><code>hasSubscribers</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if the named channel is active (has at least one subscriber or bound store).</div></a>
 <a class="vael-api-toc-item" href="#subscribe"><div class="vael-api-toc-name"><code>subscribe</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Subscribe <code>onMessage</code> to the channel named <code>name</code>.</div></a>
 <a class="vael-api-toc-item" href="#unsubscribe"><div class="vael-api-toc-name"><code>unsubscribe</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Unsubscribe <code>onMessage</code> from the channel named <code>name</code>.</div></a>
+<a class="vael-api-toc-item" href="#boundedchannel"><div class="vael-api-toc-name"><code>boundedChannel</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></span></div><div class="vael-api-toc-desc">Create a <code>BoundedChannel</code> from a name or <code>{ start, end }</code> channels.</div></a>
 <a class="vael-api-toc-item" href="#tracingchannel"><div class="vael-api-toc-name"><code>tracingChannel</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create or retrieve a <code>TracingChannel</code> for <code>nameOrChannels</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Classes (2)</div>
+<div class="vael-api-toc-cat">Classes (3)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#channel-1"><div class="vael-api-toc-name"><code>Channel</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Named diagnostic channel supporting zero-overhead subscriber checks and synchronous message publishing.</div></a>
 <a class="vael-api-toc-item" href="#tracingchannel-1"><div class="vael-api-toc-name"><code>TracingChannel</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Coordinated set of five diagnostic channels (<code>start</code>, <code>end</code>, <code>asyncStart</code>, <code>asyncEnd</code>, <code>error</code>) for tracing synchronous, promise, and cal...</div></a>
+<a class="vael-api-toc-item" href="#boundedchannel-1"><div class="vael-api-toc-name"><code>BoundedChannel</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></span></div><div class="vael-api-toc-desc">Start/end pair channel with a disposable scope (<code>boundedChannel()</code>).</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (3)</div>
+<div class="vael-api-toc-cat">Interfaces (4)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#channelstore"><div class="vael-api-toc-name"><code>ChannelStore</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Store-binding interface compatible with <code>AsyncLocalStorage</code>.</div></a>
 <a class="vael-api-toc-item" href="#tracingchannelcollection"><div class="vael-api-toc-name"><code>TracingChannelCollection</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Collection of five lifecycle channels backing a <code>TracingChannel</code>.</div></a>
 <a class="vael-api-toc-item" href="#tracingchannelsubscribers"><div class="vael-api-toc-name"><code>TracingChannelSubscribers</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Subscriber callbacks accepted by <code>TracingChannel.subscribe()</code> and <code>TracingChannel.unsubscribe()</code>.</div></a>
+<a class="vael-api-toc-item" href="#boundedchannelscope"><div class="vael-api-toc-name"><code>BoundedChannelScope</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></span></div><div class="vael-api-toc-desc">Disposable scope returned by <code>BoundedChannel.withScope()</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Type Aliases (1)</div>
@@ -92,11 +95,11 @@ ch.publish({ key: "user:1" });
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> hasSubscribers(name: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
 
-Return `true` if the named channel currently has any subscribers.
+Return `true` if the named channel is active (has at least one subscriber or bound store).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td>Channel name or symbol.</td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if subscribers exist, otherwise <code>false</code>.</div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if the channel is active, otherwise <code>false</code>.</div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -150,6 +153,28 @@ subscribe("cache:hit", onHit);
 unsubscribe("cache:hit", onHit);
 ```
 
+### boundedChannel
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> boundedChannel&lt;ContextType = <span class="vael-tok-kw">unknown</span>&gt;(
+  nameOrChannels: <span class="vael-tok-kw">string</span> | { start: <a class="vael-type-link" href="#channel-1">Channel</a>; end: <a class="vael-type-link" href="#channel-1">Channel</a> },
+): <a class="vael-type-link" href="#boundedchannel-1">BoundedChannel</a>&lt;ContextType&gt;;</code></pre>
+
+Create a `BoundedChannel` from a name or `{ start, end }` channels.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>nameOrChannels</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | { start: <a class="vael-type-link" href="#channel-1">Channel</a>; end: <a class="vael-type-link" href="#channel-1">Channel</a> }</code></td><td>Base name or existing start/end channels.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#boundedchannel-1">BoundedChannel</a>&lt;ContextType&gt;</code> — New bounded channel.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { boundedChannel } from "node:diagnostics_channel";
+
+const bc = boundedChannel("app:work");
+console.log(bc.hasSubscribers);
+```
+
 ### tracingChannel
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -182,7 +207,7 @@ tc.subscribe({
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Channel {
-  <span class="vael-tok-kw">readonly</span> name: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span>;
+  name: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span>;
   <span class="vael-tok-kw">readonly</span> hasSubscribers: <span class="vael-tok-kw">boolean</span>;
   <span class="vael-tok-kw">constructor</span>(name: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span>);
   publish(message: <span class="vael-tok-kw">unknown</span>): <span class="vael-tok-kw">void</span>;
@@ -217,7 +242,7 @@ const ch = new Channel("custom:metrics");
 console.log(ch.name, ch.hasSubscribers);
 ```
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td>Canonical name or symbol identifying this channel.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>hasSubscribers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><code>true</code> when one or more subscribers are attached to this channel.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">symbol</span></code></td><td>Canonical name or symbol identifying this channel.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>hasSubscribers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><code>true</code> when the channel is active: it has at least one subscriber or at least one bound store.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -398,6 +423,10 @@ console.log(id); // 7
 Coordinated set of five diagnostic channels (`start`, `end`, `asyncStart`,
 `asyncEnd`, `error`) for tracing synchronous, promise, and callback calls.
 
+Note: VaelJS also exports this class as a named export (a documented
+extension); Node v26 does not, so portable code should prefer the
+`tracingChannel()` factory, which returns instances of this class.
+
 <div class="vael-api-sublabel">Constructor</div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(nameOrChannels: <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#tracingchannelcollection">TracingChannelCollection</a>);</code></pre>
 
@@ -426,7 +455,7 @@ const tc = new TracingChannel({
 });
 ```
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#channel-1">Channel</a></code></td><td>Channel published when a traced call starts.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#channel-1">Channel</a></code></td><td>Channel published when a traced call's synchronous frame ends.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>asyncStart</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#channel-1">Channel</a></code></td><td>Channel published when a traced async continuation begins.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>asyncEnd</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#channel-1">Channel</a></code></td><td>Channel published when a traced async continuation ends.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>error</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#channel-1">Channel</a></code></td><td>Channel published when a traced call throws or rejects.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>hasSubscribers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><code>true</code> if any of the five constituent channels has subscribers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#channel-1">Channel</a></code></td><td>Channel published when a traced call starts.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#channel-1">Channel</a></code></td><td>Channel published when a traced call's synchronous frame ends.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>asyncStart</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#channel-1">Channel</a></code></td><td>Channel published when a traced async continuation begins.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>asyncEnd</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#channel-1">Channel</a></code></td><td>Channel published when a traced async continuation ends.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>error</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#channel-1">Channel</a></code></td><td>Channel published when a traced call throws or rejects.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>hasSubscribers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><code>true</code> if any constituent channel is active (has subscribers or bound stores).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -565,6 +594,157 @@ tc.traceCallback(
 );
 ```
 
+### BoundedChannel
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> BoundedChannel&lt;ContextType = <span class="vael-tok-kw">unknown</span>&gt; {
+  <span class="vael-tok-kw">readonly</span> start: <a class="vael-type-link" href="#channel-1">Channel</a>;
+  <span class="vael-tok-kw">readonly</span> end: <a class="vael-type-link" href="#channel-1">Channel</a>;
+  <span class="vael-tok-kw">readonly</span> hasSubscribers: <span class="vael-tok-kw">boolean</span>;
+  <span class="vael-tok-kw">constructor</span>(nameOrChannels: <span class="vael-tok-kw">string</span> | { start: <a class="vael-type-link" href="#channel-1">Channel</a>; end: <a class="vael-type-link" href="#channel-1">Channel</a> });
+  subscribe(subscription: {
+      start?: (context: ContextType) =&gt; <span class="vael-tok-kw">void</span>;
+      end?: (context: ContextType) =&gt; <span class="vael-tok-kw">void</span>;
+    }): <span class="vael-tok-kw">void</span>;
+  unsubscribe(subscription: {
+      start?: (context: ContextType) =&gt; <span class="vael-tok-kw">void</span>;
+      end?: (context: ContextType) =&gt; <span class="vael-tok-kw">void</span>;
+    }): <span class="vael-tok-kw">boolean</span>;
+  withScope(context?: ContextType): <a class="vael-type-link" href="#boundedchannelscope">BoundedChannelScope</a>;
+  run&lt;R&gt;(context: ContextType, fn: (...args: <span class="vael-tok-kw">any</span>[]) =&gt; R, thisArg?: <span class="vael-tok-kw">unknown</span>, ...args: <span class="vael-tok-kw">any</span>[]): R;
+}</code></pre>
+
+Start/end pair channel with a disposable scope (`boundedChannel()`).
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { boundedChannel } from "node:diagnostics_channel";
+
+const bc = boundedChannel("http:request");
+const scope = bc.withScope();
+scope[Symbol.dispose]();
+```
+
+<div class="vael-api-sublabel">Constructor</div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(nameOrChannels: <span class="vael-tok-kw">string</span> | { start: <a class="vael-type-link" href="#channel-1">Channel</a>; end: <a class="vael-type-link" href="#channel-1">Channel</a> });</code></pre>
+
+Construct a `BoundedChannel` from a name or `{ start, end }` channels.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>nameOrChannels</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | { start: <a class="vael-type-link" href="#channel-1">Channel</a>; end: <a class="vael-type-link" href="#channel-1">Channel</a> }</code></td><td>Base name or existing start/end channels.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { BoundedChannel } from "node:diagnostics_channel";
+
+const bc = new BoundedChannel("app:work");
+console.log(bc.start.name);
+```
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#channel-1">Channel</a></code></td><td>Channel published when a bounded scope starts.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#channel-1">Channel</a></code></td><td>Channel published when a bounded scope ends.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr><tr><td><code>hasSubscribers</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><code>true</code> when either constituent channel is active.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### BoundedChannel.subscribe
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>subscribe(subscription: {
+  start?: (context: ContextType) =&gt; <span class="vael-tok-kw">void</span>;
+  end?: (context: ContextType) =&gt; <span class="vael-tok-kw">void</span>;
+}): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Subscribe `start`/`end` handlers to this bounded channel.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>subscription</code></td><td><code class="vael-type-inline">{
+      start?: (context: ContextType) =&gt; <span class="vael-tok-kw">void</span>;
+      end?: (context: ContextType) =&gt; <span class="vael-tok-kw">void</span>;
+    }</code></td><td>Handlers to attach.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { boundedChannel } from "node:diagnostics_channel";
+
+const bc = boundedChannel("app:work");
+bc.subscribe({
+  start: () => console.log("start"),
+  end: () => console.log("end"),
+});
+```
+
+#### BoundedChannel.unsubscribe
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>unsubscribe(subscription: {
+  start?: (context: ContextType) =&gt; <span class="vael-tok-kw">void</span>;
+  end?: (context: ContextType) =&gt; <span class="vael-tok-kw">void</span>;
+}): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Remove `start`/`end` handlers from this bounded channel.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>subscription</code></td><td><code class="vael-type-inline">{
+      start?: (context: ContextType) =&gt; <span class="vael-tok-kw">void</span>;
+      end?: (context: ContextType) =&gt; <span class="vael-tok-kw">void</span>;
+    }</code></td><td>Handlers to remove.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when every present handler was removed.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { boundedChannel } from "node:diagnostics_channel";
+
+const bc = boundedChannel("app:work");
+const handlers = { start: () => {} };
+bc.subscribe(handlers);
+console.log(bc.unsubscribe(handlers));
+```
+
+#### BoundedChannel.withScope
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>withScope(context?: ContextType): <a class="vael-type-link" href="#boundedchannelscope">BoundedChannelScope</a>;</code></pre>
+
+Publish `start` and return a scope whose disposal publishes `end`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>context</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">ContextType</code></td><td>Optional context object shared with subscribers.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#boundedchannelscope">BoundedChannelScope</a></code> — Disposable scope.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { boundedChannel } from "node:diagnostics_channel";
+
+const bc = boundedChannel("app:work");
+using scope = bc.withScope();
+console.log(typeof scope[Symbol.dispose]);
+```
+
+#### BoundedChannel.run
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>run&lt;R&gt;(context: ContextType, fn: (...args: <span class="vael-tok-kw">any</span>[]) =&gt; R, thisArg?: <span class="vael-tok-kw">unknown</span>, ...args: <span class="vael-tok-kw">any</span>[]): R;</code></pre>
+
+Run `fn` between `start` and `end` publications.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>context</code></td><td><code class="vael-type-inline">ContextType</code></td><td>Context object shared with subscribers.</td></tr><tr><td><code>fn</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; R</code></td><td>Function to run.</td></tr><tr><td><code>thisArg</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><code>this</code> value for <code>fn</code>.</td></tr><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">any</span>[]</code></td><td>Arguments forwarded to <code>fn</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">R</code> — <code>fn</code> result.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { boundedChannel } from "node:diagnostics_channel";
+
+const bc = boundedChannel("app:work");
+const value = bc.run({}, (x: number) => x + 1, null, 41);
+console.log(value); // 42
+```
+
 ## Interfaces
 
 ### ChannelStore
@@ -631,6 +811,35 @@ Subscriber callbacks accepted by `TracingChannel.subscribe()` and
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>start</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(message: ContextType) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Invoked on the <code>start</code> channel.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>end</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(message: ContextType) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Invoked on the <code>end</code> channel.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>asyncStart</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(message: ContextType) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Invoked on the <code>asyncStart</code> channel.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>asyncEnd</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(message: ContextType) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Invoked on the <code>asyncEnd</code> channel.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>error</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">(message: ContextType) =&gt; <span class="vael-tok-kw">void</span></code></td><td>Invoked on the <code>error</code> channel.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
+### BoundedChannelScope
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> BoundedChannelScope {
+  [Symbol.dispose](): <span class="vael-tok-kw">void</span>;
+}</code></pre>
+
+Disposable scope returned by `BoundedChannel.withScope()`.
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### BoundedChannelScope.[Symbol.dispose]
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>[Symbol.dispose](): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Publish the bounded channel's `end` event exactly once.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { boundedChannel } from "node:diagnostics_channel";
+
+const scope = boundedChannel("app:work").withScope();
+scope[Symbol.dispose]();
+```
+
 ## Type Aliases
 
 ### ChannelListener
@@ -660,6 +869,10 @@ Callback invoked whenever a message is published to a `Channel`.
   unsubscribe: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#unsubscribe">unsubscribe</a>;
   <span class="vael-tok-cmt">/** Create a `TracingChannel`. @since 0.0.0-alpha.2 */</span>
   tracingChannel: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#tracingchannel">tracingChannel</a>;
+  <span class="vael-tok-cmt">/** `BoundedChannel` constructor. @since 0.0.0-alpha.23 */</span>
+  BoundedChannel: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#boundedchannel-1">BoundedChannel</a>;
+  <span class="vael-tok-cmt">/** Create a `BoundedChannel`. @since 0.0.0-alpha.23 */</span>
+  boundedChannel: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#boundedchannel">boundedChannel</a>;
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
 

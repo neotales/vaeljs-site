@@ -11,7 +11,21 @@ description: Practical guide to shell-free subprocess execution with Command and
 - **Both `vjs` (V8) and native `vjs-lite` (QuickJS):** Expose the full async, streaming, and sync surface (`exec`, `execSync`, `run`, `runSync`, `spawn`, `ChildProcess`, `which`, `whichSync`, `whichAll`, `whichAllSync`, `lockFile`, `lockFileSync`, `Command`, `cmd`, `PathFinder`, `pathFinder`, `addLogger`, `clearLoggers`, `Output`, `CommandError`, `NotFoundOnPathError`, `FileLock`). On `vjs-lite`, async and streaming calls run via the zero-Tokio `HostReactor`.
 :::
 
-## 1. Argv-Only Execution & Shell-Injection Immunity
+## 1. String command parsing & captured output
+
+A string with no explicit argument array is split quote-aware into argv; VaelJS does not evaluate shell syntax. `Output.lines()` splits stdout into lines:
+
+```ts
+import { exec } from "vael:exec";
+
+// Execute with a string command
+const output2 = await exec("git config --list");
+console.log(output2.lines());
+```
+
+For a literal executable path containing spaces, use an argv array or pass an explicit args array (including `[]`).
+
+## 2. Argv-Only Execution & Shell-Injection Immunity
 
 `vael:exec` **never spawns a shell** (`sh -c` or `cmd.exe /c`). Every program name, argument, working directory, and environment variable is passed directly to the OS process launcher and checked against embedded NUL bytes (`\0`). User-supplied filenames containing `;`, `|`, `$()`, backticks, or spaces are always literal arguments:
 
@@ -59,7 +73,7 @@ const res = await exec(
 console.log(res.validate().text());
 ```
 
-## 2. Streaming `spawn()` & `await using`
+## 3. Streaming `spawn()` & `await using`
 
 For long-running subprocesses where you want to write to `stdin` incrementally, stream `stdout`/`stderr`, or terminate on demand, use `spawn()` (available in both `vjs` and native `vjs-lite`). `ChildProcess` implements `[Symbol.asyncDispose]()` so `await using` automatically sends `SIGTERM` and reaps the child if an early return or exception occurs:
 
@@ -91,7 +105,7 @@ console.log("Exited:", status.code, status.success);
 
 You can also call `child.tryWait()` to poll non-blockingly, `child.kill("SIGKILL")` to terminate immediately, or `await child.waitWithOutput({ timeout: 5_000 })` to close `stdin` and drain both streams concurrently.
 
-## 3. `PathFinder` & `pathFinder` Cross-Platform Exe Registry
+## 4. `PathFinder` & `pathFinder` Cross-Platform Exe Registry
 
 Instead of hardcoding OS-specific executable paths or repeating `whichSync()` fallback chains, register tools in `pathFinder` (the default singleton consulted automatically whenever a `Command` runs) or instantiate your own `new PathFinder()`:
 
@@ -123,7 +137,7 @@ Resolution order for `findExeSync(name)` / `findExe(name)`:
 
 For simple one-off lookups without fallback arrays, use `whichSync("git")` / `whichAllSync("python3")` or async `which` / `whichAll`.
 
-## 4. Audit & Veto Loggers (`addLogger`, `Command.log`)
+## 5. Audit & Veto Loggers (`addLogger`, `Command.log`)
 
 `vael:exec` supports both **global multi-sink loggers** (`addLogger` / `clearLoggers`) and **per-instance hooks** (`Command.log` / `Command.addLogger` / `Command.clearLoggers`). Handlers run right before the subprocess spawns with `(file, args, event)` where `event` is a frozen object `{ file, args, cwd, mode }`.
 
@@ -150,7 +164,7 @@ import { addLogger, cmd, execSync } from "vael:exec";
 
 You can also attach a single per-command hook via `cmd("git").log((file, args) => ...)` or `{ log: ... }` in `CommandOptions`, or multiple disposable per-command hooks via `command.addLogger(...)`.
 
-## 5. OS Advisory File Locks (`lockFile` / `lockFileSync`)
+## 6. OS Advisory File Locks (`lockFile` / `lockFileSync`)
 
 Coordinate concurrent scripts accessing shared state files, caches, or SQLite maintenance tasks with OS advisory locks (`flock` / `LockFileEx`). `lockFile` and `lockFileSync` reject symbolic links to prevent symlink-following lock escapes and return a `FileLock` implementing both `[Symbol.dispose]()` (`using`) and `[Symbol.asyncDispose]()` (`await using`):
 
@@ -174,3 +188,27 @@ withExclusiveLock("./state/deploy.lock", () => {
 Use `nonBlocking: true` (mutually exclusive with `timeout`) when you want immediate failure with `VAEL_EXEC_LOCK_WOULD_BLOCK` instead of waiting.
 
 See the full [`vael:exec` API Reference](/modules/vael-exec/) for every method and error code.
+
+## 7. Script files and language runners
+
+`vael:exec/script` parses `.vrun` pipelines and conditionals and exports `exec`, `execFile`, and `parse`:
+
+```ts
+import { parse, execFile } from "vael:exec/script";
+
+parse('echo "ready"');
+const result = await execFile("./tasks.vrun");
+console.log(result.lines());
+```
+
+Runner subpaths expose a common lazy command builder (`cmd`, `inline`, `file`, `script`) with execution methods such as `output()`/`outputSync()`, `spawn()`, and `toArgs()`. Inline sources are only materialized to temporary files when execution requires it.
+
+```ts
+import { inline } from "vael:exec/node";
+
+const command = inline('console.log("ready")');
+console.log(command.toArgs());
+console.log(command.outputSync().text().trim());
+```
+
+Available subpaths: `sh`, `bash`, `pwsh`, `powershell`, `cmd`, `python`, `uv`, `node`, `deno`, `bun`, `go`, `dotnet`, and `ruby`. Use the corresponding `vael:exec/<runner>` import; runtime executables must be installed separately. See [runner references](/modules/vael-exec-script/).

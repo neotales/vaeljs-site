@@ -32,7 +32,7 @@ const info = JSON.parse(playground_info());
 assert.equal(info.engine, "vael-lite");
 assert.equal(info.target, "wasm32-unknown-unknown");
 assert.equal(Array.isArray(info.modules), true);
-assert.equal(info.modules.length, 35, `Expected 35 modules, got ${info.modules.length}`);
+assert.equal(info.modules.length, 36, `Expected 36 modules, got ${info.modules.length}`);
 for (const modName of [
   "vael:error",
   "vael:results",
@@ -45,6 +45,7 @@ for (const modName of [
   "vael:darwin/plist",
   "vael:html",
   "vael:log",
+  "vael:log/json",
   "vael:metrics",
   "vael:trace",
 ]) {
@@ -378,7 +379,8 @@ assert.ok(fs.existsSync(docsIndexPath), `Missing ${docsIndexPath}`);
 const docsIndexRaw = fs.readFileSync(docsIndexPath, "utf8");
 const docsIndexBytes = Buffer.byteLength(docsIndexRaw, "utf8");
 // Keep the uncompressed index bounded while retaining the alpha.15 filesystem reference and examples.
-assert.ok(docsIndexBytes < 1024 * 1024, `docs-index.json too large: ${docsIndexBytes} bytes`);
+// Cap raised from 1 MiB: the expanded vael:log/vael:trace surface plus vael:log/json pushed the index to ~1.06 MiB.
+assert.ok(docsIndexBytes < 1024 * 1200, `docs-index.json too large: ${docsIndexBytes} bytes`);
 
 const docsIndex = JSON.parse(docsIndexRaw);
 assert.equal(typeof docsIndex, "object");

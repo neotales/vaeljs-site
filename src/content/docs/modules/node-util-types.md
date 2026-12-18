@@ -30,7 +30,7 @@ console.log(isUint8Array(new Uint8Array(4))); // true
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (38)</div>
+<div class="vael-api-toc-cat">Functions (43)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#isanyarraybuffer"><div class="vael-api-toc-name"><code>isAnyArrayBuffer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>value</code> is an <code>ArrayBuffer</code> or <code>SharedArrayBuffer</code>.</div></a>
 <a class="vael-api-toc-item" href="#isargumentsobject"><div class="vael-api-toc-name"><code>isArgumentsObject</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>value</code> is an <code>arguments</code> object.</div></a>
@@ -70,6 +70,11 @@ console.log(isUint8Array(new Uint8Array(4))); // true
 <a class="vael-api-toc-item" href="#isuint32array"><div class="vael-api-toc-name"><code>isUint32Array</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>value</code> is a <code>Uint32Array</code> instance.</div></a>
 <a class="vael-api-toc-item" href="#isweakmap"><div class="vael-api-toc-name"><code>isWeakMap</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>value</code> is a <code>WeakMap</code> instance.</div></a>
 <a class="vael-api-toc-item" href="#isweakset"><div class="vael-api-toc-name"><code>isWeakSet</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>value</code> is a <code>WeakSet</code> instance.</div></a>
+<a class="vael-api-toc-item" href="#isbigintobject"><div class="vael-api-toc-name"><code>isBigIntObject</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>value</code> is a boxed <code>BigInt</code> object.</div></a>
+<a class="vael-api-toc-item" href="#iscryptokey"><div class="vael-api-toc-name"><code>isCryptoKey</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>value</code> is a WebCrypto <code>CryptoKey</code>.</div></a>
+<a class="vael-api-toc-item" href="#isexternal"><div class="vael-api-toc-name"><code>isExternal</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>value</code> is an external (native) object.</div></a>
+<a class="vael-api-toc-item" href="#isfloat16array"><div class="vael-api-toc-name"><code>isFloat16Array</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>value</code> is a <code>Float16Array</code>.</div></a>
+<a class="vael-api-toc-item" href="#iskeyobject"><div class="vael-api-toc-name"><code>isKeyObject</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc">Return <code>true</code> if <code>value</code> is a <code>node:crypto</code> <code>KeyObject</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Default Export (1)</div>
@@ -810,6 +815,101 @@ import { isWeakSet } from "node:util/types";
 console.log(isWeakSet(new WeakSet())); // true
 ```
 
+### isBigIntObject
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isBigIntObject(value: <span class="vael-tok-kw">unknown</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Return `true` if `value` is a boxed `BigInt` object.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a boxed <code>BigInt</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isBigIntObject } from "node:util/types";
+
+console.log(isBigIntObject(Object(1n))); // true
+```
+
+### isCryptoKey
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isCryptoKey(value: <span class="vael-tok-kw">unknown</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Return `true` if `value` is a WebCrypto `CryptoKey`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a <code>CryptoKey</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isCryptoKey } from "node:util/types";
+
+console.log(isCryptoKey({})); // false
+```
+
+### isExternal
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isExternal(value: <span class="vael-tok-kw">unknown</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Return `true` if `value` is an external (native) object.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is external.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isExternal } from "node:util/types";
+
+console.log(isExternal({})); // false
+```
+
+### isFloat16Array
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isFloat16Array(value: <span class="vael-tok-kw">unknown</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Return `true` if `value` is a `Float16Array`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a <code>Float16Array</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isFloat16Array } from "node:util/types";
+
+console.log(isFloat16Array(new Float32Array(1))); // false
+```
+
+### isKeyObject
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> isKeyObject(value: <span class="vael-tok-kw">unknown</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Return `true` if `value` is a `node:crypto` `KeyObject`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td>Value to inspect.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> if <code>value</code> is a <code>KeyObject</code>.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { isKeyObject } from "node:util/types";
+
+console.log(isKeyObject({})); // false
+```
+
 ## Default Export
 
 ### default export
@@ -892,6 +992,16 @@ console.log(isWeakSet(new WeakSet())); // true
   isWeakMap: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#isweakmap">isWeakMap</a>;
   <span class="vael-tok-cmt">/** Check for WeakSet. @since 0.0.0-alpha.2 */</span>
   isWeakSet: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#isweakset">isWeakSet</a>;
+  <span class="vael-tok-cmt">/** Check for boxed BigInt object. @since Unreleased */</span>
+  isBigIntObject: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#isbigintobject">isBigIntObject</a>;
+  <span class="vael-tok-cmt">/** Check for CryptoKey. @since Unreleased */</span>
+  isCryptoKey: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#iscryptokey">isCryptoKey</a>;
+  <span class="vael-tok-cmt">/** Check for external object. @since Unreleased */</span>
+  isExternal: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#isexternal">isExternal</a>;
+  <span class="vael-tok-cmt">/** Check for Float16Array. @since Unreleased */</span>
+  isFloat16Array: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#isfloat16array">isFloat16Array</a>;
+  <span class="vael-tok-cmt">/** Check for KeyObject. @since Unreleased */</span>
+  isKeyObject: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#iskeyobject">isKeyObject</a>;
 };
 <span class="vael-tok-kw">export</span> <span class="vael-tok-kw">default</span> _default;</code></pre>
 

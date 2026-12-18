@@ -34,12 +34,36 @@ await db.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL
 await db.insertInto("users").values({ name: "Ada" }).execute();
 const users = await db.from("users").select("id", "name").all();
 const one = await db.sql`SELECT id, name FROM users WHERE name = ${"Ada"}`.first();
+const byId = await db.sql`SELECT * FROM users WHERE id = ${1}`.first();
+const frag = sql`SELECT * FROM users WHERE id = ${1}`;
+console.log(frag.toSql("postgres")); // SELECT * FROM users WHERE id = $1
+```
+
+Driver-specific connection `options` and vanilla-JS custom providers:
+
+```ts
+import { defineDbProvider, open, registerDbProvider } from "vael:db";
+
+const d1 = defineDbProvider<{ accountId: string; databaseId: string; apiToken: string }>({
+  name: "cloudflare-d1",
+  dialect: "sqlite",
+  open: async (config) => ({
+    query: (sqlText, params) => fetchD1Query(config.options, sqlText, params),
+    execute: (sqlText, params) => fetchD1Execute(config.options, sqlText, params),
+  }),
+});
+registerDbProvider(d1);
+await using db = await open({
+  driver: "cloudflare-d1",
+  options: { accountId: "acc", databaseId: "db", apiToken: "secret" },
+});
+const rows = await db.sql`SELECT * FROM users WHERE id = ${1}`.all();
 ```
 
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (8)</div>
+<div class="vael-api-toc-cat">Functions (12)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#table"><div class="vael-api-toc-name"><code>table</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Construct a schema-qualified or aliased table reference.</div></a>
 <a class="vael-api-toc-item" href="#col"><div class="vael-api-toc-name"><code>col</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Construct an explicit SQL column reference (<code>col(&quot;id&quot;)</code> or <code>col(&quot;u&quot;, &quot;id&quot;)</code>).</div></a>
@@ -48,6 +72,10 @@ const one = await db.sql`SELECT id, name FROM users WHERE name = ${"Ada"}`.first
 <a class="vael-api-toc-item" href="#update"><div class="vael-api-toc-name"><code>update</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Construct an unbound <code>UPDATE</code> query builder.</div></a>
 <a class="vael-api-toc-item" href="#deletefrom"><div class="vael-api-toc-name"><code>deleteFrom</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Construct an unbound <code>DELETE FROM</code> query builder.</div></a>
 <a class="vael-api-toc-item" href="#open"><div class="vael-api-toc-name"><code>open</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Open a database from a strict configuration object or JSON configuration string.</div></a>
+<a class="vael-api-toc-item" href="#definedbprovider"><div class="vael-api-toc-name"><code>defineDbProvider</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></span></div><div class="vael-api-toc-desc">Define a vanilla-JS custom database provider and return its branded, frozen <code>DbProvider</code> handle.</div></a>
+<a class="vael-api-toc-item" href="#registerdbprovider"><div class="vael-api-toc-name"><code>registerDbProvider</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></span></div><div class="vael-api-toc-desc">Register a custom provider (branded handle or plain spec) under its <code>name</code> so it can be opened by driver name...</div></a>
+<a class="vael-api-toc-item" href="#unregisterdbprovider"><div class="vael-api-toc-name"><code>unregisterDbProvider</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></span></div><div class="vael-api-toc-desc">Remove a registered custom provider by name.</div></a>
+<a class="vael-api-toc-item" href="#listdbproviders"><div class="vael-api-toc-name"><code>listDbProviders</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></span></div><div class="vael-api-toc-desc">Return a frozen snapshot of the registered custom provider names, in registration order.</div></a>
 <a class="vael-api-toc-item" href="#opensqlite"><div class="vael-api-toc-name"><code>openSqlite</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Open a SQLite database (defaults to <code>&quot;:memory:&quot;</code>).</div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -56,10 +84,19 @@ const one = await db.sql`SELECT id, name FROM users WHERE name = ${"Ada"}`.first
 <a class="vael-api-toc-item" href="#dberror"><div class="vael-api-toc-name"><code>DbError</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Redacted database API error with a stable <code>code</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (23)</div>
+<div class="vael-api-toc-cat">Interfaces (32)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#sqlitedbconfig"><div class="vael-api-toc-name"><code>SqliteDbConfig</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Strict SQLite database configuration.</div></a>
+<a class="vael-api-toc-item" href="#sqlitedboptions"><div class="vael-api-toc-name"><code>SqliteDbOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></span></div><div class="vael-api-toc-desc">Built-in SQLite driver-specific <code>options</code> for <code>open({ driver: &quot;sqlite&quot;, options })</code>.</div></a>
+<a class="vael-api-toc-item" href="#networkdboptions"><div class="vael-api-toc-name"><code>NetworkDbOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></span></div><div class="vael-api-toc-desc">Built-in network driver-specific <code>options</code> for <code>open({ driver: &quot;postgres&quot; | &quot;mysql&quot; | &quot;mariadb&quot; | &quot;mssql&quot;, options })</code>.</div></a>
 <a class="vael-api-toc-item" href="#networkdbconfig"><div class="vael-api-toc-name"><code>NetworkDbConfig</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></span></div><div class="vael-api-toc-desc">Network database configuration for feature-gated PostgreSQL, MySQL, MariaDB, and Microsoft SQL Server providers.</div></a>
+<a class="vael-api-toc-item" href="#transactionoptions"><div class="vael-api-toc-name"><code>TransactionOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></span></div><div class="vael-api-toc-desc">Opaque options bag forwarded to a custom provider's <code>transaction()</code> or <code>begin()</code> implementation. Keys are driver-specific; native drivers...</div></a>
+<a class="vael-api-toc-item" href="#dbproviderexecuteresult"><div class="vael-api-toc-name"><code>DbProviderExecuteResult</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></span></div><div class="vael-api-toc-desc">Result optionally returned by a custom provider <code>execute()</code>.</div></a>
+<a class="vael-api-toc-item" href="#dbprovidertxconnection"><div class="vael-api-toc-name"><code>DbProviderTxConnection</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></span></div><div class="vael-api-toc-desc">Transaction connection passed to a custom provider's <code>transaction(fn)</code> callback, or returned by its <code>begin()</code>.</div></a>
+<a class="vael-api-toc-item" href="#dbproviderconnection"><div class="vael-api-toc-name"><code>DbProviderConnection</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></span></div><div class="vael-api-toc-desc">Connection contract for a vanilla-JS custom database provider.</div></a>
+<a class="vael-api-toc-item" href="#customdbconfig"><div class="vael-api-toc-name"><code>CustomDbConfig</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></span></div><div class="vael-api-toc-desc">Configuration passed to a custom provider's <code>open()</code> and accepted by <code>vael:db</code>'s <code>open()</code> for custom providers.</div></a>
+<a class="vael-api-toc-item" href="#dbproviderspec"><div class="vael-api-toc-name"><code>DbProviderSpec</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></span></div><div class="vael-api-toc-desc">Specification accepted by <code>defineDbProvider()</code> / <code>registerDbProvider()</code>.</div></a>
+<a class="vael-api-toc-item" href="#dbprovider"><div class="vael-api-toc-name"><code>DbProvider</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></span></div><div class="vael-api-toc-desc">Branded, frozen custom provider returned by <code>defineDbProvider()</code> and <code>registerDbProvider()</code>. Only genuine branded providers (or plain spe...</div></a>
 <a class="vael-api-toc-item" href="#dbtypedparam"><div class="vael-api-toc-name"><code>DbTypedParam</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Typed SQL parameter wrapper created by <code>sql.uuid</code>, <code>sql.date</code>, <code>sql.timestamp</code>, <code>sql.timestampTz</code>, <code>sql.decimal</code>, or <code>sql.json</code>.</div></a>
 <a class="vael-api-toc-item" href="#dbqueryoptions"><div class="vael-api-toc-name"><code>DbQueryOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Per-query execution bounds (<code>maxRows</code> &lt;= 100,000, <code>maxBytes</code> &lt;= 32 MiB, <code>timeoutMs</code> &lt;= 300,000).</div></a>
 <a class="vael-api-toc-item" href="#dbstreamoptions"><div class="vael-api-toc-name"><code>DbStreamOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-v8">vjs only</span><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></span></div><div class="vael-api-toc-desc">Options for <code>stream()</code> iterators.</div></a>
@@ -282,6 +319,9 @@ console.log(res.rowsAffected);
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.0</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> open&lt;DB = <a class="vael-type-link" href="#dbschema">DbSchema</a>&gt;(
   config: <a class="vael-type-link" href="#dbconfig">DbConfig</a> | <span class="vael-tok-kw">string</span>,
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#database">Database</a>&lt;DB&gt;&gt;;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> open&lt;DB = <a class="vael-type-link" href="#dbschema">DbSchema</a>, TOptions = <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;(
+  config: <a class="vael-type-link" href="#customdbconfig">CustomDbConfig</a>&lt;TOptions&gt;,
 ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#database">Database</a>&lt;DB&gt;&gt;;</code></pre>
 
 Open a database from a strict configuration object or JSON configuration string.
@@ -291,11 +331,22 @@ strings are accepted only as `vael:db/migrate` targets. Passing one
 (for example `"sqlite::memory:"`) rejects with `CONFIG` saying so —
 use `openSqlite(path)` / `openSqlite(":memory:")` for SQLite files.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>config</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbconfig">DbConfig</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+Open a database from a vanilla-JS custom provider, either by
+registered driver name or with an inline `provider`.
+
+The returned handle is a genuine `Database` with the identical
+surface as a native handle (`dialect`, `close()`, `[Symbol.asyncDispose]`,
+`from()`, `insertInto()`, `update()`, `deleteFrom()`, `sql` templates,
+`query()`/`queryOne()`/`execute()`/`run()`, `transaction()`, `stream()`,
+and builder `.options(...)`), compiled for the provider's dialect by
+the shared Rust compiler. The same handle (or this config object) is
+accepted directly by every `vael:db/migrate` operation.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>config</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbconfig">DbConfig</a> | <span class="vael-tok-kw">string</span> | <a class="vael-type-link" href="#customdbconfig">CustomDbConfig</a>&lt;TOptions&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#database">Database</a>&lt;DB&gt;&gt;</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CONFIG&quot;</code>, <code>&quot;DRIVER_UNAVAILABLE&quot;</code>, <code>&quot;DATABASE&quot;</code>) on invalid configuration, disabled driver feature, or connection failure.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CONFIG&quot;</code>, <code>&quot;DRIVER_UNAVAILABLE&quot;</code>, <code>&quot;DATABASE&quot;</code>) on invalid configuration, disabled driver feature, or connection failure.<br><br>(<code>&quot;CONFIG&quot;</code>, <code>&quot;DATABASE&quot;</code>) on an unregistered driver name, an invalid <code>options</code> object, an invalid provider connection, or a provider <code>open()</code> failure.</li></ul></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -325,6 +376,131 @@ await using db = await open<AppSchema>({
 });
 const users = await db.from("users").select("id", "email").all();
 console.log(users);
+```
+
+```ts
+import { defineDbProvider, open, registerDbProvider } from "vael:db";
+
+const turso = defineDbProvider<{ url: string; authToken: string }>({
+  name: "turso",
+  dialect: "sqlite",
+  open: async (config) => ({
+    query: (sqlText, params) => tursoQuery(config.options, sqlText, params),
+    execute: (sqlText, params) => tursoExecute(config.options, sqlText, params),
+  }),
+});
+registerDbProvider(turso);
+await using byName = await open({ driver: "turso", options: { url: "libsql://x", authToken: "t" } });
+await using inline = await open({ provider: turso, options: { url: "libsql://x", authToken: "t" } });
+const user = await byName.sql`SELECT * FROM users WHERE id = ${1}`.first();
+```
+
+### defineDbProvider
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> defineDbProvider&lt;TOptions = <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;(
+  spec: <a class="vael-type-link" href="#dbproviderspec">DbProviderSpec</a>&lt;TOptions&gt;,
+): <a class="vael-type-link" href="#dbprovider">DbProvider</a>&lt;TOptions&gt;;</code></pre>
+
+Define a vanilla-JS custom database provider and return its branded,
+frozen `DbProvider` handle.
+
+The spec must be a plain non-Proxy object with a lowercase slug
+`name` (`[a-z][a-z0-9._-]{0,63}`) that does not collide with a
+built-in driver name (`"sqlite"`, `"postgres"`, `"mysql"`,
+`"mariadb"`, `"mssql"`), an optional `dialect` (default `"sqlite"`),
+and an `open(config)` factory. Defining a provider does not register
+it globally; pass it inline via `open({ provider })` or register it
+with `registerDbProvider()`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>spec</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbproviderspec">DbProviderSpec</a>&lt;TOptions&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbprovider">DbProvider</a>&lt;TOptions&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CONFIG&quot;</code>) on an invalid spec, name, dialect, or a built-in driver name collision.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { defineDbProvider } from "vael:db";
+
+const d1 = defineDbProvider({
+  name: "cloudflare-d1",
+  dialect: "sqlite",
+  open: async (config) => ({
+    query: (sqlText, params) => d1Query(config.options, sqlText, params),
+    execute: (sqlText, params) => d1Execute(config.options, sqlText, params),
+  }),
+});
+```
+
+### registerDbProvider
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> registerDbProvider&lt;TOptions = <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt;(
+  provider: <a class="vael-type-link" href="#dbprovider">DbProvider</a>&lt;TOptions&gt; | <a class="vael-type-link" href="#dbproviderspec">DbProviderSpec</a>&lt;TOptions&gt;,
+  opts?: { <span class="vael-tok-kw">readonly</span> replace?: <span class="vael-tok-kw">boolean</span> },
+): <a class="vael-type-link" href="#dbprovider">DbProvider</a>&lt;TOptions&gt;;</code></pre>
+
+Register a custom provider (branded handle or plain spec) under its
+`name` so it can be opened by driver name:
+`open({ driver: "turso", options: { ... } })`.
+
+The registry is bounded to 64 providers. Registering a duplicate
+name rejects unless `{ replace: true }` is passed. Built-in driver
+names can never be registered.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>provider</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbprovider">DbProvider</a>&lt;TOptions&gt; | <a class="vael-type-link" href="#dbproviderspec">DbProviderSpec</a>&lt;TOptions&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ <span class="vael-tok-kw">readonly</span> replace?: <span class="vael-tok-kw">boolean</span> }</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbprovider">DbProvider</a>&lt;TOptions&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>DbError</code> — (<code>&quot;CONFIG&quot;</code>) on an invalid provider, a duplicate name without <code>replace</code>, or a full registry.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { defineDbProvider, open, registerDbProvider } from "vael:db";
+
+const turso = defineDbProvider({ name: "turso", open: async () => tursoConn() });
+registerDbProvider(turso);
+await using db = await open({ driver: "turso", options: { url: "libsql://x" } });
+```
+
+### unregisterDbProvider
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> unregisterDbProvider(name: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">boolean</span>;</code></pre>
+
+Remove a registered custom provider by name.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code> — <code>true</code> when a provider was removed, <code>false</code> otherwise.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { unregisterDbProvider } from "vael:db";
+
+console.log(unregisterDbProvider("turso"));
+```
+
+### listDbProviders
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> listDbProviders(): <span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[];</code></pre>
+
+Return a frozen snapshot of the registered custom provider names,
+in registration order.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { listDbProviders } from "vael:db";
+
+console.log(listDbProviders());
 ```
 
 ### openSqlite
@@ -416,11 +592,70 @@ console.log(err.code, err.databaseKind);
   database: <span class="vael-tok-kw">string</span>;
   busy_timeout_ms?: <span class="vael-tok-kw">number</span>;
   max_connections?: <span class="vael-tok-kw">number</span>;
+  options?: <a class="vael-type-link" href="#sqlitedboptions">SqliteDbOptions</a>;
 }</code></pre>
 
 Strict SQLite database configuration.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>driver</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;sqlite&quot;</span></code></td><td>Driver identifier (<code>&quot;sqlite&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>database</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>File path or <code>&quot;:memory:&quot;</code> for an in-memory SQLite database.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>busy_timeout_ms</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>SQLite busy timeout in milliseconds.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>max_connections</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum connection pool size (defaults to <code>1</code> for <code>&quot;:memory:&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>driver</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;sqlite&quot;</span></code></td><td>Driver identifier (<code>&quot;sqlite&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>database</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>File path or <code>&quot;:memory:&quot;</code> for an in-memory SQLite database.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>busy_timeout_ms</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>SQLite busy timeout in milliseconds.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>max_connections</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum connection pool size (defaults to <code>1</code> for <code>&quot;:memory:&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#sqlitedboptions">SqliteDbOptions</a></code></td><td>Driver-specific SQLite connection options, applied as validated connection pragmas at pool setup. Only the documented keys are accepted; values are matched against fixed allowlists before any SQL is constructed, and option values are never echoed in errors.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr></tbody></table></div>
+
+### SqliteDbOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SqliteDbOptions {
+  journalMode?: <span class="vael-tok-str">&quot;WAL&quot;</span> | <span class="vael-tok-str">&quot;DELETE&quot;</span> | <span class="vael-tok-str">&quot;TRUNCATE&quot;</span> | <span class="vael-tok-str">&quot;PERSIST&quot;</span> | <span class="vael-tok-str">&quot;MEMORY&quot;</span> | <span class="vael-tok-str">&quot;OFF&quot;</span>;
+  foreignKeys?: <span class="vael-tok-kw">boolean</span>;
+  synchronous?: <span class="vael-tok-str">&quot;OFF&quot;</span> | <span class="vael-tok-str">&quot;NORMAL&quot;</span> | <span class="vael-tok-str">&quot;FULL&quot;</span> | <span class="vael-tok-str">&quot;EXTRA&quot;</span>;
+  busyTimeoutMs?: <span class="vael-tok-kw">number</span>;
+  cacheSize?: <span class="vael-tok-kw">number</span>;
+}</code></pre>
+
+Built-in SQLite driver-specific `options` for `open({ driver: "sqlite", options })`.
+
+All fields are optional. Unknown keys, wrong types, and out-of-range
+values reject with `DbError` (`code === "CONFIG"`). The object itself
+must be a plain non-Proxy object with at most 64 keys and at most
+16 KiB of plain data. Option values may be sensitive and are
+never echoed in error messages or `Debug` output.
+
+Session-scoped pragmas (`foreignKeys`, `synchronous`, `cacheSize`,
+and `journalMode: "MEMORY" | "OFF"`) exist only on the physical
+connection that applies them. On file-backed databases they
+therefore need `max_connections: 1` (or `:memory:`) and reject
+with `CONFIG` on multi-connection pools rather than silently
+applying to one pooled connection only. Database-persistent
+journal modes and `busyTimeoutMs` work on any pool size.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>journalMode</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;WAL&quot;</span> | <span class="vael-tok-str">&quot;DELETE&quot;</span> | <span class="vael-tok-str">&quot;TRUNCATE&quot;</span> | <span class="vael-tok-str">&quot;PERSIST&quot;</span> | <span class="vael-tok-str">&quot;MEMORY&quot;</span> | <span class="vael-tok-str">&quot;OFF&quot;</span></code></td><td>SQLite journal mode pragma (<code>&quot;WAL&quot;</code> is the usual choice for file databases).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr><tr><td><code>foreignKeys</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Enable SQLite foreign-key enforcement (<code>PRAGMA foreign_keys</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr><tr><td><code>synchronous</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;OFF&quot;</span> | <span class="vael-tok-str">&quot;NORMAL&quot;</span> | <span class="vael-tok-str">&quot;FULL&quot;</span> | <span class="vael-tok-str">&quot;EXTRA&quot;</span></code></td><td>SQLite synchronous level pragma.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr><tr><td><code>busyTimeoutMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>SQLite busy timeout in milliseconds (<code>1..=2147483647</code>); equivalent to <code>busy_timeout_ms</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr><tr><td><code>cacheSize</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>SQLite <code>cache_size</code> page count (<code>-64000..=-1</code> KiB, or <code>1..=10000</code> pages).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr></tbody></table></div>
+
+### NetworkDbOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> NetworkDbOptions {
+  applicationName?: <span class="vael-tok-kw">string</span>;
+  connectTimeoutMs?: <span class="vael-tok-kw">number</span>;
+  statementTimeoutMs?: <span class="vael-tok-kw">number</span>;
+  trustServerCertificate?: <span class="vael-tok-kw">boolean</span>;
+  searchPath?: <span class="vael-tok-kw">string</span>;
+}</code></pre>
+
+Built-in network driver-specific `options` for
+`open({ driver: "postgres" | "mysql" | "mariadb" | "mssql", options })`.
+
+Only genuinely wired keys are accepted, per driver:
+
+- every network driver: `connectTimeoutMs`, `trustServerCertificate`;
+- PostgreSQL only: `applicationName`, `statementTimeoutMs`,
+  `searchPath`.
+
+Any other key — including `charset`, which no built-in network
+driver configuration exposes — is rejected with a `CONFIG`
+`DbError` instead of being silently accepted and discarded.
+(Custom providers registered with `defineDbProvider` still accept
+arbitrary plain-object `options`.) Option values may hold
+credentials and are never echoed in errors.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>applicationName</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Client application name reported to the server (PostgreSQL only; 1..=63 printable ASCII bytes without control characters).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr><tr><td><code>connectTimeoutMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Connect/acquire timeout in milliseconds (<code>1..=300000</code>); equivalent to <code>connect_timeout_ms</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr><tr><td><code>statementTimeoutMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Per-statement timeout in milliseconds (PostgreSQL only, <code>0..=300000</code>; <code>0</code> disables it).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr><tr><td><code>trustServerCertificate</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Trust the server certificate without chain verification (<code>true</code> selects encrypted-but-unverified TLS, <code>false</code> selects verified TLS; conflicts with plaintext mode).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr><tr><td><code>searchPath</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Schema search path (PostgreSQL only; comma-separated SQL identifiers, e.g. <code>&quot;app, public&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr></tbody></table></div>
 
 ### NetworkDbConfig
 
@@ -437,6 +672,7 @@ Strict SQLite database configuration.
   caFile?: <span class="vael-tok-kw">string</span>;
   max_connections?: <span class="vael-tok-kw">number</span>;
   connect_timeout_ms?: <span class="vael-tok-kw">number</span>;
+  options?: <a class="vael-type-link" href="#networkdboptions">NetworkDbOptions</a>;
 }</code></pre>
 
 Network database configuration for feature-gated PostgreSQL, MySQL, MariaDB,
@@ -447,7 +683,523 @@ When the build does not enable the requested driver feature (`vael-db-postgres`,
 `open()` validates the configuration strictly and rejects with
 `DbError` (`code === "DRIVER_UNAVAILABLE"`).
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>driver</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;postgres&quot;</span> | <span class="vael-tok-str">&quot;mysql&quot;</span> | <span class="vael-tok-str">&quot;mariadb&quot;</span> | <span class="vael-tok-str">&quot;mssql&quot;</span></code></td><td>Network SQL driver name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>host</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Database server hostname or IP address.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>port</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Database server TCP port (defaults to <code>5432</code>, <code>3306</code>, <code>3306</code>, or <code>1433</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>database</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Database or catalog name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>user</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Username for authentication.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>password</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional password credential.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>tls</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether to enable fail-closed TLS verification for the connection (defaults to <code>true</code> / <code>&quot;verifyFull&quot;</code>; pass <code>tls: false</code> or <code>tlsMode: &quot;plaintext&quot;</code> to opt into cleartext).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>tlsMode</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;verifyFull&quot;</span> | <span class="vael-tok-str">&quot;insecure&quot;</span> | <span class="vael-tok-str">&quot;plaintext&quot;</span></code></td><td>Explicit transport security mode (<code>&quot;verifyFull&quot; | &quot;insecure&quot; | &quot;plaintext&quot;</code>, defaults to <code>&quot;verifyFull&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>caFile</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Explicit PEM CA certificate bundle path for <code>&quot;verifyFull&quot;</code> TLS mode.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>max_connections</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum connection pool size (<code>1..=1024</code>, defaults to <code>5</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>connect_timeout_ms</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Connect/acquire timeout in milliseconds (<code>1..=300000</code>, defaults to <code>15000</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>driver</code> </td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;postgres&quot;</span> | <span class="vael-tok-str">&quot;mysql&quot;</span> | <span class="vael-tok-str">&quot;mariadb&quot;</span> | <span class="vael-tok-str">&quot;mssql&quot;</span></code></td><td>Network SQL driver name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>host</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Database server hostname or IP address.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>port</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Database server TCP port (defaults to <code>5432</code>, <code>3306</code>, <code>3306</code>, or <code>1433</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>database</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Database or catalog name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>user</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Username for authentication.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>password</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Optional password credential.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>tls</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether to enable fail-closed TLS verification for the connection (defaults to <code>true</code> / <code>&quot;verifyFull&quot;</code>; pass <code>tls: false</code> or <code>tlsMode: &quot;plaintext&quot;</code> to opt into cleartext).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.0</span></td></tr><tr><td><code>tlsMode</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;verifyFull&quot;</span> | <span class="vael-tok-str">&quot;insecure&quot;</span> | <span class="vael-tok-str">&quot;plaintext&quot;</span></code></td><td>Explicit transport security mode (<code>&quot;verifyFull&quot; | &quot;insecure&quot; | &quot;plaintext&quot;</code>, defaults to <code>&quot;verifyFull&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>caFile</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Explicit PEM CA certificate bundle path for <code>&quot;verifyFull&quot;</code> TLS mode.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>max_connections</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Maximum connection pool size (<code>1..=1024</code>, defaults to <code>5</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>connect_timeout_ms</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Connect/acquire timeout in milliseconds (<code>1..=300000</code>, defaults to <code>15000</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#networkdboptions">NetworkDbOptions</a></code></td><td>Driver-specific network connection options. Only genuinely wired keys are accepted (<code>connectTimeoutMs</code> and <code>trustServerCertificate</code> on every network driver; <code>applicationName</code>, <code>statementTimeoutMs</code>, and <code>searchPath</code> on PostgreSQL only); any other key is rejected with a <code>CONFIG</code> error. The object must be a plain non-Proxy object with at most 64 keys and at most 16 KiB of plain data.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr></tbody></table></div>
+
+### TransactionOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> TransactionOptions {
+  <span class="vael-tok-kw">readonly</span> [key: <span class="vael-tok-kw">string</span>]: <span class="vael-tok-kw">unknown</span>;
+}</code></pre>
+
+Opaque options bag forwarded to a custom provider's `transaction()`
+or `begin()` implementation. Keys are driver-specific; native
+drivers ignore this object. Providers receive a plain-object clone.
+
+### DbProviderExecuteResult
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> DbProviderExecuteResult {
+  rowsAffected: <span class="vael-tok-kw">number</span>;
+  lastInsertId?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">null</span>;
+}</code></pre>
+
+Result optionally returned by a custom provider `execute()`.
+
+`Database.execute()` surfaces only `rowsAffected` (matching native
+`DbExecuteResult`); `lastInsertId` is available to provider-internal
+callers and migrations that read the raw connection result.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>rowsAffected</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of rows inserted, updated, or deleted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr><tr><td><code>lastInsertId</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">bigint</span> | <span class="vael-tok-kw">null</span></code></td><td>Last inserted row id, when the provider reports one.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr></tbody></table></div>
+
+### DbProviderTxConnection
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> DbProviderTxConnection {
+  query(
+      sql: <span class="vael-tok-kw">string</span>,
+      params: <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[],
+      opts?: <a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a>,
+    ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>[] | { rows: <a class="vael-type-link" href="#dbrow">DbRow</a>[] }&gt; | <a class="vael-type-link" href="#dbrow">DbRow</a>[] | { rows: <a class="vael-type-link" href="#dbrow">DbRow</a>[] };
+  execute(
+      sql: <span class="vael-tok-kw">string</span>,
+      params: <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[],
+      opts?: <a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a>,
+    ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbproviderexecuteresult">DbProviderExecuteResult</a>&gt; | <a class="vael-type-link" href="#dbproviderexecuteresult">DbProviderExecuteResult</a>;
+  commit?(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span>;
+  rollback?(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span>;
+  savepoint?(name: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span>;
+  releaseSavepoint?(name: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span>;
+  rollbackToSavepoint?(name: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span>;
+  close?(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span>;
+}</code></pre>
+
+Transaction connection passed to a custom provider's
+`transaction(fn)` callback, or returned by its `begin()`.
+
+`query`/`execute` receive dialect-compiled SQL and positional
+parameters exactly like `DbProviderConnection`. Callback-style
+transaction connections additionally expose
+`savepoint(name, fn)`; begin-style connections expose
+`commit()`/`rollback()` and optional one-shot savepoint primitives.
+When neither `transaction` nor `begin` exists on the pool
+connection, `Database.transaction()` rejects with
+`DbError` (`code === "DATABASE"`, `databaseKind === "Unsupported"`).
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### DbProviderTxConnection.query
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>query(
+  sql: <span class="vael-tok-kw">string</span>,
+  params: <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[],
+  opts?: <a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a>,
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>[] | { rows: <a class="vael-type-link" href="#dbrow">DbRow</a>[] }&gt; | <a class="vael-type-link" href="#dbrow">DbRow</a>[] | { rows: <a class="vael-type-link" href="#dbrow">DbRow</a>[] };</code></pre>
+
+Run a dialect-compiled query and return rows (or `{ rows }`).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>sql</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Dialect SQL with positional placeholders for <code>params</code>.</td></tr><tr><td><code>params</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[]</code></td><td>Ordered bound parameter values.</td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td>Per-query bounds (<code>maxRows</code>/<code>maxBytes</code>/<code>timeoutMs</code>).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>[] | { rows: <a class="vael-type-link" href="#dbrow">DbRow</a>[] }&gt; | <a class="vael-type-link" href="#dbrow">DbRow</a>[] | { rows: <a class="vael-type-link" href="#dbrow">DbRow</a>[] }</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+const rows = await tx.query("SELECT * FROM users WHERE id = ?", [1]);
+```
+
+#### DbProviderTxConnection.execute
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>execute(
+  sql: <span class="vael-tok-kw">string</span>,
+  params: <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[],
+  opts?: <a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a>,
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbproviderexecuteresult">DbProviderExecuteResult</a>&gt; | <a class="vael-type-link" href="#dbproviderexecuteresult">DbProviderExecuteResult</a>;</code></pre>
+
+Run a dialect-compiled write and report affected rows.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>sql</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Dialect SQL with positional placeholders for <code>params</code>.</td></tr><tr><td><code>params</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[]</code></td><td>Ordered bound parameter values.</td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td>Per-query bounds (<code>timeoutMs</code>).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbproviderexecuteresult">DbProviderExecuteResult</a>&gt; | <a class="vael-type-link" href="#dbproviderexecuteresult">DbProviderExecuteResult</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+const res = await tx.execute("UPDATE users SET active = ? WHERE id = ?", [true, 1]);
+```
+
+#### DbProviderTxConnection.commit
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>commit?(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span>;</code></pre>
+
+Commit a begin-style transaction.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+await tx.commit?.();
+```
+
+#### DbProviderTxConnection.rollback
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>rollback?(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span>;</code></pre>
+
+Roll back a begin-style transaction.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+await tx.rollback?.();
+```
+
+#### DbProviderTxConnection.savepoint
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>savepoint?(name: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span>;</code></pre>
+
+Enter a named savepoint (begin-style one-shot primitive).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+await tx.savepoint?.("before_seed");
+```
+
+#### DbProviderTxConnection.releaseSavepoint
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>releaseSavepoint?(name: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span>;</code></pre>
+
+Release a named savepoint (begin-style one-shot primitive).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+await tx.releaseSavepoint?.("before_seed");
+```
+
+#### DbProviderTxConnection.rollbackToSavepoint
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>rollbackToSavepoint?(name: <span class="vael-tok-kw">string</span>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span>;</code></pre>
+
+Roll back to a named savepoint (begin-style one-shot primitive).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+await tx.rollbackToSavepoint?.("before_seed");
+```
+
+#### DbProviderTxConnection.close
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>close?(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span>;</code></pre>
+
+Close the underlying connection, if owned by this handle.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+await tx.close?.();
+```
+
+### DbProviderConnection
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> DbProviderConnection {
+  query(
+      sql: <span class="vael-tok-kw">string</span>,
+      params: <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[],
+      opts?: <a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a>,
+    ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>[] | { rows: <a class="vael-type-link" href="#dbrow">DbRow</a>[] }&gt; | <a class="vael-type-link" href="#dbrow">DbRow</a>[] | { rows: <a class="vael-type-link" href="#dbrow">DbRow</a>[] };
+  execute(
+      sql: <span class="vael-tok-kw">string</span>,
+      params: <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[],
+      opts?: <a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a>,
+    ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbproviderexecuteresult">DbProviderExecuteResult</a>&gt; | <a class="vael-type-link" href="#dbproviderexecuteresult">DbProviderExecuteResult</a>;
+  transaction?&lt;T&gt;(
+      fn: (tx: <a class="vael-type-link" href="#dbprovidertxconnection">DbProviderTxConnection</a>) =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt; | T,
+      opts?: <a class="vael-type-link" href="#transactionoptions">TransactionOptions</a>,
+    ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;;
+  begin?(opts?: <a class="vael-type-link" href="#transactionoptions">TransactionOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbprovidertxconnection">DbProviderTxConnection</a>&gt; | <a class="vael-type-link" href="#dbprovidertxconnection">DbProviderTxConnection</a>;
+  batch?(
+      statements: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">ReadonlyArray</a>&lt;{ sql: <span class="vael-tok-kw">string</span>; params: <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[] }&gt;,
+    ): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <span class="vael-tok-kw">unknown</span>;
+  close?(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span>;
+}</code></pre>
+
+Connection contract for a vanilla-JS custom database provider.
+
+Every statement reaching `query`/`execute` has already been compiled
+for the provider's `dialect` by the shared Rust SQL compiler
+(`op_vael_db_compile`): fluent builders, `db.sql` fragments,
+standalone `sql` fragments, and raw portable SQL all arrive as
+dialect SQL plus ordered positional parameters, with native
+placeholder numbering (`?`, `$1`, `@p1`), identifier quoting, and
+injection guards applied. Providers therefore contain zero SQL
+compiler logic — only transport (HTTP, embedded, WASM, ...).
+
+Results are normalized and bounded by `vael:db` itself: rows are
+cloned into plain objects, `maxRows`/`maxBytes` overflow rejects
+with `DbError` (`"DATABASE"` / `"Overflow"` / `"RowLimitExceeded"`),
+and provider errors are sanitized unless they are already
+`DbError`s. A provider with neither `transaction` nor `begin`
+rejects `Database.transaction()` cleanly as unsupported.
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { defineDbProvider, open } from "vael:db";
+
+const turso = defineDbProvider<{ url: string; authToken: string }>({
+  name: "turso",
+  dialect: "sqlite",
+  open: async (config) => ({
+    // libSQL/Hrana-style HTTP transport: POST { sql, params } to the
+    // replica endpoint and map the JSON reply back to rows.
+    query: (sqlText, params) => tursoQuery(config.options, sqlText, params),
+    execute: (sqlText, params) => tursoExecute(config.options, sqlText, params),
+    batch: (statements) => tursoBatch(config.options, statements),
+  }),
+});
+await using db = await open({ provider: turso, options: { url: "libsql://x", authToken: "t" } });
+const rows = await db.sql`SELECT * FROM users WHERE id = ${1}`.all();
+```
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### DbProviderConnection.query
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>query(
+  sql: <span class="vael-tok-kw">string</span>,
+  params: <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[],
+  opts?: <a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a>,
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>[] | { rows: <a class="vael-type-link" href="#dbrow">DbRow</a>[] }&gt; | <a class="vael-type-link" href="#dbrow">DbRow</a>[] | { rows: <a class="vael-type-link" href="#dbrow">DbRow</a>[] };</code></pre>
+
+Execute a dialect-compiled read and return its rows.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>sql</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Dialect SQL with positional placeholders for <code>params</code>.</td></tr><tr><td><code>params</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[]</code></td><td>Ordered bound parameter values.</td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td>Effective per-query bounds (<code>maxRows</code>, <code>maxBytes</code>, <code>timeoutMs</code>, <code>unusedParams</code>); providers may honor or ignore them — <code>vael:db</code> enforces row/byte bounds on the returned result either way.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbrow">DbRow</a>[] | { rows: <a class="vael-type-link" href="#dbrow">DbRow</a>[] }&gt; | <a class="vael-type-link" href="#dbrow">DbRow</a>[] | { rows: <a class="vael-type-link" href="#dbrow">DbRow</a>[] }</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+const rows = await conn.query("SELECT * FROM users WHERE id = ?", [1], { maxRows: 10 });
+```
+
+#### DbProviderConnection.execute
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>execute(
+  sql: <span class="vael-tok-kw">string</span>,
+  params: <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[],
+  opts?: <a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a>,
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbproviderexecuteresult">DbProviderExecuteResult</a>&gt; | <a class="vael-type-link" href="#dbproviderexecuteresult">DbProviderExecuteResult</a>;</code></pre>
+
+Execute a dialect-compiled write.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>sql</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Dialect SQL with positional placeholders for <code>params</code>.</td></tr><tr><td><code>params</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[]</code></td><td>Ordered bound parameter values.</td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbqueryoptions">DbQueryOptions</a></code></td><td>Per-query options (<code>timeoutMs</code>).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbproviderexecuteresult">DbProviderExecuteResult</a>&gt; | <a class="vael-type-link" href="#dbproviderexecuteresult">DbProviderExecuteResult</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+const res = await conn.execute("INSERT INTO users (name) VALUES (?)", ["Ada"]);
+console.log(res.rowsAffected);
+```
+
+#### DbProviderConnection.transaction
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>transaction?&lt;T&gt;(
+  fn: (tx: <a class="vael-type-link" href="#dbprovidertxconnection">DbProviderTxConnection</a>) =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt; | T,
+  opts?: <a class="vael-type-link" href="#transactionoptions">TransactionOptions</a>,
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;;</code></pre>
+
+Run `fn` inside a provider transaction (`COMMIT` on resolve,
+`ROLLBACK` on reject). The callback receives a transaction
+connection with the same `query`/`execute` contract; it may also
+expose `savepoint(name, fn)` for nested savepoints.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">(tx: <a class="vael-type-link" href="#dbprovidertxconnection">DbProviderTxConnection</a>) =&gt; <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt; | T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transactionoptions">TransactionOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;T&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+await conn.transaction?.(async (tx) => {
+  await tx.execute("INSERT INTO users (name) VALUES (?)", ["Ada"]);
+});
+```
+
+#### DbProviderConnection.begin
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>begin?(opts?: <a class="vael-type-link" href="#transactionoptions">TransactionOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbprovidertxconnection">DbProviderTxConnection</a>&gt; | <a class="vael-type-link" href="#dbprovidertxconnection">DbProviderTxConnection</a>;</code></pre>
+
+Begin a provider transaction and return its connection
+(`commit()`/`rollback()` on the returned connection).
+Alternative to `transaction(fn)`; used when both are absent the
+handle rejects transactions as unsupported.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#transactionoptions">TransactionOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbprovidertxconnection">DbProviderTxConnection</a>&gt; | <a class="vael-type-link" href="#dbprovidertxconnection">DbProviderTxConnection</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+const tx = await conn.begin?.();
+await tx?.execute("INSERT INTO users (name) VALUES (?)", ["Ada"]);
+await tx?.commit?.();
+```
+
+#### DbProviderConnection.batch
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>batch?(
+  statements: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">ReadonlyArray</a>&lt;{ sql: <span class="vael-tok-kw">string</span>; params: <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[] }&gt;,
+): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <span class="vael-tok-kw">unknown</span>;</code></pre>
+
+Execute several compiled statements as one provider batch
+(for example Cloudflare D1 `db.batch()` or a libSQL pipeline).
+Optional transport optimization; `vael:db` falls back to
+sequential `execute()` calls when absent.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>statements</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">ReadonlyArray</a>&lt;{ sql: <span class="vael-tok-kw">string</span>; params: <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#dbparamvalue">DbParamValue</a>[] }&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">unknown</span>&gt; | <span class="vael-tok-kw">unknown</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+await conn.batch?.([{ sql: "INSERT INTO users (name) VALUES (?)", params: ["Ada"] }]);
+```
+
+#### DbProviderConnection.close
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>close?(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span>;</code></pre>
+
+Close the underlying connection. Optional and idempotent by contract.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt; | <span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+const conn = await myProvider.open({ driver: "turso", options: {} });
+await conn.close?.();
+```
+
+### CustomDbConfig
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> CustomDbConfig&lt;TOptions = <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt; {
+  driver: <span class="vael-tok-kw">string</span>;
+  dialect?: <a class="vael-type-link" href="#dbdialect">DbDialect</a>;
+  provider?: <a class="vael-type-link" href="#dbprovider">DbProvider</a>&lt;TOptions&gt; | <a class="vael-type-link" href="#dbproviderspec">DbProviderSpec</a>&lt;TOptions&gt;;
+  options?: TOptions;
+}</code></pre>
+
+Configuration passed to a custom provider's `open()` and accepted
+by `vael:db`'s `open()` for custom providers.
+
+In user code, identify the provider either by registered name
+(`{ driver: "cloudflare-d1", options: { ... } }`, after
+`registerDbProvider`) or inline
+(`{ provider: myProvider, options: { ... } }`, no registration
+needed). The object handed to the provider's `open()` is a frozen
+clone `{ driver, dialect, options }`; `options` is a plain-object
+deep clone (at most 64 top-level keys), so providers cannot mutate
+the caller's configuration object.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>driver</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Registered provider name, or (inside the provider's own <code>open()</code>) the provider's own name. Built-in driver names (<code>&quot;sqlite&quot;</code>, <code>&quot;postgres&quot;</code>, <code>&quot;mysql&quot;</code>, <code>&quot;mariadb&quot;</code>, <code>&quot;mssql&quot;</code>) always select the native drivers and can never name a custom provider.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr><tr><td><code>dialect</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbdialect">DbDialect</a></code></td><td>SQL dialect the provider speaks; defaults to the provider's dialect.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr><tr><td><code>provider</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbprovider">DbProvider</a>&lt;TOptions&gt; | <a class="vael-type-link" href="#dbproviderspec">DbProviderSpec</a>&lt;TOptions&gt;</code></td><td>Inline provider (branded <code>DbProvider</code> or plain spec); alternative to a registered <code>driver</code> name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">TOptions</code></td><td>Provider-specific options (plain object, at most 64 top-level keys).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr></tbody></table></div>
+
+### DbProviderSpec
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> DbProviderSpec&lt;TOptions = <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt; {
+  name: <span class="vael-tok-kw">string</span>;
+  dialect?: <a class="vael-type-link" href="#dbdialect">DbDialect</a>;
+  open(
+      config: <a class="vael-type-link" href="#customdbconfig">CustomDbConfig</a>&lt;TOptions&gt;,
+    ): <a class="vael-type-link" href="#dbproviderconnection">DbProviderConnection</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbproviderconnection">DbProviderConnection</a>&gt;;
+}</code></pre>
+
+Specification accepted by `defineDbProvider()` / `registerDbProvider()`.
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { defineDbProvider } from "vael:db";
+
+const d1 = defineDbProvider({
+  name: "cloudflare-d1",
+  dialect: "sqlite",
+  open: async (config) => ({
+    query: (sqlText, params) => d1Query(config.options, sqlText, params),
+    execute: (sqlText, params) => d1Execute(config.options, sqlText, params),
+  }),
+});
+```
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Lowercase slug (<code>[a-z][a-z0-9._-]{0,63}</code>) identifying the provider. Must not collide with a built-in driver name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr><tr><td><code>dialect</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbdialect">DbDialect</a></code></td><td>SQL dialect controlling AST/<code>sql</code> placeholder compilation and identifier quoting for every statement this provider receives (defaults to <code>&quot;sqlite&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### DbProviderSpec.open
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>open(
+  config: <a class="vael-type-link" href="#customdbconfig">CustomDbConfig</a>&lt;TOptions&gt;,
+): <a class="vael-type-link" href="#dbproviderconnection">DbProviderConnection</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbproviderconnection">DbProviderConnection</a>&gt;;</code></pre>
+
+Open a connection for `config` (a frozen clone whose `options`
+carry the user-supplied provider options).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>config</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#customdbconfig">CustomDbConfig</a>&lt;TOptions&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbproviderconnection">DbProviderConnection</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbproviderconnection">DbProviderConnection</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+const spec: DbProviderSpec = {
+  name: "turso",
+  open: async (config) => ({
+    query: (sqlText, params) => tursoQuery(config.options, sqlText, params),
+    execute: (sqlText, params) => tursoExecute(config.options, sqlText, params),
+  }),
+};
+```
+
+### DbProvider
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span><span class="vael-pill vael-pill-v8">vjs only</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> DbProvider&lt;TOptions = <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;&gt; {
+  <span class="vael-tok-kw">readonly</span> name: <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">readonly</span> dialect: <a class="vael-type-link" href="#dbdialect">DbDialect</a>;
+  open(
+      config: <a class="vael-type-link" href="#customdbconfig">CustomDbConfig</a>&lt;TOptions&gt;,
+    ): <a class="vael-type-link" href="#dbproviderconnection">DbProviderConnection</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbproviderconnection">DbProviderConnection</a>&gt;;
+}</code></pre>
+
+Branded, frozen custom provider returned by `defineDbProvider()`
+and `registerDbProvider()`. Only genuine branded providers (or
+plain specs, which are branded on registration) are accepted by
+`open({ provider })` and `vael:db/migrate` custom targets.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Provider slug name.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr><tr><td><code>dialect</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#dbdialect">DbDialect</a></code></td><td>SQL dialect this provider speaks.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### DbProvider.open
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span></div>
+<pre class="vael-sig"><code>open(
+  config: <a class="vael-type-link" href="#customdbconfig">CustomDbConfig</a>&lt;TOptions&gt;,
+): <a class="vael-type-link" href="#dbproviderconnection">DbProviderConnection</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbproviderconnection">DbProviderConnection</a>&gt;;</code></pre>
+
+Open a connection (see `DbProviderSpec.open`).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>config</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#customdbconfig">CustomDbConfig</a>&lt;TOptions&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#dbproviderconnection">DbProviderConnection</a> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#dbproviderconnection">DbProviderConnection</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+const conn = await provider.open({ driver: "turso", options: { url: "libsql://x" } });
+const rows = await conn.query("SELECT * FROM users", []);
+```
 
 ### DbTypedParam
 

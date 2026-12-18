@@ -5,6 +5,12 @@ description: "Deprecated alias for `node:util` with the same runtime exports."
 
 Deprecated alias for `node:util` with the same runtime exports.
 
+Loading this module emits a one-time `DEP0025` deprecation warning
+(`sys is deprecated. Use \`node:util\` instead.`) through
+`process.emitWarning`, matching Node.js v26. The ESM namespace object
+for `node:sys` is distinct from the `node:util` namespace (also as in
+Node), while both CJS/default exports are the same shared util object.
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "node:sys"</code></span>
@@ -17,7 +23,7 @@ Deprecated alias for `node:util` with the same runtime exports.
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Constants (18)</div>
+<div class="vael-api-toc-cat">Constants (38)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#format"><div class="vael-api-toc-name"><code>format</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
 <a class="vael-api-toc-item" href="#formatwithoptions"><div class="vael-api-toc-name"><code>formatWithOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
@@ -36,6 +42,26 @@ Deprecated alias for `node:util` with the same runtime exports.
 <a class="vael-api-toc-item" href="#aborted"><div class="vael-api-toc-name"><code>aborted</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
 <a class="vael-api-toc-item" href="#debuglog"><div class="vael-api-toc-name"><code>debuglog</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
 <a class="vael-api-toc-item" href="#debug"><div class="vael-api-toc-name"><code>debug</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#_errnoexception"><div class="vael-api-toc-name"><code>_errnoException</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#_exceptionwithhostport"><div class="vael-api-toc-name"><code>_exceptionWithHostPort</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#_extend"><div class="vael-api-toc-name"><code>_extend</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#mimeparams"><div class="vael-api-toc-name"><code>MIMEParams</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#mimetype"><div class="vael-api-toc-name"><code>MIMEType</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#convertprocesssignaltoexitcode"><div class="vael-api-toc-name"><code>convertProcessSignalToExitCode</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#debounce"><div class="vael-api-toc-name"><code>debounce</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#diff"><div class="vael-api-toc-name"><code>diff</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#getcallsites"><div class="vael-api-toc-name"><code>getCallSites</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#getsystemerrormap"><div class="vael-api-toc-name"><code>getSystemErrorMap</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#getsystemerrormessage"><div class="vael-api-toc-name"><code>getSystemErrorMessage</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#getsystemerrorname"><div class="vael-api-toc-name"><code>getSystemErrorName</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#isarray"><div class="vael-api-toc-name"><code>isArray</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#ispartialdeepstrictequal"><div class="vael-api-toc-name"><code>isPartialDeepStrictEqual</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#markpromiseashandled"><div class="vael-api-toc-name"><code>markPromiseAsHandled</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#settracesigint"><div class="vael-api-toc-name"><code>setTraceSigInt</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#throttle"><div class="vael-api-toc-name"><code>throttle</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#tousvstring"><div class="vael-api-toc-name"><code>toUSVString</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#transferableabortcontroller"><div class="vael-api-toc-name"><code>transferableAbortController</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#transferableabortsignal"><div class="vael-api-toc-name"><code>transferableAbortSignal</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
 <a class="vael-api-toc-item" href="#types"><div class="vael-api-toc-name"><code>types</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.16</span></span></div><div class="vael-api-toc-desc"></div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -131,6 +157,106 @@ Deprecated alias for `node:util` with the same runtime exports.
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> debug: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).debug;</code></pre>
+
+### _errnoException
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> _errnoException: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>)._errnoException;</code></pre>
+
+### _exceptionWithHostPort
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> _exceptionWithHostPort: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>)._exceptionWithHostPort;</code></pre>
+
+### _extend
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> _extend: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>)._extend;</code></pre>
+
+### MIMEParams
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> MIMEParams: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).MIMEParams;</code></pre>
+
+### MIMEType
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> MIMEType: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).MIMEType;</code></pre>
+
+### convertProcessSignalToExitCode
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> convertProcessSignalToExitCode: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).convertProcessSignalToExitCode;</code></pre>
+
+### debounce
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> debounce: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).debounce;</code></pre>
+
+### diff
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> diff: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).diff;</code></pre>
+
+### getCallSites
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> getCallSites: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).getCallSites;</code></pre>
+
+### getSystemErrorMap
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> getSystemErrorMap: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).getSystemErrorMap;</code></pre>
+
+### getSystemErrorMessage
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> getSystemErrorMessage: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).getSystemErrorMessage;</code></pre>
+
+### getSystemErrorName
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> getSystemErrorName: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).getSystemErrorName;</code></pre>
+
+### isArray
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> isArray: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).isArray;</code></pre>
+
+### isPartialDeepStrictEqual
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> isPartialDeepStrictEqual: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).isPartialDeepStrictEqual;</code></pre>
+
+### markPromiseAsHandled
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> markPromiseAsHandled: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).markPromiseAsHandled;</code></pre>
+
+### setTraceSigInt
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> setTraceSigInt: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).setTraceSigInt;</code></pre>
+
+### throttle
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> throttle: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).throttle;</code></pre>
+
+### toUSVString
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> toUSVString: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).toUSVString;</code></pre>
+
+### transferableAbortController
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> transferableAbortController: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).transferableAbortController;</code></pre>
+
+### transferableAbortSignal
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">const</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.16</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">const</span> transferableAbortSignal: <span class="vael-tok-kw">typeof</span> import(<span class="vael-tok-str">&quot;node:util&quot;</span>).transferableAbortSignal;</code></pre>
 
 ### types
 

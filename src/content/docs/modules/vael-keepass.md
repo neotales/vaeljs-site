@@ -21,6 +21,43 @@ opened database preserves its captured writer settings unless the caller
 passes `preset: "recommended"`. Argon2 runs on the calling thread; the
 synchronous methods therefore block the isolate for the whole KDF.
 
+Construct the `Database` class directly: `new Database()` /
+`new Database(createOptions)` is an immediately open empty vault, while
+`new Database(pathOrBytes, credentials, openOptions?)` is a pending handle
+(`opened === false`) that `open()` / `openSync()` (and their `try*`
+`vael:results` forms) open in place. Vault methods on a pending handle
+throw `VAEL_KEEPASS_INVALID` with the message "KDBX database is not open;
+call open() or openSync() first" (distinct from `VAEL_KEEPASS_CLOSED`).
+Credentials passed to the constructor, `open`/`openFile`, or any save are
+retained only inside the Rust handle table — never on a JS property — and
+are zeroized on `close()`, `[Symbol.dispose]()`, `[Symbol.asyncDispose]()`,
+or GC. A `keyFilePath` is resolved exactly once into Rust-owned
+zeroizing bytes when the credentials are accepted; retained handles
+never re-read the key file, so modifying or deleting it afterwards
+cannot change the key used by a later `save()` / `toBytes()`.
+`save()` writes the bound file path, `saveAs(path)` writes and
+rebinds, and `toBytes()` returns the serialized KDBX bytes; each uses
+explicit credentials when given (which then become the retained ones on
+success) or the retained credentials otherwise. Every async/sync pair has
+`try*` twins returning a genuine `vael:results` `Result` (or a frozen
+fallback implementing `ok`/`failed`/`status`/`value`/`error`/`tuple`/
+`isOk()`/`isFail()`/`valueOrThrow()` when the embedder compiled without
+`vael:results` — `vael:results` is feature-gated in `vaeljs-core` and
+`vaeljs-lite-core`, it is not enabled by `vael-keepass` alone); genuine
+`TypeError`s still throw/reject in the `try*` forms.
+
+Concurrency contract: at most one save-shaped operation (`save`,
+`saveAs`, `toBytes`, and their sync/`try*` twins) may be in flight per
+handle; an overlapping call on the same handle — in any sync/async
+combination — throws/rejects `VAEL_KEEPASS_INVALID` ("KDBX database
+save already in progress"). Likewise at most one `open()` may be in
+flight per pending handle. Closing a handle (`close()` /
+`[Symbol.dispose]()` / `[Symbol.asyncDispose]()`) while an async
+open/save is in flight cancels it: the worker checks the closed flag
+before writing to disk and again at completion, nothing is written or
+installed, and the operation rejects `VAEL_KEEPASS_CLOSED` (the `try*`
+forms resolve to `Fail` carrying that error).
+
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
     <span class="vael-api-spec"><code>import ... from "vael:keepass"</code></span>
@@ -30,13 +67,40 @@ synchronous methods therefore block the isolate for the whole KDF.
   <div class="vael-api-note">Native <code>vjs</code> and native <code>vjs-lite</code> only (KDBX 3/4 via <code>neotales-keepass</code>); absent on <code>wasm32</code> and from <code>vaeljs-playground-wasm</code>. In <code>virtual-fs</code> mode byte helpers still work and file helpers throw <code>VAEL_KEEPASS_UNSUPPORTED</code>.</div>
 </div>
 
+## Example
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database("/tmp/vault.kdbx", { password: "pw" });
+const opened = await db.tryOpen();
+if (opened.ok) {
+  await db.save();
+}
+db.close();
+```
+
+```ts
+import { Database } from "vael:keepass";
+{
+  using db = new Database();
+  await db.saveAs("/tmp/vault.kdbx", { password: "pw" });
+  await db.save();
+}
+{
+  await using db = new Database("/tmp/vault.kdbx", { password: "pw" });
+  await db.open();
+  const bytes = await db.toBytes();
+  void bytes;
+}
+```
+
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (10)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#create"><div class="vael-api-toc-name"><code>create</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Creates an empty database with a root group named <code>&quot;Root&quot;</code>.</div></a>
-<a class="vael-api-toc-item" href="#open"><div class="vael-api-toc-name"><code>open</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Opens a KDBX byte stream on the blocking worker pool.</div></a>
+<a class="vael-api-toc-item" href="#open"><div class="vael-api-toc-name"><code>open</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Opens a KDBX byte stream on the blocking worker pool. The returned database retains the credentials in Rust, so <code>db.toBytes()</code> and...</div></a>
 <a class="vael-api-toc-item" href="#opensync"><div class="vael-api-toc-name"><code>openSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Blocking twin of <code>open</code>. Blocks the isolate for the whole KDF.</div></a>
 <a class="vael-api-toc-item" href="#openfile"><div class="vael-api-toc-name"><code>openFile</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Opens a vault file. Native only; throws in <code>virtual-fs</code> mode.</div></a>
 <a class="vael-api-toc-item" href="#openfilesync"><div class="vael-api-toc-name"><code>openFileSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Blocking twin of <code>openFile</code>. Native only.</div></a>
@@ -50,10 +114,10 @@ synchronous methods therefore block the isolate for the whole KDF.
 <div class="vael-api-toc-cat">Classes (2)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#keepasserror"><div class="vael-api-toc-name"><code>KeePassError</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Error thrown by <code>vael:keepass</code> operations.</div></a>
-<a class="vael-api-toc-item" href="#database"><div class="vael-api-toc-name"><code>Database</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">A KeePass database handle. Not constructable from JavaScript.</div></a>
+<a class="vael-api-toc-item" href="#database"><div class="vael-api-toc-name"><code>Database</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">A KeePass database handle.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (22)</div>
+<div class="vael-api-toc-cat">Interfaces (24)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#keepasslimitdetail"><div class="vael-api-toc-name"><code>KeePassLimitDetail</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Numeric details for an Argon2 resource-limit failure.</div></a>
 <a class="vael-api-toc-item" href="#keepasscredentials"><div class="vael-api-toc-name"><code>KeePassCredentials</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Master-key material. At least one of <code>password</code> and <code>keyFile</code> is required.</div></a>
@@ -77,9 +141,11 @@ synchronous methods therefore block the isolate for the whole KDF.
 <a class="vael-api-toc-item" href="#otpconfig"><div class="vael-api-toc-name"><code>OtpConfig</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Parsed OTP configuration. The secret is not a field.</div></a>
 <a class="vael-api-toc-item" href="#totpparams"><div class="vael-api-toc-name"><code>TotpParams</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">TOTP parameters.</div></a>
 <a class="vael-api-toc-item" href="#hotpparams"><div class="vael-api-toc-name"><code>HotpParams</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">HOTP parameters.</div></a>
+<a class="vael-api-toc-item" href="#keepassok"><div class="vael-api-toc-name"><code>KeePassOk</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></span></div><div class="vael-api-toc-desc">Successful result returned by the <code>try*</code> methods. Declares exactly the members shared by a genuine <code>vael:results</code> <code>Ok</code> and the frozen fal...</div></a>
+<a class="vael-api-toc-item" href="#keepassfail"><div class="vael-api-toc-name"><code>KeePassFail</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></span></div><div class="vael-api-toc-desc">Failed result returned by the <code>try*</code> methods, carrying a <code>KeePassError</code>. Declares exactly the members shared by a genuine <code>vael:results</code>...</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Type Aliases (11)</div>
+<div class="vael-api-toc-cat">Type Aliases (12)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#keepasserrorcode"><div class="vael-api-toc-name"><code>KeePassErrorCode</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Stable machine-readable failure category.</div></a>
 <a class="vael-api-toc-item" href="#keepasslimitparameter"><div class="vael-api-toc-name"><code>KeePassLimitParameter</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Argon2 parameter that exceeded the handle's read budget.</div></a>
@@ -92,6 +158,7 @@ synchronous methods therefore block the isolate for the whole KDF.
 <a class="vael-api-toc-item" href="#keepassuuid"><div class="vael-api-toc-name"><code>KeePassUuid</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Lowercase hex UUID without dashes.</div></a>
 <a class="vael-api-toc-item" href="#deletemode"><div class="vael-api-toc-name"><code>DeleteMode</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Delete mode.</div></a>
 <a class="vael-api-toc-item" href="#mergestrategy"><div class="vael-api-toc-name"><code>MergeStrategy</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></span></div><div class="vael-api-toc-desc">Merge strategy.</div></a>
+<a class="vael-api-toc-item" href="#keepassresult"><div class="vael-api-toc-name"><code>KeePassResult</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></span></div><div class="vael-api-toc-desc">Result returned by the <code>try*</code> methods: <code>KeePassOk&lt;T&gt;</code> on success or <code>KeePassFail</code> carrying a <code>KeePassError</code> on failure.</div></a>
 </div></div>
 </div>
 
@@ -128,7 +195,9 @@ void root;
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.10</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> open(bytes: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, credentials: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#openoptions">OpenOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#database">Database</a>&gt;;</code></pre>
 
-Opens a KDBX byte stream on the blocking worker pool.
+Opens a KDBX byte stream on the blocking worker pool. The returned
+database retains the credentials in Rust, so `db.toBytes()` and
+`db.saveAs(path)` work without re-passing them.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>bytes</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>credentials</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#openoptions">OpenOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
@@ -141,7 +210,7 @@ Opens a KDBX byte stream on the blocking worker pool.
 ```ts
 import { create } from "vael:keepass";
 const source = create();
-const bytes = source.saveSync({ password: "correct horse battery staple" });
+const bytes = source.toBytesSync({ password: "correct horse battery staple" });
 const opened = await import("vael:keepass").then((m) => m.open(bytes, { password: "correct horse battery staple" }));
 opened.close();
 source.close();
@@ -165,7 +234,7 @@ Blocking twin of `open`. Blocks the isolate for the whole KDF.
 ```ts
 import { create, openSync } from "vael:keepass";
 const source = create();
-const bytes = source.saveSync({ password: "correct horse battery staple" });
+const bytes = source.toBytesSync({ password: "correct horse battery staple" });
 const opened = openSync(bytes, { password: "correct horse battery staple" });
 opened.close();
 source.close();
@@ -179,7 +248,8 @@ source.close();
 Opens a vault file. Native only; throws in `virtual-fs` mode.
 
 The path has the same filesystem authority as `vael:fs`. A symlink is
-refused.
+refused. The returned database retains the credentials in Rust and binds
+the file path, so zero-arg `db.save()` / `db.saveSync()` work immediately.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>credentials</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#openoptions">OpenOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
@@ -359,14 +429,31 @@ try {
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.10</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Database {
+  <span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#createoptions">CreateOptions</a>);
+  <span class="vael-tok-kw">constructor</span>(path: <span class="vael-tok-kw">string</span>, credentials: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#openoptions">OpenOptions</a>);
+  <span class="vael-tok-kw">constructor</span>(bytes: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, credentials: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#openoptions">OpenOptions</a>);
   <span class="vael-tok-kw">readonly</span> closed: <span class="vael-tok-kw">boolean</span>;
+  <span class="vael-tok-kw">readonly</span> opened: <span class="vael-tok-kw">boolean</span>;
   close(): <span class="vael-tok-kw">void</span>;
   [Symbol.dispose](): <span class="vael-tok-kw">void</span>;
+  [Symbol.asyncDispose](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  open(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  openSync(): <span class="vael-tok-kw">void</span>;
+  tryOpen(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;&gt;;
+  tryOpenSync(): <a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
   meta(): <a class="vael-type-link" href="#databasemeta-1">DatabaseMeta</a>;
-  save(credentials: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
-  saveSync(credentials: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
-  saveFile(path: <span class="vael-tok-kw">string</span>, credentials: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
-  saveFileSync(path: <span class="vael-tok-kw">string</span>, credentials: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <span class="vael-tok-kw">void</span>;
+  save(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  saveSync(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <span class="vael-tok-kw">void</span>;
+  trySave(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;&gt;;
+  trySaveSync(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  saveAs(path: <span class="vael-tok-kw">string</span>, credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  saveAsSync(path: <span class="vael-tok-kw">string</span>, credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <span class="vael-tok-kw">void</span>;
+  trySaveAs(path: <span class="vael-tok-kw">string</span>, credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;&gt;;
+  trySaveAsSync(path: <span class="vael-tok-kw">string</span>, credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  toBytes(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
+  toBytesSync(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;
+  tryToBytes(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;&gt;;
+  tryToBytesSync(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;
   rootGroup(): <a class="vael-type-link" href="#groupinfo">GroupInfo</a>;
   findEntryByPath(path: <span class="vael-tok-kw">string</span>, query?: <a class="vael-type-link" href="#pathquery">PathQuery</a>): <a class="vael-type-link" href="#entryinfo">EntryInfo</a> | <span class="vael-tok-kw">null</span>;
   findGroupByPath(path: <span class="vael-tok-kw">string</span>, query?: <a class="vael-type-link" href="#pathquery">PathQuery</a>): <a class="vael-type-link" href="#groupinfo">GroupInfo</a> | <span class="vael-tok-kw">null</span>;
@@ -398,10 +485,13 @@ try {
   merge(other: <a class="vael-type-link" href="#database">Database</a>, strategy: <a class="vael-type-link" href="#mergestrategy">MergeStrategy</a>): <span class="vael-tok-kw">void</span>;
 }</code></pre>
 
-A KeePass database handle. Not constructable from JavaScript.
+A KeePass database handle.
 
-`toString()` and `toJSON()` return a redacted summary with no titles,
-usernames, notes, paths, or secrets.
+Construct it with `new Database()` / `new Database(createOptions)` for an
+immediately open empty vault, or `new Database(pathOrBytes, credentials,
+openOptions?)` for a pending handle to `open()` later. `toString()` and
+`toJSON()` return a redacted summary with no titles, usernames, notes,
+paths, or secrets.
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -413,7 +503,48 @@ db.close();
 void meta;
 ```
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>close()</code> has run.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></td></tr></tbody></table></div>
+<div class="vael-api-sublabel">Constructor</div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#createoptions">CreateOptions</a>);
+<span class="vael-tok-kw">constructor</span>(path: <span class="vael-tok-kw">string</span>, credentials: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#openoptions">OpenOptions</a>);
+<span class="vael-tok-kw">constructor</span>(bytes: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>, credentials: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#openoptions">OpenOptions</a>);</code></pre>
+
+Creates an immediately open empty KDBX 4.1 database (same as `create()`).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>new Database(options?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#createoptions">CreateOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>new Database(path, credentials, options?)</code></div><p>Creates a pending (unopened) handle for a vault file. The credentials are validated eagerly and retained only inside the Rust handle table (zeroized on close/dispose/GC) — never on a JS property. Call <code>open()</code> / <code>openSync()</code> (or <code>tryOpen</code> / <code>tryOpenSync</code>) to open it; vault methods throw <code>VAEL_KEEPASS_INVALID</code> (&quot;KDBX database is not open; call open() or openSync() first&quot;) until then.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>credentials</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#openoptions">OpenOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 3 — <code>new Database(bytes, credentials, options?)</code></div><p>Creates a pending (unopened) handle for in-memory KDBX bytes. The bytes are cloned into Rust-owned zeroizing storage and wiped on open/close.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>bytes</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>credentials</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#openoptions">OpenOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database({ name: "vault" });
+db.close();
+```
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database("/tmp/vault.kdbx", { password: "pw" });
+await db.open();
+await db.save();
+db.close();
+```
+
+```ts
+import { Database, create } from "vael:keepass";
+const source = create();
+const bytes = source.toBytesSync({ password: "pw" });
+source.close();
+const db = new Database(bytes, { password: "pw" });
+await db.open();
+const out = await db.toBytes();
+db.close();
+void out;
+```
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>closed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether <code>close()</code> has run.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></td></tr><tr><td><code>opened</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether the vault is open. A pending <code>new Database(path, credentials)</code> handle is <code>opened === false</code> (and <code>closed === false</code>) until <code>open()</code> succeeds; a created/opened database is <code>opened === true</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -422,7 +553,12 @@ void meta;
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.10</span></div>
 <pre class="vael-sig"><code>close(): <span class="vael-tok-kw">void</span>;</code></pre>
 
-Idempotent. Zeroizes the vault and rejects later methods with `VAEL_KEEPASS_CLOSED`.
+Idempotent. Zeroizes the vault, wipes the retained Rust credentials and
+any pending input bytes, and rejects later methods with
+`VAEL_KEEPASS_CLOSED`. Closing while an async `open()` / `save()` /
+`saveAs()` / `toBytes()` is in flight cancels it: no file is written,
+nothing is installed on the handle, and the operation rejects with
+`VAEL_KEEPASS_CLOSED` (the `try*` forms resolve to `Fail`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -431,8 +567,8 @@ Idempotent. Zeroizes the vault and rejects later methods with `VAEL_KEEPASS_CLOS
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { create } from "vael:keepass";
-const db = create(); db.close();
+import { Database } from "vael:keepass";
+const db = new Database(); db.close();
 ```
 
 #### Database.[Symbol.dispose]
@@ -447,11 +583,123 @@ Releases the database. Same as `close()`.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { create } from "vael:keepass";
+import { Database } from "vael:keepass";
 {
-  using db = create();
-  void db.closed;
+  using db = new Database("/tmp/vault.kdbx", { password: "pw" });
+  await db.open();
+  void db.opened;
 }
+```
+
+#### Database.[Symbol.asyncDispose]
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>[Symbol.asyncDispose](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Async disposal: calls `close()` (zeroizing retained credentials) and
+returns a resolved promise.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+{
+  await using db = new Database("/tmp/vault.kdbx", { password: "pw" });
+  await db.open();
+  void db.opened;
+}
+```
+
+#### Database.open
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>open(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Opens a pending database created with `new Database(pathOrBytes, credentials)`.
+On success `opened` becomes `true`, the pending bytes are wiped, and the
+bound path (file-backed) plus retained credentials are kept for
+zero-arg `save()` / `toBytes()`. Rejects with `VAEL_KEEPASS_INVALID`
+when already open or when another `open()` is already in flight on
+this handle, and `VAEL_KEEPASS_CLOSED` when closed (including a
+close that lands while the open is in flight).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for an invalid argument type or count.</li><li><code>KeePassError</code> — for an operational failure; see its <code>code</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database("/tmp/vault.kdbx", { password: "pw" });
+await db.open();
+db.close();
+```
+
+#### Database.openSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>openSync(): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Blocking twin of `open`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for an invalid argument type or count.</li><li><code>KeePassError</code> — for an operational failure; see its <code>code</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database("/tmp/vault.kdbx", { password: "pw" });
+db.openSync();
+db.close();
+```
+
+#### Database.tryOpen
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>tryOpen(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;&gt;;</code></pre>
+
+`try*` form of `open`: resolves to a genuine `vael:results` `Ok` on
+success or `Fail` carrying the `KeePassError` (a wrong password stays a
+failure — the handle remains pending and unopened). Genuine `TypeError`s
+still reject. When `vael:results` is not compiled in, resolves to a
+frozen fallback implementing the `KeePassResult` core surface.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database("/tmp/vault.kdbx", { password: "wrong" });
+try {
+  const result = await db.tryOpen();
+  if (result.ok) {}
+} finally { db.close(); }
+```
+
+#### Database.tryOpenSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>tryOpenSync(): <a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Synchronous twin of `tryOpen`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database("/tmp/vault.kdbx", { password: "pw" });
+try {
+  const result = db.tryOpenSync();
+  if (result.ok) {}
+} finally { db.close(); }
 ```
 
 #### Database.meta
@@ -463,7 +711,7 @@ Returns metadata without secrets.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#databasemeta-1">DatabaseMeta</a></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for an invalid argument type, proxy, accessor, or unknown key.</li><li><code>KeePassError</code> — for an operational failure; see its <code>code</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for an invalid argument type, proxy, accessor, or unknown key.</li><li><code>KeePassError</code> — for an operational failure; see its <code>code</code>. A pending handle throws <code>VAEL_KEEPASS_INVALID</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -474,56 +722,21 @@ const db = create(); const info = db.meta(); db.close(); void info;
 
 #### Database.save
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.10</span></div>
-<pre class="vael-sig"><code>save(credentials: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;</code></pre>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>save(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
 
-Saves as KDBX 4.1 bytes on the blocking worker pool.
+Saves atomically to the bound file path, using explicit `credentials`
+when given or the retained Rust credentials otherwise. Explicit
+credentials override for this save and, on success, become the retained
+credentials. Throws `VAEL_KEEPASS_INVALID` ("database has no bound
+file path; use saveAs() or toBytes()") when there is no bound path.
+Saves are serialized per handle: overlapping `save`/`saveAs`/`toBytes`
+calls (any sync/async combination) reject/throw
+`VAEL_KEEPASS_INVALID` while one is in flight. A failed write never
+changes the handle's saved format state.
+On Unix the file is `0o600`; on Windows it inherits the directory DACL.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>credentials</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></div></div>
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for an invalid argument type, proxy, accessor, or unknown key.</li><li><code>KeePassError</code> — for an operational failure; see its <code>code</code>.</li></ul></div>
-
-<div class="vael-api-sublabel">Example</div>
-
-```ts
-import { create } from "vael:keepass";
-const db = create(); const bytes = await db.save({ password: "pw" }); db.close(); void bytes;
-```
-
-#### Database.saveSync
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.10</span></div>
-<pre class="vael-sig"><code>saveSync(credentials: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
-
-Blocking twin of `save`. Blocks the isolate for the whole KDF.
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>credentials</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></div></div>
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for an invalid argument type, proxy, accessor, or unknown key.</li><li><code>KeePassError</code> — for an operational failure; see its <code>code</code>.</li></ul></div>
-
-<div class="vael-api-sublabel">Example</div>
-
-```ts
-import { create } from "vael:keepass";
-const db = create(); const bytes = db.saveSync({ password: "pw" }); db.close(); void bytes;
-```
-
-#### Database.saveFile
-
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.10</span></div>
-<pre class="vael-sig"><code>saveFile(path: <span class="vael-tok-kw">string</span>, credentials: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
-
-Saves and atomically replaces the destination. Native only.
-
-On Unix the temporary file and the final file are `0o600` (owner-only).
-On Windows the file inherits the destination directory's DACL; callers
-that need a stricter ACL can apply one with `vael:fs/acl`.
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>credentials</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>credentials</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
 
@@ -532,22 +745,21 @@ that need a stricter ACL can apply one with `vael:fs/acl`.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { create } from "vael:keepass";
-const db = create(); await db.saveFile("/tmp/vault.kdbx", { password: "pw" }); db.close();
+import { Database } from "vael:keepass";
+const db = new Database("/tmp/vault.kdbx", { password: "pw" });
+await db.open();
+await db.save();
+db.close();
 ```
 
-#### Database.saveFileSync
+#### Database.saveSync
 
-<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.10</span></div>
-<pre class="vael-sig"><code>saveFileSync(path: <span class="vael-tok-kw">string</span>, credentials: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>saveSync(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
 
-Blocking twin of `saveFile`.
+Blocking twin of `save`.
 
-On Unix the file is `0o600` (owner-only). On Windows it inherits the
-parent directory's DACL; pair with `vael:fs/acl` when a strict ACL is
-required.
-
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>credentials</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>credentials</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -556,8 +768,243 @@ required.
 <div class="vael-api-sublabel">Example</div>
 
 ```ts
-import { create } from "vael:keepass";
-const db = create(); db.saveFileSync("/tmp/vault.kdbx", { password: "pw" }); db.close();
+import { Database } from "vael:keepass";
+const db = new Database("/tmp/vault.kdbx", { password: "pw" });
+db.openSync();
+db.saveSync();
+db.close();
+```
+
+#### Database.trySave
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>trySave(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;&gt;;</code></pre>
+
+`try*` form of `save`: a `vael:results` `Ok`/`Fail` instead of a throw
+for `KeePassError`s. Genuine `TypeError`s still throw/reject.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>credentials</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database("/tmp/vault.kdbx", { password: "pw" });
+try {
+  await db.open();
+  const result = await db.trySave();
+  if (result.ok) {}
+} finally { db.close(); }
+```
+
+#### Database.trySaveSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>trySaveSync(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Synchronous twin of `trySave`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>credentials</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database("/tmp/vault.kdbx", { password: "pw" });
+try {
+  db.openSync();
+  const result = db.trySaveSync();
+  if (result.ok) {}
+} finally { db.close(); }
+```
+
+#### Database.saveAs
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>saveAs(path: <span class="vael-tok-kw">string</span>, credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Saves atomically to an explicit `path` (explicit or retained
+credentials; `VAEL_KEEPASS_INVALID` when neither exists) and, on
+success, rebinds the bound path so a later zero-arg `save()` writes
+there. On Unix the file is `0o600`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>credentials</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for an invalid argument type, proxy, accessor, or unknown key.</li><li><code>KeePassError</code> — for an operational failure; see its <code>code</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database();
+await db.saveAs("/tmp/vault.kdbx", { password: "pw" });
+await db.save();
+db.close();
+```
+
+#### Database.saveAsSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>saveAsSync(path: <span class="vael-tok-kw">string</span>, credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Blocking twin of `saveAs`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>credentials</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for an invalid argument type, proxy, accessor, or unknown key.</li><li><code>KeePassError</code> — for an operational failure; see its <code>code</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database();
+db.saveAsSync("/tmp/vault.kdbx", { password: "pw" });
+db.close();
+```
+
+#### Database.trySaveAs
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>trySaveAs(path: <span class="vael-tok-kw">string</span>, credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;&gt;;</code></pre>
+
+`try*` form of `saveAs`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>credentials</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database();
+try {
+  const result = await db.trySaveAs("/tmp/vault.kdbx", { password: "pw" });
+  if (result.ok) {}
+} finally { db.close(); }
+```
+
+#### Database.trySaveAsSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>trySaveAsSync(path: <span class="vael-tok-kw">string</span>, credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+Synchronous twin of `trySaveAs`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>credentials</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database();
+try {
+  const result = db.trySaveAsSync("/tmp/vault.kdbx", { password: "pw" });
+  if (result.ok) {}
+} finally { db.close(); }
+```
+
+#### Database.toBytes
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>toBytes(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;</code></pre>
+
+Serializes the vault to KDBX bytes (explicit or retained credentials),
+without writing any file.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>credentials</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for an invalid argument type, proxy, accessor, or unknown key.</li><li><code>KeePassError</code> — for an operational failure; see its <code>code</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database("/tmp/vault.kdbx", { password: "pw" });
+await db.open();
+const bytes = await db.toBytes();
+db.close();
+void bytes;
+```
+
+#### Database.toBytesSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>toBytesSync(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
+
+Blocking twin of `toBytes`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>credentials</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — for an invalid argument type, proxy, accessor, or unknown key.</li><li><code>KeePassError</code> — for an operational failure; see its <code>code</code>.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database("/tmp/vault.kdbx", { password: "pw" });
+db.openSync();
+const bytes = db.toBytesSync();
+db.close();
+void bytes;
+```
+
+#### Database.tryToBytes
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>tryToBytes(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;&gt;;</code></pre>
+
+`try*` form of `toBytes`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>credentials</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database();
+try {
+  const result = await db.tryToBytes({ password: "pw" });
+  if (result.ok) {}
+} finally { db.close(); }
+```
+
+#### Database.tryToBytesSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>tryToBytesSync(credentials?: <a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a>, options?: <a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a>): <a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;;</code></pre>
+
+Synchronous twin of `tryToBytes`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>credentials</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasscredentials">KeePassCredentials</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasssaveoptions">KeePassSaveOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#keepassresult">KeePassResult</a>&lt;<a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { Database } from "vael:keepass";
+const db = new Database();
+try {
+  const result = db.tryToBytesSync({ password: "pw" });
+  if (result.ok) {}
+} finally { db.close(); }
 ```
 
 #### Database.rootGroup
@@ -1169,7 +1616,7 @@ Numeric details for an Argon2 resource-limit failure.
 
 Master-key material. At least one of `password` and `keyFile` is required.
 
-`keyFilePath` is accepted only by `openFile` and `saveFile`. A 32-byte
+`keyFilePath` is accepted only by the file helpers (`openFile`, `new Database(path, …)`, `save`, and `saveAs`). A 32-byte
 `keyFile` is itself the key component. This module does not write XML key
 files, and it never returns the derived 32-byte component.
 
@@ -1178,7 +1625,7 @@ files, and it never returns the derived 32-byte component.
 ```ts
 import { create } from "vael:keepass";
 const db = create();
-const bytes = db.saveSync({ password: "correct horse battery staple" });
+const bytes = db.toBytesSync({ password: "correct horse battery staple" });
 db.close();
 void bytes;
 ```
@@ -1527,6 +1974,226 @@ HOTP parameters.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>secret</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a></code></td><td>Base32 secret, or raw bytes.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></td></tr><tr><td><code>algorithm</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;SHA1&quot;</span> | <span class="vael-tok-str">&quot;SHA256&quot;</span> | <span class="vael-tok-str">&quot;SHA512&quot;</span></code></td><td>HMAC algorithm. Default <code>&quot;SHA1&quot;</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></td></tr><tr><td><code>digits</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-num">5</span> | <span class="vael-tok-num">6</span> | <span class="vael-tok-num">8</span></code></td><td>Code width. Default <code>6</code>.<br><br><code>5</code> is Steam-only; <code>6</code> and <code>8</code> are the standard encoder.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></td></tr><tr><td><code>counter</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Counter. Not incremented by <code>hotp</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.10</span></td></tr></tbody></table></div>
 
+### KeePassOk
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> KeePassOk&lt;T&gt; {
+  <span class="vael-tok-kw">readonly</span> ok: <span class="vael-tok-kw">true</span>;
+  <span class="vael-tok-kw">readonly</span> failed: <span class="vael-tok-kw">false</span>;
+  <span class="vael-tok-kw">readonly</span> status: <span class="vael-tok-str">&quot;ok&quot;</span>;
+  <span class="vael-tok-kw">readonly</span> value: T;
+  <span class="vael-tok-kw">readonly</span> error: <span class="vael-tok-kw">undefined</span>;
+  <span class="vael-tok-kw">readonly</span> tuple: <span class="vael-tok-kw">readonly</span> [<span class="vael-tok-kw">null</span>, T];
+  isOk(): <span class="vael-tok-kw">true</span>;
+  isFail(): <span class="vael-tok-kw">false</span>;
+  valueOrThrow(): T;
+  valueOr&lt;U&gt;(
+      fallback: ((error: <a class="vael-type-link" href="#keepasserror">KeePassError</a>) =&gt; U) | (U <span class="vael-tok-kw">extends</span> (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">unknown</span> ? <span class="vael-tok-kw">never</span> : U),
+    ): T;
+}</code></pre>
+
+Successful result returned by the `try*` methods. Declares exactly
+the members shared by a genuine `vael:results` `Ok` and the frozen
+fallback returned when `vael:results` is not compiled in.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>ok</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">true</span></code></td><td>Discriminant boolean (<code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr><tr><td><code>failed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">false</span></code></td><td>Negated discriminant boolean (<code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr><tr><td><code>status</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;ok&quot;</span></code></td><td>String status discriminant (<code>&quot;ok&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr><tr><td><code>value</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline">T</code></td><td>Contained success value.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr><tr><td><code>error</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">undefined</span></code></td><td>Always <code>undefined</code> on success.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr><tr><td><code>tuple</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> [<span class="vael-tok-kw">null</span>, T]</code></td><td>Go-style <code>[null, value]</code> tuple.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### KeePassOk.isOk
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>isOk(): <span class="vael-tok-kw">true</span>;</code></pre>
+
+Whether this result is a success (`true`).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">true</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { create } from "vael:keepass";
+const db = create();
+const result = db.tryToBytesSync({ password: "pw" });
+if (result.ok) console.log(result.isOk());
+db.close();
+```
+
+#### KeePassOk.isFail
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>isFail(): <span class="vael-tok-kw">false</span>;</code></pre>
+
+Whether this result is a failure (`false`).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">false</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { create } from "vael:keepass";
+const db = create();
+const result = db.tryToBytesSync({ password: "pw" });
+if (result.ok) console.log(result.isFail());
+db.close();
+```
+
+#### KeePassOk.valueOrThrow
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>valueOrThrow(): T;</code></pre>
+
+Return the contained value.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code> — The contained value.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { create } from "vael:keepass";
+const db = create();
+const result = db.tryToBytesSync({ password: "pw" });
+if (result.ok) console.log(result.valueOrThrow().length);
+db.close();
+```
+
+#### KeePassOk.valueOr
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>valueOr&lt;U&gt;(
+  fallback: ((error: <a class="vael-type-link" href="#keepasserror">KeePassError</a>) =&gt; U) | (U <span class="vael-tok-kw">extends</span> (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">unknown</span> ? <span class="vael-tok-kw">never</span> : U),
+): T;</code></pre>
+
+Return the contained value; `fallback` is ignored on success.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fallback</code></td><td><code class="vael-type-inline">((error: <a class="vael-type-link" href="#keepasserror">KeePassError</a>) =&gt; U) | (U <span class="vael-tok-kw">extends</span> (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">unknown</span> ? <span class="vael-tok-kw">never</span> : U)</code></td><td>Fallback value or lazy <code>(error) =&gt; U</code> factory.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code> — The contained value.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { create } from "vael:keepass";
+const db = create();
+const result = db.tryToBytesSync({ password: "pw" });
+if (result.ok) console.log(result.valueOr(new Uint8Array()).length);
+db.close();
+```
+
+### KeePassFail
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> KeePassFail {
+  <span class="vael-tok-kw">readonly</span> ok: <span class="vael-tok-kw">false</span>;
+  <span class="vael-tok-kw">readonly</span> failed: <span class="vael-tok-kw">true</span>;
+  <span class="vael-tok-kw">readonly</span> status: <span class="vael-tok-str">&quot;error&quot;</span>;
+  <span class="vael-tok-kw">readonly</span> value: <span class="vael-tok-kw">never</span>;
+  <span class="vael-tok-kw">readonly</span> error: <a class="vael-type-link" href="#keepasserror">KeePassError</a>;
+  <span class="vael-tok-kw">readonly</span> tuple: <span class="vael-tok-kw">readonly</span> [<a class="vael-type-link" href="#keepasserror">KeePassError</a>, <span class="vael-tok-kw">undefined</span>];
+  isOk(): <span class="vael-tok-kw">false</span>;
+  isFail(): <span class="vael-tok-kw">true</span>;
+  valueOrThrow(): <span class="vael-tok-kw">never</span>;
+  valueOr&lt;U&gt;(
+      fallback: ((error: <a class="vael-type-link" href="#keepasserror">KeePassError</a>) =&gt; U) | (U <span class="vael-tok-kw">extends</span> (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">unknown</span> ? <span class="vael-tok-kw">never</span> : U),
+    ): U;
+}</code></pre>
+
+Failed result returned by the `try*` methods, carrying a
+`KeePassError`. Declares exactly the members shared by a genuine
+`vael:results` `Fail` and the frozen fallback returned when
+`vael:results` is not compiled in.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>ok</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">false</span></code></td><td>Discriminant boolean (<code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr><tr><td><code>failed</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">true</span></code></td><td>Negated discriminant boolean (<code>true</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr><tr><td><code>status</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-str">&quot;error&quot;</span></code></td><td>String status discriminant (<code>&quot;error&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr><tr><td><code>value</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">never</span></code></td><td>Accessing <code>.value</code> on failure throws the contained <code>KeePassError</code>.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr><tr><td><code>error</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#keepasserror">KeePassError</a></code></td><td>Contained <code>KeePassError</code> describing the failure.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr><tr><td><code>tuple</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> [<a class="vael-type-link" href="#keepasserror">KeePassError</a>, <span class="vael-tok-kw">undefined</span>]</code></td><td>Go-style <code>[error, undefined]</code> tuple.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.23</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### KeePassFail.isOk
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>isOk(): <span class="vael-tok-kw">false</span>;</code></pre>
+
+Whether this result is a success (`false`).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">false</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { create } from "vael:keepass";
+const db = create();
+const result = db.tryToBytesSync({ password: "" });
+if (result.failed) console.log(result.isOk());
+db.close();
+```
+
+#### KeePassFail.isFail
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>isFail(): <span class="vael-tok-kw">true</span>;</code></pre>
+
+Whether this result is a failure (`true`).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">true</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { create } from "vael:keepass";
+const db = create();
+const result = db.tryToBytesSync({ password: "" });
+if (result.failed) console.log(result.isFail(), result.error.code);
+db.close();
+```
+
+#### KeePassFail.valueOrThrow
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>valueOrThrow(): <span class="vael-tok-kw">never</span>;</code></pre>
+
+Throw the contained `KeePassError`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">never</span></code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>KeePassError</code> — unconditionally.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { create } from "vael:keepass";
+const db = create();
+const result = db.tryToBytesSync({ password: "" });
+try {
+  if (result.failed) result.valueOrThrow();
+} catch (error) {
+  console.log(error instanceof Error ? error.message : String(error));
+}
+db.close();
+```
+
+#### KeePassFail.valueOr
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span></div>
+<pre class="vael-sig"><code>valueOr&lt;U&gt;(
+  fallback: ((error: <a class="vael-type-link" href="#keepasserror">KeePassError</a>) =&gt; U) | (U <span class="vael-tok-kw">extends</span> (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">unknown</span> ? <span class="vael-tok-kw">never</span> : U),
+): U;</code></pre>
+
+Return `fallback`, invoking `fallback(error)` lazily when it is a
+function.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fallback</code></td><td><code class="vael-type-inline">((error: <a class="vael-type-link" href="#keepasserror">KeePassError</a>) =&gt; U) | (U <span class="vael-tok-kw">extends</span> (...args: <span class="vael-tok-kw">any</span>[]) =&gt; <span class="vael-tok-kw">unknown</span> ? <span class="vael-tok-kw">never</span> : U)</code></td><td>Fallback value or lazy <code>(error) =&gt; U</code> factory.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">U</code> — Fallback value.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { create } from "vael:keepass";
+const db = create();
+const result = db.tryToBytesSync({ password: "" });
+if (result.failed) console.log(result.valueOr(new Uint8Array()).length);
+db.close();
+```
+
 ## Type Aliases
 
 ### KeePassErrorCode
@@ -1633,3 +2300,29 @@ Delete mode.
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> MergeStrategy = <span class="vael-tok-str">&quot;keep-target&quot;</span> | <span class="vael-tok-str">&quot;prefer-source&quot;</span> | <span class="vael-tok-str">&quot;newest&quot;</span>;</code></pre>
 
 Merge strategy.
+
+### KeePassResult
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.23</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> KeePassResult&lt;T&gt; = <a class="vael-type-link" href="#keepassok">KeePassOk</a>&lt;T&gt; | <a class="vael-type-link" href="#keepassfail">KeePassFail</a>;</code></pre>
+
+Result returned by the `try*` methods: `KeePassOk<T>` on success or
+`KeePassFail` carrying a `KeePassError` on failure.
+
+The members declared on `KeePassOk` / `KeePassFail` (`ok`, `failed`,
+`status`, `value`, `error`, `tuple`, `isOk()`, `isFail()`,
+`valueOrThrow()`, `valueOr()`) are implemented identically by BOTH
+the genuine `vael:results` `Result<T, KeePassError>` (`Ok` / `Fail`)
+returned when `vael:results` is compiled in AND the frozen fallback
+object returned when an embedder compiled `vael:keepass` without
+`vael:results`, so callers can rely on the guaranteed
+`KeePassResult<T>` members in any feature configuration.
+
+When `vael:results` is enabled, the returned instance is a genuine
+`Ok` / `Fail` (`isResult(r) === true` for
+`import("vael:results").isResult`) with the full `Result`
+combinators (`map`, `flatMap`, `match`, `recover`, ...). Callers who
+want `Result<T, KeePassError>` combinators can narrow via `isResult`
+(or branch on `ok` / `isOk()` and call the `vael:results` helpers);
+callers that only need the guaranteed members above can use this
+type directly in any feature configuration.

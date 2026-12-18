@@ -8,7 +8,7 @@ locking.
 
 Available in both `vjs` (`vaeljs`) and native `vjs-lite` (`vaeljs-lite`)
 with both async and `*Sync` APIs (`exec`, `execSync`, `run`, `runSync`,
-`spawn`, `which`, `whichSync`, `whichAll`, `whichAllSync`, `lockFile`,
+`spawn`, `splitArgs`, `which`, `whichSync`, `whichAll`, `whichAllSync`, `lockFile`,
 `lockFileSync`, `cmd`, `Command`, `ChildProcess`, `Output`, `CommandError`,
 `NotFoundOnPathError`, `FileLock`); not available on `wasm32`.
 
@@ -28,7 +28,10 @@ NUL bytes and invalid structure before spawning.
 ## Example
 
 ```ts
-import { cmd, exec, execSync, lockFileSync, whichSync } from "vael:exec";
+import { cmd, exec, execSync, lockFileSync, splitArgs, whichSync } from "vael:exec";
+
+const output2 = await exec("git config --list");
+console.log(output2.lines());
 
 const sh = whichSync("sh");
 if (sh !== null) {
@@ -46,7 +49,7 @@ console.log(lock.mode);
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (14)</div>
+<div class="vael-api-toc-cat">Functions (15)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#cmd"><div class="vael-api-toc-name"><code>cmd</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a fluent <code>Command</code> builder without executing it.</div></a>
 <a class="vael-api-toc-item" href="#exec"><div class="vael-api-toc-name"><code>exec</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Execute a command asynchronously and capture <code>stdout</code> and <code>stderr</code> (defaulting <code>stdin</code> to <code>&quot;null&quot;</code> and <code>stdout</code>/<code>stderr</code> to <code>&quot;piped&quot;</code>).</div></a>
@@ -54,6 +57,7 @@ console.log(lock.mode);
 <a class="vael-api-toc-item" href="#run"><div class="vael-api-toc-name"><code>run</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Execute a command asynchronously with inherited standard streams by default and return exit status metadata.</div></a>
 <a class="vael-api-toc-item" href="#runsync"><div class="vael-api-toc-name"><code>runSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Execute a command synchronously with inherited standard streams by default and return exit status metadata.</div></a>
 <a class="vael-api-toc-item" href="#spawn"><div class="vael-api-toc-name"><code>spawn</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Spawn a <code>Command</code> as a managed <code>ChildProcess</code> handle with piped streams by default.</div></a>
+<a class="vael-api-toc-item" href="#splitargs"><div class="vael-api-toc-name"><code>splitArgs</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.24</span></span></div><div class="vael-api-toc-desc">Split a single command-line string into argv tokens with quote-aware, shell-free parsing (<code>'...'</code> / <code>&quot;...&quot;</code> quotes and backslash escapes...</div></a>
 <a class="vael-api-toc-item" href="#which"><div class="vael-api-toc-name"><code>which</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously find the first executable matching <code>name</code> on <code>PATH</code> (optionally prepended by <code>prependPath</code>).</div></a>
 <a class="vael-api-toc-item" href="#whichsync"><div class="vael-api-toc-name"><code>whichSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously find the first executable matching <code>name</code> on <code>PATH</code> (optionally prepended by <code>prependPath</code>).</div></a>
 <a class="vael-api-toc-item" href="#whichall"><div class="vael-api-toc-name"><code>whichAll</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously find all executables matching <code>name</code> across <code>prependPath</code> and <code>PATH</code> in search order.</div></a>
@@ -402,6 +406,36 @@ await using child = spawn("wc", ["-w"]);
 await child.writeStdin("one two three");
 child.closeStdin();
 console.log((await child.waitWithOutput()).text().trim()); // "3"
+```
+
+### splitArgs
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.24</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> splitArgs(commandLine: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span>[];</code></pre>
+
+Split a single command-line string into argv tokens with quote-aware,
+shell-free parsing (`'...'` / `"..."` quotes and backslash escapes are
+honored; `;`, `|`, `&&`, `||`, `$(...)`, and backticks stay literal).
+
+This is the exact splitting applied when `Command` / `cmd` / `exec` /
+`execSync` / `run` / `runSync` / `spawn` receive a string program with no
+explicit `args` array. Array form and explicit `args` arrays are never
+split.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>commandLine</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Command-line string (max 256 KiB, no NUL bytes).</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span>[]</code> — Fresh plain array of token strings, starting with the program.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>CommandError</code> — (<code>&quot;VAEL_EXEC_INVALID_ARGUMENT&quot;</code>) on empty or whitespace-only input, unclosed quotes, NUL bytes, or oversized input.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { splitArgs } from "vael:exec";
+
+console.log(splitArgs("git config --list")); // ["git", "config", "--list"]
+console.log(splitArgs("echo 'hello world' \"a b\"")); // ["echo", "hello world", "a b"]
+console.log(splitArgs("echo a;b $(x)")); // ["echo", "a;b", "$(x)"]
 ```
 
 ### which
@@ -927,7 +961,7 @@ validated against NUL bytes and invalid structure before spawning.
 
 Construct a `Command` specification for `program`, `(program, args, options?)`, or `(argv, options?)`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>new Command(program, options?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>program</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Executable name/path or non-empty <code>[program, ...args]</code> array.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#commandoptions">CommandOptions</a></code></td><td>Optional command configuration when <code>argsOrOptions</code> is an argument array.</td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>new Command(program, options?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>program</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td>Executable name/path or non-empty <code>[program, ...args]</code> array. A string program with no explicit <code>args</code> array is split quote-aware (zero shell evaluation) into <code>[program, ...args]</code>; an argv array or explicit <code>args</code> array is kept as literal argv.</td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#commandoptions">CommandOptions</a></code></td><td>Optional command configuration when <code>argsOrOptions</code> is an argument array.</td></tr></tbody></table></div>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>new Command(program, args, options?)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>program</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">readonly</span> <span class="vael-tok-kw">string</span>[]</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#commandoptions">CommandOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 

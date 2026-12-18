@@ -5,6 +5,8 @@ description: Practical automation scripts using vael:fs, node:child_process, vae
 
 VaelJS is built for deterministic, shell-free operational scripting. Core automation modules (`vael:fs`, `vael:template`, `vael:crypto`, `node:child_process`, `vael:test`, and async + `*Sync` `vael:ssh` / `vael:fetch` / `vael:exec` / `vael:archive`) work identically on both **`vjs`** and native **`vjs-lite`**, while async scheduling (`vael:cron`) and binary encryption (`vael:age`) target **`vjs`** (and pure `vael:*` subsets run on `wasm32` without native I/O).
 
+`vael:archive` supports tar, tar.gz, tar.xz (`.txz`), tar.bz2 (`.tar.bz`, `.tbz`, `.tbz2`), tar.zst, and zip archives.
+
 ## Atomic Filesystem Operations (`vael:fs`)
 
 Use `writeFileAtomic` to replace configuration or state files via a sibling `0o600` temporary file and `sync_all` + atomic rename, and use `maxBytes` on `readTextFile` to bound reads:

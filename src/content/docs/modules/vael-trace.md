@@ -6,8 +6,10 @@ description: "Spans and W3C trace-context propagation over an intrinsic async-co
 Spans and W3C trace-context propagation over an intrinsic async-context
 carrier that works identically on V8, QuickJS/Lite, `--no-node-compat`,
 and `wasm32`. Includes strict `traceparent`/`tracestate` parsing,
-`Symbol.dispose` span lifecycle, custom JS tracer providers, and
-`node:diagnostics_channel` TracingChannel auto-instrumentation.
+`Symbol.dispose` span lifecycle, custom JS tracer providers,
+`node:diagnostics_channel` TracingChannel auto-instrumentation,
+named tracers (`getTracer`) whose identity lands in OTLP scope spans,
+and bounded W3C baggage propagation.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
@@ -21,7 +23,7 @@ and `wasm32`. Includes strict `traceparent`/`tracestate` parsing,
 ## Example
 
 ```ts
-import { withSpan, injectTraceHeaders, startSpan } from "vael:trace";
+import { withSpan, injectTraceHeaders, startSpan, getTracer, withBaggage, getBaggage } from "vael:trace";
 
 await withSpan("http.downstream", { kind: "client" }, async (span) => {
   const headers = injectTraceHeaders({});
@@ -30,15 +32,33 @@ await withSpan("http.downstream", { kind: "client" }, async (span) => {
 {
   using span = startSpan("parse.manifest");
 }
+const tracer = getTracer("checkout", "2.4.1");
+{
+  using parent = tracer.startSpan("parent");
+  using child = tracer.startSpan("ops1", { parent });
+  child.addEvent("checkpoint", { processed: 50 });
+}
+await withBaggage({ tenant: "acme" }, async () => {
+  console.log(getBaggage().tenant);
+});
 ```
 
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (14)</div>
+<div class="vael-api-toc-cat">Functions (23)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#withspan"><div class="vael-api-toc-name"><code>withSpan</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Run <code>fn</code> inside a child span's async context; errors land on the span.</div></a>
-<a class="vael-api-toc-item" href="#startspan"><div class="vael-api-toc-name"><code>startSpan</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Start a span without running a callback; end it or use <code>using</code>.</div></a>
+<a class="vael-api-toc-item" href="#withspan"><div class="vael-api-toc-name"><code>withSpan</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Run <code>fn</code> inside a child span's async context; errors land on the span as escaped <code>exception</code> events.</div></a>
+<a class="vael-api-toc-item" href="#startspan"><div class="vael-api-toc-name"><code>startSpan</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Start a span without running a callback; end it or use <code>using</code>. The default tracer scope is <code>{ name: &quot;vael:trace&quot; }</code>.</div></a>
+<a class="vael-api-toc-item" href="#gettracer"><div class="vael-api-toc-name"><code>getTracer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Return the (cached) tracer for <code>name</code>/<code>version</code>. Spans created from it carry that scope into <code>SpanRecord.scope</code> and OTLP <code>ScopeSpans</code>.</div></a>
+<a class="vael-api-toc-item" href="#withcontext"><div class="vael-api-toc-name"><code>withContext</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Run <code>fn</code> under an explicit trace context/span (<code>null</code> clears it), preserving any enclosing baggage. Propagates across <code>await</code>.</div></a>
+<a class="vael-api-toc-item" href="#withbaggage"><div class="vael-api-toc-name"><code>withBaggage</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Run <code>fn</code> with W3C baggage entries merged over the enclosing baggage (<code>null</code>/<code>undefined</code> values delete keys), preserving any enclosing spa...</div></a>
+<a class="vael-api-toc-item" href="#getbaggage"><div class="vael-api-toc-name"><code>getBaggage</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">The active baggage snapshot (frozen null-prototype record; empty when no baggage is bound).</div></a>
+<a class="vael-api-toc-item" href="#getbaggageentry"><div class="vael-api-toc-name"><code>getBaggageEntry</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">One active baggage entry by key, or <code>undefined</code>.</div></a>
+<a class="vael-api-toc-item" href="#parsebaggage"><div class="vael-api-toc-name"><code>parseBaggage</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Parse a W3C <code>baggage</code> header into a bounded (64 entries, 8192 bytes) frozen snapshot with control characters stripped and values percent-...</div></a>
+<a class="vael-api-toc-item" href="#formatbaggage"><div class="vael-api-toc-name"><code>formatBaggage</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Format baggage entries as a W3C <code>baggage</code> header value (percent-encoded, bounded to 64 entries / 8192 bytes total).</div></a>
+<a class="vael-api-toc-item" href="#extractbaggage"><div class="vael-api-toc-name"><code>extractBaggage</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Extract baggage from Headers-like, plain-object, Map, or pair-array carriers via their <code>baggage</code> header.</div></a>
+<a class="vael-api-toc-item" href="#injectbaggageheader"><div class="vael-api-toc-name"><code>injectBaggageHeader</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Inject the <code>baggage</code> header (from <code>baggage</code>, or the active baggage when omitted) into <code>headers</code>, mutating in place and returning the same...</div></a>
 <a class="vael-api-toc-item" href="#activecontext"><div class="vael-api-toc-name"><code>activeContext</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">The active trace context, or <code>null</code> outside any span.</div></a>
 <a class="vael-api-toc-item" href="#getactivespan"><div class="vael-api-toc-name"><code>getActiveSpan</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">The active span, or <code>null</code> outside any span.</div></a>
 <a class="vael-api-toc-item" href="#parsetraceparent"><div class="vael-api-toc-name"><code>parseTraceparent</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Strict W3C <code>traceparent</code> parser; <code>null</code> for any invalid header.</div></a>
@@ -53,20 +73,26 @@ await withSpan("http.downstream", { kind: "client" }, async (span) => {
 <a class="vael-api-toc-item" href="#disableautoinstrumentation"><div class="vael-api-toc-name"><code>disableAutoInstrumentation</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Unsubscribe all active auto-instrumentation TracingChannel listeners.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Classes (3)</div>
+<div class="vael-api-toc-cat">Classes (5)</div>
 <div class="vael-api-toc-grid">
+<a class="vael-api-toc-item" href="#span"><div class="vael-api-toc-name"><code>Span</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">A live span. <code>using span = startSpan(...)</code> ends it deterministically via <code>Symbol.dispose</code>; use <code>withSpan</code> (or <code>span.run(fn)</code>) to propagat...</div></a>
+<a class="vael-api-toc-item" href="#tracer"><div class="vael-api-toc-name"><code>Tracer</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">A named tracer. Spans it creates carry <code>{ name, version? }</code> scope, which OTLP export groups into per-scope <code>ScopeSpans</code>.</div></a>
 <a class="vael-api-toc-item" href="#consoletracerprovider"><div class="vael-api-toc-name"><code>ConsoleTracerProvider</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc"></div></a>
 <a class="vael-api-toc-item" href="#memorytracerprovider"><div class="vael-api-toc-name"><code>MemoryTracerProvider</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc"></div></a>
 <a class="vael-api-toc-item" href="#nooptracerprovider"><div class="vael-api-toc-name"><code>NoopTracerProvider</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc"></div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Interfaces (6)</div>
+<div class="vael-api-toc-cat">Interfaces (10)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#tracecontext"><div class="vael-api-toc-name"><code>TraceContext</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">W3C trace context (<code>traceparent</code> fields).</div></a>
 <a class="vael-api-toc-item" href="#spanstatus"><div class="vael-api-toc-name"><code>SpanStatus</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#spanscope"><div class="vael-api-toc-name"><code>SpanScope</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Instrumentation scope (tracer identity) stamped on every span record. Top-level <code>startSpan</code>/<code>withSpan</code> use <code>{ name: &quot;vael:trace&quot; }</code>.</div></a>
 <a class="vael-api-toc-item" href="#spanrecord"><div class="vael-api-toc-name"><code>SpanRecord</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#iflush"><div class="vael-api-toc-name"><code>IFlush</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Async flush contract implemented by every built-in tracer provider.</div></a>
+<a class="vael-api-toc-item" href="#iflushsync"><div class="vael-api-toc-name"><code>IFlushSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Synchronous flush contract implemented by every built-in tracer provider.</div></a>
 <a class="vael-api-toc-item" href="#tracerproviderlike"><div class="vael-api-toc-name"><code>TracerProviderLike</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Community tracer provider contract: any such plain object composes.</div></a>
 <a class="vael-api-toc-item" href="#spanoptions"><div class="vael-api-toc-name"><code>SpanOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc"></div></a>
+<a class="vael-api-toc-item" href="#recordexceptionoptions"><div class="vael-api-toc-name"><code>RecordExceptionOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc">Options for <code>span.recordException</code>.</div></a>
 <a class="vael-api-toc-item" href="#setprovideroptions"><div class="vael-api-toc-name"><code>SetProviderOptions</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></span></div><div class="vael-api-toc-desc"></div></a>
 </div></div>
 <div class="vael-api-toc-group">
@@ -81,14 +107,15 @@ await withSpan("http.downstream", { kind: "client" }, async (span) => {
 ### withSpan
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> withSpan&lt;T&gt;(name: <span class="vael-tok-kw">string</span>, fn: (span: Span) =&gt; T): T;
-<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> withSpan&lt;T&gt;(name: <span class="vael-tok-kw">string</span>, opts: <a class="vael-type-link" href="#spanoptions">SpanOptions</a>, fn: (span: Span) =&gt; T): T;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> withSpan&lt;T&gt;(name: <span class="vael-tok-kw">string</span>, fn: (span: <a class="vael-type-link" href="#span">Span</a>) =&gt; T): T;
+<span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> withSpan&lt;T&gt;(name: <span class="vael-tok-kw">string</span>, opts: <a class="vael-type-link" href="#spanoptions">SpanOptions</a>, fn: (span: <a class="vael-type-link" href="#span">Span</a>) =&gt; T): T;</code></pre>
 
-Run `fn` inside a child span's async context; errors land on the span.
+Run `fn` inside a child span's async context; errors land on the span
+as escaped `exception` events.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>withSpan(name, fn)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>fn</code></td><td><code class="vael-type-inline">(span: Span) =&gt; T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>withSpan(name, fn)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>fn</code></td><td><code class="vael-type-inline">(span: <a class="vael-type-link" href="#span">Span</a>) =&gt; T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>withSpan(name, opts, fn)</code></div><p>Run <code>fn</code> inside a child span's async context with explicit span options.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opts</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#spanoptions">SpanOptions</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>fn</code></td><td><code class="vael-type-inline">(span: Span) =&gt; T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>withSpan(name, opts, fn)</code></div><p>Run <code>fn</code> inside a child span's async context with explicit span options.</p><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opts</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#spanoptions">SpanOptions</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>fn</code></td><td><code class="vael-type-inline">(span: <a class="vael-type-link" href="#span">Span</a>) =&gt; T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
 
 <div class="vael-api-sublabel">Examples</div>
 
@@ -112,13 +139,14 @@ await withSpan("rpc.call", { kind: "client" }, async (span) => {
 ### startSpan
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> startSpan(name: <span class="vael-tok-kw">string</span>, opts?: <a class="vael-type-link" href="#spanoptions">SpanOptions</a>): Span;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> startSpan(name: <span class="vael-tok-kw">string</span>, opts?: <a class="vael-type-link" href="#spanoptions">SpanOptions</a>): <a class="vael-type-link" href="#span">Span</a>;</code></pre>
 
 Start a span without running a callback; end it or use `using`.
+The default tracer scope is `{ name: "vael:trace" }`.
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#spanoptions">SpanOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">Span</code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#span">Span</a></code></div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -127,6 +155,199 @@ import { startSpan } from "vael:trace";
 
 using span = startSpan("config.load", { kind: "internal" });
 span.setAttribute("source", "vael.jsonc");
+```
+
+### getTracer
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getTracer(name: <span class="vael-tok-kw">string</span>, version?: <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#tracer">Tracer</a>;</code></pre>
+
+Return the (cached) tracer for `name`/`version`. Spans created from it
+carry that scope into `SpanRecord.scope` and OTLP `ScopeSpans`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>version</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#tracer">Tracer</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getTracer } from "vael:trace";
+
+const tracer = getTracer("checkout", "2.4.1");
+using span = tracer.startSpan("charge");
+```
+
+### withContext
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> withContext&lt;T&gt;(ctx: <a class="vael-type-link" href="#tracecontext">TraceContext</a> | <a class="vael-type-link" href="#span">Span</a> | <span class="vael-tok-kw">null</span>, fn: () =&gt; T): T;</code></pre>
+
+Run `fn` under an explicit trace context/span (`null` clears it),
+preserving any enclosing baggage. Propagates across `await`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ctx</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#tracecontext">TraceContext</a> | <a class="vael-type-link" href="#span">Span</a> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>fn</code></td><td><code class="vael-type-inline">() =&gt; T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { withContext, startSpan } from "vael:trace";
+
+using parent = startSpan("parent");
+await withContext(parent.context(), async () => {});
+await withContext(null, async () => {});
+```
+
+### withBaggage
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> withBaggage&lt;T&gt;(entries: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>&gt;, fn: () =&gt; T): T;</code></pre>
+
+Run `fn` with W3C baggage entries merged over the enclosing baggage
+(`null`/`undefined` values delete keys), preserving any enclosing
+span/context. Propagates across `await`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>entries</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>fn</code></td><td><code class="vael-type-inline">() =&gt; T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { withBaggage, getBaggage } from "vael:trace";
+
+await withBaggage({ tenant: "acme", traceparent: null }, async () => {
+  console.log(getBaggage().tenant);
+});
+```
+
+### getBaggage
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getBaggage(): <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;;</code></pre>
+
+The active baggage snapshot (frozen null-prototype record; empty when
+no baggage is bound).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { withBaggage, getBaggage } from "vael:trace";
+
+withBaggage({ tenant: "acme" }, () => {
+  console.log(getBaggage());
+});
+```
+
+### getBaggageEntry
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getBaggageEntry(key: <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span>;</code></pre>
+
+One active baggage entry by key, or `undefined`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">undefined</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { withBaggage, getBaggageEntry } from "vael:trace";
+
+withBaggage({ tenant: "acme" }, () => {
+  console.log(getBaggageEntry("tenant"));
+});
+```
+
+### parseBaggage
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> parseBaggage(header: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span>): <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;;</code></pre>
+
+Parse a W3C `baggage` header into a bounded (64 entries, 8192 bytes)
+frozen snapshot with control characters stripped and values
+percent-decoded.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>header</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span> | <span class="vael-tok-kw">undefined</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { parseBaggage } from "vael:trace";
+
+console.log(parseBaggage("tenant=acme,requestId=req-1"));
+```
+
+### formatBaggage
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> formatBaggage(baggage: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;): <span class="vael-tok-kw">string</span>;</code></pre>
+
+Format baggage entries as a W3C `baggage` header value (percent-encoded,
+bounded to 64 entries / 8192 bytes total).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>baggage</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { formatBaggage } from "vael:trace";
+
+console.log(formatBaggage({ tenant: "acme" }));
+```
+
+### extractBaggage
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> extractBaggage(headers: <span class="vael-tok-kw">unknown</span>): <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;;</code></pre>
+
+Extract baggage from Headers-like, plain-object, Map, or pair-array
+carriers via their `baggage` header.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>headers</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { extractBaggage } from "vael:trace";
+
+console.log(extractBaggage({ baggage: "tenant=acme" }));
+```
+
+### injectBaggageHeader
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> injectBaggageHeader&lt;T&gt;(headers: T, baggage?: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;): T;</code></pre>
+
+Inject the `baggage` header (from `baggage`, or the active baggage when
+omitted) into `headers`, mutating in place and returning the same
+reference.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>headers</code></td><td><code class="vael-type-inline">T</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>baggage</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { withBaggage, injectBaggageHeader } from "vael:trace";
+
+withBaggage({ tenant: "acme" }, () => {
+  const headers: Record<string, string> = {};
+  injectBaggageHeader(headers);
+  console.log(headers.baggage);
+});
 ```
 
 ### activeContext
@@ -152,11 +373,11 @@ withSpan("handler", () => {
 ### getActiveSpan
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getActiveSpan(): Span | <span class="vael-tok-kw">null</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getActiveSpan(): <a class="vael-type-link" href="#span">Span</a> | <span class="vael-tok-kw">null</span>;</code></pre>
 
 The active span, or `null` outside any span.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">Span | <span class="vael-tok-kw">null</span></code></div></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#span">Span</a> | <span class="vael-tok-kw">null</span></code></div></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -388,6 +609,290 @@ disableAutoInstrumentation();
 
 ## Classes
 
+### Span
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Span {
+  context(): <a class="vael-type-link" href="#tracecontext">TraceContext</a>;
+  setAttribute(key: <span class="vael-tok-kw">string</span>, value: <span class="vael-tok-kw">unknown</span>): <span class="vael-tok-kw">this</span>;
+  setAttributes(attributes: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;): <span class="vael-tok-kw">this</span>;
+  addEvent(name: <span class="vael-tok-kw">string</span>, attributes?: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;, timestamp?: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <span class="vael-tok-kw">this</span>;
+  setStatus(status: <a class="vael-type-link" href="#spanstatus">SpanStatus</a> | <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">this</span>;
+  recordException(error: <span class="vael-tok-kw">unknown</span>, opts?: <a class="vael-type-link" href="#recordexceptionoptions">RecordExceptionOptions</a>): <span class="vael-tok-kw">this</span>;
+  startChild(name: <span class="vael-tok-kw">string</span>, opts?: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" target="_blank" rel="noopener">Omit</a>&lt;<a class="vael-type-link" href="#spanoptions">SpanOptions</a>, <span class="vael-tok-str">&quot;parent&quot;</span>&gt;): <a class="vael-type-link" href="#span">Span</a>;
+  run&lt;T&gt;(fn: () =&gt; T): T;
+  end(): <span class="vael-tok-kw">void</span>;
+  [Symbol.dispose](): <span class="vael-tok-kw">void</span>;
+}</code></pre>
+
+A live span. `using span = startSpan(...)` ends it deterministically via
+`Symbol.dispose`; use `withSpan` (or `span.run(fn)`) to propagate the
+async context across `await` boundaries.
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### Span.context
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>context(): <a class="vael-type-link" href="#tracecontext">TraceContext</a>;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#tracecontext">TraceContext</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { startSpan } from "vael:trace";
+
+using span = startSpan("work");
+const ctx = span.context();
+console.log(ctx.traceId, ctx.spanId);
+```
+
+#### Span.setAttribute
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>setAttribute(key: <span class="vael-tok-kw">string</span>, value: <span class="vael-tok-kw">unknown</span>): <span class="vael-tok-kw">this</span>;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>key</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>value</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { startSpan } from "vael:trace";
+
+using span = startSpan("db.query");
+span.setAttribute("db.system", "sqlite");
+```
+
+#### Span.setAttributes
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>setAttributes(attributes: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;): <span class="vael-tok-kw">this</span>;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>attributes</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { startSpan } from "vael:trace";
+
+using span = startSpan("http.request");
+span.setAttributes({ "http.method": "GET", "http.status_code": 200 });
+```
+
+#### Span.addEvent
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>addEvent(name: <span class="vael-tok-kw">string</span>, attributes?: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;, timestamp?: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>): <span class="vael-tok-kw">this</span>;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>attributes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>timestamp</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { startSpan } from "vael:trace";
+
+using span = startSpan("job.run");
+span.addEvent("checkpoint", { processed: 50 });
+span.addEvent("milestone", {}, new Date());
+```
+
+#### Span.setStatus
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>setStatus(status: <a class="vael-type-link" href="#spanstatus">SpanStatus</a> | <span class="vael-tok-kw">string</span>): <span class="vael-tok-kw">this</span>;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>status</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#spanstatus">SpanStatus</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { startSpan } from "vael:trace";
+
+using span = startSpan("validate");
+span.setStatus({ code: "ok" });
+```
+
+#### Span.recordException
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>recordException(error: <span class="vael-tok-kw">unknown</span>, opts?: <a class="vael-type-link" href="#recordexceptionoptions">RecordExceptionOptions</a>): <span class="vael-tok-kw">this</span>;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>error</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#recordexceptionoptions">RecordExceptionOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">this</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { startSpan } from "vael:trace";
+
+using span = startSpan("parse");
+span.recordException(new Error("invalid syntax"));
+```
+
+#### Span.startChild
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>startChild(name: <span class="vael-tok-kw">string</span>, opts?: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" target="_blank" rel="noopener">Omit</a>&lt;<a class="vael-type-link" href="#spanoptions">SpanOptions</a>, <span class="vael-tok-str">&quot;parent&quot;</span>&gt;): <a class="vael-type-link" href="#span">Span</a>;</code></pre>
+
+Start a child span inheriting this span as parent and tracer scope.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys" target="_blank" rel="noopener">Omit</a>&lt;<a class="vael-type-link" href="#spanoptions">SpanOptions</a>, <span class="vael-tok-str">&quot;parent&quot;</span>&gt;</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#span">Span</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { startSpan } from "vael:trace";
+
+using parent = startSpan("parent");
+using child = parent.startChild("child", { kind: "internal" });
+```
+
+#### Span.run
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>run&lt;T&gt;(fn: () =&gt; T): T;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">() =&gt; T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { startSpan, getActiveSpan } from "vael:trace";
+
+using span = startSpan("scoped");
+span.run(() => {
+  console.log(getActiveSpan()?.context().spanId);
+});
+```
+
+#### Span.end
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>end(): <span class="vael-tok-kw">void</span>;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { startSpan } from "vael:trace";
+
+const span = startSpan("manual");
+span.end();
+```
+
+#### Span.[Symbol.dispose]
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>[Symbol.dispose](): <span class="vael-tok-kw">void</span>;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { startSpan } from "vael:trace";
+
+{
+  using span = startSpan("auto-ended");
+  span.setAttribute("step", 1);
+}
+```
+
+### Tracer
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> Tracer {
+  <span class="vael-tok-kw">constructor</span>(name: <span class="vael-tok-kw">string</span>, version?: <span class="vael-tok-kw">string</span>);
+  <span class="vael-tok-kw">readonly</span> name: <span class="vael-tok-kw">string</span>;
+  <span class="vael-tok-kw">readonly</span> version?: <span class="vael-tok-kw">string</span>;
+  startSpan(name: <span class="vael-tok-kw">string</span>, opts?: <a class="vael-type-link" href="#spanoptions">SpanOptions</a>): <a class="vael-type-link" href="#span">Span</a>;
+  withSpan&lt;T&gt;(name: <span class="vael-tok-kw">string</span>, fn: (span: <a class="vael-type-link" href="#span">Span</a>) =&gt; T): T;
+  withSpan&lt;T&gt;(name: <span class="vael-tok-kw">string</span>, opts: <a class="vael-type-link" href="#spanoptions">SpanOptions</a>, fn: (span: <a class="vael-type-link" href="#span">Span</a>) =&gt; T): T;
+}</code></pre>
+
+A named tracer. Spans it creates carry `{ name, version? }` scope,
+which OTLP export groups into per-scope `ScopeSpans`.
+
+<div class="vael-api-sublabel">Constructor</div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(name: <span class="vael-tok-kw">string</span>, version?: <span class="vael-tok-kw">string</span>);</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>version</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getTracer } from "vael:trace";
+
+const tracer = getTracer("checkout", "2.4.1");
+console.log(tracer.name, tracer.version);
+```
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>version</code> <span class="vael-pill vael-pill-opt">readonly</span> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### Tracer.startSpan
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>startSpan(name: <span class="vael-tok-kw">string</span>, opts?: <a class="vael-type-link" href="#spanoptions">SpanOptions</a>): <a class="vael-type-link" href="#span">Span</a>;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opts</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#spanoptions">SpanOptions</a></code></td><td><span class="vael-muted">—</span></td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link" href="#span">Span</a></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getTracer } from "vael:trace";
+
+const tracer = getTracer("checkout");
+using parent = tracer.startSpan("parent");
+using child = tracer.startSpan("ops1", { parent });
+```
+
+#### Tracer.withSpan
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>withSpan&lt;T&gt;(name: <span class="vael-tok-kw">string</span>, fn: (span: <a class="vael-type-link" href="#span">Span</a>) =&gt; T): T;
+withSpan&lt;T&gt;(name: <span class="vael-tok-kw">string</span>, opts: <a class="vael-type-link" href="#spanoptions">SpanOptions</a>, fn: (span: <a class="vael-type-link" href="#span">Span</a>) =&gt; T): T;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 1 — <code>withSpan(name, fn)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>fn</code></td><td><code class="vael-type-inline">(span: <a class="vael-type-link" href="#span">Span</a>) =&gt; T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Overload 2 — <code>withSpan(name, opts, fn)</code></div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>name</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>opts</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#spanoptions">SpanOptions</a></code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>fn</code></td><td><code class="vael-type-inline">(span: <a class="vael-type-link" href="#span">Span</a>) =&gt; T</code></td><td><span class="vael-muted">—</span></td></tr></tbody></table><div class="vael-api-return"><code class="vael-type-inline">T</code></div></div>
+
+<div class="vael-api-sublabel">Examples</div>
+
+```ts
+import { getTracer } from "vael:trace";
+
+const tracer = getTracer("checkout");
+await tracer.withSpan("charge", async (span) => {
+  span.setAttribute("amount", 42);
+});
+```
+
+```ts
+import { getTracer } from "vael:trace";
+
+const tracer = getTracer("checkout");
+await tracer.withSpan("rpc", { kind: "client" }, async () => {});
+```
+
 ### ConsoleTracerProvider
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -396,8 +901,11 @@ disableAutoInstrumentation();
   <span class="vael-tok-kw">readonly</span> name: <span class="vael-tok-kw">string</span>;
   onStart(record: <a class="vael-type-link" href="#spanrecord">SpanRecord</a>): <span class="vael-tok-kw">void</span>;
   onEnd(record: <a class="vael-type-link" href="#spanrecord">SpanRecord</a>): <span class="vael-tok-kw">void</span>;
-  flush(): <span class="vael-tok-kw">void</span>;
+  flush(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  flushSync(): <span class="vael-tok-kw">void</span>;
   shutdown(): <span class="vael-tok-kw">void</span>;
+  [Symbol.dispose](): <span class="vael-tok-kw">void</span>;
+  [Symbol.asyncDispose](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
 }</code></pre>
 
 <div class="vael-api-sublabel">Constructor</div>
@@ -469,7 +977,22 @@ withSpan("op", () => {});
 #### ConsoleTracerProvider.flush
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
-<pre class="vael-sig"><code>flush(): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code>flush(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ConsoleTracerProvider } from "vael:trace";
+
+await new ConsoleTracerProvider().flush();
+```
+
+#### ConsoleTracerProvider.flushSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>flushSync(): <span class="vael-tok-kw">void</span>;</code></pre>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -478,7 +1001,7 @@ withSpan("op", () => {});
 ```ts
 import { ConsoleTracerProvider } from "vael:trace";
 
-new ConsoleTracerProvider().flush();
+new ConsoleTracerProvider().flushSync();
 ```
 
 #### ConsoleTracerProvider.shutdown
@@ -496,6 +1019,38 @@ import { ConsoleTracerProvider } from "vael:trace";
 new ConsoleTracerProvider().shutdown();
 ```
 
+#### ConsoleTracerProvider.[Symbol.dispose]
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>[Symbol.dispose](): <span class="vael-tok-kw">void</span>;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ConsoleTracerProvider } from "vael:trace";
+
+{
+  using provider = new ConsoleTracerProvider();
+}
+```
+
+#### ConsoleTracerProvider.[Symbol.asyncDispose]
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>[Symbol.asyncDispose](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { ConsoleTracerProvider } from "vael:trace";
+
+await using provider = new ConsoleTracerProvider();
+```
+
 ### MemoryTracerProvider
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -505,8 +1060,11 @@ new ConsoleTracerProvider().shutdown();
   spans: <a class="vael-type-link" href="#spanrecord">SpanRecord</a>[];
   onStart(record: <a class="vael-type-link" href="#spanrecord">SpanRecord</a>): <span class="vael-tok-kw">void</span>;
   onEnd(record: <a class="vael-type-link" href="#spanrecord">SpanRecord</a>): <span class="vael-tok-kw">void</span>;
-  flush(): <span class="vael-tok-kw">void</span>;
+  flush(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  flushSync(): <span class="vael-tok-kw">void</span>;
   shutdown(): <span class="vael-tok-kw">void</span>;
+  [Symbol.dispose](): <span class="vael-tok-kw">void</span>;
+  [Symbol.asyncDispose](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
 }</code></pre>
 
 <div class="vael-api-sublabel">Constructor</div>
@@ -569,7 +1127,22 @@ console.log(memory.spans[0]?.name);
 #### MemoryTracerProvider.flush
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
-<pre class="vael-sig"><code>flush(): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code>flush(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { MemoryTracerProvider } from "vael:trace";
+
+await new MemoryTracerProvider().flush();
+```
+
+#### MemoryTracerProvider.flushSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>flushSync(): <span class="vael-tok-kw">void</span>;</code></pre>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -578,7 +1151,7 @@ console.log(memory.spans[0]?.name);
 ```ts
 import { MemoryTracerProvider } from "vael:trace";
 
-new MemoryTracerProvider().flush();
+new MemoryTracerProvider().flushSync();
 ```
 
 #### MemoryTracerProvider.shutdown
@@ -596,6 +1169,38 @@ import { MemoryTracerProvider } from "vael:trace";
 new MemoryTracerProvider().shutdown();
 ```
 
+#### MemoryTracerProvider.[Symbol.dispose]
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>[Symbol.dispose](): <span class="vael-tok-kw">void</span>;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { MemoryTracerProvider } from "vael:trace";
+
+{
+  using provider = new MemoryTracerProvider();
+}
+```
+
+#### MemoryTracerProvider.[Symbol.asyncDispose]
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>[Symbol.asyncDispose](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { MemoryTracerProvider } from "vael:trace";
+
+await using provider = new MemoryTracerProvider();
+```
+
 ### NoopTracerProvider
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -604,8 +1209,11 @@ new MemoryTracerProvider().shutdown();
   <span class="vael-tok-kw">readonly</span> name: <span class="vael-tok-kw">string</span>;
   onStart(record: <a class="vael-type-link" href="#spanrecord">SpanRecord</a>): <span class="vael-tok-kw">void</span>;
   onEnd(record: <a class="vael-type-link" href="#spanrecord">SpanRecord</a>): <span class="vael-tok-kw">void</span>;
-  flush(): <span class="vael-tok-kw">void</span>;
+  flush(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  flushSync(): <span class="vael-tok-kw">void</span>;
   shutdown(): <span class="vael-tok-kw">void</span>;
+  [Symbol.dispose](): <span class="vael-tok-kw">void</span>;
+  [Symbol.asyncDispose](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
 }</code></pre>
 
 <div class="vael-api-sublabel">Constructor</div>
@@ -662,7 +1270,22 @@ withSpan("noop", () => {});
 #### NoopTracerProvider.flush
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
-<pre class="vael-sig"><code>flush(): <span class="vael-tok-kw">void</span>;</code></pre>
+<pre class="vael-sig"><code>flush(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { NoopTracerProvider } from "vael:trace";
+
+await new NoopTracerProvider().flush();
+```
+
+#### NoopTracerProvider.flushSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>flushSync(): <span class="vael-tok-kw">void</span>;</code></pre>
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
@@ -671,7 +1294,7 @@ withSpan("noop", () => {});
 ```ts
 import { NoopTracerProvider } from "vael:trace";
 
-new NoopTracerProvider().flush();
+new NoopTracerProvider().flushSync();
 ```
 
 #### NoopTracerProvider.shutdown
@@ -687,6 +1310,38 @@ new NoopTracerProvider().flush();
 import { NoopTracerProvider } from "vael:trace";
 
 new NoopTracerProvider().shutdown();
+```
+
+#### NoopTracerProvider.[Symbol.dispose]
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>[Symbol.dispose](): <span class="vael-tok-kw">void</span>;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { NoopTracerProvider } from "vael:trace";
+
+{
+  using provider = new NoopTracerProvider();
+}
+```
+
+#### NoopTracerProvider.[Symbol.asyncDispose]
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>[Symbol.asyncDispose](): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { NoopTracerProvider } from "vael:trace";
+
+await using provider = new NoopTracerProvider();
 ```
 
 ## Interfaces
@@ -718,6 +1373,30 @@ W3C trace context (`traceparent` fields).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>code</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#spanstatuscode">SpanStatusCode</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>message</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr></tbody></table></div>
 
+### SpanScope
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SpanScope {
+  name: <span class="vael-tok-kw">string</span>;
+  version?: <span class="vael-tok-kw">string</span>;
+}</code></pre>
+
+Instrumentation scope (tracer identity) stamped on every span record.
+Top-level `startSpan`/`withSpan` use `{ name: "vael:trace" }`.
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getTracer, MemoryTracerProvider, setTracerProvider } from "vael:trace";
+
+const memory = new MemoryTracerProvider();
+setTracerProvider(memory);
+getTracer("checkout", "2.4.1").startSpan("op").end();
+console.log(memory.spans[0]?.scope?.name);
+```
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>version</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr></tbody></table></div>
+
 ### SpanRecord
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
@@ -735,9 +1414,62 @@ W3C trace context (`traceparent` fields).
   startTime: <span class="vael-tok-kw">string</span>;
   endTime?: <span class="vael-tok-kw">string</span>;
   durationMs?: <span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span>;
+  scope?: <a class="vael-type-link" href="#spanscope">SpanScope</a>;
 }</code></pre>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>kind</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>traceId</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>spanId</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>parentSpanId</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>traceFlags</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>tracestate</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>status</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#spanstatus">SpanStatus</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>attributes</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>events</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;{ name: <span class="vael-tok-kw">string</span>; timestamp: <span class="vael-tok-kw">string</span>; attributes: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt; }&gt;</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>startTime</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>endTime</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>durationMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>name</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>kind</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>traceId</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>spanId</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>parentSpanId</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>traceFlags</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>tracestate</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>status</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#spanstatus">SpanStatus</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>attributes</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>events</code> </td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" target="_blank" rel="noopener">Array</a>&lt;{ name: <span class="vael-tok-kw">string</span>; timestamp: <span class="vael-tok-kw">string</span>; attributes: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt; }&gt;</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>startTime</code> </td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>endTime</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>durationMs</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>scope</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#spanscope">SpanScope</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr></tbody></table></div>
+
+### IFlush
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> IFlush {
+  flush(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+}</code></pre>
+
+Async flush contract implemented by every built-in tracer provider.
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### IFlush.flush
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>flush(): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;</code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { MemoryTracerProvider } from "vael:trace";
+
+await new MemoryTracerProvider().flush();
+```
+
+### IFlushSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> IFlushSync {
+  flushSync(): <span class="vael-tok-kw">void</span>;
+}</code></pre>
+
+Synchronous flush contract implemented by every built-in tracer provider.
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### IFlushSync.flushSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>flushSync(): <span class="vael-tok-kw">void</span>;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { MemoryTracerProvider } from "vael:trace";
+
+new MemoryTracerProvider().flushSync();
+```
 
 ### TracerProviderLike
 
@@ -747,6 +1479,7 @@ W3C trace context (`traceparent` fields).
   onStart?(record: <a class="vael-type-link" href="#spanrecord">SpanRecord</a>): <span class="vael-tok-kw">void</span>;
   onEnd(record: <a class="vael-type-link" href="#spanrecord">SpanRecord</a>): <span class="vael-tok-kw">void</span>;
   flush?(): <span class="vael-tok-kw">void</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
+  flushSync?(): <span class="vael-tok-kw">void</span>;
   shutdown?(): <span class="vael-tok-kw">void</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise" target="_blank" rel="noopener">Promise</a>&lt;<span class="vael-tok-kw">void</span>&gt;;
 }</code></pre>
 
@@ -816,6 +1549,21 @@ import { getTracerProvider } from "vael:trace";
 await getTracerProvider().flush?.();
 ```
 
+#### TracerProviderLike.flushSync
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
+<pre class="vael-sig"><code>flushSync?(): <span class="vael-tok-kw">void</span>;</code></pre>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { getTracerProvider } from "vael:trace";
+
+getTracerProvider().flushSync?.();
+```
+
 #### TracerProviderLike.shutdown
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span></div>
@@ -837,13 +1585,27 @@ await getTracerProvider().shutdown?.();
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> SpanOptions {
   kind?: <span class="vael-tok-kw">string</span>;
   attributes?: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;;
-  parent?: <a class="vael-type-link" href="#tracecontext">TraceContext</a> | <span class="vael-tok-kw">string</span>;
+  parent?: <a class="vael-type-link" href="#span">Span</a> | <a class="vael-type-link" href="#tracecontext">TraceContext</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span>;
   traceparent?: <span class="vael-tok-kw">string</span>;
   sampled?: <span class="vael-tok-kw">boolean</span>;
   tracestate?: <span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;;
 }</code></pre>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>kind</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>attributes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>parent</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#tracecontext">TraceContext</a> | <span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>traceparent</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>sampled</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>tracestate</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>kind</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>attributes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>parent</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#span">Span</a> | <a class="vael-type-link" href="#tracecontext">TraceContext</a> | <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">null</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>traceparent</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>sampled</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>tracestate</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">string</span>&gt;</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr></tbody></table></div>
+
+### RecordExceptionOptions
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.19</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> RecordExceptionOptions {
+  attributes?: <a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;;
+  timestamp?: <span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a>;
+  escaped?: <span class="vael-tok-kw">boolean</span>;
+  setStatus?: <span class="vael-tok-kw">boolean</span>;
+}</code></pre>
+
+Options for `span.recordException`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>attributes</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" target="_blank" rel="noopener">Record</a>&lt;<span class="vael-tok-kw">string</span>, <span class="vael-tok-kw">unknown</span>&gt;</code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>timestamp</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | <span class="vael-tok-kw">number</span> | <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date" target="_blank" rel="noopener">Date</a></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>escaped</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr><tr><td><code>setStatus</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td><span class="vael-muted">—</span></td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.19</span></td></tr></tbody></table></div>
 
 ### SetProviderOptions
 

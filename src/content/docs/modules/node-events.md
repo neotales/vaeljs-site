@@ -30,7 +30,7 @@ emitter.emit("data", "hello vaeljs");
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Functions (6)</div>
+<div class="vael-api-toc-cat">Functions (7)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#once"><div class="vael-api-toc-name"><code>once</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Create a <code>Promise</code> that fulfills with event arguments when <code>emitter</code> emits <code>name</code>, or rejects on <code>&quot;error&quot;</code> or <code>options.signal</code> abort.</div></a>
 <a class="vael-api-toc-item" href="#on"><div class="vael-api-toc-name"><code>on</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return an <code>AsyncIterableIterator</code> that iterates over <code>name</code> events emitted by <code>emitter</code>.</div></a>
@@ -38,11 +38,13 @@ emitter.emit("data", "hello vaeljs");
 <a class="vael-api-toc-item" href="#setmaxlisteners"><div class="vael-api-toc-name"><code>setMaxListeners</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Set the maximum listener limit globally (<code>n</code> with no targets) or on <code>eventTargets</code>.</div></a>
 <a class="vael-api-toc-item" href="#addabortlistener"><div class="vael-api-toc-name"><code>addAbortListener</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Attach an abort listener to <code>signal</code> and return a disposable that removes it.</div></a>
 <a class="vael-api-toc-item" href="#listenercount"><div class="vael-api-toc-name"><code>listenerCount</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the number of listeners listening for <code>eventName</code> on <code>emitter</code>.</div></a>
+<a class="vael-api-toc-item" href="#getmaxlisteners"><div class="vael-api-toc-name"><code>getMaxListeners</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Return the maximum listener limit for <code>emitterOrTarget</code>.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
-<div class="vael-api-toc-cat">Classes (1)</div>
+<div class="vael-api-toc-cat">Classes (2)</div>
 <div class="vael-api-toc-grid">
 <a class="vael-api-toc-item" href="#eventemitter"><div class="vael-api-toc-name"><code>EventEmitter</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Node-compatible synchronous and async event emitter class.</div></a>
+<a class="vael-api-toc-item" href="#eventemitterasyncresource"><div class="vael-api-toc-name"><code>EventEmitterAsyncResource</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc"><code>EventEmitter</code> tied to an <code>AsyncResource</code> for async-context propagation.</div></a>
 </div></div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Interfaces (5)</div>
@@ -176,7 +178,7 @@ Set the maximum listener limit globally (`n` with no targets) or on `eventTarget
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>RangeError</code> — when <code>n</code> is negative or <code>NaN</code>.</li></ul></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when <code>n</code> is not a number; {RangeError} when negative or <code>NaN</code>.</li></ul></div>
 
 <div class="vael-api-sublabel">Example</div>
 
@@ -236,6 +238,28 @@ ee.on("data", () => {});
 console.log(listenerCount(ee, "data")); // 1
 ```
 
+### getMaxListeners
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> getMaxListeners(emitterOrTarget: <a class="vael-type-link" href="#eventemitter">EventEmitter</a> | <a class="vael-type-link" href="#eventtargetlike">EventTargetLike</a>): <span class="vael-tok-kw">number</span>;</code></pre>
+
+Return the maximum listener limit for `emitterOrTarget`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>emitterOrTarget</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventemitter">EventEmitter</a> | <a class="vael-type-link" href="#eventtargetlike">EventTargetLike</a></code></td><td>Emitter or event target to inspect.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Maximum listener count.</div></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Exceptions</div><ul class="vael-api-throws"><li><code>TypeError</code> — when the target is neither an emitter nor an event target.</li></ul></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter, getMaxListeners } from "node:events";
+
+const ee = new EventEmitter().setMaxListeners(25);
+console.log(getMaxListeners(ee)); // 25
+```
+
 ## Classes
 
 ### EventEmitter
@@ -270,6 +294,10 @@ console.log(listenerCount(ee, "data")); // 1
       resource: (event: <span class="vael-tok-kw">unknown</span>) =&gt; <span class="vael-tok-kw">void</span>,
     ): <a class="vael-type-link" href="#abortlistenerdisposable">AbortListenerDisposable</a>;
   <span class="vael-tok-kw">static</span> listenerCount(emitter: <a class="vael-type-link" href="#eventemitter">EventEmitter</a>, eventName: <a class="vael-type-link" href="#eventname">EventName</a>): <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">static</span> getMaxListeners(emitterOrTarget: <a class="vael-type-link" href="#eventemitter">EventEmitter</a> | <a class="vael-type-link" href="#eventtargetlike">EventTargetLike</a>): <span class="vael-tok-kw">number</span>;
+  <span class="vael-tok-kw">static</span> init(options?: <a class="vael-type-link" href="#eventemitteroptions">EventEmitterOptions</a>): <span class="vael-tok-kw">void</span>;
+  <span class="vael-tok-kw">static</span> <span class="vael-tok-kw">readonly</span> usingDomains: <span class="vael-tok-kw">boolean</span>;
+  <span class="vael-tok-kw">static</span> <span class="vael-tok-kw">readonly</span> EventEmitterAsyncResource: <span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#eventemitterasyncresource">EventEmitterAsyncResource</a>;
   <span class="vael-tok-kw">constructor</span>(options?: <a class="vael-type-link" href="#eventemitteroptions">EventEmitterOptions</a>);
   addListener(eventName: <a class="vael-type-link" href="#eventname">EventName</a>, listener: <a class="vael-type-link" href="#eventlistener">EventListener</a>): <span class="vael-tok-kw">this</span>;
   on(eventName: <a class="vael-type-link" href="#eventname">EventName</a>, listener: <a class="vael-type-link" href="#eventlistener">EventListener</a>): <span class="vael-tok-kw">this</span>;
@@ -316,7 +344,7 @@ const ee = new EventEmitter({ captureRejections: true });
 ee.on("error", (err: unknown) => console.error(err));
 ```
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>EventEmitter</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#eventemitter">EventEmitter</a></code></td><td>Self-referential <code>EventEmitter</code> constructor property.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>defaultMaxListeners</code> <span class="vael-pill vael-pill-kind">static</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default maximum listeners per event.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>errorMonitor</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#errormonitor">errorMonitor</a></code></td><td>Non-consuming error monitor symbol.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>captureRejectionSymbol</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#capturerejectionsymbol">captureRejectionSymbol</a></code></td><td>Symbol key for custom async rejection handlers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>captureRejections</code> <span class="vael-pill vael-pill-kind">static</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Global default <code>captureRejections</code> flag.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>EventEmitter</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#eventemitter">EventEmitter</a></code></td><td>Self-referential <code>EventEmitter</code> constructor property.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>defaultMaxListeners</code> <span class="vael-pill vael-pill-kind">static</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Default maximum listeners per event.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>errorMonitor</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#errormonitor">errorMonitor</a></code></td><td>Non-consuming error monitor symbol.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>captureRejectionSymbol</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#capturerejectionsymbol">captureRejectionSymbol</a></code></td><td>Symbol key for custom async rejection handlers.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>captureRejections</code> <span class="vael-pill vael-pill-kind">static</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Global default <code>captureRejections</code> flag.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>usingDomains</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether legacy <code>domain</code> support is active (<code>false</code> in this runtime).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>EventEmitterAsyncResource</code> <span class="vael-pill vael-pill-kind">static</span> <span class="vael-pill vael-pill-opt">readonly</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">typeof</span> <a class="vael-type-link" href="#eventemitterasyncresource">EventEmitterAsyncResource</a></code></td><td><code>EventEmitterAsyncResource</code> constructor reachable from the class.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 <div class="vael-api-sublabel">Methods</div>
 
@@ -468,6 +496,48 @@ import { EventEmitter } from "node:events";
 const ee = new EventEmitter();
 ee.on("ping", () => {});
 console.log(EventEmitter.listenerCount(ee, "ping")); // 1
+```
+
+#### EventEmitter.getMaxListeners
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">static</span> getMaxListeners(emitterOrTarget: <a class="vael-type-link" href="#eventemitter">EventEmitter</a> | <a class="vael-type-link" href="#eventtargetlike">EventTargetLike</a>): <span class="vael-tok-kw">number</span>;</code></pre>
+
+Return the maximum listener limit for `emitterOrTarget`.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>emitterOrTarget</code></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventemitter">EventEmitter</a> | <a class="vael-type-link" href="#eventtargetlike">EventTargetLike</a></code></td><td>Emitter or event target to inspect.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Maximum listener count.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+const ee = new EventEmitter();
+console.log(EventEmitter.getMaxListeners(ee)); // 10
+```
+
+#### EventEmitter.init
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-kind">static</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">static</span> init(options?: <a class="vael-type-link" href="#eventemitteroptions">EventEmitterOptions</a>): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Initialize emitter state on `this` (legacy mixin support).
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#eventemitteroptions">EventEmitterOptions</a></code></td><td>Optional emitter configuration.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitter } from "node:events";
+
+function Legacy() {
+  EventEmitter.init.call(this);
+}
+console.log(typeof Legacy);
 ```
 
 #### EventEmitter.addListener
@@ -778,6 +848,104 @@ import { EventEmitter } from "node:events";
 const ee = new EventEmitter();
 ee.on("start", () => {}).on("stop", () => {});
 console.log(ee.eventNames()); // ["start", "stop"]
+```
+
+### EventEmitterAsyncResource
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">class</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">class</span> EventEmitterAsyncResource <span class="vael-tok-kw">extends</span> <a class="vael-type-link" href="#eventemitter">EventEmitter</a> {
+  <span class="vael-tok-kw">constructor</span>(typeOrOptions?: <span class="vael-tok-kw">string</span> | { name?: <span class="vael-tok-kw">string</span>; captureRejections?: <span class="vael-tok-kw">boolean</span>; triggerAsyncId?: <span class="vael-tok-kw">number</span>; requireManualDestroy?: <span class="vael-tok-kw">boolean</span> }, options?: { captureRejections?: <span class="vael-tok-kw">boolean</span>; triggerAsyncId?: <span class="vael-tok-kw">number</span>; requireManualDestroy?: <span class="vael-tok-kw">boolean</span> });
+  runInAsyncScope&lt;R&gt;(fn: (...args: <span class="vael-tok-kw">any</span>[]) =&gt; R, thisArg?: <span class="vael-tok-kw">unknown</span>, ...args: <span class="vael-tok-kw">any</span>[]): R;
+  triggerAsyncId(): <span class="vael-tok-kw">number</span>;
+  emitDestroy(): <span class="vael-tok-kw">void</span>;
+}</code></pre>
+
+`EventEmitter` tied to an `AsyncResource` for async-context propagation.
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitterAsyncResource } from "node:events";
+
+const ear = new EventEmitterAsyncResource("my-resource");
+ear.on("work", () => console.log("work"));
+ear.runInAsyncScope(() => ear.emit("work"));
+```
+
+<div class="vael-api-sublabel">Constructor</div>
+<pre class="vael-sig"><code><span class="vael-tok-kw">constructor</span>(typeOrOptions?: <span class="vael-tok-kw">string</span> | { name?: <span class="vael-tok-kw">string</span>; captureRejections?: <span class="vael-tok-kw">boolean</span>; triggerAsyncId?: <span class="vael-tok-kw">number</span>; requireManualDestroy?: <span class="vael-tok-kw">boolean</span> }, options?: { captureRejections?: <span class="vael-tok-kw">boolean</span>; triggerAsyncId?: <span class="vael-tok-kw">number</span>; requireManualDestroy?: <span class="vael-tok-kw">boolean</span> });</code></pre>
+
+Create an async-resource-backed emitter.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>typeOrOptions</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">string</span> | { name?: <span class="vael-tok-kw">string</span>; captureRejections?: <span class="vael-tok-kw">boolean</span>; triggerAsyncId?: <span class="vael-tok-kw">number</span>; requireManualDestroy?: <span class="vael-tok-kw">boolean</span> }</code></td><td><span class="vael-muted">—</span></td></tr><tr><td><code>options</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline">{ captureRejections?: <span class="vael-tok-kw">boolean</span>; triggerAsyncId?: <span class="vael-tok-kw">number</span>; requireManualDestroy?: <span class="vael-tok-kw">boolean</span> }</code></td><td>Optional <code>AsyncResource</code> options.</td></tr></tbody></table></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitterAsyncResource } from "node:events";
+
+const ear = new EventEmitterAsyncResource("my-resource");
+console.log(typeof ear.triggerAsyncId());
+```
+
+<div class="vael-api-sublabel">Methods</div>
+
+#### EventEmitterAsyncResource.runInAsyncScope
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>runInAsyncScope&lt;R&gt;(fn: (...args: <span class="vael-tok-kw">any</span>[]) =&gt; R, thisArg?: <span class="vael-tok-kw">unknown</span>, ...args: <span class="vael-tok-kw">any</span>[]): R;</code></pre>
+
+Run `fn` inside this emitter's async context.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>fn</code></td><td><code class="vael-type-inline">(...args: <span class="vael-tok-kw">any</span>[]) =&gt; R</code></td><td>Callback to run.</td></tr><tr><td><code>thisArg</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">unknown</span></code></td><td><code>this</code> value for <code>fn</code>.</td></tr><tr><td><code>...args</code></td><td><code class="vael-type-inline"><span class="vael-tok-kw">any</span>[]</code></td><td>Arguments forwarded to <code>fn</code>.</td></tr></tbody></table></div>
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline">R</code> — Callback result.</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitterAsyncResource } from "node:events";
+
+const ear = new EventEmitterAsyncResource("my-resource");
+const value = ear.runInAsyncScope(() => 42);
+console.log(value); // 42
+```
+
+#### EventEmitterAsyncResource.triggerAsyncId
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>triggerAsyncId(): <span class="vael-tok-kw">number</span>;</code></pre>
+
+Return the async id bound to this emitter's resource.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code> — Async id (<code>0</code> when no native resource is bound).</div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitterAsyncResource } from "node:events";
+
+const ear = new EventEmitterAsyncResource("my-resource");
+console.log(typeof ear.triggerAsyncId());
+```
+
+#### EventEmitterAsyncResource.emitDestroy
+
+<div class="vael-api-meta"><span class="vael-pill vael-pill-kind">method</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span></div>
+<pre class="vael-sig"><code>emitDestroy(): <span class="vael-tok-kw">void</span>;</code></pre>
+
+Emit async-resource destruction for this emitter.
+
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Returns</div><div class="vael-api-return"><code class="vael-type-inline"><span class="vael-tok-kw">void</span></code></div></div>
+
+<div class="vael-api-sublabel">Example</div>
+
+```ts
+import { EventEmitterAsyncResource } from "node:events";
+
+const ear = new EventEmitterAsyncResource("my-resource");
+ear.emitDestroy();
+console.log("destroyed");
 ```
 
 ## Interfaces

@@ -1,15 +1,15 @@
 ---
 title: Modules Overview
-description: Complete index of all 140 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
+description: Complete index of all 156 built-in vael:* and node:* modules, plus ambient Vael and console globals across vjs and vjs-lite.
 ---
 
 VaelJS exposes a canonical, explicit module surface across both the full V8 runtime (`vjs`) and the QuickJS runtime (`vjs-lite`). Built-in modules use the `vael:*` scheme, and opt-outable Node.js automation compatibility modules use the `node:*` scheme.
 
 | Added in | Runtimes | Cargo Feature |
 | --- | --- | --- |
-| `v0.0.0-alpha.0`–`v0.0.0-alpha.20` | `vjs` (V8: 140 total, 136 default) & `vjs-lite` (QuickJS: 132 declared, 131 default) | Per-module features; 3 messaging modules + `vael:otel` opt-in on V8, `vael:otel` & `vael:db`/`vael:db/migrate` opt-in on Lite |
+| `v0.0.0-alpha.0`–`v0.0.0-alpha.20` | `vjs` (V8: 156 total, 152 default) & `vjs-lite` (QuickJS: 148 declared, 147 default) | Per-module features; 3 messaging modules + `vael:otel` opt-in on V8, `vael:otel` & `vael:db`/`vael:db/migrate` opt-in on Lite |
 
-Default counts: **136** on V8 (82 `vael:*` + 54 `node:*`), **131** on native Lite (77 + 54; 129 without `timers`), and **35** `vael:*` modules in the Wasm playground. `vael:otel` is opt-in on both runtimes; `vael:db`/`vael:db/migrate` are opt-in on Lite.
+Default counts: **152** on V8 (98 `vael:*` + 54 `node:*`), **147** on native Lite (93 + 54; 145 without `timers`), and **36** `vael:*` modules in the Wasm playground. `vael:otel` is opt-in on both runtimes; `vael:db`/`vael:db/migrate` are opt-in on Lite.
 
 ## Canonical `vael:*` Specifier Rules
 
@@ -26,7 +26,7 @@ console.log(id, config.length);
 
 ## Ambient Globals (`Vael` & `console`)
 
-Since `v0.0.0-alpha.14`, native runtimes enable Web/WinterCG globals by default; since `v0.0.0-alpha.16`, native `TextEncoder`, `TextDecoder`, and a WebCrypto subset remain available even under `--no-node-compat`; and since `v0.0.0-alpha.18`, native WHATWG `URL` and `URLSearchParams` also stay installed without Node compatibility (including on `wasm32`). Only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate` require `--node-globals`. See the [Globals Reference](/modules/globals/) for the default Web surface and `Vael.getBuiltInModule()` mappings. The Wasm playground ships **35** `vael:*` modules including the async-first [virtual filesystem API](/modules/vael-fs/).
+Since `v0.0.0-alpha.14`, native runtimes enable Web/WinterCG globals by default; since `v0.0.0-alpha.16`, native `TextEncoder`, `TextDecoder`, and a WebCrypto subset remain available even under `--no-node-compat`; and since `v0.0.0-alpha.18`, native WHATWG `URL` and `URLSearchParams` also stay installed without Node compatibility (including on `wasm32`). Only `global`, `process`, `Buffer`, `setImmediate`, and `clearImmediate` require `--node-globals`. See the [Globals Reference](/modules/globals/) for the default Web surface and `Vael.getBuiltInModule()` mappings. The Wasm playground ships **36** `vael:*` modules including the async-first [virtual filesystem API](/modules/vael-fs/).
 
 ## Generating TypeScript Declarations (`types`)
 
@@ -45,14 +45,14 @@ vjs-lite types --profile v8 > vjs.d.ts
 vjs types --out-dir ./types
 ```
 
-## `vael:*` Standard Library (86 Modules)
+## `vael:*` Standard Library (102 Modules)
 
 | Specifier | `vjs` (V8) | `vjs-lite` (QuickJS) | Summary | Since |
 | --- | --- | --- | --- | --- |
 | [`vael:age`](/modules/vael-age/) | Yes | No | Post-quantum hybrid (`mlkem768x25519`) and classical (`X25519`) binary age v1 encryption, decryption, header inspection, and keypair util... | `0.0.0-alpha.0` |
 | [`vael:amqp`](/modules/vael-amqp/) | Opt-in | No | Async AMQP 0-9-1 messaging client (`vael:amqp`). | `0.0.0-alpha.2` |
 | [`vael:ansi`](/modules/vael-ansi/) | Yes | Yes | Terminal ANSI escape sequences, SGR text styling, cursor and screen control, OSC 8 hyperlinks, synchronized output, and ANSI-aware text l... | `0.0.0-alpha.2` |
-| [`vael:archive`](/modules/vael-archive/) | Yes | Yes | Hardened archive creation, listing, reading, and extraction (`tar`, `tar.gz`, `tar.zst`, `zip`). | `0.0.0-alpha.2` |
+| [`vael:archive`](/modules/vael-archive/) | Yes | Yes | Hardened archive creation, listing, reading, and extraction (`tar`, `tar.gz`, `tar.zst`, `tar.xz`, `tar.bz2`, `zip`). | `0.0.0-alpha.2` |
 | [`vael:assert`](/modules/vael-assert/) | Yes | Yes | Structural equality, identity, error, and rejection assertions. | `0.0.0-alpha.0` |
 | [`vael:chars`](/modules/vael-chars/) | Yes | Yes | Unicode scalar character classification and single-code-point case conversion predicates. | `0.0.0-alpha.0` |
 | [`vael:concurrency`](/modules/vael-concurrency/) | Yes | Yes | Structured concurrency, cancellation tokens, synchronization primitives, bounded async queues, parallel combinators, and timer utilities. | `0.0.0-alpha.5` |
@@ -76,6 +76,20 @@ vjs types --out-dir ./types
 | [`vael:dotenv`](/modules/vael-dotenv/) | Yes | Yes | Pure, zero-I/O dotenv parsing, source-preserving `DotenvDocument` construction and editing, expansion, and `vael:os/env` loading. | `0.0.0-alpha.8` |
 | [`vael:error`](/modules/vael-error/) | Yes | Yes | Structured error modeling, unforgeable `TaggedError` and `Panic` branding, exhaustive `_tag` matching, and bounded cycle-safe cause chain... | `0.0.0-alpha.5` |
 | [`vael:exec`](/modules/vael-exec/) | Yes | Yes | Argv-only subprocess execution, PATH executable lookup, and OS advisory file locking. | `0.0.0-alpha.2` |
+| [`vael:exec/script`](/modules/vael-exec-script/) | Yes | Yes | Portable command scripts (`.vrun`) executed without invoking an external shell: pipelines (`|`), short-circuit chains (`&&` / `||`), envi... | `0.0.0-alpha.24` |
+| [`vael:exec/sh`](/modules/vael-exec-sh/) | Yes | Yes | `POSIX shell` script runner (`vael:exec/sh`), backed by the `vaeljs-std` runner builders. | `0.0.0-alpha.24` |
+| [`vael:exec/bash`](/modules/vael-exec-bash/) | Yes | Yes | `Bash` script runner (`vael:exec/bash`), backed by the `vaeljs-std` runner builders. | `0.0.0-alpha.24` |
+| [`vael:exec/pwsh`](/modules/vael-exec-pwsh/) | Yes | Yes | `PowerShell 7` script runner (`vael:exec/pwsh`), backed by the `vaeljs-std` runner builders. | `0.0.0-alpha.24` |
+| [`vael:exec/powershell`](/modules/vael-exec-powershell/) | Yes | Yes | `Windows PowerShell` script runner (`vael:exec/powershell`), backed by the `vaeljs-std` runner builders. | `0.0.0-alpha.24` |
+| [`vael:exec/cmd`](/modules/vael-exec-cmd/) | Yes | Yes | `Windows cmd` script runner (`vael:exec/cmd`), backed by the `vaeljs-std` runner builders. | `0.0.0-alpha.24` |
+| [`vael:exec/python`](/modules/vael-exec-python/) | Yes | Yes | `Python` script runner (`vael:exec/python`), backed by the `vaeljs-std` runner builders. | `0.0.0-alpha.24` |
+| [`vael:exec/uv`](/modules/vael-exec-uv/) | Yes | Yes | `uv` script runner (`vael:exec/uv`), backed by the `vaeljs-std` runner builders. | `0.0.0-alpha.24` |
+| [`vael:exec/node`](/modules/vael-exec-node/) | Yes | Yes | `Node.js` script runner (`vael:exec/node`), backed by the `vaeljs-std` runner builders. | `0.0.0-alpha.24` |
+| [`vael:exec/deno`](/modules/vael-exec-deno/) | Yes | Yes | `the deno runtime` script runner (`vael:exec/deno`), backed by the `vaeljs-std` runner builders. | `0.0.0-alpha.24` |
+| [`vael:exec/bun`](/modules/vael-exec-bun/) | Yes | Yes | `the bun runtime` script runner (`vael:exec/bun`), backed by the `vaeljs-std` runner builders. | `0.0.0-alpha.24` |
+| [`vael:exec/go`](/modules/vael-exec-go/) | Yes | Yes | `Go` script runner (`vael:exec/go`), backed by the `vaeljs-std` runner builders. | `0.0.0-alpha.24` |
+| [`vael:exec/dotnet`](/modules/vael-exec-dotnet/) | Yes | Yes | `.NET` script runner (`vael:exec/dotnet`), backed by the `vaeljs-std` runner builders. | `0.0.0-alpha.24` |
+| [`vael:exec/ruby`](/modules/vael-exec-ruby/) | Yes | Yes | `Ruby` script runner (`vael:exec/ruby`), backed by the `vaeljs-std` runner builders. | `0.0.0-alpha.24` |
 | [`vael:fetch`](/modules/vael-fetch/) | Yes | Yes | SSRF-hardened HTTP/HTTPS client and streaming atomic file downloader. | `0.0.0-alpha.2` |
 | [`vael:fmt`](/modules/vael-fmt/) | Yes | Yes | Cross-runtime string formatting (`sprintf`, `printf`), value inspection (`inspect`), and ANSI escape code stripping (`stripAnsiCode`). | `0.0.0-alpha.2` |
 | [`vael:fmt/bytes`](/modules/vael-fmt-bytes/) | Yes | Yes | Human-readable byte and bit size formatting. | `0.0.0-alpha.2` |
@@ -95,6 +109,8 @@ vjs types --out-dir ./types
 | [`vael:linux/mounts`](/modules/vael-linux-mounts/) | Yes | Yes | Bounded `/proc/self/mountinfo` parser and active mount point lookup. | `0.0.0-alpha.8` |
 | [`vael:linux/systemd`](/modules/vael-linux-systemd/) | Yes | Yes | Pure-Rust systemd `sd_notify` datagram client (`$NOTIFY_SOCKET`) and fail-closed argv-only `systemctl` unit management. | `0.0.0-alpha.8` |
 | [`vael:log`](/modules/vael-log/) | Yes | Yes | Structured logging facade with pluggable providers, lazy level checks, dynamic (including function-valued) child bindings, two-stage secr... | `0.0.0-alpha.19` |
+| [`vael:log/file`](/modules/vael-log-file/) | Yes | Yes | Bounded native file sink (`vael:log/file`) for structured logs. Available on V8 and Lite native builds (gated by `vael-log` and... | `0.0.0-alpha.19` |
+| [`vael:log/json`](/modules/vael-log-json/) | Yes | Yes | JSON Lines (`vael:log/json`) log provider: compact single-line NDJSON by default, optional pretty-printed records, destination/minLevel/f... | `0.0.0-alpha.19` |
 | [`vael:metrics`](/modules/vael-metrics/) | Yes | Yes | Bounded typed metric instruments (counter, up-down counter, gauge, histogram, observable gauge) over a cardinality-guarded registry, with... | `0.0.0-alpha.19` |
 | [`vael:nats`](/modules/vael-nats/) | Opt-in | No | Async NATS messaging and JetStream client (`vael:nats`). | `0.0.0-alpha.2` |
 | [`vael:os`](/modules/vael-os/) | Yes | Yes | Pure compile-time operating system target constants. | `0.0.0-alpha.0` |

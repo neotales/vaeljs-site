@@ -1,10 +1,10 @@
 ---
 title: "vael:archive"
-description: "Hardened archive creation, listing, reading, and extraction (`tar`, `tar.gz`, `tar.zst`, `zip`)."
+description: "Hardened archive creation, listing, reading, and extraction (`tar`, `tar.gz`, `tar.zst`, `tar.xz`, `tar.bz2`, `zip`)."
 ---
 
 Hardened archive creation, listing, reading, and extraction (`tar`, `tar.gz`,
-`tar.zst`, `zip`).
+`tar.zst`, `tar.xz`, `tar.bz2`, `zip`).
 
 Available in both `vjs` (`vaeljs`) and native `vjs-lite` (`vaeljs-lite`)
 with both synchronous and async worker-thread APIs (`create`, `extract`,
@@ -13,7 +13,10 @@ with both synchronous and async worker-thread APIs (`create`, `extract`,
 
 Enforces path-traversal rejection, symlink/hardlink/special-entry blocking,
 bounded streaming decompression, and compression-bomb ratio detection
-(`VAEL_ARCHIVE_ZIP_BOMB`).
+(`VAEL_ARCHIVE_ZIP_BOMB`). XZ decompression additionally caps the LZMA2
+dictionary memory a block may declare (72 MiB ceiling, checked before
+allocation), so a crafted tiny `.tar.xz` declaring a multi-GiB dictionary
+fails with `VAEL_ARCHIVE_LIMIT_EXCEEDED`.
 
 <div class="vael-api-header-card">
   <div class="vael-api-header-row">
@@ -38,13 +41,21 @@ const entries = unpackBytesSync(bytes);
 console.log(entries[0].path, entries[0].size);
 ```
 
+```ts
+import { packBytesSync, unpackBytesSync } from "vael:archive";
+
+const xz = packBytesSync([{ path: "note.txt", data: "hi" }], { format: "tar.xz", level: 9 });
+const bz2 = packBytesSync([{ path: "note.txt", data: "hi" }], { format: "tbz2", level: 1 });
+console.log(unpackBytesSync(xz)[0].path, unpackBytesSync(bz2)[0].path); // "note.txt" "note.txt"
+```
+
 <div class="vael-api-toc">
 <div class="vael-api-toc-title">API Symbols</div>
 <div class="vael-api-toc-group">
 <div class="vael-api-toc-cat">Functions (11)</div>
 <div class="vael-api-toc-grid">
-<a class="vael-api-toc-item" href="#detectformat"><div class="vael-api-toc-name"><code>detectFormat</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Detect an <code>ArchiveFormat</code> from leading archive magic bytes or a filename extension (<code>.tar</code>, <code>.tar.gz</code>, <code>.tgz</code>, <code>.tar.zst</code>, <code>.tzst</code>, <code>.zip</code>).</div></a>
-<a class="vael-api-toc-item" href="#packbytessync"><div class="vael-api-toc-name"><code>packBytesSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously pack in-memory entries into a <code>tar</code>, <code>tar.gz</code>, <code>tar.zst</code>, or <code>zip</code> byte buffer.</div></a>
+<a class="vael-api-toc-item" href="#detectformat"><div class="vael-api-toc-name"><code>detectFormat</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Detect an <code>ArchiveFormat</code> from leading archive magic bytes or a filename extension (<code>.tar</code>, <code>.tar.gz</code>, <code>.tgz</code>, <code>.tar.zst</code>, <code>.tzst</code>...</div></a>
+<a class="vael-api-toc-item" href="#packbytessync"><div class="vael-api-toc-name"><code>packBytesSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously pack in-memory entries into a <code>tar</code>, <code>tar.gz</code>, <code>tar.zst</code>, <code>tar.xz</code>, <code>tar.bz2</code>, or <code>zip</code> byte buffer.</div></a>
 <a class="vael-api-toc-item" href="#unpackbytessync"><div class="vael-api-toc-name"><code>unpackBytesSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously unpack an in-memory archive buffer into validated <code>UnpackedEntry</code> items.</div></a>
 <a class="vael-api-toc-item" href="#list"><div class="vael-api-toc-name"><code>list</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Asynchronously list validated entry metadata in an archive file on disk without retaining entry payloads.</div></a>
 <a class="vael-api-toc-item" href="#listsync"><div class="vael-api-toc-name"><code>listSync</code><span class="vael-api-toc-badges"><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></span></div><div class="vael-api-toc-desc">Synchronously list validated entry metadata in an archive file on disk without retaining entry payloads.</div></a>
@@ -91,7 +102,8 @@ console.log(entries[0].path, entries[0].size);
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> detectFormat(input: <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span>): <a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-kw">null</span>;</code></pre>
 
 Detect an `ArchiveFormat` from leading archive magic bytes or a filename
-extension (`.tar`, `.tar.gz`, `.tgz`, `.tar.zst`, `.tzst`, `.zip`).
+extension (`.tar`, `.tar.gz`, `.tgz`, `.tar.zst`, `.tzst`, `.tar.xz`, `.txz`,
+`.tar.bz2`, `.tar.bz`, `.tbz2`, `.tbz`, `.zip`).
 
 <div class="vael-api-subblock"><div class="vael-api-sublabel">Parameters</div><table class="vael-api-table"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>input</code></td><td><code class="vael-type-inline"><a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a> | <span class="vael-tok-kw">string</span></code></td><td>Raw leading archive bytes or a file path/name string.</td></tr></tbody></table></div>
 
@@ -105,6 +117,8 @@ extension (`.tar`, `.tar.gz`, `.tgz`, `.tar.zst`, `.tzst`, `.zip`).
 import { detectFormat } from "vael:archive";
 
 console.log(detectFormat("release.tar.zst")); // "tar.zst"
+console.log(detectFormat("release.txz")); // "tar.xz"
+console.log(detectFormat("release.tbz")); // "tar.bz2"
 console.log(detectFormat(new Uint8Array([0x50, 0x4b, 0x03, 0x04]))); // "zip"
 ```
 
@@ -113,8 +127,8 @@ console.log(detectFormat(new Uint8Array([0x50, 0x4b, 0x03, 0x04]))); // "zip"
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">function</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">function</span> packBytesSync(entries: <span class="vael-tok-kw">readonly</span> <a class="vael-type-link" href="#packentry">PackEntry</a>[], options: <a class="vael-type-link" href="#packoptions">PackOptions</a>): <a class="vael-type-link vael-type-ext" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array" target="_blank" rel="noopener">Uint8Array</a>;</code></pre>
 
-Synchronously pack in-memory entries into a `tar`, `tar.gz`, `tar.zst`, or
-`zip` byte buffer.
+Synchronously pack in-memory entries into a `tar`, `tar.gz`, `tar.zst`,
+`tar.xz`, `tar.bz2`, or `zip` byte buffer.
 
 Validates all entry paths, rejects traversal segments and duplicate paths,
 and enforces resource limits (defaults for `ArchiveLimits` below, or
@@ -501,27 +515,27 @@ Input entry passed to `packBytesSync()`.
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> PackOptions {
-  format: <a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span>;
+  format: <a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span> | <span class="vael-tok-str">&quot;txz&quot;</span> | <span class="vael-tok-str">&quot;tar.bz&quot;</span> | <span class="vael-tok-str">&quot;tbz2&quot;</span> | <span class="vael-tok-str">&quot;tbz&quot;</span>;
   level?: <span class="vael-tok-kw">number</span>;
   limits?: <a class="vael-type-link" href="#archivelimits">ArchiveLimits</a>;
 }</code></pre>
 
 Options accepted by `packBytesSync()`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>format</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span></code></td><td>Target archive format (<code>&quot;tar&quot;</code>, <code>&quot;tar.gz&quot;</code>, <code>&quot;tar.zst&quot;</code>, or <code>&quot;zip&quot;</code>, plus <code>&quot;tgz&quot;</code> / <code>&quot;tzst&quot;</code> aliases).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>level</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Optional compression level (<code>0..=9</code> for gzip/zip, <code>0..=22</code> for zstd).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>limits</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archivelimits">ArchiveLimits</a></code></td><td>Resource limits applied while packing (same defaults and hard ceilings as <code>unpackBytesSync</code>), so in-memory packing can exceed the 64 MiB default per-entry cap up to the hard 1 GiB limit.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>format</code> </td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span> | <span class="vael-tok-str">&quot;txz&quot;</span> | <span class="vael-tok-str">&quot;tar.bz&quot;</span> | <span class="vael-tok-str">&quot;tbz2&quot;</span> | <span class="vael-tok-str">&quot;tbz&quot;</span></code></td><td>Target archive format (<code>&quot;tar&quot;</code>, <code>&quot;tar.gz&quot;</code>, <code>&quot;tar.zst&quot;</code>, <code>&quot;tar.xz&quot;</code>, <code>&quot;tar.bz2&quot;</code>, or <code>&quot;zip&quot;</code>, plus <code>&quot;tgz&quot;</code> / <code>&quot;tzst&quot;</code> / <code>&quot;txz&quot;</code> / <code>&quot;tar.bz&quot;</code> / <code>&quot;tbz2&quot;</code> / <code>&quot;tbz&quot;</code> aliases).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>level</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Optional compression level (<code>0..=9</code> for gzip/xz/zip, <code>1..=9</code> for bzip2 — libbz2 has no level 0 — and <code>0..=22</code> for zstd; omitted defaults to 6 for gzip/xz/bzip2).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>limits</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archivelimits">ArchiveLimits</a></code></td><td>Resource limits applied while packing (same defaults and hard ceilings as <code>unpackBytesSync</code>), so in-memory packing can exceed the 64 MiB default per-entry cap up to the hard 1 GiB limit.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.15</span></td></tr></tbody></table></div>
 
 ### UnpackOptions
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> UnpackOptions {
-  format?: <a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span>;
+  format?: <a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span> | <span class="vael-tok-str">&quot;txz&quot;</span> | <span class="vael-tok-str">&quot;tar.bz&quot;</span> | <span class="vael-tok-str">&quot;tbz2&quot;</span> | <span class="vael-tok-str">&quot;tbz&quot;</span>;
   limits?: <a class="vael-type-link" href="#archivelimits">ArchiveLimits</a>;
 }</code></pre>
 
 Options accepted by `unpackBytesSync()`, `list()`, `listSync()`,
 `readEntry()`, and `readEntrySync()`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>format</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span></code></td><td>Explicit archive format override; auto-detected from magic bytes or filename extension when omitted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>limits</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archivelimits">ArchiveLimits</a></code></td><td>Resource and security bounds applied during reading or unpacking.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>format</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span> | <span class="vael-tok-str">&quot;txz&quot;</span> | <span class="vael-tok-str">&quot;tar.bz&quot;</span> | <span class="vael-tok-str">&quot;tbz2&quot;</span> | <span class="vael-tok-str">&quot;tbz&quot;</span></code></td><td>Explicit archive format override; auto-detected from magic bytes or filename extension when omitted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>limits</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archivelimits">ArchiveLimits</a></code></td><td>Resource and security bounds applied during reading or unpacking.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 ### UnpackedEntry
 
@@ -559,7 +573,7 @@ Entry metadata summary returned by `list()` and `listSync()`.
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> ExtractOptions {
-  format?: <a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span>;
+  format?: <a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span> | <span class="vael-tok-str">&quot;txz&quot;</span> | <span class="vael-tok-str">&quot;tar.bz&quot;</span> | <span class="vael-tok-str">&quot;tbz2&quot;</span> | <span class="vael-tok-str">&quot;tbz&quot;</span>;
   overwrite?: <span class="vael-tok-kw">boolean</span>;
   stripComponents?: <span class="vael-tok-kw">number</span>;
   allowDuplicateEntries?: <span class="vael-tok-kw">boolean</span>;
@@ -568,7 +582,7 @@ Entry metadata summary returned by `list()` and `listSync()`.
 
 Options controlling `extract()` and `extractSync()`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>format</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span></code></td><td>Explicit archive format override; auto-detected from bytes/path when omitted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>overwrite</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether existing regular files at the destination may be overwritten (default <code>false</code>, which fails with <code>&quot;VAEL_ARCHIVE_ALREADY_EXISTS&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>stripComponents</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of leading path components to strip from extracted entry paths (default <code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>allowDuplicateEntries</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether duplicate normalized entry paths are permitted (default <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>limits</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archivelimits">ArchiveLimits</a></code></td><td>Resource and security bounds applied during extraction.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>format</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span> | <span class="vael-tok-str">&quot;txz&quot;</span> | <span class="vael-tok-str">&quot;tar.bz&quot;</span> | <span class="vael-tok-str">&quot;tbz2&quot;</span> | <span class="vael-tok-str">&quot;tbz&quot;</span></code></td><td>Explicit archive format override; auto-detected from bytes/path when omitted.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>overwrite</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether existing regular files at the destination may be overwritten (default <code>false</code>, which fails with <code>&quot;VAEL_ARCHIVE_ALREADY_EXISTS&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>stripComponents</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Number of leading path components to strip from extracted entry paths (default <code>0</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>allowDuplicateEntries</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether duplicate normalized entry paths are permitted (default <code>false</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>limits</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archivelimits">ArchiveLimits</a></code></td><td>Resource and security bounds applied during extraction.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 ### ExtractResult
 
@@ -600,7 +614,7 @@ Host file or directory source specification accepted by `create()` and
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">interface</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
 <pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">interface</span> CreateOptions {
-  format?: <a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span>;
+  format?: <a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span> | <span class="vael-tok-str">&quot;txz&quot;</span> | <span class="vael-tok-str">&quot;tar.bz&quot;</span> | <span class="vael-tok-str">&quot;tbz2&quot;</span> | <span class="vael-tok-str">&quot;tbz&quot;</span>;
   level?: <span class="vael-tok-kw">number</span>;
   overwrite?: <span class="vael-tok-kw">boolean</span>;
   followSymlinks?: <span class="vael-tok-kw">boolean</span>;
@@ -609,7 +623,7 @@ Host file or directory source specification accepted by `create()` and
 
 Options controlling `create()` and `createSync()`.
 
-<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>format</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span></code></td><td>Target archive format (<code>&quot;tar&quot;</code>, <code>&quot;tar.gz&quot;</code>, <code>&quot;tar.zst&quot;</code>, or <code>&quot;zip&quot;</code>, plus <code>&quot;tgz&quot;</code> / <code>&quot;tzst&quot;</code> aliases). When omitted, inferred from the <code>destPath</code> file extension.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>level</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Optional compression level (<code>0..=9</code> for <code>tar</code>/<code>tar.gz</code>/<code>zip</code>, <code>0..=22</code> for <code>tar.zst</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>overwrite</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether an existing file at <code>destPath</code> may be atomically replaced (default <code>false</code>, which fails with <code>&quot;VAEL_ARCHIVE_ALREADY_EXISTS&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>followSymlinks</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether to follow symbolic links in host source paths (default <code>false</code>, skipping symlinks inside directories and refusing direct symlink sources).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>limits</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archivelimits">ArchiveLimits</a></code></td><td>Optional entry count, byte size, path length, depth, and duplicate-entry bounds enforced while collecting host sources.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
+<div class="vael-api-subblock"><div class="vael-api-sublabel">Properties</div><table class="vael-api-table"><thead><tr><th>Property</th><th>Type</th><th>Description</th><th>Since</th></tr></thead><tbody><tr><td><code>format</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archiveformat">ArchiveFormat</a> | <span class="vael-tok-str">&quot;tgz&quot;</span> | <span class="vael-tok-str">&quot;tzst&quot;</span> | <span class="vael-tok-str">&quot;txz&quot;</span> | <span class="vael-tok-str">&quot;tar.bz&quot;</span> | <span class="vael-tok-str">&quot;tbz2&quot;</span> | <span class="vael-tok-str">&quot;tbz&quot;</span></code></td><td>Target archive format (<code>&quot;tar&quot;</code>, <code>&quot;tar.gz&quot;</code>, <code>&quot;tar.zst&quot;</code>, <code>&quot;tar.xz&quot;</code>, <code>&quot;tar.bz2&quot;</code>, or <code>&quot;zip&quot;</code>, plus <code>&quot;tgz&quot;</code> / <code>&quot;tzst&quot;</code> / <code>&quot;txz&quot;</code> / <code>&quot;tar.bz&quot;</code> / <code>&quot;tbz2&quot;</code> / <code>&quot;tbz&quot;</code> aliases). When omitted, inferred from the <code>destPath</code> file extension.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>level</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">number</span></code></td><td>Optional compression level (<code>0..=9</code> for <code>tar</code>/<code>tar.gz</code>/<code>tar.xz</code>/<code>zip</code>, <code>1..=9</code> for <code>tar.bz2</code>, <code>0..=22</code> for <code>tar.zst</code>; omitted defaults to 6 for gzip/xz/bzip2).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>overwrite</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether an existing file at <code>destPath</code> may be atomically replaced (default <code>false</code>, which fails with <code>&quot;VAEL_ARCHIVE_ALREADY_EXISTS&quot;</code>).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>followSymlinks</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><span class="vael-tok-kw">boolean</span></code></td><td>Whether to follow symbolic links in host source paths (default <code>false</code>, skipping symlinks inside directories and refusing direct symlink sources).</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr><tr><td><code>limits</code> <span class="vael-pill vael-pill-opt">optional</span></td><td><code class="vael-type-inline"><a class="vael-type-link" href="#archivelimits">ArchiveLimits</a></code></td><td>Optional entry count, byte size, path length, depth, and duplicate-entry bounds enforced while collecting host sources.</td><td><span class="vael-pill vael-pill-since">v0.0.0-alpha.2</span></td></tr></tbody></table></div>
 
 ### CreateResult
 
@@ -629,7 +643,7 @@ Summary returned by `create()` and `createSync()`.
 ### ArchiveFormat
 
 <div class="vael-api-meta"><span class="vael-pill vael-pill-kind">type</span><span class="vael-pill vael-pill-since">Since v0.0.0-alpha.2</span><span class="vael-pill vael-pill-both">vjs &amp; vjs-lite</span></div>
-<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> ArchiveFormat = <span class="vael-tok-str">&quot;tar&quot;</span> | <span class="vael-tok-str">&quot;tar.gz&quot;</span> | <span class="vael-tok-str">&quot;tar.zst&quot;</span> | <span class="vael-tok-str">&quot;zip&quot;</span>;</code></pre>
+<pre class="vael-sig"><code><span class="vael-tok-kw">export</span> <span class="vael-tok-kw">type</span> ArchiveFormat = <span class="vael-tok-str">&quot;tar&quot;</span> | <span class="vael-tok-str">&quot;tar.gz&quot;</span> | <span class="vael-tok-str">&quot;tar.zst&quot;</span> | <span class="vael-tok-str">&quot;tar.xz&quot;</span> | <span class="vael-tok-str">&quot;tar.bz2&quot;</span> | <span class="vael-tok-str">&quot;zip&quot;</span>;</code></pre>
 
 Canonical archive container and compression format identifiers.
 
