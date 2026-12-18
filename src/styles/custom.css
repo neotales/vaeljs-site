@@ -33,7 +33,6 @@
   --vael-purple-tint: rgba(155, 109, 240, 0.14);
   --vael-text-muted: #92b49f;
   --vael-frame-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.88);
-  --vael-header-pattern: none;
 }
 
 /* ============================================================================
@@ -67,20 +66,6 @@
   --vael-purple-tint: rgba(155, 109, 240, 0.16);
   --vael-text-muted: #9eb7a9;
   --vael-frame-shadow: 0 10px 28px -12px rgba(4, 12, 8, 0.72);
-  --vael-header-pattern: repeating-linear-gradient(
-      135deg,
-      rgba(76, 195, 138, 0.045) 0px,
-      rgba(76, 195, 138, 0.045) 1px,
-      transparent 1px,
-      transparent 14px
-    ),
-    repeating-linear-gradient(
-      45deg,
-      rgba(224, 184, 92, 0.035) 0px,
-      rgba(224, 184, 92, 0.035) 1px,
-      transparent 1px,
-      transparent 14px
-    );
 }
 
 /* ============================================================================
@@ -114,13 +99,6 @@
   --vael-purple-tint: rgba(157, 110, 245, 0.18);
   --vael-text-muted: #b7a8c9;
   --vael-frame-shadow: 0 12px 32px -12px rgba(6, 3, 12, 0.85);
-  --vael-header-pattern: repeating-linear-gradient(
-    90deg,
-    rgba(212, 166, 74, 0.04) 0px,
-    rgba(212, 166, 74, 0.04) 1px,
-    transparent 1px,
-    transparent 24px
-  );
 }
 
 /* ============================================================================
@@ -156,13 +134,6 @@
   --vael-purple-tint: rgba(109, 40, 217, 0.1);
   --vael-text-muted: #45594c;
   --vael-frame-shadow: 0 6px 20px -10px rgba(42, 36, 20, 0.16);
-  --vael-header-pattern: repeating-linear-gradient(
-    0deg,
-    rgba(12, 107, 74, 0.03) 0px,
-    rgba(12, 107, 74, 0.03) 1px,
-    transparent 1px,
-    transparent 20px
-  );
 }
 
 /* ============================================================================
@@ -171,9 +142,7 @@
 
 header.header {
   background-color: var(--sl-color-gray-6);
-  background-image: var(--vael-header-pattern);
   border-bottom: 1px solid var(--vael-border);
-  box-shadow: inset 0 -1px 0 var(--vael-gold-tint);
 }
 
 .sidebar-pane {
@@ -196,37 +165,29 @@ header.header {
   border-bottom: 1px solid var(--vael-border);
 }
 
-/* Tactile double-rule framing for Jade Citadel & Osaka Jade cards */
-:root[data-vael-theme="jade-citadel"] .card,
+/* API reference headers and tables of contents */
 :root[data-vael-theme="jade-citadel"] .vael-api-header-card,
-:root[data-vael-theme="jade-citadel"] .vael-api-toc,
-:root[data-vael-theme="jade-citadel"] .vael-dragon-hero-card {
+:root[data-vael-theme="jade-citadel"] .vael-api-toc {
   border: 1px solid var(--vael-border-ornate);
   box-shadow: inset 0 0 0 2px var(--sl-color-black), inset 0 0 0 3px rgba(212, 166, 74, 0.35),
     var(--vael-frame-shadow);
 }
 
-:root[data-vael-theme="osaka-jade"] .card,
 :root[data-vael-theme="osaka-jade"] .vael-api-header-card,
-:root[data-vael-theme="osaka-jade"] .vael-api-toc,
-:root[data-vael-theme="osaka-jade"] .vael-dragon-hero-card {
+:root[data-vael-theme="osaka-jade"] .vael-api-toc {
   border: 1px solid var(--vael-border);
   box-shadow: inset 0 1px 0 var(--vael-gold-tint), var(--vael-frame-shadow);
 }
 
-:root[data-vael-theme="jade-scroll"] .card,
 :root[data-vael-theme="jade-scroll"] .vael-api-header-card,
-:root[data-vael-theme="jade-scroll"] .vael-api-toc,
-:root[data-vael-theme="jade-scroll"] .vael-dragon-hero-card {
+:root[data-vael-theme="jade-scroll"] .vael-api-toc {
   background: var(--sl-color-gray-7);
   border: 1px solid var(--vael-border);
   box-shadow: inset 0 2px 0 var(--vael-gold-tint), var(--vael-frame-shadow);
 }
 
-:root[data-vael-theme="shades-of-jade"] .card,
 :root[data-vael-theme="shades-of-jade"] .vael-api-header-card,
-:root[data-vael-theme="shades-of-jade"] .vael-api-toc,
-:root[data-vael-theme="shades-of-jade"] .vael-dragon-hero-card {
+:root[data-vael-theme="shades-of-jade"] .vael-api-toc {
   border: 1px solid var(--vael-border);
   box-shadow: none;
 }
@@ -267,31 +228,15 @@ header.header {
 }
 
 /* ============================================================================
-   Landing Page Dragon Showcase & Badges
+   Landing page
    ============================================================================ */
 
-.vael-badge-gold {
-  display: inline-block;
-  padding: 0.18rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid var(--vael-gold-deep);
-  background: var(--vael-gold-tint);
-  color: var(--vael-gold-soft);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+.hero h1 {
+  text-wrap: balance;
 }
 
 .hero > .hero-html {
-  width: min(70%, 20rem);
-  max-width: 100%;
-  margin-inline: auto;
-}
-
-@media (min-width: 50rem) {
-  .hero > .hero-html {
-    width: min(100%, 25rem);
-  }
+  width: min(38%, 9rem);
 }
 
 .hero .hero-html picture,
@@ -301,81 +246,86 @@ header.header {
   height: auto;
 }
 
-.hero .action.primary {
+.hero .actions {
+  gap: 0.75rem;
+}
+
+.hero .sl-link-button {
+  border-radius: 0.4rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+
+.hero .sl-link-button.primary {
   background: var(--sl-color-accent);
+  border-color: var(--sl-color-accent);
   color: var(--sl-color-black);
+}
+
+.hero .sl-link-button.primary:hover {
+  background: var(--sl-color-accent-high);
   border-color: var(--sl-color-accent-high);
-  font-weight: 700;
-  box-shadow: 0 0 0 1px var(--vael-gold-tint), 0 10px 24px -8px var(--vael-emerald-tint);
 }
 
-:root[data-vael-theme="jade-scroll"] .hero .action.primary {
-  color: #ffffff;
+.hero .sl-link-button.secondary:hover {
+  background: var(--sl-color-accent-low);
 }
 
-.vael-dragon-hero-card {
+.vael-home-section {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(180px, 240px);
-  gap: 1.5rem;
-  align-items: center;
-  padding: 1.4rem 1.65rem;
-  margin-block: 1.25rem 2rem;
-  border-radius: 0.75rem;
-  background: var(--sl-color-gray-6);
+  gap: 1rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--vael-border);
+  overflow-wrap: anywhere;
 }
 
-.vael-dragon-hero-wordmark {
-  max-width: 260px;
-  width: 100%;
-  height: auto;
-  display: block;
-  margin-bottom: 0.75rem;
+.vael-home-section + .vael-home-section,
+.vael-home-section > div {
+  margin-top: 0;
 }
 
-.vael-dragon-hero-mascot-wrap {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 0.5rem;
-  border-radius: 0.65rem;
-  background: radial-gradient(circle at 50% 55%, var(--vael-emerald-tint), var(--vael-purple-tint) 65%, transparent 80%);
+.vael-home-section .sl-heading-wrapper {
+  --sl-anchor-icon-gap: 0.375em;
+  line-height: 1.45;
 }
 
-.vael-dragon-hero-mascot {
-  max-width: 210px;
-  width: 100%;
-  height: auto;
-  display: block;
-  filter: drop-shadow(0 12px 20px rgba(4, 12, 8, 0.45));
+.vael-home-section .sl-anchor-link {
+  /* Keep the extra line spacing outside the link's focus ring. */
+  line-height: var(--sl-line-height-headings);
 }
 
-.vael-dragon-hero-copy {
-  min-width: 0;
+.vael-home-section .sl-anchor-link:focus-visible {
+  /* The browser's auto outline also encloses Starlight's expanded hit area. */
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
 }
 
-.vael-dragon-hero-copy p {
-  margin: 0.4rem 0 0.75rem;
-  color: var(--sl-color-gray-2);
+.vael-home-section h2 {
+  border: 0;
+  padding-block: 0;
+  padding-inline-start: 0;
+  text-wrap: balance;
 }
 
-.vael-dragon-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
+.vael-home-section :not(pre) > code {
+  border: 0;
+  padding: 0;
+  background: transparent;
 }
 
-@media (max-width: 720px) {
-  .vael-dragon-hero-card {
-    grid-template-columns: minmax(0, 1fr);
-    text-align: center;
+@media (min-width: 50rem) {
+  .hero {
+    padding-block: 3rem;
   }
 
-  .vael-dragon-hero-wordmark {
-    margin-inline: auto;
+  .hero > .hero-html {
+    width: min(100%, 19rem);
   }
 
-  .vael-dragon-pills {
-    justify-content: center;
+  .vael-home-section {
+    grid-template-columns: 1fr 2fr;
+    gap: 3rem;
+    padding-block: 2.5rem;
   }
 }
 

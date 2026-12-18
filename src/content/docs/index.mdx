@@ -1,119 +1,90 @@
 ---
-title: VaelJS
-description: One runtime, two engines — V8 (vjs) and QuickJS (vjs-lite) with built-in vael:* stdlib, opt-in Node globals, zero-node_modules npm:, Go-style HTTP, and embeddable Rust V8 & QuickJS support.
+title: TypeScript for automation, internal apps, and Rust tools
 template: splash
 hero:
-  title: "One runtime, two engines: V8 & QuickJS"
-  tagline: "Built-in vael:* stdlib, zero-node_modules npm: CAS cache, Go-style HTTP & SQL, vjs lsp, and embeddable Rust V8 & QuickJS."
+  title: TypeScript for automation, internal apps, and Rust tools
+  tagline: Run the same TypeScript deployment check in a CLI, an internal dashboard, or a Rust tool. Choose VaelJS with V8 for throughput or QuickJS-NG for a smaller binary.
   image:
-    html: '<picture><source srcset="/images/vaeljs-mascot.webp" type="image/webp" /><img src="/images/vaeljs-mascot.png" alt="VaelJS Jade Dragon Mascot" width="437" height="520" decoding="async" /></picture>'
+    html: '<picture><source srcset="/images/vaeljs-mascot.webp" type="image/webp" /><img src="/images/vaeljs-mascot.png" alt="" width="437" height="520" decoding="async" /></picture>'
   actions:
     - text: Quickstart
       link: /getting-started/quickstart/
-      icon: right-arrow
-    - text: Module Reference
-      link: /modules/overview/
-      icon: open-book
-      variant: secondary
-    - text: Playground (Wasm)
+    - text: Try in the browser
       link: /playground/
-      icon: laptop
       variant: secondary
-    - text: GitHub
-      link: https://github.com/vaelworks/vaeljs
-      icon: external
-      variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
+<section class="vael-home-section">
 
-<div class="vael-dragon-hero-card">
-  <div class="vael-dragon-hero-copy">
-    <picture>
-      <source srcset="/images/vaeljs-logo.webp" type="image/webp" />
-      <img
-        src="/images/vaeljs-logo.png"
-        alt="VaelJS Dragon Wordmark"
-        width="760"
-        height="434"
-        class="vael-dragon-hero-wordmark"
-        decoding="async"
-      />
-    </picture>
-    <p>
-      <span class="vael-badge-gold">v0.0.0-alpha.20 · 132 modules (129 V8 / 124 Lite default)</span> &nbsp; MIT-licensed, open source, and built in Rust across 8 prebuilt binary targets. Hosted <code>latest.txt</code> names <code>v0.0.0-alpha.20</code>.
-    </p>
-    <div class="vael-dragon-pills">
-      <span class="vael-pill vael-pill-v8">vjs · V8 (132 total, 129 default modules)</span>
-      <span class="vael-pill vael-pill-lite">vjs-lite · QuickJS (124 default modules)</span>
-      <span class="vael-pill vael-pill-kind">HostModule Plugin API · Zero node_modules</span>
-    </div>
-  </div>
-  <div class="vael-dragon-hero-mascot-wrap">
-    <picture>
-      <source srcset="/images/vaeljs-mascot.webp" type="image/webp" />
-      <img
-        src="/images/vaeljs-mascot.png"
-        alt="VaelJS Jade Dragon Mascot"
-        width="437"
-        height="520"
-        class="vael-dragon-hero-mascot"
-        decoding="async"
-      />
-    </picture>
-  </div>
+## Choose your engine
+
+<div>
+
+**`vjs` (V8)** runs high-throughput HTTP services, server-rendered apps, and background workers.
+
+**`vjs-lite` (QuickJS-NG)** fits low-memory environments. The default build is a single small binary with no Tokio dependency. Its core also targets WebAssembly (`wasm32`).
+
+Both run erasable TypeScript directly and share the [`vael:*` standard library](/modules/overview/). [Module availability varies by engine and target](/getting-started/vjs-vs-vjs-lite/).
+
+[Define tasks](/cli/vael-jsonc/#tasks-v000-alpha12) in `vael.jsonc` or connect your editor to the pure-Rust `vjs lsp` language server.
+
+Import `node:*` modules and [`npm:` packages](/cli/npm-and-remote/) only when you need them. Pin dependencies in `vael.lock` without creating `node_modules`.
+
+**Preview features.** The interactive REPL and OpenTelemetry export (`vael:otel`) require `alpha.21+`. The default installer ships `alpha.20`. Check [GitHub Releases](https://github.com/vaelworks/vaeljs/releases) for previews. For `vael:otel`, enable the `vael-otel` Cargo feature in a native build.
+
 </div>
+</section>
 
-## Why Two Engines?
+<section class="vael-home-section">
 
-<CardGrid stagger>
-  <Card title="Built-in vael:* Standard Library (78 total / 75 default V8; 70 default Lite)" icon="rocket">
-    Canonical <code>vael:*</code> modules cover typed errors, results, structured concurrency, resilience, environment handling, HTML5 parsing, OS probes, KeePass, SSRF-hardened fetch and atomic downloads, argv-only exec, archives, SSH SFTP, SQL databases, HTTP services, crypto, stdio, templates, and tests — plus 54 <code>node:*</code> modules across both <code>vjs</code> and native <code>vjs-lite</code>, including zero-Tokio Lite networking and <code>node:http2</code>, <code>node:quic</code>, <code>node:sqlite</code>, <code>node:ffi</code>, <code>node:dgram</code>, confined <code>node:vm</code>, <code>node:test</code>, <code>node:repl</code>, <code>node:sea</code>, and worker threads.
-  </Card>
-  <Card title="Zero-node_modules npm: & vjs lsp" icon="approve-check">
-    Import <code>npm:</code> packages, including confined CommonJS and synchronous <code>require(esm)</code>, without creating <code>node_modules</code> or running install scripts. Web/WinterCG globals are enabled by default; <code>--node-globals</code> adds only <code>global</code>, <code>process</code>, <code>Buffer</code>, <code>setImmediate</code>, and <code>clearImmediate</code>. Load JSON, text, or bytes with <code>import ... with &#123; type &#125;</code>. <code>vjs add</code> and <code>vjs install</code> pin packages in <code>vael.lock</code> v2. Pair with pure-Rust <code>vjs lsp --stdio</code> and manifest tasks.
-  </Card>
-  <Card title="Go-Style WebApps on vael:http" icon="setting">
-    Build server-rendered and JSON services with <code>ServeMux</code> routing, immutable <code>(req, ctx) =&gt; Response</code> handlers, zero-socket <code>router.fetch()</code> tests, <code>vael:db</code> transactions, and XSS-safe <code>vael:template</code>.
-  </Card>
-  <Card title="Embeddable vaeljs-core &amp; vaeljs-lite-core in Rust" icon="puzzle">
-    Embed V8 (<code>vaeljs-core</code>) or QuickJS-NG (<code>vaeljs-lite-core</code>) through one shared <code>HostModule</code> plugin API and multi-turn session interface. Default <code>vaeljs-lite-core</code> keeps zero V8, Tokio, or Hyper dependencies with zero-Tokio <code>HostReactor</code> async parity, opt-in <code>tokio-reactor</code> / <code>vael-db*</code> features, and <code>wasm32</code> support.
-  </Card>
-</CardGrid>
+## When a shell script grows into a CLI
 
-## The Neotales Vael Ecosystem
+<div>
 
-VaelJS is the open-source runtime foundation of the Vael ecosystem:
+Pass arguments directly to a program with [`vael:exec`](/guides/exec-and-processes/). A filename with spaces or a semicolon stays one argument because no shell parses it.
 
-| Project | Domain | Role | Status (`2026-12`) |
-| --- | --- | --- | --- |
-| **VaelJS** | [vaeljs.com](https://vaeljs.com) | Dual-engine JS/TS runtimes (`vjs` + `vjs-lite`), stdlib, LSP, and Rust embedding | **`v0.0.0-alpha.20` · 132 total / 129 V8 / 124 Lite default modules** |
-| **Vaelspire** | [vaelspire.com](https://vaelspire.com) | Identity & access foundation (OIDC, OAuth2, RBAC, workload identity) | In development |
-| **Vaelguard** | [vaelguard.com](https://vaelguard.com) | Secrets management, envelope encryption, and key custody | In development |
-| **Vaelhoard** | [vaelhoard.com](https://vaelhoard.com) | Private & self-hosted artifact registry (`vael:@`, `jsr:@`, `npm:`, OCI, binaries) | Planned (gated on Vaelspire + Vaelguard) |
-| **Vaelrun** | [vaelrun.dev](https://vaelrun.dev) | Managed execution & orchestration platform | Planned |
+Use [`vael:fetch`](/guides/fetch-and-downloads/) for atomic downloads with SSRF protection. Unpack the release with `vael:archive`, then use [`vael:ssh`](/guides/ssh-automation/) to upload files over SFTP and restart the service over SSH.
 
-## Explore More
+Both native runtimes can read KeePass vaults, [check service status through the OS](/modules/vael-os-service/), and [test the workflow](/guides/testing/) with `vael:test`. No third-party packages required.
 
-<CardGrid>
-  <LinkCard
-    title="Interactive Playground (Wasm)"
-    description="Run erasable TypeScript and 35 vael:* modules across 8 curated presets right in your browser powered by vael-lite (QuickJS-NG) compiled to WebAssembly."
-    href="/playground/"
-  />
-  <LinkCard
-    title="Practical How-To Guides"
-    description="Step-by-step recipes for project setup & vjs lsp, vael:fetch, vael:exec, vael:db, vael:test, vael:ansi/fmt, and vael:ssh SFTP."
-    href="/guides/project-setup/"
-  />
-  <LinkCard
-    title="vjs vs vjs-lite (129 vs 124 Default Modules)"
-    description="Compare 132 V8 modules (129 default + 3 opt-in) vs 124 default QuickJS modules, zero-Tokio Lite node:http2, node:quic, node:sqlite, node:ffi, default Web/URL globals, Wasm matrix, and Rust embedding."
-    href="/getting-started/vjs-vs-vjs-lite/"
-  />
-  <LinkCard
-    title="Node.js Conformance Scorecard"
-    description="54 node:* modules across vjs and native vjs-lite, upstream adapter checks on both engines, and measured vjs / vjs-lite --node-globals Top-1000 npm scores."
-    href="/architecture/node-compat-matrix/"
-  />
-</CardGrid>
+</div>
+</section>
+
+<section class="vael-home-section">
+
+## Small apps without a framework
+
+<div>
+
+**Build an admin portal.** The [task board example](/guides/webapps/) serves HTML and JSON with the `ServeMux` router in `vael:http`. Test a route with `router.fetch()` without opening a port.
+
+**Keep a deployment history.** Record each run with [`vael:db`](/guides/databases/) and manage schema changes with [`vael:db/migrate`](/modules/vael-db-migrate/). Use SQLite or opt into PostgreSQL, MySQL, MariaDB, or SQL Server. Provider availability varies by engine and build. Store artifacts in AWS S3, MinIO, or Cloudflare R2 with [`vael:s3`](/modules/vael-s3/).
+
+**Run a worker.** Opt into NATS, Redis, or AMQP when building `vjs`. [Limit retries](/modules/vael-resilience/), [cancel related tasks together](/modules/vael-concurrency/), and handle failures with typed errors and results.
+
+**Configure and monitor the service.** Layer `.env` files and environment variables with [`vael:config`](/modules/vael-config/). Logs, metrics, and traces are built in.
+
+</div>
+</section>
+
+<section class="vael-home-section">
+
+## Embed TypeScript in Rust
+
+<div>
+
+Expose Rust functions as TypeScript imports. A script can register a deployment check that your Rust task runner calls later. Switch between `vaeljs-core` (V8) and `vaeljs-lite-core` (QuickJS-NG) without changing the [HostModule plugin API](/guides/embedding-vaeljs-lite/#3-shared-embedder-host-plugin-api).
+
+</div>
+</section>
+
+<section class="vael-home-section">
+
+## Maintainers
+
+<div>
+
+[x0craft](https://x0craft.com) ([@x0craft](https://github.com/x0craft)) and [Neotales](https://neotales.dev) ([@neotales](https://github.com/neotales)) maintain [VaelJS](https://github.com/vaelworks/vaeljs) under [Vaelworks on GitHub](https://github.com/vaelworks). The runtime is open source under the MIT license.
+
+</div>
+</section>

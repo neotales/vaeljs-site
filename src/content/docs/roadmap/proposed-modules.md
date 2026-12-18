@@ -1,26 +1,19 @@
 ---
 title: "Module Contracts & Roadmap Status"
-description: Module shipping status through VaelJS v0.0.0-alpha.20, including 54 node:* modules across both V8 and Lite, QUIC, zero-Tokio Lite HTTP/2 & SQLite, FFI, REPL, SEA, and Wasm support.
+description: Check which VaelJS modules ship by default, which require Cargo features, and which run on WebAssembly through v0.0.0-alpha.20.
 ---
 
-This page tracks VaelJS standard-library contracts and ecosystem tooling through **`v0.0.0-alpha.20`**. Earlier rollout milestones stay on the [Public Roadmap](/roadmap/). Links below point to the current generated API reference.
+Use the tables to check support in `vjs`, `vjs-lite`, and Wasm through **`v0.0.0-alpha.20`**. Opt-in modules require a build with the listed Cargo feature. For release history, see the [public roadmap](/roadmap/).
 
-<div class="vael-api-header-card">
-  <div class="vael-api-header-row">
-    <span class="vael-api-spec"><code>Roadmap Status Key</code></span>
-    <div class="vael-api-pills">
-      <span class="vael-pill vael-pill-both">Shipped as of v0.0.0-alpha.20</span>
-      <span class="vael-pill vael-pill-since">Opt-in Cargo feature</span>
-      <span class="vael-pill vael-pill-kind">Gated / Deferred</span>
-    </div>
-  </div>
-  <div class="vael-api-feature">Every heavier module remains compile-time opt-outable via Cargo features so minimal <code>vjs</code> and <code>vjs-lite</code> embeddings stay lean.</div>
-</div>
+## Shipped (`v0.0.0-alpha.20`) — Configuration, storage, and observability
 
-## Shipped (`v0.0.0-alpha.20`) — 54 `node:*` Parity, QUIC, Lite HTTP/2 & SQLite, FFI & Native Addons
+- **Both engines and Wasm:** Layer settings with [`vael:config`](/modules/vael-config/), write structured [logs](/modules/vael-log/), record [metrics](/modules/vael-metrics/), and propagate [trace context](/modules/vael-trace/).
+- **Native only:** Load configuration from [KeePass](/modules/vael-config-keepass/) and access [S3-compatible storage](/modules/vael-s3/).
+
+## Shipped (`v0.0.0-alpha.18`, Historical) — Node compatibility and native add-ons
 
 - **54 `node:*` modules across both `vjs` and native `vjs-lite` (`52` without `timers`):** Adds transport-only [`node:quic`](/modules/node-quic/) Phase 1 (`quinn-proto`), zero-Tokio [`node:http2`](/modules/node-http2/) wire transport on Lite (`simoom-h2 0.2.0`) + V8 parity, cross-engine synchronous [`node:sqlite`](/modules/node-sqlite/) (`vaeljs-sqlite`), [`node:ffi`](/modules/node-ffi/) (`vaeljs-ffi`), [`node:sea`](/modules/node-sea/), and [`node:repl`](/modules/node-repl/).
-- **18 workspace crates & platform upgrades:** Adds opt-in V8 `vaeljs-napi` native addons (`--allow-native`), standalone native `URL`/`URLSearchParams` (`web-url`), WinterTC `"vael"` npm conditional exports, `neotales-* 0.1.x` + `deno_ast 0.54.0`, and [`vael:fs`](/modules/vael-fs/) `cp`/`utimes`/`isDir`/`isFile` renames. Supersedes crates-only `alpha.17` with the Lite `node:http2` teardown fix. See the [alpha.20 release notes](/blog/release-v0-0-0-alpha-18/).
+- **Platform changes:** V8 supports opt-in native add-ons (`--allow-native`). Both runtimes gained standalone `URL` and `URLSearchParams` and the `"vael"` npm export condition. See the [alpha.18 release notes](/blog/release-v0-0-0-alpha-18/) for the `vael:fs` renames.
 
 ## Shipped (`v0.0.0-alpha.16`, Historical) — Expanded `node:*`, Lite Networking, `vael:stdio` & Tooling
 
@@ -135,29 +128,6 @@ The following table records alpha.13's original scope. Alpha.14 changes Web glob
 | **`vael:amqp`**                          | `vjs` only                                                                  | `vael-amqp` / `vael-messaging` (opt-in)                                                                                                      | [`vael:amqp` API](/modules/vael-amqp/)                                                                                                       |
 | **`vjs lsp`**                            | `vjs` CLI (`--profile v8 \| lite`)                                          | Built into `vaeljs` (`vaeljs-lsp`)                                                                                                           | [CLI Reference](/cli/commands/#language-server-lsp) · [Setup Guide](/guides/project-setup/)                                                  |
 
-## Gated / Deferred Future Contracts
+## Deferred runtime permissions
 
-### `Vaelhoard` (`vaelhoard.com` Private & Self-Hosted Registry)
-
-<div class="vael-api-meta">
-  <span class="vael-pill vael-pill-kind">Gated on Vaelspire + Vaelguard</span>
-</div>
-
-Clean-room JSR-wire-compatible + OCI/binary artifact registry (`vael:@scope/pkg`, `jsr:@scope/pkg`, `npm:`, OCI images, signed binaries) designed for both single-binary SQLite deployments and Cloudflare R2 + D1 edge hosting. Integration into `vaeljs` remains **explicitly gated** until **[Vaelspire](https://vaelspire.com)** (OIDC/OAuth2/RBAC/workload identity) and **[Vaelguard](https://vaelguard.com)** (secrets custody and envelope encryption) ship the underlying identity and key-custody primitives:
-
-```ts
-// Future vael.jsonc registry routing & scoped package form (gated)
-// import { helper } from "vael:@my-org/ops-utils@^1.0.0";
-export interface VaelhoardRegistryConfig {
-  vaelRegistry?: string; // HTTPS-only registry origin, e.g. "https://vaelhoard.internal"
-  jsrRegistry?: string;  // Optional private JSR-compatible mirror
-}
-```
-
-### Runtime Permissions (`--allow-read` / `--allow-net` / `--allow-run`)
-
-<div class="vael-api-meta">
-  <span class="vael-pill vael-pill-kind">Deferred post-modules</span>
-</div>
-
-Deno-style capability flags for restricting filesystem, network, and subprocess access at runtime are intentionally deferred until after the core module surface and crate boundaries stabilize.
+`--allow-read`, `--allow-net`, and `--allow-run` are proposals, not available flags. VaelJS has deferred these controls until the core modules and crate boundaries stabilize. The existing `--allow-remote` flag controls module loading, not what a script can do once it runs.

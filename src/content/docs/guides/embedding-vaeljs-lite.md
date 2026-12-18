@@ -328,10 +328,19 @@ When `tokio-reactor` is enabled and `with_tokio_handle(...)` is **not** called, 
 
 ## 5. Standalone Reference Examples (`examples/embed-v8/` & `examples/embed-lite-tokio/`)
 
-Two unshipped standalone examples live in the `vaelworks/vaeljs` repository under `examples/` (excluded from the root Cargo workspace and marked `publish = false`):
+Run these examples from the root of the `vaelworks/vaeljs` checkout. Each has its own Cargo manifest outside the workspace.
 
-- **[`examples/embed-v8/`](https://github.com/vaelworks/vaeljs/tree/dev/examples/embed-v8)** (`cargo run --manifest-path examples/embed-v8/Cargo.toml`): Vaelhearth-inspired task runner embedding `vaeljs-core` (V8) from plain synchronous `fn main()`, demonstrating `HostModule` (`vael:tasks` with ESM wrapper, `vael:tools` sync + async ops, `vael:cron` built-in override via `.allow_override_builtin(true)`), `JsFunctionHandle` capture/call/release, `with_stdout`/`with_stderr`, `with_memory_limit`, and `vael:db` SQLite inside `tasks.ts`.
-- **[`examples/embed-lite-tokio/`](https://github.com/vaelworks/vaeljs/tree/dev/examples/embed-lite-tokio)** (`cargo run --manifest-path examples/embed-lite-tokio/Cargo.toml`): Standalone example targeting `vaeljs-lite-core` with `tokio-reactor` / `vael-db` (swappable to `vael-db-all`) and `RuntimeOptions::with_tokio_handle`, composing `vael:results` + `vael:db` + custom `HostModule` ops.
+- **[V8 task runner](https://github.com/vaelworks/vaeljs/tree/dev/examples/embed-v8)** starts `vaeljs-core` from a synchronous `main`. The Rust host exposes `vael:tasks` and `vael:tools` through `HostModule`, calls TypeScript callbacks, and sets a memory limit. `tasks.ts` uses SQLite through `vael:db`.
+
+  ```sh
+  cargo run --manifest-path examples/embed-v8/Cargo.toml
+  ```
+
+- **[QuickJS-NG with Tokio](https://github.com/vaelworks/vaeljs/tree/dev/examples/embed-lite-tokio)** enables `tokio-reactor` and `vael-db` on `vaeljs-lite-core`. The host passes its existing Tokio runtime to `RuntimeOptions::with_tokio_handle` so database calls and custom async operations share it.
+
+  ```sh
+  cargo run --manifest-path examples/embed-lite-tokio/Cargo.toml
+  ```
 
 ## 6. Granular Cargo Feature Flags (`vaeljs-lite-core`)
 

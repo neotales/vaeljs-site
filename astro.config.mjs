@@ -57,7 +57,7 @@ export default defineConfig({
     starlight({
       title: "VaelJS",
       description:
-        "One runtime, two engines: vjs (V8) and vjs-lite (QuickJS) — fast, secure JavaScript & TypeScript runtimes for automation, Go-style webapps, and Rust embedding.",
+        "VaelJS runs JavaScript and TypeScript for automation, internal apps, and Rust tools. Choose V8 for throughput or QuickJS-NG for a smaller footprint.",
       favicon: "/favicon-32.png",
       head: [
         {
@@ -108,7 +108,7 @@ export default defineConfig({
       social: [
         {
           icon: "github",
-          label: "GitHub",
+          label: "VaelJS on GitHub",
           href: "https://github.com/vaelworks/vaeljs",
         },
       ],
@@ -118,6 +118,11 @@ export default defineConfig({
           prefix: "blog",
           navigation: "none",
           authors: {
+            x0craft: {
+              name: "x0craft",
+              title: "VaelJS Maintainer",
+              url: "https://github.com/x0craft",
+            },
             neotales: {
               name: "Neotales",
               title: "VaelJS Maintainers",
@@ -142,7 +147,11 @@ export default defineConfig({
           }
           theme.colors["terminal.ansiCyan"] = isDark ? "#6ce8a5" : "#0c6b4a";
           theme.colors["terminal.ansiBrightCyan"] = isDark ? "#9ef4c4" : "#084f36";
+          theme.colors["editorLineNumber.foreground"] = isDark ? "#92b49f" : "#45594c";
           theme.colors["editorLineNumber.activeForeground"] = isDark ? "#edd082" : "#7c4d00";
+          // Expressive Code otherwise reduces line number contrast to at most 3.6:1.
+          theme.styleOverrides.gutterForeground = theme.colors["editorLineNumber.foreground"];
+          theme.styleOverrides.gutterBorderColor = isDark ? "#92b49f33" : "#c5bc9f";
           theme.colors["focusBorder"] = isDark ? "#b68e32" : "#9a6700";
           theme.colors["editor.selectionBackground"] = isDark ? "#1e4230" : "#dff0e7";
           theme.styleOverrides.frames = {

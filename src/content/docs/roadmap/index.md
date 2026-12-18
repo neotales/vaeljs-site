@@ -1,9 +1,9 @@
 ---
 title: Public Roadmap
-description: Release status for VaelJS v0.0.0-alpha.20, earlier alpha milestones, and gated future work.
+description: VaelJS release history through v0.0.0-alpha.20 and deferred work on runtime permissions.
 ---
 
-VaelJS is developed openly with an explicit contract: ship verified features cleanly, document limits honestly, and avoid promising unbuilt integrations before their foundations exist.
+This roadmap covers releases through `v0.0.0-alpha.20`. For a specific module, [check which engines support it and which build features it needs](/roadmap/proposed-modules/).
 
 :::note[Open Source & Support Policy]
 VaelJS is **MIT-licensed and open source**. No paid support tiers are offered right now; community sponsorships and Bitcoin funding options will be considered after a few releases.
@@ -11,7 +11,11 @@ VaelJS is **MIT-licensed and open source**. No paid support tiers are offered ri
 
 ## Shipped in `v0.0.0-alpha.20`
 
-The latest release, [`v0.0.0-alpha.20`](https://github.com/vaelworks/vaeljs/releases/tag/v0.0.0-alpha.20), supersedes crates-only `v0.0.0-alpha.17` with the Lite `node:http2` session teardown fix, expands the workspace to **18 crates** (`vaeljs-sqlite`, `vaeljs-ffi`, `vaeljs-napi`), brings both `vjs` and native `vjs-lite` to **54 `node:*` modules** (**126** total / **123** default V8; **118** default Lite, **116** without `timers`), adds transport-only [`node:quic`](/modules/node-quic/) Phase 1, real zero-Tokio [`node:http2`](/modules/node-http2/) on Lite (`simoom-h2 0.2.0`) + V8 parity, cross-engine [`node:sqlite`](/modules/node-sqlite/) (`vaeljs-sqlite`), [`node:ffi`](/modules/node-ffi/) (`vaeljs-ffi`), [`node:sea`](/modules/node-sea/), [`node:repl`](/modules/node-repl/), opt-in V8 `vaeljs-napi` (`--allow-native`), standalone native `URL` / `URLSearchParams`, WinterTC `"vael"` npm conditional exports, `neotales-* 0.1.x` + `deno_ast 0.54.0`, and [`vael:fs`](/modules/vael-fs/) `cp`/`utimes`/`isDir`/`isFile` method renames (with a rebuilt `0.0.0-alpha.20` Wasm playground). See the [release notes](/blog/release-v0-0-0-alpha-18/). Hosted [`latest.txt`](/latest.txt) names this tag.
+Both native runtimes gained S3-compatible storage, layered configuration with a KeePass provider, and APIs for logs, metrics, and traces. The [alpha.20 release notes](/blog/release-v0-0-0-alpha-20/) also cover Linux musl binaries and the new installer paths.
+
+## Shipped in `v0.0.0-alpha.18` (Historical)
+
+Both engines gained SQLite and FFI through `node:*` modules. Lite added HTTP/2 without Tokio. See the [alpha.18 release notes](/blog/release-v0-0-0-alpha-18/) for native add-on support in V8 and the `vael:fs` method renames.
 
 ## Shipped in `v0.0.0-alpha.16` (Historical)
 
@@ -141,14 +145,13 @@ See the [release notes](/blog/release-v0-0-0-alpha-14/) for behaviour changes an
   - **Docs & Scorecard Sync (Done):** Complete 126-module API reference (with `@throws` + `VAEL_*` Exceptions blocks), upstream Node conformance and npm scorecards, and practical How-To guides.
   - **Interactive Wasm Playground (Live at [`/playground/`](/playground/)):** In-browser TypeScript & `vael:*` sandbox powered by `vaeljs-lite-core` (`vaeljs-rquickjs-core@0.0.0-alpha.0`) compiled to `wasm32` (**32 `vael:*` modules**, **8 curated presets**, and an in-page docs viewer). The `v0.0.0-alpha.20` rebuild preserves the async-first in-memory filesystem (`cp`/`utimes`/`isDir`/`isFile`), standalone `URL`/`URLSearchParams`, and QuickJS TLA and RegExp `/v` fixes. `.vjs` / `.vts` run; `vael:keepass` does not. See the [Interactive Playground Design](/architecture/playground/).
 
-## Deferred & Gated Future Milestones
+## Deferred work
 
 - **Deno-Style Runtime Permissions (`--allow-read` / `--allow-net` / `--allow-run`):** Deliberately deferred until after the core module surface and crate boundaries stabilize.
-- **Vaelhoard Private & Self-Hosted Registry (`vaelhoard.com`):** Support for `vael:@`, `jsr:@`, `npm:`, OCI artifacts, and signed binaries remains **explicitly gated** until **[Vaelspire](https://vaelspire.com)** (OIDC/OAuth2/RBAC/workload identity) and **[Vaelguard](https://vaelguard.com)** (secrets custody and envelope encryption) ship the underlying identity and key-custody primitives.
 - **Community Sponsorships:** Open-source sponsorships and Bitcoin funding options will be considered after upcoming alpha releases stabilize.
 
 ## Verification & Architecture Docs
 
-- **[Module Reference Overview](/modules/overview/):** Complete index of all 126 `vael:*` and `node:*` modules.
+- **[Module Reference Overview](/modules/overview/):** Browse `vael:*` and `node:*` modules.
 - **[Node.js Compatibility Matrix](/architecture/node-compat-matrix/):** 54 `node:*` modules across `vjs` and native `vjs-lite`, upstream Node adapter conformance, and Top-100 / Top-500 / Top-1000 npm scorecards.
 - **[Validation, QA & Security Gates](/architecture/validation-and-security/):** 3-tier QA gates, Known Answer Test (KAT) targets, 13 `cargo-fuzz` parser harnesses, SBOM/SLSA provenance, and release signing architecture.
